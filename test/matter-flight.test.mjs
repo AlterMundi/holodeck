@@ -205,6 +205,33 @@ test('a review pivots one visitor around the model and restores avatar-centered 
   release();
 });
 
+test('Matter review keeps the lens at the miniature’s eyes and dollies toward the cursor',()=>{
+  const {camera,controller,flight}=flightFixture(CharacterReviewFlight);
+  flight.exit(controller);
+  const state={position:new Vector3(),rotation:new Quaternion(),fov:60};
+  Object.assign(camera,{aspect:1.5,getMainCameraState:()=>state,
+    zoom(delta){this.desiredDistance=this.targetDistance+=delta;}});
+  const focus=new Vector3(0,.32,0);
+  assert.equal(flight.enter(controller,new Vector3(),{reviewTarget:focus}),true);
+  const radius=camera.targetDistance;
+  const initialEye=controller.config.position.clone().add(new Vector3(0,matterEyeHeight,0));
+  assert.ok(Math.abs(radius-initialEye.distanceTo(focus))<1e-12);
+  state.position.copy(initialEye);
+  flight.placeReviewEye(state,controller);
+  const oldFocus=flight.reviewTarget.clone();
+  flight.dollyReview(-240,.5,0);
+  assert.ok(camera.targetDistance<radius);
+  assert.ok(flight.reviewTarget.x>oldFocus.x);
+  state.position.copy(initialEye).sub(oldFocus).multiplyScalar(camera.targetDistance/radius)
+    .add(flight.reviewTarget);
+  flight.placeReviewEye(state,controller);
+  assert.ok(state.position.distanceTo(initialEye)>.04);
+  assert.ok(state.position.distanceTo(controller.config.position.clone().add(new Vector3(0,matterEyeHeight,0)))<1e-12);
+  flight.exit(controller);
+  assert.deepEqual(controller.config.position.toArray(),[0,.2,.55]);
+  assert.equal(camera.distance,2);
+});
+
 test('miniature heading turns along the shortest arc at a bounded angular rate',()=>{
   const f=flightFixture();
   f.input({direction:Math.PI/2-.045},null);
