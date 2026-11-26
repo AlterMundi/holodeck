@@ -2601,6 +2601,27 @@ An earlier Normal context exceeded the fixture's 18 s wait for the
 planting. The instrumented Normal repeat reached the expected groups,
 so cold normal-mode planting latency is still a variance to check.
 
+An exact-candidate repeat isolated the visible Sand3D batches on the
+physical Pi in Normal. With the same stationary camera and the same
+scene, the fixture changed only group visibility during the draw. It
+recorded two ABBA sequences after discarding the first 12 frames of each
+46-frame block. The adaptive renderer changed resolution once, so results
+are compared separately within each framebuffer. Shadows remained on.
+All 272 WebGL2 elapsed queries completed, with zero disjoint or skipped
+samples.
+
+| Framebuffer | Samples off/on | GPU median off → on | GPU p95 off → on |
+| --- | ---: | ---: | ---: |
+| 561 × 378 | 89/68 | 27.25 → 28.33 ms | 42.22 → 44.92 ms |
+| 461 × 311 | 47/68 | 23.67 → 25.79 ms | 36.16 → 38.20 ms |
+
+Every visible frame adds exactly three draws and 12,916 triangles.
+Draw-call CPU median stayed at 9.2 and 8.7 ms respectively across the
+visibility conditions. The smaller framebuffer includes a partially
+sampled off block because the adaptation crossed that block. This is
+one stationary in-game comparison, with models already loaded. It
+does not estimate download, decode or full-route cost.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
