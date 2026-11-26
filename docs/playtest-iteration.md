@@ -3077,3 +3077,35 @@ two reported source failures did not reproduce.
 Protected selection completed with `4948f734eb53` active and
 `a4301a1817a57` retained. The served Brotli client matched the selected
 archive. The health response and all 14 sampled state files matched.
+
+## Shoreline terrain response pilot
+
+The exact published pre-trail package `a4301a1817a57` supplied the
+same dusk bank, submerged camera and aerial basin view on physical Pi 5
+in both profiles. In the older bank pose, Livianos at 363 × 244 used
+14.17 ms median GPU and 16.7 ms p95. Normal at 660 × 445 used 36.75 ms
+median GPU and 50.8 ms p95. The existing water showed animated warm and
+purple sky reflection. Its dark foreground bank transition was still
+understated.
+
+Fable High recommended improving contact in the terrain material and
+leaving scene reflection captures for a separate, measured pass. The
+water-only signed-depth varying is unavailable on the terrain shader.
+The trial uses the terrain's interpolated radial height for the same
+water datum and its smooth normal for slope. Sampler slopes along the
+local pilot bank had median 0.575, with 5th–95th percentiles 0.415–0.643.
+The archived pilot `bb4b480c5c15` adds no textures, geometry or
+rendering passes. All 477 required tests passed with two optional skips.
+
+A same-program on/off sequence produced only a subtle appearance
+difference in the familiar bank view. Geometry was stable in the
+Livianos bank run, where on/off GPU medians overlapped at the latter
+end (16.29–16.49 ms) after a faster 14.66 ms first off sample. Normal
+showed both GPU variation and a different terrain representation in
+one off sample, so its bank timing is not a qualified delta.
+A later terrain scan showed the older bank camera's actor anchor was
+2.28 m above the water datum and about 4 m from the nearest crossing.
+The closest contact patch is near `u=.0151022, v=.258227`, with dry
+ground toward decreasing u. Reframe the contact there and use a settled
+tile set before deciding if the material merits a release. The pilot
+is separate from production.
