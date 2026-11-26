@@ -1969,6 +1969,47 @@ projection measurements against avatar-height markers, not a
 mesh occlusion or pose estimate. The screenshot pair confirms
 the close crop and Bayer fade near the exit.
 
+### Eye view when the foyer orbit runs out of room
+
+Candidate `88d54cf41c1f` from `2177e4d` keeps the usual camera orbit
+while it has clearance. A collision-retracted boom below 0.72 m can
+use the existing avatar eye target after checking the actual forward
+near-plane center and corners. The ordinary third-person view returns
+when the safe boom reaches 0.98 m. The requested zoom and rotation
+stay owned by MML. A deliberate close zoom, the inspection camera,
+free camera and the view outside the room keep their existing handling.
+
+Fable 5.2 High recommended a separate short-bounds eye state because
+the avatar cannot fit in the frame at the measured distance. Opus
+5.5 High reviewed the actual clearance and input ownership. The pinned
+MML update recomputes the main position and rotation from the target,
+distance and orbit every frame, before the local position adjustment.
+If the forward view is obstructed, the existing short-boom path still
+applies. This work does not change the collision mesh or solve every
+extreme near-plane case.
+
+The matched software-browser doorway pose on the installed build reduced
+the rear boom to 0.38 m and filled the foreground with the local avatar's
+screen-door fade. The candidate shows the room from the eye with the
+existing exit control still readable. On physical Pi 5, the 390 × 780
+Livianos viewport and Normal desktop viewport each walked through the same
+entrance, took 14 real camera samples at the aisle and exit, recovered a
+2.70 m boom in the side view, and returned outside with E. The exterior
+view recovered its full boom. All 481 Node checks passed, with two
+optional skips. The packed comparison changes the client and integrity
+manifest, at the same total 33,413,120 bytes. Two authorized fixture
+actors in separate browsers entered the same foyer. The actor near the
+door rendered from its eye, while the one in the aisle retained a
+2.70 m boom. Separate paired reports showed the first avatar's remote
+render position staying at the foyer arrival during local movement on
+both the preceding build and this candidate. That position-synchronization observation remains open
+under [#21](https://github.com/AlterMundi/holodeck/issues/21).
+The protected route now selects `88d54cf41c1f` with `484ce908a11f`
+as immediate rollback. Exact client and terrain worker bytes matched the
+live response, the protected entrance retained its sign-in challenge
+and all 14 sampled state files matched before and after activation.
+Independently signed-in participant use remains open.
+
 ### Single indoor passage control candidate
 
 The already-consulted Fable 5.2 High passage design calls for one

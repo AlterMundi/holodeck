@@ -635,6 +635,9 @@ participant acceptance remains open. The
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
 The [matched orbit sweep](playtest-iteration.md#projection-of-the-avatar-while-the-foyer-camera-retracts)
 locates the framing loss at a retracted boom, even in a level orbit.
+The [selected eye view](playtest-iteration.md#eye-view-when-the-foyer-orbit-runs-out-of-room)
+restores a clear doorway view on Pi Normal and Livianos while preserving
+the requested orbit and its exterior return.
 The [single indoor passage control candidate](playtest-iteration.md#single-indoor-passage-control-candidate)
 qualifies anchored click and keyboard on physical fixtures, a compact
 portrait touch route on Pi, and the native HUD's world-framebuffer
