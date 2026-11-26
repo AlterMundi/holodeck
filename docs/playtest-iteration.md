@@ -1861,6 +1861,30 @@ this isolates the elevation error. Opus review and production
 selection are pending. Immediate rollback remains
 `71e175bad8d1`.
 
+### Local material transition around the grounded plinth
+
+Candidate `8514ee0c5bd5` (source `12a3ee5` on `60b7d8b`) uses
+a short irregular contact gradient in the existing terrain material.
+Its footprint follows the presented atelier facade and clears when
+the facade is absent. There is no new mesh, light, texture or asset
+request. Relative to the height-only package, the only differing
+entries are the browser bundle and integrity manifest. 461 Node
+tests passed with two optional skips.
+
+Pi 5 Livianos at Argentine noon matched the exact render pose and
+raster sample coordinates for both packages. The median change in
+8-bit screenshot luma at 8, 23, 41 and 64 cm from the exposed
+plinth side was −18.2, −6.0, −1.7 and 0.0, respectively, across
+10 points per distance. Samples at 88 and 112 cm matched. This
+shows a localized fade rather than an extra band in the meadow.
+The two screens retained 93 draw calls and 173,153 triangles
+standing. Standing frame p95 was 16.7 and 16.8 ms across 90 frames
+each. GPU p95 was 12.9 and 15.5 ms in those runs. The GPU difference
+needs repeat measurement before attributing it to the material.
+The fixture crossed the same door and returned on Pi in daylight
+and in software Chromium at 23:10 Argentina time. Opus review and
+production selection are pending.
+
 ## Continuous approach and foyer exit orbit
 
 The exact selected package `e6093e9e889f` completed the exterior walk,

@@ -612,7 +612,9 @@ rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The
 [facade contact candidate](playtest-iteration.md#toroidal-facade-contact-candidate)
 removes the measured 10 cm elevation gap while retaining the same
-entry and return. The material transition remains open. The
+entry and return. The [contact material candidate](playtest-iteration.md#local-material-transition-around-the-grounded-plinth)
+qualifies a short terrain fade on Pi without new draw calls.
+GPU attribution, review and deployment remain open. The
 [walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
 The [matched orbit sweep](playtest-iteration.md#projection-of-the-avatar-while-the-foyer-camera-retracts)
