@@ -272,3 +272,57 @@ test('ordinary Matter starts at the current miniature eyes and dollies the body'
   assert.equal(camera.targetTheta,.21);
   assert.equal(camera.targetPhi,1.4);
 });
+
+test('inspection dollies along the cursor and reverses as soon as a part stops it',()=>{
+  const {camera,controller,flight,position}=flightFixture(CharacterReviewFlight);
+  flight.exit(controller);
+  const barrier=new Mesh(new BoxGeometry(2,1,.002),new MeshStandardMaterial());
+  barrier.position.set(0,.5,.2);
+  barrier.geometry.computeBoundingBox();
+  const parts=new Map([['barrier',barrier]]);
+  camera.aspect=16/9;
+  camera.getMainCameraState=()=>({
+    position:position.clone().add(new Vector3(0,matterEyeHeight,0)),
+    rotation:new Quaternion(),fov:camera.fov,aspect:camera.aspect,
+  });
+  assert.ok(flight.enter(controller,new Vector3(),{reviewTarget:new Vector3(0,.4,0),
+    cameraProfile:matterInspectionCamera,inspectParts:()=>parts}));
+  const start=position.clone();
+  const target={point:new Vector3(.15,.6025,.2)};
+  flight.dollyInspection(controller,-120,.36,0,target);
+  assert.ok(position.x>start.x&&position.z<start.z);
+  for(let i=0;i<12;i++)flight.dollyInspection(controller,-120,.36,0,target);
+  const stopped=position.clone();
+  assert.ok(stopped.z>.23&&stopped.z<.25);
+  flight.dollyInspection(controller,120,.36,0,target);
+  assert.ok(position.z>stopped.z+.01);
+  assert.equal(camera.targetTheta,Math.PI/2);
+  barrier.visible=false;
+  for(let i=0;i<8;i++)flight.dollyInspection(controller,-120,.36,0,target);
+  assert.ok(position.z<.2);
+  flight.exit(controller);
+  assert.equal(flight.inspectParts,null);
+  assert.ok(position.distanceTo(start.clone().setY(.2))<1e-12);
+});
+
+test('first-person hides only the local mesh and restores it after leaving',()=>{
+  const model=()=>{
+    const character=new Group(),root=new Group();
+    character.add(root);
+    return {root,character:Object.assign(character,{getMesh:()=>root})};
+  };
+  const local=model(),peer=model();
+  const manager={loadedCharacters:new Map([[1,local],[2,peer]]),update(){}};
+  const flight={active:true,inspectParts:()=>null};
+  const restore=bindMatterHologram(manager,flight,()=>[2]);
+  manager.update({localCharacterId:1});
+  assert.equal(local.root.visible,false);
+  assert.equal(peer.root.visible,true);
+  assert.equal(peer.character.scale.x,matterAvatarScale);
+  flight.inspectParts=null;
+  flight.active=false;
+  manager.update({localCharacterId:1});
+  assert.equal(local.root.visible,true);
+  assert.equal(local.character.scale.x,1);
+  restore();
+});

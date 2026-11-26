@@ -1,5 +1,6 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {MatterFlight,matterAvatarScale,matterEyeHeight} from './matter-flight.mjs';
+import {MatterContact} from './matter-contact.mjs';
 
 // Both projections use the same framing, expressed in units of the web rig.
 export const characterReviewCamera=Object.freeze({
@@ -24,6 +25,10 @@ export class CharacterReviewFlight extends MatterFlight{
     this.eye=new Vector3();
     this.look=new Matrix4();
     this.orientation=new Quaternion();
+    this.contactEye=new Vector3();
+    this.translateBy=new Vector3();
+    this.forward=new Vector3();
+    this.matterContact=new MatterContact();
   }
 
   set reviewTarget(target){
@@ -32,7 +37,7 @@ export class CharacterReviewFlight extends MatterFlight{
 
   get reviewTarget(){return this.reviewAnchor;}
 
-  enter(controller,bench,{reviewTarget=null,reviewScale=matterAvatarScale,cameraProfile=characterReviewCamera}={}){
+  enter(controller,bench,{reviewTarget=null,reviewScale=matterAvatarScale,cameraProfile=characterReviewCamera,inspectParts=null}={}){
     if(!super.enter(controller,bench,{reviewTarget}))return false;
     if(!reviewTarget)return true;
     const {startAtEye,minDistance,maxDistance,maxPolarAngle,fov,angle,distance,eyeHeight,targetHeight}=cameraProfile;
@@ -49,6 +54,7 @@ export class CharacterReviewFlight extends MatterFlight{
       this.requestedFeet.y-=matterEyeHeight;
     }
     const feet=this.resolvePosition(controller,this.requestedFeet);
+    this.inspectParts=startAtEye?inspectParts:null;
     this.eye.copy(feet).sub(this.reviewAnchor);
     this.eye.y+=matterEyeHeight;
     const radius=this.eye.length();
@@ -64,6 +70,58 @@ export class CharacterReviewFlight extends MatterFlight{
     }
     controller.config.position.copy(feet);
     return true;
+  }
+
+  exit(controller){
+    super.exit(controller);
+    this.inspectParts=null;
+  }
+
+  resolvePosition(controller,position){
+    const feet=super.resolvePosition(controller,position);
+    const parts=this.inspectParts?.();
+    if(!parts?.size)return feet;
+    const from=this.contactEye.copy(controller.config.position);
+    from.y+=matterEyeHeight;
+    this.eye.copy(feet);
+    this.eye.y+=matterEyeHeight;
+    const fraction=this.matterContact.limit(parts,from,this.eye,this.camera);
+    if(fraction<1)feet.lerp(controller.config.position,1-fraction);
+    return feet;
+  }
+
+  translateInspection(controller,x,y,inward=0){
+    if(!this.inspectParts||controller!==this.returnPose?.controller)return;
+    const {fov,aspect,rotation}=this.camera.getMainCameraState();
+    this.orientation.copy(rotation);
+    const height=Math.tan(fov*Math.PI/360);
+    this.forward.set(0,0,-1).applyQuaternion(this.orientation);
+    this.translateBy.set(x*height*aspect,y*height,-inward);
+    if(inward){
+      this.translateBy.x*=inward;
+      this.translateBy.y*=inward;
+    }else{
+      this.translateBy.multiplyScalar(this.camera.distance);
+    }
+    this.requestedFeet.copy(controller.config.position).add(this.translateBy.applyQuaternion(this.orientation));
+    const feet=this.resolvePosition(controller,this.requestedFeet);
+    const progress=this.translateBy.subVectors(feet,controller.config.position).dot(this.forward);
+    const distance=Math.max(this.camera.minDistance,Math.min(this.camera.maxDistance,this.camera.distance-progress));
+    this.reviewAnchor.copy(feet).addScaledVector(this.forward,distance);
+    this.reviewAnchor.y+=matterEyeHeight;
+    const theta=Math.atan2(-this.forward.z,-this.forward.x);
+    const phi=Math.acos(Math.max(-1,Math.min(1,-this.forward.y)));
+    Object.assign(this.camera,{theta,targetTheta:theta,phi,targetPhi:phi,
+      distance,targetDistance:distance,desiredDistance:distance});
+    controller.config.position.copy(feet);
+  }
+
+  dollyInspection(controller,delta,x,y,hit){
+    const {position,rotation}=this.camera.getMainCameraState();
+    this.forward.set(0,0,-1).applyQuaternion(rotation);
+    const depth=hit?.point?this.translateBy.copy(hit.point).sub(position).dot(this.forward):this.camera.distance;
+    const step=Math.max(-.24,Math.min(.24,Math.max(.12,depth)*-Math.expm1(delta*.0018)));
+    if(Math.abs(step)>1e-5)this.translateInspection(controller,x,y,step);
   }
 
   move(controller,seconds,inputAllowed){
