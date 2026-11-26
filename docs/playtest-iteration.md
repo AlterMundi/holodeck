@@ -2529,6 +2529,20 @@ sample varies substantially by run and still shows multi-second waits.
 It establishes that the Matter retry did not pull its models into
 the tested arrival path. It does not establish a fleet-wide speedup.
 
+A separate instrumented candidate entry on the same Pi observed the
+compressed 1.47 MB client from 0.45 to 2.76 s, the initial space response
+at 3.49 s, local character at 5.24 s and visible HUD at 5.81 s. The
+facade completed after arrival. The initial static title “Plaza de llegada”
+was hidden until it had already changed to “Holodeck”. Five main-thread
+tasks of at least 50 ms started before HUD reveal and totalled 2.32 s,
+including a 1.12 s task immediately after the space response. The
+resource timings do not identify the contents of that task. Two
+content-visit collection reads began before reveal, and the first state
+refresh was separate from the initial space read. No Matter catalog or
+model was fetched. This single instrumented sample identifies stages
+to profile and does not apportion cost between compilation, scene
+initialization, animation decodes and device scheduling.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
