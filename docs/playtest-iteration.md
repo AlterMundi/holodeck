@@ -2505,10 +2505,24 @@ return. The second remained in Matter at revision 2. Both browsers
 reported zero page errors. The Pi run used a fresh physical browser
 after its previous bounded fixture session expired.
 
-This is the composed candidate offered for Opus review. The selected
-`e6093e9e889f` and immediate rollback `71e175bad8d1` remain in
-place. Production and independent participant verification remain
-open.
+Opus 5.5 High reviewed the three slices together. It verified the
+exact `59873be5a42e` archive hash, 88-entry inventory and packed signs
+of all three changes. The review identified that the world notice borrows
+the moving vertical coordinate of the anchored door, gateway 5xx
+other than 503 bypass the catalog retry, and partial loss of the
+selected worktable edition can look like a revocation. It also
+identified the need to measure doorway paving under the contact tint
+and focus at the edge of the anchored button's visibility.
+
+Follow-up source `f686eb8` corrects the plain gateway errors. The
+regression initially failed on 504. It passes on 500/502/503/504, with
+one notice during the same outage and a fresh notice after an
+intervening refusal. All four focused collection tests pass. This
+source has not been composed into a new archive. Notice anchoring,
+selected-edition partial loss and the doorway and camera evidence gaps
+remain open on the reviewed archive. The protected `e6093e9e889f`
+and immediate rollback `71e175bad8d1` remain selected and available.
+Production and independent participant verification remain open.
 
 The matched cold-arrival check used three fresh Chromium contexts for
 each exact archive, interleaved on the physical Pi 5 in Livianos with a
