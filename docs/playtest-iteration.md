@@ -2482,6 +2482,34 @@ shared piece. Browser page-error counts were zero.
 immediate rollback. Opus review, release selection and real
 participant readback are pending.
 
+### Composed exterior, passage and Matter journey
+
+Exact candidate `59873be5a42e` at `240c007` composes the grounded
+facade and terrain contact with the anchored passage and Matter
+catalog recovery. The product source changes are the four already
+screened commits. The 33,351,680-byte archive retains the selected
+release's 88 paths, changing only the server entry, packed browser
+client and integrity manifest. 461 Node tests passed with two
+optional skips.
+
+The Pi 5 Livianos and software Chromium fixtures verified a loaded
+grounded facade and active contact footprint at public arrival.
+The first visitor walked to the exterior door and used E to enter.
+The contact stayed scoped to the exterior. In Matter, a source
+timeout affected only the first visitor, the second could publish a
+piece to shared revision 2, and the recovered first visitor could
+load it. Removing the second visitor's edit permission was enforced.
+The first visitor used the one anchored exit in the foyer, stayed
+in the same renderer, and regained the same facade contact on
+return. The second remained in Matter at revision 2. Both browsers
+reported zero page errors. The Pi run used a fresh physical browser
+after its previous bounded fixture session expired.
+
+This is the composed candidate offered for Opus review. The selected
+`e6093e9e889f` and immediate rollback `71e175bad8d1` remain in
+place. Production and independent participant verification remain
+open.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

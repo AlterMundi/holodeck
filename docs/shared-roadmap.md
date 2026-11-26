@@ -884,6 +884,9 @@ Deployment and readback on the protected route are pending.
 The [combined candidate](playtest-iteration.md#combined-matter-catalog-and-indoor-passage-candidate)
 verified catalog recovery followed by an anchored foyer exit with two
 fixture visitors and preserved the other visitor's shared revision.
+The [composed exterior-to-Matter journey](playtest-iteration.md#composed-exterior-passage-and-matter-journey)
+also proves the grounded facade and contact gradient across entry and
+return in the same fixture run. The composed archive awaits review.
 
 ### Water-flight controls and effects
 
