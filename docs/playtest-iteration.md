@@ -1856,6 +1856,26 @@ does not verify camera corners or render-only meshes; the route's final
 return was verified by scope, marker and screenshot. Production
 selection and rollback `71e175bad8d1` were unchanged.
 
+### Single indoor passage control candidate
+
+The already-consulted Fable 5.2 High passage design calls for one
+revision-scoped native control near the anchor, with docked placement
+when the anchor is unavailable. Source `fb48d5e` moves the existing
+control to the projected endpoint of the gold leader and suppresses
+the duplicate sprite. The native control remains the hit and focus
+target, with the existing docked and DOM presentations available when
+needed. The candidate `7402d1a8380c` changes only the packaged client
+and integrity manifest relative to selected `e6093e9e889f`.
+
+On physical RTX 2060 Normal and Pi 5 Livianos, each isolated browser
+showed one native accessible exit button with the E shortcut and gold
+leader. The RTX fixture clicked that button. Pi used E. Both returned
+to the exterior in the same renderer. 459 Node tests passed and two
+optional tests skipped. Touch and overlay-loss regression checks
+remain pending. The camera framing issue above remains open. Opus
+review and deployment remain pending; the immediate rollback is
+`71e175bad8d1`.
+
 ## Packaged Sand3D verge on the flagstone approach
 
 Source `46dc397` adds irregular groups of pumice, fern and feather reed
