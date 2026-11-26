@@ -19,7 +19,7 @@ import {bindFlightAvatarAnimation} from './flight-avatar-animation.mjs';
 import {LoadingProgressManager,RemoteDocumentWrapper} from '@mml-io/mml-web';
 import {RoomSceneCache,roomArtURL} from './room-scene-cache.mjs';
 import {bindInteriorHeadroom} from './avatar-headroom.mjs';
-import {CharacterReviewFlight} from './character-review-camera.mjs';
+import {CharacterReviewFlight,matterInspectionCamera} from './character-review-camera.mjs';
 import {bindMatterFlight,bindMatterHologram} from './matter-flight.mjs';
 import {constrainInteriorCamera} from './interior-camera.mjs';
 import {capWorldPixelRatio,usesLightGraphics} from './render-pixel-budget.mjs';
@@ -954,7 +954,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         cross:(scope,revision)=>updateDoor.followDoor?.(scope,revision)}},
       canEnter:()=>!options.coreCameraManager.isFlyCameraOn()&&
         tableFlight.enter(client.getCharacterManager().localController,matterHud.table.anchor,
-          {reviewTarget:matterHud.table.reviewCameraTarget,reviewScale:matterHud.table.reviewScale}),
+          {reviewTarget:matterHud.table.reviewCameraTarget,reviewScale:matterHud.table.reviewScale,
+            cameraProfile:matterHud.table===collectionShelves.worktable?matterInspectionCamera:undefined}),
       onActive:active=>{
         document.body.classList.toggle('is-operating-matter',active);
         if(!active){

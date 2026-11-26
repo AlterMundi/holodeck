@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Bone, BoxGeometry, Group, Mesh, MeshStandardMaterial, Quaternion, Vector3} from 'three';
 import {MatterFlight,bindMatterFlight,bindMatterHologram,matterAvatarScale,matterEyeHeight} from '../src/matter-flight.mjs';
-import {CharacterReviewFlight,characterReviewCamera} from '../src/character-review-camera.mjs';
+import {CharacterReviewFlight,characterReviewCamera,matterInspectionCamera} from '../src/character-review-camera.mjs';
 import {bindFlightAvatarAnimation} from '../src/flight-avatar-animation.mjs';
 
 test('a late-loading peer becomes translucent and restores its own material on exit',()=>{
@@ -241,4 +241,26 @@ test('miniature collision separation never becomes extra travel speed',()=>{
   const cleared=f.position.x;
   f.step();
   assert.ok(f.position.x>cleared&&f.position.x-cleared<.004);
+});
+
+test('ordinary Matter starts at the current miniature eyes and dollies the body',()=>{
+  const {camera,controller,flight,position}=flightFixture(CharacterReviewFlight);
+  flight.exit(controller);
+  const bench=new Vector3(),focus=new Vector3(0,.32,0);
+  assert.ok(flight.enter(controller,bench,{reviewTarget:focus,cameraProfile:matterInspectionCamera}));
+  assert.equal(camera.fov,65);
+  assert.equal(camera.zoomScale,.04);
+  assert.ok(position.distanceTo(new Vector3(0,.27,.55))<1e-12);
+  const before=position.clone(),eye=new Vector3(0,.58,.35);
+  const state={position:eye,rotation:new Quaternion()};
+  flight.placeReviewEye(state,controller);
+  assert.ok(position.distanceTo(before)>.1);
+  assert.ok(eye.distanceTo(position.clone().add(new Vector3(0,matterEyeHeight,0)))<1e-12);
+  assert.ok(new Vector3(0,0,-1).applyQuaternion(state.rotation)
+    .distanceTo(focus.clone().sub(eye).normalize())<1e-12);
+  flight.exit(controller);
+  assert.ok(position.distanceTo(new Vector3(0,.2,.55))<1e-12);
+  assert.equal(camera.distance,2);
+  assert.equal(camera.targetTheta,.21);
+  assert.equal(camera.targetPhi,1.4);
 });
