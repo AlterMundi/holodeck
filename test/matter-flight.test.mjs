@@ -246,9 +246,12 @@ test('miniature collision separation never becomes extra travel speed',()=>{
 test('ordinary Matter starts at the current miniature eyes and dollies the body',()=>{
   const {camera,controller,flight,position}=flightFixture(CharacterReviewFlight);
   flight.exit(controller);
-  const bench=new Vector3(),focus=new Vector3(0,.32,0);
+  const bench=new Vector3(),focus=new Vector3(0,.4,0);
   assert.ok(flight.enter(controller,bench,{reviewTarget:focus,cameraProfile:matterInspectionCamera}));
   assert.equal(camera.fov,65);
+  assert.equal(camera.minFOV,65);
+  assert.equal(camera.maxFOV,65);
+  assert.equal(camera.maxPolarAngle,Math.PI/2);
   assert.equal(camera.zoomScale,.04);
   assert.ok(position.distanceTo(new Vector3(0,.27,.55))<1e-12);
   const before=position.clone(),eye=new Vector3(0,.58,.35);
@@ -258,6 +261,11 @@ test('ordinary Matter starts at the current miniature eyes and dollies the body'
   assert.ok(eye.distanceTo(position.clone().add(new Vector3(0,matterEyeHeight,0)))<1e-12);
   assert.ok(new Vector3(0,0,-1).applyQuaternion(state.rotation)
     .distanceTo(focus.clone().sub(eye).normalize())<1e-12);
+  const requestedDistance=camera.desiredDistance;
+  state.position.set(0,.58,1.5);
+  flight.placeReviewEye(state,controller);
+  assert.equal(position.z,flight.bounds.max.z);
+  assert.equal(camera.desiredDistance,requestedDistance);
   flight.exit(controller);
   assert.ok(position.distanceTo(new Vector3(0,.2,.55))<1e-12);
   assert.equal(camera.distance,2);

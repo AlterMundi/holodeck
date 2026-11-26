@@ -90,7 +90,7 @@ export class CollectionWorktable{
 
   get reviewCameraTarget(){
     const anchor=this.anchor;
-    return anchor?new Vector3(anchor.x,anchor.y+.32,anchor.z):null;
+    return anchor?new Vector3(anchor.x,anchor.y+.4,anchor.z):null;
   }
 
   referenceFor(part){

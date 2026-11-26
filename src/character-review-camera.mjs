@@ -9,7 +9,7 @@ export const characterReviewCamera=Object.freeze({
 });
 
 export const matterInspectionCamera=Object.freeze({
-  startAtEye:true,minDistance:.22,maxDistance:2.2,
+  startAtEye:true,minDistance:.22,maxDistance:2.2,maxPolarAngle:Math.PI/2,
 });
 
 const up=new Vector3(0,1,0);
@@ -36,7 +36,6 @@ export class CharacterReviewFlight extends MatterFlight{
     if(!super.enter(controller,bench,{reviewTarget}))return false;
     if(!reviewTarget)return true;
     const {startAtEye,minDistance,maxDistance,maxPolarAngle,fov,angle,distance,eyeHeight,targetHeight}=cameraProfile;
-    this.matterInspection=startAtEye===true;
     for(const field of reviewCameraFields)this.cameraRanges[field]=this.camera[field];
     const farthest=maxDistance*(startAtEye?1:matterAvatarScale);
     if(startAtEye){
@@ -55,12 +54,13 @@ export class CharacterReviewFlight extends MatterFlight{
     const radius=this.eye.length();
     const theta=Math.atan2(this.eye.z,this.eye.x);
     const phi=Math.atan2(Math.hypot(this.eye.x,this.eye.z),this.eye.y);
-    Object.assign(this.camera,{minDistance:minDistance*(startAtEye?1:matterAvatarScale),
-      maxDistance:Math.max(radius,farthest),theta,targetTheta:theta,phi,targetPhi:phi,
+    const lens=startAtEye?this.cameraRanges.fov:fov;
+    Object.assign(this.camera,{fov:lens,targetFOV:lens,minFOV:lens,maxFOV:lens,maxPolarAngle,
+      minDistance:minDistance*(startAtEye?1:matterAvatarScale),
+      maxDistance:startAtEye?Math.max(radius,farthest):farthest,theta,targetTheta:theta,phi,targetPhi:phi,
       distance:radius,targetDistance:radius,desiredDistance:radius});
-    if(!startAtEye){
-      Object.assign(this.camera,{fov,targetFOV:fov,minFOV:fov,maxFOV:fov,maxPolarAngle});
-      if(Number.isFinite(this.cameraRanges.zoomScale))this.camera.zoomScale=this.cameraRanges.zoomScale*matterAvatarScale;
+    if(!startAtEye&&Number.isFinite(this.cameraRanges.zoomScale)){
+      this.camera.zoomScale=this.cameraRanges.zoomScale*matterAvatarScale;
     }
     controller.config.position.copy(feet);
     return true;
@@ -83,14 +83,7 @@ export class CharacterReviewFlight extends MatterFlight{
     this.resolvePosition(controller,this.requestedFeet);
     this.eye.copy(this.point);
     this.eye.y+=matterEyeHeight;
-    const radius=this.eye.distanceTo(this.reviewAnchor);
-    if(radius<1e-4)return;
-    if(this.matterInspection&&Math.abs(radius-this.camera.distance)>.02){
-      // Collision already stopped the miniature. Keep the wheel referenced
-      // to its actual distance so reversing direction starts immediately.
-      const distance=Math.max(this.camera.minDistance,Math.min(this.camera.maxDistance,radius));
-      Object.assign(this.camera,{distance,targetDistance:distance,desiredDistance:distance});
-    }
+    if(this.eye.distanceToSquared(this.reviewAnchor)<1e-8)return;
     feet.copy(this.point);
     state.position.set(this.eye.x,this.eye.y,this.eye.z);
     this.orientation.setFromRotationMatrix(this.look.lookAt(this.eye,this.reviewAnchor,up));
