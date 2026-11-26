@@ -1,8 +1,27 @@
 # Current MVP work
 
+## November 26 — Inner woodland transition in motion
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `3dd7ce42fdc6`
+from `3f4ec1c`, with `74f3f1d70646` as rollback. The existing inner trees
+switch between lit and skyline geometry at stable individual distances
+over 520–640 m. An 8 m return margin limits repeated switches and there
+is one representation per tree. The skyline widens slightly near
+this band and reaches its original form at 900 m.
+
+A 445 m controlled geometry replay counted 154 → 120 representation
+changes, with 13 → 12 in the busiest 20 m and the same peak of five per
+update. One held-out path rose from 12 to 13. On Pi 5 the bounded-step
+Normal traversal kept 33.3 ms frame p95 and 66.7 ms maximum at 363 × 244
+in the repeated sample. Livianos kept 16.8 ms p95 in the recorded
+traversal. Two fixture visitors rendered the same tree root in different
+representations. All 474 required tests passed. The selected package
+and 14 scoped state files were verified. Individual silhouettes and
+colours can still jump at their own switch.
+
 ## November 26 — Inner-ring treeline and sunlight
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `74f3f1d70646`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `74f3f1d70646`
 from `5fc3900`, with `35f640d7283c` as its immediate rollback. The
 distant inner-ring crowns keep their roots and height; offset skirts,
 an uneven edge and a shaded base separate their silhouettes. Their

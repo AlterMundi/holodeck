@@ -2805,6 +2805,43 @@ All 474 required tests passed and `35f640d7283c` remains the immediate
 rollback. The short fixed view does not prove a seamless transition
 at 640 m in motion or acceptance by a signed-in player.
 
+### Distributed inner woodland transition in motion
+
+Source `3f4ec1c` spreads the inner-tree skyline thresholds from 520 to
+640 m, with an 8 m return margin and one representation per tree.
+The 6 m refresh cadence remains. The skyline width is eased back to
+the original above 900 m and the conservative geometry sphere includes
+the expanded width. Outer trees retain their original cutoff, and root
+transforms, collision and assets remain pinned.
+
+The first 96 m candidate reduced totals but grew the busiest 20 m
+window from 13 to 16. The selected 120 m band held or improved the
+widest peaks on the original route. The exact source replay covered
+about 445 m round trip and measured 154 → 120 total changes, 13 → 12 in
+the worst 20 m and five per individual update on both builds. One of
+six held-out paths grew from 12 to 13. The change does not remove the
+individual lit-to-skyline contrast switch.
+
+A physical Pi 5 exterior fixture moved both player pose and camera
+past the same tree from about 530 to 747 m and back at fixed dusk.
+The first Normal fixture advanced its scripted travel by wall time
+during a pause and skipped over 100 m of samples. The repeated Normal
+pair capped simulated time per frame. In the matched 363 × 244 buffer
+it observed 16.7 ms median, 33.3 ms p95 and 66.7 ms maximum on both
+builds, with peak draws 67 → 69 and peak scene triangles 141,088 →
+136,106. Livianos observed p95 16.8 ms in both builds. The final Normal
+sample saw the reference tree switch around 619 m outward and return
+around 597 m; render update and observation cadence contribute to that
+difference. The physical check is a scripted moving fixture, not a
+live human flight or acceptance.
+
+Two independent fixture visitors at separate locations showed the
+same rooted tree in skyline form for one and full form for the other.
+Fable 5.2 High reviewed each approach and Opus 5.5 High reviewed the
+actual final diff. The selected `3dd7ce42fdc6` archive changed only the
+packed browser bundle and inventory. 474 checks passed with two
+optional skips, and `74f3f1d70646` remains the immediate rollback.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on

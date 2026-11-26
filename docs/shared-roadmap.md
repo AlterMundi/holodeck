@@ -1116,8 +1116,10 @@ forest floor to the inner arc. A single distant batch tints their
 crowns with the sky palette, and the near representation preserves
 trunk collision. The [selected inner-ring treeline](playtest-iteration.md#inner-ring-skyline-light-and-form)
 keeps those roots and gives the distant crowns a more varied silhouette
-and directional haze. The 640 m transition in motion, more species and
-longer physical traversal remain open.
+and directional haze. The [distributed transition](playtest-iteration.md#distributed-inner-woodland-transition-in-motion)
+is selected and has a matched physical moving fixture. Individual
+colour changes, more species, longer traversal and participant review
+remain open.
 
 - **Near** — instance actual trunks and understory silhouettes, low-poly
   grass and alpha-cutout cards for leaves and small plants. Keep large,
