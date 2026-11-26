@@ -114,8 +114,12 @@ Node 24 passed 457 tests with two optional skips. The qualified browser
 client has SHA-256
 `b94337631fe05cfcd6fe1a651ecd4b45a25acd661e8c3c801eb359136ddc9b26`.
 Its Character catalog matches the live package. This is a local receiving
-check on the exact live server archive with a test client. Holodeck's
-protected package and renderer pin remain selected independently.
+check on the exact live server archive with a test client. The receiving
+branch locks the immutable renderer commit above. Its codeload archive
+SHA-256 is
+`dc923d50af118f4d235e735c10e25fb9af3bceb28aaf8cad5b658d61db70c67f`.
+Holodeck's protected package and deployed renderer remain selected
+independently.
 
 ## Released Proyección alpha.22 in the Holodeck host probe
 
