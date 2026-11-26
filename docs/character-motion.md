@@ -20,6 +20,33 @@ rendering correction.
 Scope: the local presentation of the human avatars and the CompAII robot.
 Physics, network authority, the pose protocol, renderer and HUD stay as they are.
 
+## Physical exterior walk, reversal and rest on the composed build
+
+Exact `59873be5a42e` ran on Pi 5 Livianos in independent normal-
+motion and reduced-motion browser contexts. At the paved arrival a
+trusted keyboard walk moved the human about 9.05 m, followed by a
+pause, a rightward leg, and an immediate leftward reversal. The
+recorder sampled the presented companion root and head quaternion
+alongside the live avatar on every render frame.
+
+| Measurement | Normal motion | Reduced motion |
+| --- | ---: | ---: |
+| Frames after excluding intervals over 50 ms | 510 | 506 |
+| Companion horizontal travel after the reversal stop | 0.983 m | 0.004 m |
+| Human horizontal travel in the same rest window | 0.003 m | 0.004 m |
+| Companion root turn p95 per sampled frame in the reversal | 8.32° | <0.01° |
+| Companion head turn p95 per sampled frame in the reversal | 4.81° | 0° |
+| Largest companion step at 12–23 ms frame intervals | 0.194 m | 0.222 m |
+| Median companion minus human step vector, reversal | 45.0 mm | 0.046 mm |
+
+The normal fixture reproduces a long visible correction after the
+player has stopped, with a sharp body turn in motion. The reduced
+path keeps rig accents still and copies the translated leader target
+each frame on the level stretch. Its nearly zero residual reflects
+direct positional following. The recorded level route establishes
+neither a room-transfer snap nor joint continuity in other media.
+Production remains on the previous build.
+
 ## Starting evidence
 
 `2d82a5d` was driven through its actual controller, packaged GLB and
