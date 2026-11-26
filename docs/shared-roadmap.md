@@ -880,9 +880,11 @@ graphics profiles. The separate two-visitor check preserves local
 inspection, publishing, recovery and exit. Physical eye placement and
 cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
-The [catalog recovery candidate](playtest-iteration.md#matter-catalog-timeout-and-recovery-candidate)
-makes a source timeout visible and retries while the room remains open.
-Deployment and readback on the protected route are pending.
+The [catalog recovery](STATUS.md#november-26--matter-collection-recovery-and-companion-stopping)
+is deployed as `e2f80ab8bc2e`. A partial timeout preserves verified
+models and retries with the same shared table revision. The protected
+catalog and existing access to all six editions were verified.
+A visit in the paired human's live session remains open.
 The [combined candidate](playtest-iteration.md#combined-matter-catalog-and-indoor-passage-candidate)
 verified catalog recovery followed by an anchored foyer exit with two
 fixture visitors and preserved the other visitor's shared revision.
