@@ -178,10 +178,6 @@ try{
   await until(()=>frame('typeof fixtureDraftLock==="boolean"'),4000,'canonical frame received the draft edit');
   return frame('fixtureDraftLock');
  }
- const sentDraftLocked=await replaceDraft();
- const drafting=()=>frame('document.querySelector("#conversation-message").value');
- if(await drafting()!==(sentDraftLocked?'Synthetic canonical situated original':'Next canonical draft retained'))
-  throw Error('Unexpected canonical draft during preparation');
  const minimizeMotion=await evaluate(`(()=>{
   window.retainedConversation=document.querySelector('#shared-conversation iframe');
   window.frameIdentity=retainedConversation.src;
@@ -196,13 +192,20 @@ try{
  const walkingDistance=walked(submit.local.position,later.local.position);
  if(walkingDistance<.1)throw Error('World did not move independently during canonical preparation');
  await evaluate('retainedContent.contentWindow.fixture.hold=false;retainedContent.contentWindow.fixture.reply(retainedContent.contentWindow.fixture.held.shift());true');await until(()=>prepared.length===1,10000,'immutable machine context');
- if(accepted.length)throw Error('Canonical original admitted before file acknowledgment');releaseFile();await until(()=>accepted.length===1,10000,'one canonical original');
  const restoreMotion=await evaluate(`(()=>{
   document.querySelector('#talk').click();
   return document.querySelector('#conversation-panel').dataset.displayMotion;
  })()`);
  if(minimizeMotion!=='minimize'||restoreMotion!=='restore')throw Error('Canonical panel did not animate to and from its toolbelt control');
  if(!await evaluate('retainedConversation===document.querySelector("#shared-conversation iframe")&&retainedConversation.src===frameIdentity'))throw Error('Hiding replaced canonical frame');
+
+ // Check the next draft while the file acknowledgment is still held.
+ // The shorter visit-context deadline only needs to cover world movement.
+ const sentDraftLocked=await replaceDraft();
+ const drafting=()=>frame('document.querySelector("#conversation-message").value');
+ if(await drafting()!==(sentDraftLocked?'Synthetic canonical situated original':'Next canonical draft retained'))
+  throw Error('Unexpected canonical draft during preparation');
+ if(accepted.length)throw Error('Canonical original admitted before file acknowledgment');releaseFile();await until(()=>accepted.length===1,10000,'one canonical original');
  const captured=prepared[0].view,positionError=Math.hypot(...['x','y','z'].map(axis=>captured.local.position[axis]-submit.local.position[axis]));
  if(positionError>.0001||captured.capturedAt<submit.capturedAt-10||captured.capturedAt>submit.capturedAt+100)throw Error('Canonical preparation moved initial situation '+JSON.stringify({submit,later,captured}));
  if(accepted[0].text!=='Synthetic canonical situated original'||accepted[0].files.length!==2||accepted[0].files.filter(f=>f.name==='holodeck-situation.json').length!==1)throw Error('Canonical original/files changed');

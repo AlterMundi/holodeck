@@ -59,6 +59,30 @@ independent fixture identities and the real MML and application routes.
 See [water-flight playtest](playtest-iteration.md#camera-facing-aim-and-flight-through-water)
 and [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
 
+## Character, Matter and Conversation in Holodeck's combined candidate
+
+Holodeck composed the already staged Character camera with flight and swim
+steering in source `68d7170`. Candidate SHA-256
+`e6093e9e889f2d48c3219503b3b529f2157bea6c86b35638daaea9a0c4a10445`
+changes the client and manifest on the selected `6416a5246b17` archive.
+The pose catalog matches the selected archive byte for byte.
+
+The exact archive passed the Matter desktop and compact touch walkthrough,
+including shared selection and clear, independent cut and camera, permission
+refusal, and exit through the door. It also passed canonical Conversation in
+four layouts. The fixture observed one original with its frozen world context
+and user file, one retained iframe, draft and focus recovery, and sprint
+restricted to the world. The first run exceeded the timed visit capture.
+The fixture now tests the later draft during the held file acknowledgment
+after the visit context is captured. The published deadline stays in effect.
+
+Holodeck's exact Character walkthrough observed separate touch and desktop
+cameras, an agreed frame and a shared note. The protected service still
+served `6416a5246b17` at readback. The prepared request remains for
+`71e175bad8d1`; there was no activation operation for it in the receiving
+journal. The combined candidate is qualified in fixtures. Live selection
+and independent signed-in acceptance are pending.
+
 ## Released Proyección alpha.22 in the Holodeck host probe
 
 The public [Proyección alpha.22 tarball](https://github.com/AlterMundi/proyeccion/releases/tag/v0.1.0-alpha.22)
