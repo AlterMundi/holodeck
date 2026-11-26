@@ -331,12 +331,42 @@ and zero in Livianos. The preceding physical Livianos run kept the
 ordinary renderer for all three poses and measured 16.8 ms frame p95
 in its distance window.
 
-Keep this as a local candidate. The texture budget currently limits
-the optional effect to 1.6 million buffer pixels, below 1920 × 1080 at
-device-pixel ratio 1. A regular-size desktop run must exercise the
-actual optional path before it is linked for a participant. The
-companion, flight wake and other depthless foreground effects also
-need a moving-camera visual pass.
+This prototype stayed local. Its 1.6-million-pixel cap disabled the
+effect at 1920 × 1080 and device-pixel ratio 1 before the adaptive
+change below. Depthless foreground effects still needed a moving-camera
+visual pass.
+
+#### Full-size viewport and exterior motion
+
+Source `a4b7a7b`, archive `484ce908a11f`, applies the focus allocation
+limit through the existing adaptive DPR controller in the opted-in
+Normal exterior. CSS layout and camera aspect stay at the requested
+viewport. The four symmetric integer taps come from the actual target
+height. Color and depth use the same clamped texel. Fable 5.2 High
+identified the need to follow render-buffer changes independently of
+DOM resize. Opus 5.5 High checked uniform upload, the cap and fallback.
+The implementation rejects unsupported formats until reload and releases
+the target outside the exterior or in Livianos.
+
+Physical Pi 5 Normal ran a 1920 × 1080 viewport. The adaptive buffer
+was 1056 × 594 and continued capturing at 865 × 487 after a separate
+DPR request without a DOM resize. Both framebuffers were complete.
+A 0.33-radian orbit during a real flight ascent through the water
+produced a splash and 34 water-trail buffer updates with the effect
+active. Pi 5 Livianos kept its ordinary 1056 × 594 buffer at the same
+viewport, generated the splash and 28 water-trail updates, and never
+allocated a focus target. Two separately authorized fixture browser identities exercised
+Normal capture and the Livianos direct path. The 480-test Node suite
+passed with two optional skips.
+
+The protected release selects `484ce908a11f` with `9179b7880e8e` as
+rollback. The normal exterior enables this preview only at
+[`?enfoque=fondo`](https://compaii.dmn.homes/holodeck/?enfoque=fondo).
+The ordinary entrance, Livianos and interiors keep the direct world draw.
+The client and worker matched the qualified bytes. All 14 sampled state
+files and the access challenge were retained. The physical flight and
+two-browser runs used controlled participants. Independently signed-in
+acceptance and a native-resolution desktop GPU run remain open.
 
 ## Screening route
 

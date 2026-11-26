@@ -1110,8 +1110,11 @@ The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-fie
 clears its world target correctly. A same-scene Pi 5 diagnostic separated
 capture, multisampling and blur costs. The new prototype captures into
 packed HDR with shared tone mapping and protects the near water with
-the torus datum. Keep the direct render selected while qualifying
-movement, foreground edges and the larger viewport.
+the torus datum. The protected exterior now offers it as an explicit
+Normal preview with the adaptive viewport budget. Pi 5 passed a
+1920 × 1080 viewport and a moving water crossing at reduced internal
+resolution. Keep the direct draw as default while qualifying independently
+signed-in use, a desktop GPU at native resolution and other foreground effects.
 
 ### Connected ecosystems above and below the torus
 
