@@ -613,8 +613,10 @@ plinth join and an entry prompt across the avatar. The
 [walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
 The [single indoor passage control candidate](playtest-iteration.md#single-indoor-passage-control-candidate)
-qualifies the anchored click and keyboard routes on physical fixtures.
-Touch, overlay-loss and protected-route validation are still open.
+qualifies anchored click and keyboard on physical fixtures, a compact
+portrait touch route on Pi, and the native HUD's world-framebuffer
+fallback after loss of its dedicated context. Review, protected-route
+and participant validation remain open.
 The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
 adds filtered colour variation around the existing route, with matched
 day, dusk and lightweight measurements. The live [rooted banks](playtest-iteration.md#rooted-meadow-banks-around-the-shared-route)

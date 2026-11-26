@@ -1871,10 +1871,19 @@ On physical RTX 2060 Normal and Pi 5 Livianos, each isolated browser
 showed one native accessible exit button with the E shortcut and gold
 leader. The RTX fixture clicked that button. Pi used E. Both returned
 to the exterior in the same renderer. 459 Node tests passed and two
-optional tests skipped. Touch and overlay-loss regression checks
-remain pending. The camera framing issue above remains open. Opus
-review and deployment remain pending; the immediate rollback is
-`71e175bad8d1`.
+optional tests skipped. Pi 5 Livianos also passed a 390 × 780
+emulated touch run. The compact dock showed one exit control and a
+trusted touch on the world interaction canvas returned to the exterior.
+Forced loss of the dedicated HUD WebGL context on the Pi and in a local
+software-rendered browser kept the single anchored control and leader.
+The existing world framebuffer drew the HUD, the control accepted a
+click, and the separate layer restored after return. The world
+context stayed live throughout. The camera framing issue above remains
+open. The stippled close-up is consistent with MML Three.js 0.28.0
+`CharacterMaterial`: per-fragment distance to the render camera drives
+Bayer discard across roughly 0.3–0.8 m. It does not establish why camera
+framing became so tight. Opus review and deployment remain pending.
+The immediate rollback is `71e175bad8d1`.
 
 ## Packaged Sand3D verge on the flagstone approach
 
