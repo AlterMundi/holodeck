@@ -2366,8 +2366,12 @@ pose after the blocker is removed. The initial review also identified
 large-model index cost and a trap when a model becomes solid around
 the eye. An isolated run of the exact contact code confirmed the
 enclosure: the eye stopped at z=0.3895 m inside a box whose face was
-at z=0.43 m. It could move again after hiding the box. A browser
-interaction and a recovery policy remain open. The focused Opus follow-up and the
+at z=0.43 m. It could move again after hiding the box. On RTX Normal
+in the exact package, a fixture visitor hid a closed part, moved inside
+using the wheel, and revealed it. Reversing stopped the eye 38 mm
+inside the front face. Hiding the part restored travel, and Escape
+restored the pre-table feet and zoom. An automatic recovery remains
+open. The focused Opus follow-up and the
 next Fable consultation returned the provider's five-hour limit.
 They did not provide a review of the candidate.
 
