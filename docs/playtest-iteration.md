@@ -2557,6 +2557,31 @@ browser frame showed the HUD by 4.88 s in the profiled run. These are
 renderer samples, not separate measurements of GPU shader time, and
 the run includes profiler overhead.
 
+### Composed visual arrival-to-table capture
+
+Exact `59873be5a42e` traversed exterior arrival, foyer and the Matter
+table with E in both Pi 5 graphics profiles. Each capture used CSS
+1200 × 800 with device scale 1. Exterior, Matter entrance and worktable
+camera states matched to recording precision. The foyer used the same
+player position with a 0.10 m camera-height difference, so its framing
+comparison is approximate. The daylight exterior world rendered at
+840 × 560 in Normal and 660 × 440 in Livianos. Both recorded 660 × 440
+indoors on the adaptive renderer.
+
+At arrival both images distinguish the stone-textured approach, the
+meadow and the facade base. The wider ground remains visually sparse
+in both profiles, especially on the lightweight side of the path. The
+controlled exterior has the current compact facade. The selected mansion
+concept remains on its existing implementation hold. In the foyer and
+at the Matter entrance the one off-screen door fallback appears across
+the avatar near the centre of the view. The entry prompt remains
+labelled and functional. At the worktable the miniature is 0.68 m away
+horizontally from the camera and its full body remains in frame, facing
+away from the intended tabletop view. Both clients exposed the fixture
+catalog project options; these captures precede model selection. This
+composition qualifies collection recovery and passage independently
+from first-person framing and remaining exterior art fidelity.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
