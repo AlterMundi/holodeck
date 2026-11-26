@@ -1095,7 +1095,9 @@ submerged views and local wake playback. A [two-device fixture](character-motion
 also saw the remote pilot's wake. The [offshore water update](STATUS.md#november-26-offshore-water-and-night-reflection)
 was compared on both physical profiles and selected. The
 [shoreline terrain pilot](playtest-iteration.md#shoreline-terrain-response-pilot)
-registers the contact patch, hardware baseline and first material comparison.
+registers the contact patch and hardware baseline. The
+[selected shallow reflection pass](playtest-iteration.md#ramp-the-shallow-reflection)
+qualifies the wet bank, camera crossing and existing wake in the same world.
 Signed-in visitor acceptance, broader low-light work and geometry reflections remain open.
 The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-field)
 clears its world target correctly. Matched RTX measurements leave too

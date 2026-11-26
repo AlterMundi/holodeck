@@ -3175,3 +3175,18 @@ during the late part of the test batch. The reading was after the
 initial Normal samples and cannot establish their per-frame cause.
 The protected package remained selected while comparing the Normal
 close pose again with recorded start and end device telemetry.
+
+In a second normal repeat at comparable initial temperature, the build
+difference was one draw and exactly 44,833 triangles, matching the
+default avatar mesh. The shader comparison then excluded the same
+mesh in both windows. The exact camera, 111 draws and 143,451 triangles
+matched. Before/after sensors recorded no active flags on either
+isolated run. The baseline covered 75.2–79.6 °C and the candidate
+76.3–81.8 °C. Frame p95 was 50.7 and 66.8 ms on the baseline and
+66.7 ms in both candidate samples. GPU median was 31.1–31.7 ms before
+and 32.5–33.5 ms after, a 1.6 ms increase averaged across the two
+samples. This is a material improvement with a measured cost.
+
+The protected cutover selected `7d4b282fc6ac` from `e9c44ef`.
+The exact served client, runtime health, protected audience and
+14 state files matched. `4948f734eb53` remains the immediate rollback.

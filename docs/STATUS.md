@@ -1,5 +1,29 @@
 # Current MVP work
 
+## November 26 — Shallow reflections and wet shore contact
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `7d4b282fc6ac`
+from `e9c44ef`, with `4948f734eb53` as rollback. Reflected sky gains
+coverage through the shallows. The wet material follows the terrain and
+carries across the line with daylight-dependent sheen. Deep water still
+has 20% transparency.
+
+Physical Pi 5 Livianos frame p95 was 16.7–17.3 ms across noon, dusk
+and night. At the isolated Normal close pose with 111 draws and
+143,451 triangles, the worst frame p95 was 66.8 before and 66.7 ms
+after. GPU medians were 31.1–31.7 and 32.5–33.5 ms respectively.
+The night crossing reflected the actual eye height and depth at ten
+points above and below the surface. A two-identity test observed one
+splash and four wake updates. All 477 required tests passed with two
+optional skips.
+
+The exact served package, healthy receiver, protected audience and
+14 sampled state files matched. Independent signed-in participant
+acceptance and geometry reflections remain open. See
+[shoreline qualification](playtest-iteration.md#ramp-the-shallow-reflection)
+and [world art #3](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7196946315).
+
+
 ## November 26 — Packed earth through the house approach
 
 [Holodeck](https://compaii.dmn.homes/holodeck/) serves `4948f734eb53`
