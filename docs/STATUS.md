@@ -1,8 +1,29 @@
 # Current MVP work
 
+## November 26 — A leading foot for companion sidesteps
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `c070dc0ca0c9`
+from `24b1006`, with `fd75865b0dae` as rollback. The travel-side foot
+opens the step. Swing placement keeps the feet apart through changes
+in direction, with flatter lateral and reverse steps and a small torso
+lean on dry ground.
+
+The exact fixed-rate replays and shipped rig improved the worst pure
+sidestep from 19.4 cm of projected toe crossing to 13 cm of separation.
+Three recorded world routes went from 31 crossed projections to one in
+129 lateral samples when replayed with identical root motion. In the
+Pi 5 V3D Livianos browser, the final route maintained at least 6.6 cm in
+44 lateral samples. A second fixture visitor kept its own companion.
+All 477 required tests passed with two optional skips. The receiving
+client matched and all 14 sampled state files matched.
+
+See [the directional contact checks](character-motion.md#directional-companion-steps).
+Interior thresholds and especially quick dodges around furniture still
+need visual acceptance.
+
 ## November 26 — Companion steps through close passes
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `fd75865b0dae`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `fd75865b0dae`
 from `9417a8b`, with `54eb748a30d5` as rollback. Ground contacts follow
 the realised planar step after player clearance. The controller
 continues to own the motion trajectory and heading.

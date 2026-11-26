@@ -122,6 +122,36 @@ perches, model collision, transitions between media or the remote
 hologram. Keep the tabletop stop as a companion regression fixture
 alongside the exterior walk and sprint.
 
+### Directional companion steps
+
+Inside a dry lateral stride, open with the foot toward travel and lean
+the body slightly in that direction. World contacts remain fixed while
+the free foot plans its landing from the same pre-update foot positions
+as its counterpart. A lateral direction change can increase clearance
+during a swing, and the foot carries it through landing. The angular
+swing profile stays with the step that began it. Forward, wading,
+swimming and flight matched every joint transform in the selected
+steady-state A/B cases.
+
+At 1.4 m/s on level ground, the predecessor crossed rendered toe markers
+by up to 19.4 cm at 20, 60 and 90 Hz. The new poses keep about 13 cm of
+clearance in the same traces. A forward-to-side path with a delayed
+heading now has its own regression test. The held profile had a 17.99 cm
+overlap on that route, and the deployed profile kept 13.10 cm clearance.
+At 6.5 m/s, the minimum gap matched within 0.03 mm between left and right
+in the measured fixed-rate routes. Broader turns, slopes and furniture
+need their own physical checks.
+
+Three repeatable replays of recorded exterior body paths showed 31
+negative toe projections in 129 lateral samples before the change and
+one after. The residual overlap was 1.85 cm. In separate physical Pi 5
+V3D Livianos traversals, the final version stayed at or above 6.6 cm of
+separation in all 44 near-lateral samples and moved within 28 cm of the
+visitor. The baseline showed 21.6 cm of overlap in its worst sampled
+frame. Independent browser frame timings limit matched comparison to
+the controlled replays. A second fixture visitor kept its own local
+companion. See [the receiving record](STATUS.md#november-26-a-leading-foot-for-companion-sidesteps).
+
 ### Companion foot contacts follow the realised step
 
 The player-clearance nudge used to move the companion after its
