@@ -2700,6 +2700,39 @@ usable. This demonstrates how a late body read can suppress the whole
 optional group for the current visit. It does not assign that cause
 to the earlier uncontrolled stall.
 
+### Independent recovery of Sand3D verge models
+
+The same controlled late-body failure on the prior selected package
+`2e01edfe1c85` left zero instances and made three total asset requests
+in the 45-second local Chromium fixture. The protected successor
+`5d7af59dd405` is from `a1c00b0`. It publishes a valid batch as soon as
+its size, digest and single-mesh structure are verified. It uses an
+eight-second deadline per attempt and two retry delays of 1 and 4
+seconds for transient failures. A model makes at most three attempts
+in one exterior renderer lifetime, including cancellations. Each
+decoded response is capped at its pinned size. Leaving range or
+switching to Livianos aborts the pending work and hides the batches.
+The existing lighter scenery remains available throughout.
+
+The exact successor on physical Pi 5 V3D produced 10 visible reed and
+rock instances with the fern's first body stalled. Retrying only the
+fern brought the total to 14. There were four asset requests and the
+partial and repaired groups were observed at 29.30 s and 37.72 s from
+navigation in that injected-fault run. Both graphics profiles were
+captured from arrival at a fixed scene time. Livianos used its ordinary
+scenery with zero Sand3D requests. The independent fixture visitor on
+ITACA, also in Livianos, kept zero requests and a hidden verge while
+the Pi repaired its Normal view in the same running scene. The scene
+still appears sparse farther from the planted route.
+
+The 88-entry package keeps the three model bytes, placement, full
+draw counts, server, service contract and stored state. Only the
+client bundle and inventory hash changed. Fable 5.2 High reviewed the
+design and Opus 5.5 High reviewed the patch. All 474 required tests
+passed. The protected update completed with `2e01edfe1c85` retained as
+rollback. The fault-timing proof applies to the injected browser path,
+and a human session on the selected service remains to be observed.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on

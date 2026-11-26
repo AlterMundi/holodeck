@@ -1,8 +1,24 @@
 # Current MVP work
 
+## November 26 — Sand3D verge recovery
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `5d7af59dd405`
+from `a1c00b0`, with `2e01edfe1c85` as the immediate rollback. Normal
+mode presents each verified model independently and retries only the
+unavailable model. Livianos still uses the existing lighter ground
+cover. Only the packed browser code and its inventory hash changed.
+
+On Pi 5 V3D, a deliberate stall after the first fern HTTP 200 left the
+ten verified rock and reed instances visible. A second fern request
+restored all 14 instances. Livianos requested zero Sand3D assets on the
+Pi and for a second fixture visitor sharing the same scene while Normal
+recovered. The exact package passed 474 tests with two optional skips.
+The protected selection, art pins and 14 scoped state files were read
+back. The larger meadow remains visually sparse in both captures.
+
 ## November 26 — First-person Matter inspection
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `2e01edfe1c85`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `2e01edfe1c85`
 from `a3fc088`, with `e2f80ab8bc2e` as the immediate rollback.
 Matter inspection uses the miniature avatar's eyes, physical cursor and
 pinch movement, and visible CAD contact. The validated CAD index is

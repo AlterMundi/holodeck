@@ -609,6 +609,11 @@ softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The [composed Pi
 recheck](playtest-iteration.md#sand3d-verge-on-the-composed-package)
 preserves the normal-only models and lightweight fallback. The
+[selected Sand3D recovery](playtest-iteration.md#independent-recovery-of-sand3d-verge-models)
+keeps the verified batches visible during a failed fern read and
+retries only that model. Normal and Livianos retained independent
+presentation for two fixture visitors. Sparse coverage beyond the
+verge remains an art-direction gap. The
 [selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
 rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The
