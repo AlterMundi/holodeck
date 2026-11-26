@@ -2758,8 +2758,11 @@ camera. Median/p95 with the meadow visible were 22.99/35.40 ms on
 `5d7af59dd405` and 22.86/34.96 ms on `35f640d7283c`. With the meadow
 hidden they were 21.55/32.85 and 21.69/34.15 ms. The initial moving
 sample varied at the median in Normal (16.7 → 33.2 ms) with similar
-p95 (33.4 → 34.0 ms). The Livianos moving p95 was 33.4 → 33.3 ms.
-These are bounded physical fixture observations.
+p95 (33.4 → 34.0 ms). In a second Normal run controlled by travel
+distance, 9.16 m in both builds, moving median/p95 were 33.30/66.70 ms
+before and 33.40/50.60 ms after. Only 46 and 42 samples were available.
+The Livianos moving p95 was 33.4 → 33.3 ms. These are bounded physical
+fixture observations.
 
 A geometry check sampled six positions on the approach and compared
 the unswayed field vertices against the stronger trail mask. The two
