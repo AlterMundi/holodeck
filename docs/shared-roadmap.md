@@ -859,6 +859,10 @@ graphics profiles. The separate two-visitor check preserves local
 inspection, publishing, recovery and exit. Physical eye placement and
 cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
+The [catalog recovery candidate](playtest-iteration.md#matter-catalog-timeout-and-recovery-candidate)
+makes a source timeout visible and retries while the room remains open.
+Deployment and readback on the protected route are pending.
+
 ### Water-flight controls and effects
 
 The [camera-facing aim and water-flight candidate](playtest-iteration.md#camera-facing-aim-and-flight-through-water)

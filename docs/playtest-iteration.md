@@ -2275,6 +2275,14 @@ three seconds, withholding unchecked models in the meantime. Focused
 tests cover a timed-out manifest, 429, 503, legitimate denials,
 partial success and a subsequent healthy read.
 
+On the RTX 2060 fixture, the final archive reported the outage in the
+room and restored the table prompt 541 ms after the source delay was
+removed. Opening the table and selecting a fixture model worked again.
+The Raspberry Pi lightweight fixture also reopened the table and
+selected the model, with 2,357 ms to recover the prompt in the successful
+run. An earlier Pi attempt exceeded the harness's initial 6.5 s wait,
+so these are observations rather than latency guarantees.
+
 The archive matches the protected release's 88-entry inventory. Only
 the server entry, packed browser code and integrity manifest differ.
 The camera experiment is independent. 459 Node tests passed with two
