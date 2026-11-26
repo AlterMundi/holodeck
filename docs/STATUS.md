@@ -59,6 +59,25 @@ independent fixture identities and the real MML and application routes.
 See [water-flight playtest](playtest-iteration.md#camera-facing-aim-and-flight-through-water)
 and [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
 
+## Released Proyección alpha.22 in the Holodeck host probe
+
+The public [Proyección alpha.22 tarball](https://github.com/AlterMundi/proyeccion/releases/tag/v0.1.0-alpha.22)
+from `33b56d6bd644` passed the existing host compatibility probe.
+Its archive SHA-256 is
+`94f13406d1cc3a1fe358b5e483d51b7166e3ea6e7d49ead16329169a163cb3cd`.
+Chromium rendered native HUD meshes on the MML canvas. It activated a
+typed target without sending a world click, kept that target after camera
+motion, applied the confirmed update and removed the accessibility
+surface on disposal. Two fixture Matter sessions exercised the real
+host routes for permissions, writes and subscription readback.
+
+The same probe passed with the host's exact alpha.21 lock
+(`8da5ac9f4148`). Each bundle contained one Three.js instance. On the
+same MML baseline the combined probe measured 1,400,333 Brotli bytes
+with the lock and 1,400,347 with alpha.22. These are probe sizes.
+The protected package and the prepared Character candidate each retain
+their existing renderer pin and have separate acceptance records.
+
 ## Whole-rig opening view on the selected Holodeck base
 
 Character client source `a401a02335f6c47d174ed844a2993c9168127f8e`
