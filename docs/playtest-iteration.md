@@ -2417,6 +2417,34 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+### Composed first-person Matter candidate
+
+Source `a3fc088` composes the first-person camera, physical cursor and
+pinch dolly, room collision and canonical Conversation ownership with
+the protected `e2f80ab8bc2e` baseline. Candidate `2e01edfe1c85` contains
+88 regular files and has unchanged art, service and state-schema pins.
+It stores the existing worktable worker URL as a negotiated compressed
+asset. The worker transfers one indirect index per part, preserving
+triangle order. Contact and pointing share that index and keep hidden
+and cut geometry out of queries.
+
+On the physical Pi 5 with V3D and the Livianos profile, the 299,536
+triangle fixture's median wheel-to-next-frame time was 29.1 ms over all
+18 samples and 26.55 ms over the last 12, compared with 241.35 and 237.75
+ms in the retained pre-index run. Those timings include browser scheduling.
+The physical closed-part fixture opened with a zero eye offset, left a
+revealed enclosure and stopped 37.88 mm outside it at reentry. Escape
+restored the prior feet and the rendered 0.1 m near plane from 0.02 m
+during inspection. These checks used fixture sessions. The complete
+suite passed 472 tests with two optional skips.
+
+A local two-visitor fixture preserved the desktop camera and cut while
+the other visitor published, rejected a revoked edit, and cleared the
+shared table through touch input. Its initial external limit expired
+after return navigation, before the endpoint denial readback. The
+rerun and final Opus review are pending. This candidate is not selected
+in production.
+
 ### Matter catalog timeout and recovery candidate
 
 The exact protected archive `e6093e9e889f` reproduced an empty shelf

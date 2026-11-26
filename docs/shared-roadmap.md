@@ -876,9 +876,11 @@ contract for later rooms, objects and outdoor places.
 
 The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-person-baseline)
 reproduces the displaced camera at table entry on both physical
-graphics profiles. The separate two-visitor check preserves local
-inspection, publishing, recovery and exit. Physical eye placement and
-cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+graphics profiles. The [composed first-person candidate](playtest-iteration.md#composed-first-person-matter-candidate)
+measures zero eye offset, near-plane restoration and enclosure escape
+on Pi 5, with indexed cursor dolly on the dense CAD fixture. Production
+selection and independent Home account acceptance remain open in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 The [catalog recovery](STATUS.md#november-26--matter-collection-recovery-and-companion-stopping)
 is deployed as `e2f80ab8bc2e`. A partial timeout preserves verified
