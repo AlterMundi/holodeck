@@ -2256,6 +2256,27 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+### Collection appears empty when the source is late
+
+The protected package `e6093e9e889f` selects three current project
+groups and two archived editions. In a read-only Home check, all six
+selected manifests answered with their exact version headers. The
+owner authority confirmed the paired human's read grant for each.
+The exact server catalog adapter, with a temporary technical reader,
+returned all three project groups and two archived editions. Its live
+catalog request took 1.04 s and its parallel edition requests took
+0.98–1.46 s. The technical reader was revoked after the probe.
+
+An isolated RTX browser with the exact 88-file package reproduced the
+reported symptom by holding edition manifests beyond the 3.5 s
+deadline. The healthy response was HTTP 200 with one fixture project.
+During the delay it was HTTP 200 with zero projects, all shelf labels
+were removed, and the open table closed. Four manifest requests
+expired. The next refresh restored the project and table prompt once
+the source was quick again. The test shows a concrete way for a slow
+source to masquerade as an empty catalog. The result of the affected
+human session remains unobserved.
+
 ## Matter first-person candidate
 
 Candidate `e296d9506050` from `a397a6b` retains the active archive's 88
