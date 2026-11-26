@@ -2256,6 +2256,39 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+## Matter first-person candidate
+
+Candidate `e296d9506050` from `a397a6b` retains the active archive's 88
+payload paths and replaces the browser bundle and its integrity manifest.
+The archive is 33,341,440 bytes. The packed client decompresses to the
+built candidate, and the studio pose catalog matches the active archive.
+The build passed 460 Node tests with two skips.
+
+On RTX 2060 Normal and Raspberry Pi 5 Livianos, both camera distances
+from the miniature eye measured zero at entry and after wheel input. The
+wheel moved the feet within the table's bounds. Space and Alt changed
+altitude. Escape restored the prior room pose and requested zoom range.
+The first fixed-duration Pi altitude check did not meet its threshold.
+A second run waited for measured displacement while holding each key
+and passed the unchanged package.
+
+In a separate RTX run with two fixture identities, a full orbit drag
+changed heading by 4 radians and kept both the 64.69° rendered lens and
+the 0.806 m requested zoom. The two clients published different models,
+kept the desktop cut and camera local, recovered the touch HUD after
+WebGL context loss, and passed touch clear, stale write, revoked write
+and doorway return. The Chromium touch input was emulated.
+
+Opus 5.5 High identified unintended wheel-distance changes during orbit,
+a changing lens, and contact with the visible CAD model in the earlier
+candidate. This build preserves the requested zoom across orbit and
+holds the entry lens and upper polar limit. Opus confirmed those
+corrections and unchanged Character Studio camera fields. The retained
+candidate still allows close-up mesh clipping and can accumulate zoom
+distance beyond a physical stop. Cursor/pinch targeting, CAD contact
+and independent Home visitors remain open in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+The active protected archive remains `e6093e9e889f`.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

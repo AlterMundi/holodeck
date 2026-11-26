@@ -855,9 +855,12 @@ contract for later rooms, objects and outdoor places.
 
 The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-person-baseline)
 reproduces the displaced camera at table entry on both physical
-graphics profiles. The separate two-visitor check preserves local
-inspection, publishing, recovery and exit. Physical eye placement and
-cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+graphics profiles. The [first-person candidate](playtest-iteration.md#matter-first-person-candidate)
+places the eye on the moving miniature on both devices and restores the
+prior pose on exit. Its wheel dolly keeps the lens fixed. Integrate
+actual cursor and pinch targets, CAD and room contact, input ownership
+beside Conversation and independent Home acceptance in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
 
