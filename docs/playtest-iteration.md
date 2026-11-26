@@ -3109,3 +3109,14 @@ The closest contact patch is near `u=.0151022, v=.258227`, with dry
 ground toward decreasing u. Reframe the contact there and use a settled
 tile set before deciding if the material merits a release. The pilot
 is separate from production.
+
+The follow-up moved the actual render camera to the registered edge
+and took fixed eye-height and grazing views in Pi 5 Livianos at dusk.
+The matching poses and draw/triangle counts held through the on/off
+samples. Eye-height GPU medians overlapped (14.36–15.42 ms off,
+14.72–15.44 ms on). Grazing medians also overlapped (16.04–16.30 ms
+off, 16.10–16.37 ms on). These compare the uniform within the same
+compiled shader and do not isolate its cost against the legacy
+program. The grazing image still had a distinct border despite the
+small change in bed tint. That leaves the pilot unselected and locates
+the next comparison on the dry-to-shallow transition at that edge.
