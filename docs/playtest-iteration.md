@@ -2332,6 +2332,41 @@ that layout was 1.32 ms. These are local measurements of the contact
 query and leave the first-use performance on Pi open. The archive is
 a candidate. The protected app still selects `e6093e9e889f`.
 
+### Matter beside canonical Conversation
+
+Candidate `a19120aed8f1` from `e3ba9ed` keeps the ordinary Matter
+visitor at the table when Conversation opens. Composer focus clears
+held world input. A world click returns pointer and keyboard input to
+the miniature without reloading the iframe or clearing its draft.
+On the tested desktop layout, Matter moves into the span beside
+Conversation. Character Studio retains its prior pose handoff.
+
+RTX 2060 Normal and Pi 5 Livianos ran the exact candidate at 1200 × 800
+with the installed canonical Conversation shell and local fixture I/O.
+The surface, composer, app, header and stylesheet matched the public
+Interaction asset hashes. Typing and a wheel event inside the composer
+moved the visitor zero metres. Outside the panel, wheel moved the
+miniature about 0.139 m, middle-drag moved it 0.048–0.050 m, and Space
+raised it by more than 0.36 m. Both runs retained one mounted iframe
+and the draft, sent zero originals, and measured a 14 CSS px gap
+between the two windows. Narrow layout and a physical touchscreen
+remain to be checked.
+
+Opus 5.5 High found a held, blocked orbit and a ray from the virtual
+pivot that could pull the eye toward the room surface. The candidate
+writes back the stopped orbit and sweeps from the current eye. A
+focused regression verifies the next frame stays at the reachable
+pose after the blocker is removed. The initial review also identified
+large-model index cost and a possible trap when a model becomes solid
+around the eye. Those remain open. The focused Opus follow-up and the
+next Fable consultation returned the provider's five-hour limit.
+They did not provide a review of the candidate.
+
+All 88 archive entries were verified, and only the packed browser
+bundle and its manifest differ from the protected archive. Node ran
+466 passing tests and skipped two optional cases. The protected
+selection remains `e6093e9e889f` with immediate rollback `71e175bad8d1`.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

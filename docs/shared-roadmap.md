@@ -859,9 +859,11 @@ graphics profiles. The [first-person candidate](playtest-iteration.md#matter-fir
 places the eye on the moving miniature on both devices and restores the
 prior pose on exit. The [CAD contact candidate](playtest-iteration.md#cad-contact-and-cursor-dolly-candidate)
 moves toward the point under the wheel, stops before a visible sheet
-and reverses on the first input. Verification still needs the complete
-touch and Conversation ownership route, large-model performance and
-independent Home acceptance in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+and reverses on the first input. The [Conversation candidate](playtest-iteration.md#matter-beside-canonical-conversation)
+keeps table navigation beside the mounted composer on the tested
+desktop layouts. Verify narrow touch layouts, recovery when geometry
+closes around the eye, large-model performance and independent Home
+acceptance in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
 
