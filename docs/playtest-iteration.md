@@ -2582,6 +2582,25 @@ catalog project options; these captures precede model selection. This
 composition qualifies collection recovery and passage independently
 from first-person framing and remaining exterior art fidelity.
 
+### Sand3D verge on the composed package
+
+At fixed Argentine noon on Pi 5, both graphics profiles started at
+the same camera and walked the first 2.8 m of the flagstone approach
+under the exact composed `59873be5a42e` package. The Normal run
+requested the three models and rendered all 14 rooted instances in
+three batches, adding visible stones and tufts beside the clear route.
+Livianos made zero Sand3D requests and kept the existing grass and
+flowers. The three compressed assets and their notice match the
+protected package byte for byte (84,010 model bytes).
+
+Standing frame median and p95 were 33.3/50.1 ms in Normal and
+16.7/33.3 ms in Livianos. Walking was 33.4/50.0 ms and 16.7/33.4 ms
+respectively. These short whole-profile samples use different
+framebuffers and cover densities. They do not isolate Sand3D cost.
+An earlier Normal context exceeded the fixture's 18 s wait for the
+planting. The instrumented Normal repeat reached the expected groups,
+so cold normal-mode planting latency is still a variance to check.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on

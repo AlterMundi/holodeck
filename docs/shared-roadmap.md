@@ -606,7 +606,9 @@ is selected for the near approach in Normal. The exact device screens
 covered the running game, route clearance and zero model fetches
 in Livianos on Raspberry Pi 5. The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
-existing placements under the day and night approach. The
+existing placements under the day and night approach. The [composed Pi
+recheck](playtest-iteration.md#sand3d-verge-on-the-composed-package)
+preserves the normal-only models and lightweight fallback. The
 [selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
 rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The
