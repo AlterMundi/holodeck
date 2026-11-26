@@ -2528,6 +2528,20 @@ pixels. Neither browser logged a page error. These are keyboard-driven
 fixture outcomes, with participant validation and production cutover
 still pending.
 
+### Canonical Conversation geometry across interior passages
+
+Exact Holodeck `59873be5a42e` and the locally installed canonical
+Conversation assets `a74ab8f56ba2` ran together in the cross-origin
+HTTPS loopback fixture. With Light and reduced motion active, trusted
+pointer input moved the panel 106 px left and resized it from
+510 × 756 to 566 × 676 CSS px. The final panel stayed at
+(644, 22) through normal E transitions from the foyer to Matter
+and back, with the same actual iframe identity and one load. The
+canonical textarea retained its unsent draft and backward selection.
+There were zero sends or context preparations and no page or frame
+errors. This probes the real canonical assets with synthetic services
+and a software renderer. It leaves device and participant checks open.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

@@ -890,6 +890,9 @@ return in the same fixture run. The composed archive awaits review.
 The [native HUD preference check](playtest-iteration.md#independent-native-hud-preferences-on-the-composed-route)
 also exercised two independent themes and map formats, with one local
 theme retained after crossing and reloading.
+The [canonical Conversation passage check](playtest-iteration.md#canonical-conversation-geometry-across-interior-passages)
+retained one iframe, the unsent drafting selection and local window
+geometry across the foyer and Matter with Light and reduced motion.
 
 ### Water-flight controls and effects
 
