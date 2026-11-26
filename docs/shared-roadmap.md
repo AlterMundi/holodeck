@@ -606,7 +606,10 @@ is selected for the near approach in Normal. The exact device screens
 covered the running game, route clearance and zero model fetches
 in Livianos on Raspberry Pi 5. The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
-existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
+existing placements under the day and night approach. The
+[selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
+rechecks the approach in motion on RTX and Pi, with a remaining hard
+plinth join and an entry prompt across the avatar. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
 adds filtered colour variation around the existing route, with matched
 day, dusk and lightweight measurements. The live [rooted banks](playtest-iteration.md#rooted-meadow-banks-around-the-shared-route)
 dress five regions around the house in both profiles. The live

@@ -1809,6 +1809,33 @@ These were controlled Chromium runs with software rendering and fixture
 identities. The protected service now selects this package. See the [receiving evidence](STATUS.md#november-25-viewer-themes-and-shared-avatar-poses).
 
 
+## Selected release approach at Argentine noon
+
+On November 26, the 87 manifest-listed files in the fixture matched
+the selected protected release `e6093e9e889f`. The isolated browser run
+used the authored house and the normal player-height arrival, at
+12:00 Argentina time. Both RTX profiles used 1,200 × 740 CSS pixels
+and the same camera pose. Pi 5 kept that world pose with its 660 × 445
+CSS viewport. The app selected each render buffer itself. Trusted W
+covered the first 2.8 m of the approach. The captured near-door poses
+ended within 0.4 mm of one another.
+
+| Physical profile | World buffer | Standing frame p95 | Walking frame p95 | Draw calls / triangles while walking | Sand3D |
+| --- | --- | --- | --- | --- | --- |
+| RTX 2060 Normal | 1,020 × 629 | 16.7 ms | 16.8 ms | 166 / 352,565 | 14 instances, 3 model fetches |
+| RTX 2060 Livianos | 660 × 407 | 16.8 ms | 16.8 ms | 93 / 173,237 | 0 instances and fetches |
+| Pi 5 Livianos | 363 × 244 | 33.3 ms | 16.8 ms | 93 / 173,237 | 0 instances and fetches |
+
+Walking samples numbered 47, 47 and 45. The figures describe the short
+fixture, not sustained gameplay. Normal fills in the near verge and
+retains finer edges with the same composition. The near-door capture
+still shows a broad prompt across the character and a visibly abrupt
+join where the dark plinth meets the ground. Path detail compresses
+quickly toward the horizon. These remain visual gaps for #3/#16. This
+run ends at the doorway; it does not extend the earlier interior or
+two-visitor qualification. The selected release and its immediate
+rollback `71e175bad8d1` were retained.
+
 ## Packaged Sand3D verge on the flagstone approach
 
 Source `46dc397` adds irregular groups of pumice, fern and feather reed
