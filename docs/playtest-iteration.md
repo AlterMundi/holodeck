@@ -3227,3 +3227,76 @@ required tests passed with two optional skips.
 Protected selection completed with exact served bytes, health,
 audience and 14 sampled state files verified. Immediate rollback is
 `7d4b282fc6ac`.
+
+## Local bank reflection pilot
+
+The bay at `u=.016, v=.258227` gives two real shoreline angles
+facing the grass bank and rock outcrop. On the selected sky release
+`20835117a7cd`, the water in those views reflects the cosmos and
+sky. The silhouette of the bank is absent from the reflection.
+
+Fable High recommended a terrain-height lookup inside the existing
+water material. A planar reflection would redraw the scene and would
+misalign with the torus curvature. The pilot samples a fixed 160 m
+square from the canonical terrain, including the curved elevation in
+the local frame. The RG8 raster is 50 KiB. It only builds in Normal
+with explicit `?reflejos=orilla` and near the bay after detailed
+terrain settles. It reuses the terrain worker and adds no draw pass.
+The material fades out before the viewer leaves its patch. Livianos
+selects the original water material.
+
+The first shaded comparison showed reflections of the bank with
+excessive serration. Fable's focused review recommended a calmer
+bank-only normal, a wider angular hit and overlapping contributions
+from the near samples. The smoother physical comparison preserved
+higher-frequency ripples on the sky reflection and reduced the
+hard notches from the bank. The height solver with three iterations
+was checked at all 25,600 cells. Its largest unquantized height
+residual was 5.7 mm.
+
+Opus 5.5 High identified two reserved GLSL identifiers, a transition
+that could pop and the single worker request's possible disruption
+of tile scheduling. The shader compiled after renaming the identifiers.
+The bank contribution now fades with viewer range, camera immersion
+and low reflection elevation. The exact smoother image still had
+one worker turnaround near 858 ms on Pi. Candidate `6a1c78c120bf`
+from `df63c5d` builds eight 20-row batches through the same queue.
+The focused test verified byte equality with the full raster and
+priority for terrain work after an in-flight bank batch.
+
+The final worker-loss correction, `a403f7f`, restores the ordinary water
+material and clears any partial raster while retaining the last committed
+terrain. The regression first installs the reflection, stops the worker,
+then checks the water material after switching to Livianos. An additional
+regression stops the worker between rows and checks that the committed
+tiles remain visible. The full Node suite passed 479 tests with two optional
+skips. Opus 5.5 High reviewed the corrected runtime. Two independent
+browser fixture identities selected Normal and Livianos in the same world. Their
+materials differed as intended and the second browser received the signed
+flight, splash and wake updates. These fixtures used controlled identities.
+
+The resulting archive `d9ec4391f1f4` uses the existing 88-file inventory
+and adds 1,610 Brotli client bytes and 678 worker bytes to the selected
+sky release. In a physical Pi 5 comparison at dusk, both runs used this
+exact package, Normal mode, the same two poses, 660 × 445 buffers and
+identical draw and triangle counts. The diagnostic hid the same human
+mesh in both runs. The reflection softened the reflected bank in both
+views. The two 90-frame windows at each pose measured GPU medians of
+25.91–25.96 ms without the effect and 28.22–30.20 ms with it, facing the
+bank. Along the shore they measured 26.98–27.23 ms and 29.97–31.69 ms.
+The corresponding frame p95 was 33.4–50.7 ms without it and 66.6 ms
+with it. Both trials arrived at the thermal soft limit and the
+reflection trial started warmer. These are observed costs on the device,
+not a thermal-isolated estimate of shader cost.
+The same build on the physical Pi in Livianos, with the opt-in URL,
+used the standard water program and requested zero bank rows. The four
+90-frame windows measured 13.38–15.09 ms GPU median and a frame p95 of
+16.7 ms in three windows and 33.4 ms in one.
+
+Keep this candidate out of production. The current appearance is subtle
+for the cost observed in Normal. A future comparison should first reduce
+the reflected ray's texture reads and retain the smoother grazing-view
+silhouette. The selected release remains `20835117a7cd` with rollback
+`7d4b282fc6ac`. The pilot covers the relief of the bank. Vegetation,
+rocks placed as props, buildings and dynamic entities still need their
+own reflection treatment.
