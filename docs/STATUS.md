@@ -84,6 +84,15 @@ matched under the existing audience. The immediate rollback is the
 activated Character archive `71e175bad8d1`. Independently signed-in
 participant acceptance remains pending.
 
+On the same selected release, the authorized own-daemon lane entered from
+outside through the foyer, verified the Character worktable and read the
+current presentation and its exact rig, clip edition and frame. Notes for
+that frame were readable inside. The lane returned through the foyer and
+both review and notes returned 403 from outside. The release remained
+selected throughout the read-only review. This confirms the deployed
+situated access path. It does not stand in for independently signed-in
+visitor acceptance.
+
 ## Released Proyección alpha.22 in the Holodeck host probe
 
 The public [Proyección alpha.22 tarball](https://github.com/AlterMundi/proyeccion/releases/tag/v0.1.0-alpha.22)
