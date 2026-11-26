@@ -101,13 +101,21 @@ and current action through WebGL loss, then restores the painted frame
 and accepts a fresh native touch. The public alpha.22 remains the latest
 published renderer verified in the Holodeck probe below.
 
-[Proyección #41](https://github.com/AlterMundi/proyeccion/pull/41) adds
-`cancelGestures()` to the canvas binding disposer. Once the host moves
-to a renderer pin with that API, call it from HUD loss handling when no
-layer can draw. Keep keyboard-owned state updates active during recovery.
-The binding ends any held movement or range preview and preserves its
-ownership of the eventual release and click. The live Holodeck pin and
-its host input implementation are unchanged by these renderer changes.
+[Proyección #41](https://github.com/AlterMundi/proyeccion/pull/41) merged
+`cancelGestures()` in `49aecb7a8a7b`. The receiving patch checks both
+graphics contexts before canceling a held gesture. On the Matter table,
+a held native touch still opened canonical Conversation when only the
+HUD overlay failed and the world renderer could paint it. Losing both
+contexts canceled the held touch and consumed its eventual release and
+click after restoration. A fresh touch opened Conversation. Chromium
+observed no world clicks and no page errors. The runner uses
+`HOLODECK_CHECK_INTERRUPTED_HUD=1` with `browser-matter-shared-check.cjs`.
+Node 24 passed 457 tests with two optional skips. The qualified browser
+client has SHA-256
+`b94337631fe05cfcd6fe1a651ecd4b45a25acd661e8c3c801eb359136ddc9b26`.
+Its Character catalog matches the live package. This is a local receiving
+check on the exact live server archive with a test client. Holodeck's
+protected package and renderer pin remain selected independently.
 
 ## Released Proyección alpha.22 in the Holodeck host probe
 

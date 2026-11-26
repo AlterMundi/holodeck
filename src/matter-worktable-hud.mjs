@@ -142,6 +142,7 @@ export class MatterWorktableHud{
     Object.assign(this,{document,webgl,table,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
     this.canvas=webgl.domElement;
     const releaseHudOverrides=()=>{
+      if(!this.layer.canDraw)this.unbind?.cancelGestures?.();
       this.passage?.fallback(true);
       this.map?.markBearingPresented(false);
       this.door?.presented(false);
@@ -300,7 +301,7 @@ export class MatterWorktableHud{
   }
 
   rayForPointer(event){
-    if(this.priorInert!==undefined)return;
+    if(this.priorInert!==undefined||!this.layer.canDraw)return;
     if(!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.status.headerGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;

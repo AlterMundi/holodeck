@@ -34,6 +34,11 @@ export class HudRenderLayer {
     document.body.append(canvas);
   }
 
+  get canDraw(){
+    return Boolean(this.renderer&&!this.lost&&!this.renderer.getContext().isContextLost())||
+      !this.world.getContext().isContextLost();
+  }
+
   get pixelRatio(){
     return Math.min(2,Math.max(1,this.window.devicePixelRatio||1));
   }
