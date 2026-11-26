@@ -1836,6 +1836,34 @@ run ends at the doorway; it does not extend the earlier interior or
 two-visitor qualification. The selected release and its immediate
 rollback `71e175bad8d1` were retained.
 
+### Worn flagstone material at matched daylight
+
+Keep the existing door frame and walkable ground. Paint the same parcel
+apron with rows of differing widths and a rounded-box slab mask.
+Cell-centred wear shrinks stones toward the dirt. The lip, face and
+joint earth use their own roughness, blended with the existing trail
+using the same layer weights as colour. The slab edge filter stays
+inside each grout boundary. The far sample uses a continuous average
+as the projected joints narrow.
+
+The Pi 5 V3D measured matched fixed-camera dollies at Argentine noon,
+dusk and night. The test locked the Normal framebuffer at 336 × 240
+to control for the application's live adaptive pixel budget.
+The lightweight profile ran at 264 × 189 in both builds.
+
+| Profile | Draws and triangles, both builds | p95 before | p95 after |
+| --- | ---: | ---: | ---: |
+| Normal | 96 / 303,642 | 33.4 ms | 33.4 ms |
+| Livianos | 72 / 153,322 | 16.7–16.8 ms | 16.7–16.8 ms |
+
+The filmed Normal dusk path had a 16.7 ms median on the predecessor
+and 33.3 ms on the final build. The other four Normal noon and night
+median samples were 16.7 ms. The separate adaptive Normal trial settled
+at different buffer sizes and serves as an appearance check. The second
+fixture visitor opened the same exterior world in Livianos, resolved
+the same door and made zero Sand3D requests. See the
+[receiving record](STATUS.md#november-26-worn-flagstones-on-the-house-approach).
+
 ### Toroidal facade contact candidate
 
 The exact facade GLB in protected `e6093e9e889f` rendered at

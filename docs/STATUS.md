@@ -1,8 +1,29 @@
 # Current MVP work
 
+## November 26 — Worn flagstones on the house approach
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `a4301a1817a57`
+from `c22b5a2`, with `c070dc0ca0c9` as rollback. The entrance paving
+uses staggered courses, rounded worn lips, smaller stones toward the
+trail and soil-filled joints on the existing terrain. Screen-space
+filtering blends the far pattern before individual joint edges alias.
+
+Physical Pi 5 captures compared the same camera at Argentine noon,
+dusk and night. Normal held 96 draws, 303,642 triangles and 33.4 ms
+p95 at the matched 336 × 240 buffer. Its dusk median was 16.7 ms before
+and 33.3 ms after in that sample. Livianos held 72 draws, 153,322
+triangles and 16.7–16.8 ms p95 at 264 × 189. The second fixture visitor
+resolved the same doorway and made zero Sand3D requests in Livianos.
+All 477 required tests passed with two skips. The exact served client,
+healthy receiver and 14 preserved state files were verified.
+
+See [the flagstone material comparison](playtest-iteration.md#worn-flagstone-material-at-matched-daylight)
+and [world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+Independent signed-in participant acceptance remains open.
+
 ## November 26 — A leading foot for companion sidesteps
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `c070dc0ca0c9`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `c070dc0ca0c9`
 from `24b1006`, with `fd75865b0dae` as rollback. The travel-side foot
 opens the step. Swing placement keeps the feet apart through changes
 in direction, with flatter lateral and reverse steps and a small torso
