@@ -2256,6 +2256,32 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+### Matter catalog timeout and recovery candidate
+
+The exact protected archive `e6093e9e889f` reproduced an empty shelf
+and a closed worktable when source manifests missed the deadline.
+The server returned HTTP 200 with no projects. A direct technical
+read of the real Home source returned all three project groups and
+two archived editions. Each of their exact edition grants was
+confirmed for the paired human. The affected browser response was
+not observed.
+
+The isolated repair `247f387bb0ff` from `9f84f6f` returns the existing
+unavailable response when source failures would otherwise make the
+entire collection appear empty. Valid editions remain usable during
+a partial failure. Scope and per-edition authorization are checked
+as before. The browser presents a short message and retries after
+three seconds, withholding unchecked models in the meantime. Focused
+tests cover a timed-out manifest, 429, 503, legitimate denials,
+partial success and a subsequent healthy read.
+
+The archive matches the protected release's 88-entry inventory. Only
+the server entry, packed browser code and integrity manifest differ.
+The camera experiment is independent. 459 Node tests passed with two
+optional skips. The protected app remains `e6093e9e889f` and its
+immediate rollback remains `71e175bad8d1`. Opus follow-up remains
+pending after the provider reported a five-hour limit.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent
