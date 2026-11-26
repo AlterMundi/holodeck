@@ -2313,7 +2313,16 @@ was hidden. Both readbacks found the camera at the miniature eyes and
 Escape restored the original pose, zoom and 0.1 m near plane. A
 superseded test scene had the CAD plane on the wrong up axis. The
 corrected fixture asserts the rendered plane is vertical before
-measuring its clearance.
+measuring its clearance. A separate Pi run crossed the same sheet
+above a 35% horizontal cut with the part still visible.
+
+On RTX, two independent browser contexts verified that an emulated
+pinch translated the touch visitor by 0.449 m without changing view
+orientation or leaving active pointers. The desktop visitor's view
+and local cut remained independent. Sharing, touch clearing, HUD
+recovery, stale and revoked edit denial, and doorway return passed.
+These browser contexts used fixture identities. A physical touchscreen
+and concurrent use beside the real Conversation surface remain open.
 
 The 33,351,680-byte package changes the browser bundle and manifest
 only. All 88 entries were verified and 465 Node tests passed with
