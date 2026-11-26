@@ -1098,6 +1098,9 @@ was compared on both physical profiles and selected. The
 registers the contact patch and hardware baseline. The
 [selected shallow reflection pass](playtest-iteration.md#ramp-the-shallow-reflection)
 qualifies the wet bank, camera crossing and existing wake in the same world.
+The [perspective sky coverage release](playtest-iteration.md#perspective-sky-coverage-for-displaced-cameras)
+keeps the panorama aligned to the actual render rotation during a late
+camera override. Ordinary flight and the displaced probes passed on Pi 5.
 Signed-in visitor acceptance, broader low-light work and geometry reflections remain open.
 The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-field)
 clears its world target correctly. Matched RTX measurements leave too

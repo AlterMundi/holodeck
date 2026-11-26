@@ -3190,3 +3190,40 @@ samples. This is a material improvement with a measured cost.
 The protected cutover selected `7d4b282fc6ac` from `e9c44ef`.
 The exact served client, runtime health, protected audience and
 14 state files matched. `4948f734eb53` remains the immediate rollback.
+
+## Perspective sky coverage for displaced cameras
+
+On the exact shore release `7d4b282fc6ac`, Pi 5 Livianos recorded
+905 native render draws during orbit and 24.8 m of flight. The
+rendering camera and sky center coincided in those frames. The diagonal
+in the earlier shoreline capture came from a fixture that changed the
+render camera after the sky update. That fixture moved the camera
+11.52 m from the sky center of the 10 m dome.
+
+A 65 × 65 real WebGL target rendered the shipped vertex shader with
+a test-only direction marker and the same sphere. The shore release
+covered all 4,225 pixels for zero offset, both 3.2 cm offsets and a
+5 m offset. At 5 m the center direction was already wrong by 30.44°.
+Coverage fell to 22 pixels at 12 m and zero at 50 m. At zero offset
+the foreground depth marker stayed opaque and red.
+
+Fable 5.2 High recommended a rotation-only projection. The same
+draw now takes world-space directions into the active rendering
+camera's view and projects them at far depth. The CPU eye still owns
+underwater optics and lighting. The candidate has no new rendering
+pass, texture or bundled asset. Opus 5.5 High reviewed the actual
+diff. The world stage places the atmosphere at the scene root on
+the same world axes as terrain and reflected water.
+
+The selected package `20835117a7cd` from `8543100` covered all
+4,225 pixels at each of six offsets in both Pi 5 profiles. The
+decoded center error was 0.31° in every sample. The depth marker
+remained intact. The shifted game camera no longer showed the
+diagonal and ordinary flight registered 25.1 m in Livianos and
+23.1 m in Normal. The two-identity check saw both panorama textures,
+a flight broadcast, one splash and two wake updates. All 477
+required tests passed with two optional skips.
+
+Protected selection completed with exact served bytes, health,
+audience and 14 sampled state files verified. Immediate rollback is
+`7d4b282fc6ac`.

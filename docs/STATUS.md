@@ -1,5 +1,29 @@
 # Current MVP work
 
+## November 26 — Sky coverage for displaced perspective cameras
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `20835117a7cd`
+from `8543100`, with `7d4b282fc6ac` as rollback. The sky projects
+world directions through the perspective camera's rotation regardless
+of its translation. It retains the existing panorama and render pass.
+
+Pi 5 measured zero center offset during ordinary flight and orbit on
+the preceding package. A deliberately displaced camera reproduced the
+clear-color triangle. At 12 and 50 m offset, the preceding shader drew
+22 and 0 of 4,225 pixels in the 65 × 65 target. The selected shader drew
+all 4,225 at each of six offsets on both Normal and Livianos, with the
+foreground depth marker still visible. Native flight passed both.
+Two independent fixture visitors loaded the sky and received the
+flight broadcast, splash and wake. The 477 required tests passed
+with two optional skips.
+
+The exact served client, protected audience, healthy receiver and 14
+sampled state files matched. The qualification covered perspective
+cameras. XR and independent signed-in participant acceptance remain
+open. See [the sky qualification](playtest-iteration.md#perspective-sky-coverage-for-displaced-cameras)
+and [world art #3](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7197300767).
+
+
 ## November 26 — Shallow reflections and wet shore contact
 
 [Holodeck](https://compaii.dmn.homes/holodeck/) serves `7d4b282fc6ac`
