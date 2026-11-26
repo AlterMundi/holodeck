@@ -612,6 +612,8 @@ rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The
 [walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
+The [matched orbit sweep](playtest-iteration.md#projection-of-the-avatar-while-the-foyer-camera-retracts)
+locates the framing loss at a retracted boom, even in a level orbit.
 The [single indoor passage control candidate](playtest-iteration.md#single-indoor-passage-control-candidate)
 qualifies anchored click and keyboard on physical fixtures, a compact
 portrait touch route on Pi, and the native HUD's world-framebuffer

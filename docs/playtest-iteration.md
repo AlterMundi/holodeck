@@ -1856,6 +1856,27 @@ does not verify camera corners or render-only meshes; the route's final
 return was verified by scope, marker and screenshot. Production
 selection and rollback `71e175bad8d1` were unchanged.
 
+### Projection of the avatar while the foyer camera retracts
+
+On the same selected `e6093e9e889f` payload, a seven-angle settled
+orbit sweep repeated in the aisle and next to the foyer exit. The
+fixture walked to both positions. Pi 5 Livianos and independent
+software-rendered Chromium produced 14 samples each. The actual
+Three render camera position matched the main camera state in
+every sample.
+
+At rear level, the aim point is 1.75 m above the feet in both
+locations. The effective boom changes from 2.70 m in the aisle
+to 0.38 m at the exit with the requested distance still 2.70 m.
+The shoulder-height marker moves from vertical normalized-device
+coordinate −0.19 to −1.33, past the visible bottom (−1). At the low
+diagonal, the boom similarly goes from 2.70 m to 0.56 m while the
+shoulder-height marker drops from about −0.16 to −1.11. The side
+orbit opens back to 2.70 m on the settled Pi run. These are camera
+projection measurements against avatar-height markers, not a
+mesh occlusion or pose estimate. The screenshot pair confirms
+the close crop and Bayer fade near the exit.
+
 ### Single indoor passage control candidate
 
 The already-consulted Fable 5.2 High passage design calls for one
