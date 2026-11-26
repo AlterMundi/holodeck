@@ -2000,10 +2000,19 @@ optional skips. The packed comparison changes the client and integrity
 manifest, at the same total 33,413,120 bytes. Two authorized fixture
 actors in separate browsers entered the same foyer. The actor near the
 door rendered from its eye, while the one in the aisle retained a
-2.70 m boom. Separate paired reports showed the first avatar's remote
-render position staying at the foyer arrival during local movement on
-both the preceding build and this candidate. That position-synchronization observation remains open
-under [#21](https://github.com/AlterMundi/holodeck/issues/21).
+2.70 m boom. The initially stale remote pose in those paired reports
+came from the fixture freezing browser `Date` to pin the sunset. The
+pinned MML client gates position updates on the elapsed time since the
+last send. On the same package and connection, the frozen actor made
+zero position sends while walking. A 31 ms clock step triggered
+exactly one send and the second visitor reached the actor's current
+pose. With the live clock restored the visitor followed subsequent
+movement. This causal result held with a physical Pi 5 Livianos actor
+and a separate observing browser. A software-browser repeat sampled
+the frozen observer for 650 ms before the clock step and confirmed a
+stationary remote pose, followed by one gated send and live movement.
+The stale pose was confined to the stopped-clock fixture. Fable 5.2
+High and Opus 5.5 High advised the clock step and frozen negative control.
 The protected route now selects `88d54cf41c1f` with `484ce908a11f`
 as immediate rollback. Exact client and terrain worker bytes matched the
 live response, the protected entrance retained its sign-in challenge

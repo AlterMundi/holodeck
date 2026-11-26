@@ -20,6 +20,10 @@ postinstall; check:mml-auth-context and both build paths verify exact selected
 bytes. Never discard the socket/actor binding or use an unqualified dependency
 bundle. This changes no browser protocol or shared Home authority.
 
+Keep browser time advancing in tests that exercise MML position updates.
+Use an advancing clock offset to reproduce a solar time. A frozen global
+Date stops the SDK position sender after its first throttled update.
+
 For Home authentication changes, qualify positive authenticated HTML bootstrap
 and API access through real HTTP with the deployed Node runtime. Injected
 identity mocks or anonymous login redirects alone do not prove that path.
