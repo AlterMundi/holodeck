@@ -93,6 +93,22 @@ selected throughout the read-only review. This confirms the deployed
 situated access path. It does not stand in for independently signed-in
 visitor acceptance.
 
+## Spatial HUD recovery contract
+
+[Proyección #40](https://github.com/AlterMundi/proyeccion/pull/40) merged
+the Chromium recovery test at DPR 1.5. The compact dock retains its focus
+and current action through WebGL loss, then restores the painted frame
+and accepts a fresh native touch. The public alpha.22 remains the latest
+published renderer verified in the Holodeck probe below.
+
+[Proyección #41](https://github.com/AlterMundi/proyeccion/pull/41) adds
+`cancelGestures()` to the canvas binding disposer. Once the host moves
+to a renderer pin with that API, call it from HUD loss handling when no
+layer can draw. Keep keyboard-owned state updates active during recovery.
+The binding ends any held movement or range preview and preserves its
+ownership of the eventual release and click. The live Holodeck pin and
+its host input implementation are unchanged by these renderer changes.
+
 ## Released Proyección alpha.22 in the Holodeck host probe
 
 The public [Proyección alpha.22 tarball](https://github.com/AlterMundi/proyeccion/releases/tag/v0.1.0-alpha.22)
