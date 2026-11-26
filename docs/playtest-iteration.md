@@ -2441,9 +2441,14 @@ suite passed 472 tests with two optional skips.
 A local two-visitor fixture preserved the desktop camera and cut while
 the other visitor published, rejected a revoked edit, and cleared the
 shared table through touch input. Its initial external limit expired
-after return navigation, before the endpoint denial readback. The
-rerun and final Opus review are pending. This candidate is not selected
-in production.
+after return navigation, before the endpoint denial readback. The split
+hardware rerun remains pending. With canonical Conversation mounted
+beside the table, composer typing and frame wheel input moved 0 m,
+the draft survived one mount, and no message was sent. Ordinary world
+wheel and pan, plus Space ascent, still moved the miniature. Opus 5.5
+High reviewed the snapshot and reported no blocker in the reviewed
+path. The published CAD material is front-sided and its bounding box
+is computed at assembly. This candidate is not selected in production.
 
 ### Matter catalog timeout and recovery candidate
 
