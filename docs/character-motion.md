@@ -32,8 +32,8 @@ alongside the live avatar on every render frame.
 | Measurement | Normal motion | Reduced motion |
 | --- | ---: | ---: |
 | Frames after excluding intervals over 50 ms | 510 | 506 |
-| Companion horizontal travel after the reversal stop | 0.983 m | 0.004 m |
-| Human horizontal travel in the same rest window | 0.003 m | 0.004 m |
+| Companion net horizontal displacement after the reversal stop | 0.983 m | 0.004 m |
+| Human net horizontal displacement in the same rest window | 0.003 m | 0.004 m |
 | Companion root turn p95 per sampled frame in the reversal | 8.32° | <0.01° |
 | Companion head turn p95 per sampled frame in the reversal | 4.81° | 0° |
 | Largest companion step at 12–23 ms frame intervals | 0.194 m | 0.222 m |
@@ -46,6 +46,33 @@ each frame on the level stretch. Its nearly zero residual reflects
 direct positional following. The recorded level route establishes
 neither a room-transfer snap nor joint continuity in other media.
 Production remains on the previous build.
+
+### Same-route companion replay at fixed frame rates
+
+The 516 player positions from the normal-motion Pi recording drove the
+actual companion controller and rig from source `240c007` in Node. The
+GLB matched the unpacked candidate byte for byte. The replay used the
+original timestamps, then sampled the same path at fixed 20 and 60 Hz.
+The fixed-rate paths use linear interpolation between recorded positions.
+
+| Measurement | Recorded timing | 20 Hz | 60 Hz |
+| --- | ---: | ---: | ---: |
+| Companion net movement in the final rest | 0.939 m | 0.781 m | 0.989 m |
+| Peak body turning speed | 553°/s | 531°/s | 550°/s |
+| Sampled planted contacts spanning multiple frames | 32 | 13 | 31 |
+| Sampled planted contacts exceeding 5 mm of toe-marker drift | 0 | 0 | 0 |
+
+At original timing the replay's companion root matched the browser
+position within 6.9 cm at p95 and 13.1 cm at worst. It reproduced the
+roughly one-metre correction after the reversal. Both fixed rates
+reproduced a sharp body turn. For each continuous planted contact with
+the same sole target, the reconstructed toe marker moved less than
+0.001 mm between sampled poses. The 20 Hz sample can miss short
+contacts, and the rig marker does not measure the skinned silhouette
+or motion during swings and contact changes. This level-ground route
+points to follow translation and heading as the next controls to
+investigate. Indoor transfers, uneven ground and airborne motion
+remain outside this replay.
 
 ## Starting evidence
 
