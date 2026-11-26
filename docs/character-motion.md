@@ -74,6 +74,19 @@ points to follow translation and heading as the next controls to
 investigate. Indoor transfers, uneven ground and airborne motion
 remain outside this replay.
 
+An instrumented repeat located the extra correction. At 60 Hz the
+ground-follow step reached within 0.07 mm of its target. Its realised
+speed dropped to 0.004 m/s for that frame while stored follow speed
+remained 2.76 m/s. On the next frame it travelled away from the target
+at 2.59 m/s. The remaining gap grew to 0.36 m before it turned back.
+The recorded-timing replay and 20 Hz also reached the target and then
+moved away. The position step clips travel to the remaining distance
+and retains the pre-clip velocity. At 60 Hz the five changes between
+travel heading and facing the player spanned 483 ms. This repeats the
+low-speed heading trigger around a single stop. Peak body turn during
+rest was 543°/s at 60 Hz and 277°/s at 20 Hz. The replay isolates the
+position clamp and the 0.25 m/s heading switch as distinct controls.
+
 ## Starting evidence
 
 `2d82a5d` was driven through its actual controller, packaged GLB and
