@@ -2636,6 +2636,18 @@ usable. This local trace distinguishes an intermittent post-response
 failure from slow transfer. The cause of the main-thread stall and
 the exact point of the optional load failure remain unverified.
 
+Three ordinary instrumented repeats decoded all three bodies and showed
+14 instances. A separate fault injection delayed only the fern body read
+by nine seconds after HTTP 200. Its transfer was already reported
+complete at 9.69 s from navigation. The shared eight-second signal
+timed out at 17.51 s, and the actual fern body read rejected with
+`TimeoutError` at 18.72 s. The other two bodies had already passed the
+hash step. The cluster remained empty through the 45-second fixture
+wait, with exactly the initial three requests and the arrival HUD still
+usable. This demonstrates how a late body read can suppress the whole
+optional group for the current visit. It does not assign that cause
+to the earlier uncontrolled stall.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
