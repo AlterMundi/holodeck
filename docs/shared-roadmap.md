@@ -857,10 +857,11 @@ The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-p
 reproduces the displaced camera at table entry on both physical
 graphics profiles. The [first-person candidate](playtest-iteration.md#matter-first-person-candidate)
 places the eye on the moving miniature on both devices and restores the
-prior pose on exit. Its wheel dolly keeps the lens fixed. Integrate
-actual cursor and pinch targets, CAD and room contact, input ownership
-beside Conversation and independent Home acceptance in
-[#17](https://github.com/AlterMundi/holodeck/issues/17).
+prior pose on exit. The [CAD contact candidate](playtest-iteration.md#cad-contact-and-cursor-dolly-candidate)
+moves toward the point under the wheel, stops before a visible sheet
+and reverses on the first input. Verification still needs the complete
+touch and Conversation ownership route, large-model performance and
+independent Home acceptance in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
 

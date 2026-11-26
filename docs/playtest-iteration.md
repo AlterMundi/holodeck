@@ -2294,6 +2294,35 @@ distance beyond a physical stop. Cursor/pinch targeting, CAD contact
 and independent Home visitors remain open in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 The active protected archive remains `e6093e9e889f`.
 
+### CAD contact and cursor dolly candidate
+
+Candidate `d425991ac348` from `d22b9a5` adds an eye sweep against the
+visitor's visible CAD triangles. The indexed geometry remains in the
+source order. Hidden parts are omitted and the visible side of each
+triangle follows the current horizontal cut and model rotation. A
+shorter near plane lets the eye approach the workpiece. Only the local
+avatar mesh hides during first-person inspection, and it reappears on
+exit. Room and tabletop bounds still use the existing movement path.
+
+An off-center wheel step on the actual rendered fixture plate moved
+the eye toward the chosen point on RTX 2060 Normal and Pi 5 Livianos.
+The target moved by 0.04 CSS px on that step. The eye stopped at
+38 mm from the visible sheet, reversed to 65 mm on the first wheel
+input in the other direction, and passed the sheet's location when it
+was hidden. Both readbacks found the camera at the miniature eyes and
+Escape restored the original pose, zoom and 0.1 m near plane. A
+superseded test scene had the CAD plane on the wrong up axis. The
+corrected fixture asserts the rendered plane is vertical before
+measuring its clearance.
+
+The 33,351,680-byte package changes the browser bundle and manifest
+only. All 88 entries were verified and 465 Node tests passed with
+two optional skips. A synthetic 299,536-triangle sheet took 135 ms to
+index on its first query on the build machine. The warm sweep p95 for
+that layout was 1.32 ms. These are local measurements of the contact
+query and leave the first-use performance on Pi open. The archive is
+a candidate. The protected app still selects `e6093e9e889f`.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent
