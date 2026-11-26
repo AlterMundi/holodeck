@@ -2543,6 +2543,20 @@ model was fetched. This single instrumented sample identifies stages
 to profile and does not apportion cost between compilation, scene
 initialization, animation decodes and device scheduling.
 
+A second Pi cold arrival captured Chromium renderer CPU samples every
+2.5 ms against an external source map. The mapped build produced the same
+uncompressed client bytes as the exact candidate. During the 1.17 s
+post-space-response task, 210 of 466 samples landed in Three.js
+`WebGLProgram.onFirstUse` under the first scene draws, and 58 landed in
+Tweakpane module code. The startup profile also caught 162 samples in
+BVH bounds computation called from `ToroidalCave.update`, outside that
+post-space-response task. The existing proximity check creates and
+registers both cave colliders during arrival, with the cave centre
+108.8 m from the spawn and an activation radius of 170 m. The marked
+browser frame showed the HUD by 4.88 s in the profiled run. These are
+renderer samples, not separate measurements of GPU shader time, and
+the run includes profiler overhead.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
