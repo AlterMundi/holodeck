@@ -6,6 +6,28 @@ the portrait. Carry the split teal coat, bronze armour, gold embroidery, cyan
 compass and two-nozzle pack from the concept. The original references stay in
 the private conversation. See the [rig and expression contract](rig-contract.md).
 
+## Authored explorer candidate
+
+The Blender source in `explorer.py` builds the editable asset and browser
+export. `review.py` renders four sheets from the saved model and GLB.
+
+```sh
+blender -b --python-exit-code 17 --python art/nicolas-avatar/explorer.py -- .state/nicolas-avatar-authored
+blender -b .state/nicolas-avatar-authored/explorer-blockout.blend --python-exit-code 19 --python art/nicolas-avatar/review.py
+node art/nicolas-avatar/check-rig.mjs .state/nicolas-avatar-authored/explorer-blockout.glb
+```
+
+The Opus 5.5 High candidate has a connected face with green-and-honey irises,
+a resting smile and separate full smile and jaw shapes. Its fitted costume has
+a split teal coat, gold stitching, bronze armour and a two-nozzle pack. Its
+export is 722,732 bytes, 15,908 triangles and two skinned draws. It preserves
+the 87 stock joints and world-space rest pose. The checking path confirmed
+744 deforming speech vertices over the 670 motion-study samples, with at
+least 22.93 mm peak displacement per sampled pose and exact neutral recovery.
+The Blender contact sheets are draft review evidence. Physical walking,
+crouch clearance, speech and visibility to a second authenticated visitor
+remain open before changing the playable appearance.
+
 ## Proportions study
 
 Run the supplied Blender entry point from the repository:
