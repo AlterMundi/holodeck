@@ -122,6 +122,50 @@ perches, model collision, transitions between media or the remote
 hologram. Keep the tabletop stop as a companion regression fixture
 alongside the exterior walk and sprint.
 
+### Companion follow and heading candidate
+
+Fable 5.2 High reviewed the recorded reversal, straight-stop and
+miniature traces. Source `1e70abd` uses a step-aware ground and
+miniature braking allowance, reconciles stored planar velocity with
+the realised post-clip or post-detour step, and keeps a travel-heading
+latch plus a capped turn. The initially proposed 0.90 m/s re-engagement
+failed the existing 0.60 m/s slow-walk stride-spread check. The
+qualified source uses 0.55 m/s to enter and 0.35 m/s to release.
+The reduced-motion ground path keeps direct placement. A separate
+reduced-motion transfer treatment remains open.
+
+With the same fixed-rate replay, post-reversal net travel changed
+from 0.781 to 0.429 m at 20 Hz and from 0.989 to 0.436 m at 60 Hz.
+The model's peak turn was 300°/s in both. No sampled planted contact
+exceeded 5 mm of toe-marker drift. Straight sprint at fixed and mixed
+cadence no longer showed the clipped retreat. The empty tabletop
+replay remained in bounds with a 200°/s maximum while the player
+was stationary. The boost, surface and submerged controls kept
+their previous poses. The new sprint test fails on the prior
+controller and passes on the candidate.
+
+The physical Pi 5 Livianos comparison used the same keyboard sequence
+with normal and reduced motion. The normal-motion baseline 9.05 m
+first leg and candidate 8.99 m first leg were close. The intervals
+are separate live browser runs, rather than identical frame times.
+
+| Measure | Baseline `59873be5a42e` | Follow candidate `992c108bde6e` |
+| --- | ---: | ---: |
+| Normal motion companion net displacement in final rest | 0.983 m | 0.498 m |
+| Normal motion companion path in final rest | 1.385 m | 0.498 m |
+| Normal motion reversal body turn p95 per sampled frame | 8.32° | 5.76° |
+| Normal motion reversal head turn p95 per sampled frame | 4.81° | 4.35° |
+| Reduced-motion companion net displacement in final rest | 0.004 m | 0.005 m |
+
+The live browser sample still saw an 8.37° step over a sampled 16.7 ms
+interval. The solver's per-update cap is not a verified cap on
+browser-sampled angular speed. The exact package has 88 files and is
+33,351,680 bytes. The server and XHR worker remain byte-equivalent upon
+normalizing the three regenerated internal chunk filenames and
+their imports. 463 Node tests passed with two optional skips.
+The Opus follow-up review, model-occupied two-visitor table check,
+and production validation remain pending.
+
 ## Starting evidence
 
 `2d82a5d` was driven through its actual controller, packaged GLB and
