@@ -3162,3 +3162,16 @@ Livianos. Normal's close view was slower in both samples (82.7–83.3 ms
 p95 against 66.8–67.4 ms). Its grazing frame p95 was similar to the
 baseline. The close Normal result requires replication under matched
 conditions before selection.
+
+The corrected nighttime crossing measured ten exact camera heights
+from 18 cm above to 12 cm below the surface over a 28.6 cm shallow
+bed. Both shader uniforms matched the physical pose to within 1 mm.
+The named profiles rendered the exact corrected archive at the
+same dusk poses. Livianos also kept its measured frame p95 at
+16.7–17.3 ms through the noon and night cases.
+
+The Pi reported 85.6 °C and active frequency and thermal limits
+during the late part of the test batch. The reading was after the
+initial Normal samples and cannot establish their per-frame cause.
+The protected package remained selected while comparing the Normal
+close pose again with recorded start and end device telemetry.
