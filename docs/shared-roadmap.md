@@ -1116,6 +1116,16 @@ Normal preview with the adaptive viewport budget. Pi 5 passed a
 resolution. Keep the direct draw as default while qualifying independently
 signed-in use, a desktop GPU at native resolution and other foreground effects.
 
+The [meadow material candidate](environment-art-revamp.md#meadow-material-between-rooted-clumps)
+adds filtered variation between existing rooted plants with the same
+draw and geometry counts in both physical Pi profiles. The dusk camera
+sweep covers a torus seam and a drawing-buffer scale step. The two-scale
+material stayed off the protected route after GPU timing varied with the
+run order. The one-sample revision passed both physical render profiles
+and the focused Opus review. Active thermal throttling invalidated the
+GPU cost comparison, so it remains a candidate. Middle-distance plant
+coverage and independent participant validation remain open.
+
 ### Connected ecosystems above and below the torus
 
 Track surface ecology in [#25](https://github.com/AlterMundi/holodeck/issues/25)

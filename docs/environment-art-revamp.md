@@ -368,6 +368,62 @@ files and the access challenge were retained. The physical flight and
 two-browser runs used controlled participants. Independently signed-in
 acceptance and a native-resolution desktop GPU run remain open.
 
+## Meadow material between rooted clumps
+
+Candidate archive `3c7c402ecdc0` from `14bc558` applies fixed elongated
+colour variation between the rooted plants around the arrival parcel. It samples the same
+metre-scale pattern in Normal and Livianos, then filters the finer grain
+earlier in Normal. Fable 5.2 High identified the risk of visible bands or
+moving noise when changing scales. Each pattern stays fixed in world space
+and filters independently. The existing slope, elevation and trail mask
+limits coverage, without adding meshes or textures.
+
+At identical cameras on a physical Pi 5, the fixed 336 × 240 Normal
+buffer used 142 draws and 329,205 triangles before and after. Livianos
+used 80 draws and 159,030 triangles at 264 × 189. At Argentine noon,
+dusk and night, the p95 interval stayed within 0.1 ms of baseline after
+rounding. These short runs measure frame intervals, without GPU timing.
+The average absolute RGB difference in a 145 × 53 ground crop was 3.89,
+1.82 and 1.08 of 255 in Normal. The adjacent 95 × 51 wall crop stayed
+pixel-identical. A dusk camera sweep crossed the torus address seam,
+rose 24 m, and stepped the render buffer down from 336 × 240 to 264 × 189.
+Both builds completed the sweep without shader or page errors and matched
+at 165 draws. The three inspected frames around and after the change
+kept the terrain pattern spatially coherent. Two distinct controlled
+visitors saw the same doorway coordinate; the Livianos visitor requested
+zero Sand3D assets. Independently signed-in use and matched desktop GPU
+timing remain open.
+
+A separate 241-sample GPU timer pass at dusk measured 17.64 to 22.97 ms
+in installed-then-candidate order. Reversing the order measured 18.68 ms
+on the candidate first and 24.14 ms on the installed build second.
+Each second run took longer while rAF p95 remained 33.4 ms. A nearby
+board reading was 80.7 °C with historical but no active throttle flags.
+This ordering confound leaves the exact shader cost unresolved. The
+two-scale candidate stayed off the protected route.
+
+The one-sample revision `0315a43ba1e7` from `08162e4` uses the established
+derivative footprint and one broad fixed lookup in each profile. It removes
+the separate Normal fine-noise branch. Opus 5.5 High reviewed the first build and prompted a
+warmer straw tint. The shader uses world Y deliberately on this local
+upper ring and calls only derivative-free value noise inside the branch.
+The focused Opus 5.5 High review confirmed that derivative filtering
+remains in uniform control flow. Outside the painted trail box, the
+radial distance is at least 13.27 m within the arrival window, where the
+meadow's trail edge mask is already saturated.
+
+The one-sample build passed 480 Node tests, with two optional skips,
+and the three-clock rendering comparison on software and on the physical
+Pi 5. Both physical profiles kept their previous draw and triangle counts.
+The two controlled fixture visitors retained the shared doorway, and the
+Livianos visitor made zero Sand3D requests. The 241-sample physical GPU
+comparison measured 22.94 ms on the installed package and 25.14 ms on
+this candidate. The board reached 85.1 °C with active throttling during
+the trial, including in the visual runs. The timer comparison leaves the
+shader cost open. Production remains on `484ce908a11f`, with
+`9179b7880e8e` available for immediate rollback. Repeat the same-route
+GPU screen with both sides at comparable stable temperatures and clocks.
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock
