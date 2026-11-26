@@ -1836,6 +1836,31 @@ run ends at the doorway; it does not extend the earlier interior or
 two-visitor qualification. The selected release and its immediate
 rollback `71e175bad8d1` were retained.
 
+### Toroidal facade contact candidate
+
+The exact facade GLB in protected `e6093e9e889f` rendered at
+world Y 498.10 while the walkable toroidal parcel is Y 498.00.
+The min vertex of the loaded facade and feet on the adjacent
+grade reproduced that 10 cm gap on Pi 5 Livianos. The old art
+datum matches the top of the historic ground cubes, while the
+torus already has its paved grade at the parcel group origin.
+
+Isolated candidate `0c94b586e5fb` (source `60b7d8b`) seats only
+the authored toroidal visual facade on that origin. The model
+and browser payload remain byte-identical. The server package
+and integrity manifest are the only changed entries. Tests pin
+the same proxy, door and miniature in the two layouts. 460 Node
+tests passed with two optional skips.
+
+In the exact Pi candidate, the rendered minimum and walking
+grade both measured 498.00. Entry and exit by E kept the same
+renderer for both packages. Independent Chromium fixtures
+confirmed contact and the route at 12:00 and 23:10 Argentina
+time. The side plinth still has an abrupt material boundary;
+this isolates the elevation error. Opus review and production
+selection are pending. Immediate rollback remains
+`71e175bad8d1`.
+
 ## Continuous approach and foyer exit orbit
 
 The exact selected package `e6093e9e889f` completed the exterior walk,

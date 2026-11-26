@@ -610,6 +610,9 @@ existing placements under the day and night approach. The
 [selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
 rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The
+[facade contact candidate](playtest-iteration.md#toroidal-facade-contact-candidate)
+removes the measured 10 cm elevation gap while retaining the same
+entry and return. The material transition remains open. The
 [walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
 The [matched orbit sweep](playtest-iteration.md#projection-of-the-avatar-while-the-foyer-camera-retracts)
