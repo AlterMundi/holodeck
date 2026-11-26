@@ -887,6 +887,9 @@ fixture visitors and preserved the other visitor's shared revision.
 The [composed exterior-to-Matter journey](playtest-iteration.md#composed-exterior-passage-and-matter-journey)
 also proves the grounded facade and contact gradient across entry and
 return in the same fixture run. The composed archive awaits review.
+The [native HUD preference check](playtest-iteration.md#independent-native-hud-preferences-on-the-composed-route)
+also exercised two independent themes and map formats, with one local
+theme retained after crossing and reloading.
 
 ### Water-flight controls and effects
 

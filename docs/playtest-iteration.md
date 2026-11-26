@@ -2510,6 +2510,24 @@ This is the composed candidate offered for Opus review. The selected
 place. Production and independent participant verification remain
 open.
 
+### Independent native HUD preferences on the composed route
+
+Exact `59873be5a42e` ran with two independent browser contexts on
+Pi 5 Livianos and in software Chromium. A started with reduced motion,
+opened native Appearance by keyboard and selected Light. The Light
+panel token and stored preference survived E entry to the foyer and a
+subsequent reload there. B retained the default Dark token with no
+stored override, stayed outdoors, and did not inherit A's settings.
+
+A opened the native terrain map, switched the square map to circular,
+closed and reopened it, and retained the circular view. B still
+received the square view. This measures the format in each live page,
+while theme persistence was separately checked across reload. The
+Pi map raster was 384 × 384 pixels with 1,671 colors and 31 gold marker
+pixels. Neither browser logged a page error. These are keyboard-driven
+fixture outcomes, with participant validation and production cutover
+still pending.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent
