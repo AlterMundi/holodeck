@@ -2283,6 +2283,14 @@ selected the model, with 2,357 ms to recover the prompt in the successful
 run. An earlier Pi attempt exceeded the harness's initial 6.5 s wait,
 so these are observations rather than latency guarantees.
 
+Two independent fixture identities on the same physical RTX profile
+also exercised actor-specific upstream failure. The affected visitor
+received 503 and their table closed. The other published a different
+model, advancing shared revision 1 to 2. The recovered visitor reopened
+the table and loaded that new model. Removing edit rights from the
+second visitor yielded 403 on a clear request, with the shared model
+and revision 2 preserved. No browser page errors were observed.
+
 The archive matches the protected release's 88-entry inventory. Only
 the server entry, packed browser code and integrity manifest differ.
 The camera experiment is independent. 459 Node tests passed with two
