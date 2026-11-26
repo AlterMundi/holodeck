@@ -3120,3 +3120,45 @@ compiled shader and do not isolate its cost against the legacy
 program. The grazing image still had a distinct border despite the
 small change in bed tint. That leaves the pilot unselected and locates
 the next comparison on the dry-to-shallow transition at that edge.
+
+### Ramp the shallow reflection
+
+The next experiment controlled water coverage as well as the wet bank.
+At grazing cosine 0.055 and signed depth 7.5 cm, the published optical
+curve reached 0.672 opacity. The exponential reflection coverage reduces
+that sample to 0.231–0.356 across the capped swell footprint range.
+Published and candidate reach 0.8 in the deep path and the backface
+formula is identical. The edge follows the signed bathymetry and uses
+the existing swell footprint to widen resolved grazing pixels.
+
+Candidate `8127ce5e1092` showed a softer dusk transition on Pi 5.
+At the same light-profile grazing camera, four of five fixed luminance
+transects reduced peak steps. The strongest fell from 4.29 to 3.29
+grayscale levels per pixel. The selected steps were still perceptible.
+The Livianos dusk p95 stayed at 16.7–16.8 ms across both builds. Normal
+dusk timings varied within a run, so they did not demonstrate a speed
+change. The exact two-identity fixture received the existing signed
+flight pose, one splash and repeated wake updates.
+
+Fable High proposed the exponential ramp and a slope-aware wet band.
+Opus 5.5 High identified a possible glow inversion on the dry bench at
+night and a change in the submerged bed when the camera crosses the
+surface. The follow-up scales the sheen by daylight and makes wet soil
+independent of camera height. The water fade returns to the original
+optical formula just before the eye crosses the surface. The first
+physical follow-up caught an interpolated negative literal tokenized
+as a decrement. The corrected source parenthesizes that datum and
+requires its own real-render qualification.
+
+The corrected stage `7d4b282fc6ac` from `e9c44ef` passed 477
+required tests with two optional skips. The exact Opus re-review
+confirmed the now-parenthesized literal, continuous branch bounds and
+the preserved deep and backface optical formula. A two-identity
+Chromium check waited for both particle systems and observed one
+splash plus four wake updates with no page or shader errors.
+
+The first matched corrected dusk run retained the 16.7 ms p95 in
+Livianos. Normal's close view was slower in both samples (82.7–83.3 ms
+p95 against 66.8–67.4 ms). Its grazing frame p95 was similar to the
+baseline. The close Normal result requires replication under matched
+conditions before selection.
