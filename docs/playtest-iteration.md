@@ -2352,6 +2352,12 @@ and the draft, sent zero originals, and measured a 14 CSS px gap
 between the two windows. Narrow layout and a physical touchscreen
 remain to be checked.
 
+The same archive passed a separate RTX two-visitor fixture with
+independent scene cut and camera, emulated pinch, sharing, stale
+and revoked edit denial and doorway return. A Pi pass kept CAD
+contact at 38 mm and crossed the removed portion of the sheet
+after the cut.
+
 Opus 5.5 High found a held, blocked orbit and a ray from the virtual
 pivot that could pull the eye toward the room surface. The candidate
 writes back the stopped orbit and sweeps from the current eye. A
