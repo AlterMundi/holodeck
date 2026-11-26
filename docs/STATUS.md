@@ -2,7 +2,7 @@
 
 ## November 26 — Longer blue wake over water
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `6416a5246b17`
+Holodeck previously served `6416a5246b17`
 from `11f2770`. The wake combines elongated waterline spray and falling
 drops in one bounded Points draw. The spray stays near the interface.
 Droplets persist briefly as the pilot climbs away. Slow peer frames
@@ -77,11 +77,12 @@ The fixture now tests the later draft during the held file acknowledgment
 after the visit context is captured. The published deadline stays in effect.
 
 Holodeck's exact Character walkthrough observed separate touch and desktop
-cameras, an agreed frame and a shared note. The protected service still
-served `6416a5246b17` at readback. The prepared request remains for
-`71e175bad8d1`; there was no activation operation for it in the receiving
-journal. The combined candidate is qualified in fixtures. Live selection
-and independent signed-in acceptance are pending.
+cameras, an agreed frame and a shared note. Holodeck completed the prepared
+Character activation `71e175bad8d1` and then selected the combined archive
+`e6093e9e889f`. Authenticated HTTPS health and the exact Brotli client
+matched under the existing audience. The immediate rollback is the
+activated Character archive `71e175bad8d1`. Independently signed-in
+participant acceptance remains pending.
 
 ## Released Proyección alpha.22 in the Holodeck host probe
 
