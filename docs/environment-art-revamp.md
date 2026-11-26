@@ -277,6 +277,67 @@ This diagnostic is retained outside production. The protected build
 remains `9179b7880e8e`, with rollback `20835117a7cd`. The RTX 2060
 was unreachable for the new comparison.
 
+#### HDR far-focus prototype
+
+The actual exterior renderer reports ACES. The sRGB8 target with a
+NoToneMapping guard therefore fell back to direct. Applying ACES after an
+eight-bit capture would lose the original highlight range before tone
+mapping. Fable 5.2 High recommended a packed linear HDR target with a
+half-float fallback. The prototype uses the standard Three render-target
+options, checks the chosen color and depth sample counts, and applies
+the current tone mapping and output encoding during compositing.
+
+The fragment samples four far colors, weighting each by its own distance.
+It protects the near-water segment using the elevation of the actual
+toroidal camera and a conservative curvature bound. This uses the shared
+surface datum and no extra geometry draw. A seeded comparison sampled
+50,000 camera segments, including 11,432 that encountered the water
+datum. None of those were allowed to blur by the bound.
+
+Physical Pi 5 confirmed R11F_G11F_B10F with 4× antialiasing and complete
+framebuffers. The preliminary focus run compared the zero-strength
+composite and the active effect back to back on the same frame. In the
+shore view all 196,020 pixels in the lower two bands were identical. In
+the underwater view all 293,700 pixels were identical. The far view
+showed a real blur. This isolates the effect within the new capture
+path. It does not compare the water's color to the direct path.
+Separate direct and zero-strength screenshots from the same poses
+showed p95 RGB differences of one byte in a distant terrain crop and
+one byte in an underwater crop. The near-surface crop differed by up
+to six bytes at p95, with mean channel differences at or below 1.15
+bytes. Those independent captures include live water phase changes.
+
+Opus 5.5 High identified the mismatch between interpolated color and
+nearest depth, a grazing-angle weighting artifact, and the need to
+keep the capture live through exterior frames. Source `25e0feb`
+aligns the far samples to texel centers, keeps the sharp sample in
+the weighted average, gates neighbors on their circle of confusion
+and retains the capture across exterior frames. Unsupported sample
+counts keep the ordinary renderer. The exact archive `117db8184223`
+changes only the Brotli client and package integrity manifest. The
+full Node suite passed 479 tests with two optional skips.
+
+The exact Pi 5 rerun reused one world capture for the zero-radius and
+active composites. All 196,020 tested lower shore pixels and all
+293,700 underwater pixels matched exactly. At the distant pose it
+measured 25.97 ms GPU median and 50 ms frame p95, at 660 × 445. The
+preceding build's identical direct path at the matching pose measured
+25.50 and 50 ms, with the same world geometry. The only extra draw was
+the composite. A separate run starting warmer recorded 35.73 ms GPU
+median, so the comparison is sensitive to run conditions. The matched
+cycle also reached the soft thermal limit. Two independent controlled
+browser visitors ran the exact candidate, with ten captures in Normal
+and zero in Livianos. The preceding physical Livianos run kept the
+ordinary renderer for all three poses and measured 16.8 ms frame p95
+in its distance window.
+
+Keep this as a local candidate. The texture budget currently limits
+the optional effect to 1.6 million buffer pixels, below 1920 × 1080 at
+device-pixel ratio 1. A regular-size desktop run must exercise the
+actual optional path before it is linked for a participant. The
+companion, flight wake and other depthless foreground effects also
+need a moving-camera visual pass.
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock

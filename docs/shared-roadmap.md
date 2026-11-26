@@ -1108,8 +1108,10 @@ with the standard route and Livianos still using the existing water.
 Signed-in visitor acceptance, broader low-light work and general scene reflections remain open.
 The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-field)
 clears its world target correctly. A same-scene Pi 5 diagnostic separated
-capture, multisampling and blur costs. Keep the direct render selected while
-qualifying an antialiased RGBA8 path, foreground edges and water colour.
+capture, multisampling and blur costs. The new prototype captures into
+packed HDR with shared tone mapping and protects the near water with
+the torus datum. Keep the direct render selected while qualifying
+movement, foreground edges and the larger viewport.
 
 ### Connected ecosystems above and below the torus
 
