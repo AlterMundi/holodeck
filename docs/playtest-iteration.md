@@ -2279,6 +2279,11 @@ kept the desktop cut and camera local, recovered the touch HUD after
 WebGL context loss, and passed touch clear, stale write, revoked write
 and doorway return. The Chromium touch input was emulated.
 
+The exact candidate also passed the Character Studio browser fixture:
+room and viewer entry/return, independent table orbit and pose frames,
+emulated touch orbit/pinch, and local recovery with the retained draft.
+The studio uses its own framing and pose catalog.
+
 Opus 5.5 High identified unintended wheel-distance changes during orbit,
 a changing lens, and contact with the visible CAD model in the earlier
 candidate. This build preserves the requested zoom across orbit and
