@@ -1123,8 +1123,11 @@ sweep covers a torus seam and a drawing-buffer scale step. The two-scale
 material stayed off the protected route after GPU timing varied with the
 run order. The one-sample revision passed both physical render profiles
 and the focused Opus review. Active thermal throttling invalidated the
-GPU cost comparison, so it remains a candidate. Middle-distance plant
-coverage and independent participant validation remain open.
+GPU cost comparison, so it remains a candidate. The paired Pi fixture
+isolated one comparable group at a throttled clock. The Wayland and
+compositor-free runs both stopped before an unthrottled sample.
+Middle-distance plant coverage and independent participant validation
+remain open.
 
 ### Connected ecosystems above and below the torus
 

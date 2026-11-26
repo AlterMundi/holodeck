@@ -424,6 +424,38 @@ shader cost open. Production remains on `484ce908a11f`, with
 `9179b7880e8e` available for immediate rollback. Repeat the same-route
 GPU screen with both sides at comparable stable temperatures and clocks.
 
+The exact-package paired Normal fixture holds two frozen, independent
+browser views on the same Pi and alternates 64-frame ABBA/BAAB blocks.
+It measures GPU time at the same pixels, draw counts and camera path.
+The installed-against-itself control varied by 5.12%. Five of the six
+quads changed temperature, clock or active throttle flags. The last
+quad was comparable only at the throttled 500 MHz clock. It measured
+26.21 ms installed and 26.50 ms candidate (+1.09%). One hot quad cannot
+establish the cost in ordinary operation.
+
+The next fixture pins the buffer, drains pending GPU queries at each
+block boundary, records disjoint queries and rejects active thermal
+flags or mixed clocks. It uses the Pi's clock for both the browser
+samples and board telemetry. With both test tabs frozen, the Wayland
+browser attempt failed to cool to its unthrottled start range within
+35 seconds and exited before samples. A separate compositor-free
+Chromium probe reported physical Broadcom V3D and the same WebGL2
+GPU timer extension. The full compositor-free test also reheated
+during scene setup. Both test pages loaded, but the 35-second idle
+window ended at about 81 °C and no unthrottled block started. At the
+end of cleanup the board read 79.6 °C with no active flags and the
+task-owned browser and telemetry processes had exited. The selected
+RTX 2060 SSH route returned no route to host.
+
+Fable 5.2 High reviewed the experimental design. Opus 5.5 High
+identified stale cooldown readings, differing workload controls and
+build-dependent startup slots. The next test harness requires fresh
+post-block board readings and a narrow temperature band, supports an
+exact installed/installed control in the same two tab slots, and can
+reverse package startup order and slots. These controls are prepared,
+without a successful physical comparison yet. The protected package
+and its rollback are still selected as recorded above.
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock
