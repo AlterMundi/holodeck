@@ -827,7 +827,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       if(activeSpace?.outdoorTerrain!==true)return null;
       const position=client.getLocalCharacterState()?.position;
       return position&&position.x>21&&position.x<32&&position.z<-6&&position.z>-26?'valley-cave':null;
-    });
+    },()=>Boolean(tableFlight.inspectParts));
     // The ring's terrain and ground movement are local. MML scenery may
     // reconnect or finish later without holding the presence spawn behind it.
     const dressingProgress=outsideRing()?new LoadingProgressManager():options.loadingProgressManager;
@@ -1132,6 +1132,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       crouch:!moving&&client.getCharacterManager().localController?.characterOnGround&&client.keyInputManager?.isKeyPressed('alt'),
     }),{clock:()=>performance.now()});
     const releaseHologram=bindMatterHologram(renderer.characterManager,tableFlight,tabletopPlayers);
+    let matterComposerHadFocus=false;
     const tableInputAllowed=()=>!moving&&!entering&&!document.hidden&&document.hasFocus()&&!mapPanel.open&&
       !document.querySelector('#conversation-panel').contains(document.activeElement)&&
       !document.querySelector('dialog[open]')&&!signalEditor?.active;
@@ -1353,7 +1354,15 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         activeSpace.objects.find(object=>object.id===characterWorktable.id)?.position:null;
       characterTable.update(position,characterBench);
       matterHud.selectTable(characterRoom?characterTable:collectionShelves.worktable);
-      matterHud.update((!collectionRoom&&!characterRoom)||needsSync||!conversation.hidden||
+      const matterComposerFocused=Boolean(tableFlight.inspectParts&&conversation.contains(document.activeElement));
+      if(matterComposerFocused&&!matterComposerHadFocus){
+        client.keyInputManager?.handleUnfocus();
+        options.coreCameraManager.activePointers.clear();
+        releaseOrbit.release();
+      }
+      matterComposerHadFocus=matterComposerFocused;
+      const conversationDisplacesTable=!conversation.hidden&&!(collectionRoom&&tableFlight.inspectParts);
+      matterHud.update((!collectionRoom&&!characterRoom)||needsSync||conversationDisplacesTable||
         opaqueVisit||toolModal||settingsOpen,!entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
       characterTable.render(tableNow);
       garden.update(inside&&!moving&&activeSpace.playableInterior?activeSpace.id:null);gardenMarkers();
@@ -2012,8 +2021,7 @@ function openConversation(open){
   const panel=$('#conversation-panel'),talk=$('#talk');
   const wasHidden=panel.hidden;
   const restoreFocus=!open&&panel.contains(document.activeElement);
-  // Opening Conversation suspends the physical table. Keep the local pose
-  // selected at that boundary for originals prepared from this panel.
+  // Character Studio captures its selected pose before the panel takes focus.
   if(open&&wasHidden&&inside&&activeSpace.id===CHARACTER_STUDIO&&matterHud?.active)
     conversationCharacterPose=matterHud.table?.currentPose?.()??null;
   if(!open)conversationCharacterPose=null;

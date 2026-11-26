@@ -47,16 +47,20 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     try{canvas.requestPointerLock?.()?.catch(()=>{});}catch{}
   },capture);
   document.addEventListener('pointermove',event=>{
-    if(event.pointerType==='touch'&&touchIds.has(event.pointerId)&&camera.activePointers.size===2){
+    if(event.pointerType==='touch'&&inspection?.active()&&touchIds.has(event.pointerId)&&camera.activePointers.size===2){
       const pointer=camera.activePointers.get(event.pointerId);
       const other=[...camera.activePointers].find(([id])=>id!==event.pointerId&&touchIds.has(id))?.[1];
       if(!pointer||!other)return;
       const x=(event.clientX+other.x)/2,y=(event.clientY+other.y)/2;
+      if(!inspect({clientX:x,clientY:y})){
+        releaseTouches();
+        return;
+      }
       const priorSpread=Math.hypot(pointer.x-other.x,pointer.y-other.y);
       const spread=Math.hypot(event.clientX-other.x,event.clientY-other.y);
       pointer.x=event.clientX;
       pointer.y=event.clientY;
-      if(inspect({clientX:x,clientY:y})&&priorSpread>5&&spread>5){
+      if(priorSpread>5&&spread>5){
         dolly(-Math.log(spread/priorSpread)/.0018,x,y);
       }
       event.preventDefault();
@@ -86,9 +90,14 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     event.preventDefault();
     if(document.pointerLockElement===canvas)event.stopImmediatePropagation();
   },capture);
+  const releaseTouches=()=>{
+    for(const id of touchIds)camera.activePointers.delete(id);
+    touchIds.clear();
+    if(!camera.activePointers.size)document.body.style.cursor='';
+  };
   const release=()=>{
     pan=null;
-    touchIds.clear();
+    releaseTouches();
     rightHeld=false;
     if(document.pointerLockElement===canvas)document.exitPointerLock();
   };
@@ -116,5 +125,6 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     release();
   };
   dispose.aiming=()=>rightHeld&&!blocked()&&!camera.isFlyCameraOn();
+  dispose.release=release;
   return dispose;
 }

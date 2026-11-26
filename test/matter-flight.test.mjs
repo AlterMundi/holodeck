@@ -326,3 +326,21 @@ test('first-person hides only the local mesh and restores it after leaving',()=>
   assert.equal(local.character.scale.x,1);
   restore();
 });
+
+test('an inspection orbit stopped by a wall discards the unreachable position',()=>{
+  const {camera,controller,flight,position}=flightFixture(CharacterReviewFlight);
+  flight.exit(controller);
+  assert.ok(flight.enter(controller,new Vector3(),{reviewTarget:new Vector3(0,.4,0),
+    cameraProfile:matterInspectionCamera,inspectParts:()=>null}));
+  controller.config.collisionsManager.raycastFirst=()=>[.12];
+  const start=position.clone();
+  const state={position:new Vector3(1.1,start.y+matterEyeHeight,start.z),rotation:new Quaternion()};
+  flight.placeReviewEye(state,controller);
+  assert.ok(position.x>.06&&position.x<.08);
+  const frameEye=new Vector3().setFromSphericalCoords(camera.targetDistance,camera.targetPhi,Math.PI/2-camera.targetTheta)
+    .add(flight.reviewTarget);
+  assert.ok(frameEye.distanceTo(state.position)<1e-8);
+  controller.config.collisionsManager.raycastFirst=()=>null;
+  flight.placeReviewEye({position:frameEye,rotation:new Quaternion()},controller);
+  assert.ok(position.distanceTo(frameEye.clone().add(new Vector3(0,-matterEyeHeight,0)))<1e-8);
+});

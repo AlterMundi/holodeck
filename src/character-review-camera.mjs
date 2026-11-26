@@ -1,4 +1,4 @@
-import {Matrix4,Quaternion,Vector3} from 'three';
+import {Matrix4,Quaternion,Ray,Vector3} from 'three';
 import {MatterFlight,matterAvatarScale,matterEyeHeight} from './matter-flight.mjs';
 import {MatterContact} from './matter-contact.mjs';
 
@@ -26,6 +26,7 @@ export class CharacterReviewFlight extends MatterFlight{
     this.look=new Matrix4();
     this.orientation=new Quaternion();
     this.contactEye=new Vector3();
+    this.roomRay=new Ray();
     this.translateBy=new Vector3();
     this.forward=new Vector3();
     this.matterContact=new MatterContact();
@@ -79,15 +80,32 @@ export class CharacterReviewFlight extends MatterFlight{
 
   resolvePosition(controller,position){
     const feet=super.resolvePosition(controller,position);
-    const parts=this.inspectParts?.();
-    if(!parts?.size)return feet;
+    this.inspectionLimited=false;
+    if(!this.inspectParts)return feet;
     const from=this.contactEye.copy(controller.config.position);
     from.y+=matterEyeHeight;
     this.eye.copy(feet);
     this.eye.y+=matterEyeHeight;
-    const fraction=this.matterContact.limit(parts,from,this.eye,this.camera);
-    if(fraction<1)feet.lerp(controller.config.position,1-fraction);
+    const length=this.roomRay.direction.subVectors(this.eye,from).length();
+    if(length<1e-6)return feet;
+    this.roomRay.set(from,this.roomRay.direction.divideScalar(length));
+    const clearance=controller.capsuleInfo.radius*matterAvatarScale;
+    const wall=controller.config.collisionsManager.raycastFirst?.(this.roomRay,length+clearance);
+    const roomFraction=wall?Math.max(0,Math.min(1,(wall[0]-clearance)/length)):1;
+    const fraction=Math.min(roomFraction,this.matterContact.limit(this.inspectParts(),from,this.eye,this.camera));
+    if(fraction<1){
+      this.inspectionLimited=feet.distanceToSquared(controller.config.position)*(1-fraction)**2>1e-8;
+      feet.lerp(controller.config.position,1-fraction);
+    }
     return feet;
+  }
+
+  syncInspectionOrbit(eye,distance){
+    this.forward.subVectors(this.reviewAnchor,eye).normalize();
+    const theta=Math.atan2(-this.forward.z,-this.forward.x);
+    const phi=Math.acos(Math.max(-1,Math.min(1,-this.forward.y)));
+    Object.assign(this.camera,{theta,targetTheta:theta,phi,targetPhi:phi,
+      distance,targetDistance:distance,desiredDistance:distance});
   }
 
   translateInspection(controller,x,y,inward=0){
@@ -109,10 +127,9 @@ export class CharacterReviewFlight extends MatterFlight{
     const distance=Math.max(this.camera.minDistance,Math.min(this.camera.maxDistance,this.camera.distance-progress));
     this.reviewAnchor.copy(feet).addScaledVector(this.forward,distance);
     this.reviewAnchor.y+=matterEyeHeight;
-    const theta=Math.atan2(-this.forward.z,-this.forward.x);
-    const phi=Math.acos(Math.max(-1,Math.min(1,-this.forward.y)));
-    Object.assign(this.camera,{theta,targetTheta:theta,phi,targetPhi:phi,
-      distance,targetDistance:distance,desiredDistance:distance});
+    this.contactEye.copy(feet);
+    this.contactEye.y+=matterEyeHeight;
+    this.syncInspectionOrbit(this.contactEye,distance);
     controller.config.position.copy(feet);
   }
 
@@ -142,6 +159,7 @@ export class CharacterReviewFlight extends MatterFlight{
     this.eye.copy(this.point);
     this.eye.y+=matterEyeHeight;
     if(this.eye.distanceToSquared(this.reviewAnchor)<1e-8)return;
+    if(this.inspectionLimited)this.syncInspectionOrbit(this.eye,this.eye.distanceTo(this.reviewAnchor));
     feet.copy(this.point);
     state.position.set(this.eye.x,this.eye.y,this.eye.z);
     this.orientation.setFromRotationMatrix(this.look.lookAt(this.eye,this.reviewAnchor,up));
