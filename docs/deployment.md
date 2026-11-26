@@ -130,6 +130,14 @@ refresh. The 12-second catalog refresh also picks up saved Home editions and
 recovers missed notifications. Streams close on room departure and expire
 after 25 seconds so each open visitor periodically reauthorizes.
 
+A temporary failure of an individual source edition returns a generic
+`partial: true` with the verified entries. It discloses neither the
+unavailable edition nor a hidden shared selection. The client retries
+after 3, 6 and then 12 seconds until the fetch is healthy or the visitor
+leaves the room. A failed whole catalog returns 503. The room and Home
+access checks remain in force on every read, and recovery preserves the
+shared selection revision.
+
 The Matter worktable can pass a selected model or part to the existing
 Conversation surface. The preparation checks the room, the current speaker
 session, and the exact Home manifest and scene or part. The prepared

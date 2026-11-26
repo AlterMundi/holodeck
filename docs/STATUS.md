@@ -1,8 +1,26 @@
 # Current MVP work
 
+## November 26 — Matter collection recovery and companion stopping
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `e2f80ab8bc2e`
+from `69fac90`, with `e6093e9e889f` as the immediate rollback.
+Temporary catalog failures now show a retry notice. If only an edition
+fails verification, the other available models remain usable. The app
+retries without clearing the shared table selection or advancing its
+revision. World notices stay at a fixed HUD clearance as the camera tilts.
+
+The exact release passed 463 tests with two optional skips. The physical
+Pi 5 and a second test visitor verified partial failure, retained access
+for the second visitor, and restoration of the pinned edition under the
+same shared revision. They also exercised the companion's miniature
+movement around an occupied table. The protected Home catalog returned
+all six selected editions at the expected versions and confirmed the
+paired human's read access to each. Visual acceptance in the paired
+human's live Matter room remains open.
+
 ## November 26 — Pitched flight and swimming
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `e6093e9e889f` from
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `e6093e9e889f` from
 `68d7170`, with vertical view steering for
 forward and backward movement while flying or swimming. Strafe stays level.
 Alt or Space takes priority for descent or ascent, and Shift boosts the
