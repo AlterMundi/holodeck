@@ -24,9 +24,21 @@ export is 722,732 bytes, 15,908 triangles and two skinned draws. It preserves
 the 87 stock joints and world-space rest pose. The checking path confirmed
 744 deforming speech vertices over the 670 motion-study samples, with at
 least 22.93 mm peak displacement per sampled pose and exact neutral recovery.
-The Blender contact sheets are draft review evidence. Physical walking,
-crouch clearance, speech and visibility to a second authenticated visitor
-remain open before changing the playable appearance.
+The Blender contact sheets are draft review evidence. A second sheet applied
+actual game poses to the final GLB beside Navegante at eight points in the
+continuous route: walk, crouch, takeoff, glide, landing, wade, surface swim and
+submersion. The authored sleeves and trousers keep a continuous silhouette
+through those sampled bends. That comparison uses stock pose samples rendered
+offline. The exact local GLB has SHA-256
+`95362404846298f0943d4f93023f28d1dc7818ee69a2b401579dc62926fd87e8`.
+Physical walking, crouch clearance, live speech and visibility to a second
+authenticated visitor remain open before changing the playable appearance.
+
+Use the authored candidate for the next Char Design iteration. Keep the
+approved green-and-honey gaze and shared humanoid skeleton. Check the two
+silhouettes in motion in the same world, then qualify face and garment
+deformation in the actual runtime. The private likeness reference is only
+for authoring and is outside the Blender export and repository.
 
 ## Proportions study
 
