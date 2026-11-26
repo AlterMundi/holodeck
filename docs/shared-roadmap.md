@@ -1107,9 +1107,9 @@ four-sample version is available for preview in the protected world,
 with the standard route and Livianos still using the existing water.
 Signed-in visitor acceptance, broader low-light work and general scene reflections remain open.
 The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-field)
-clears its world target correctly. Matched RTX measurements leave too
-little GPU headroom for promotion. Keep the direct render selected and
-qualify a cheaper capture and blur path.
+clears its world target correctly. A same-scene Pi 5 diagnostic separated
+capture, multisampling and blur costs. Keep the direct render selected while
+qualifying an antialiased RGBA8 path, foreground edges and water colour.
 
 ### Connected ecosystems above and below the torus
 

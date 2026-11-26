@@ -227,6 +227,56 @@ Normal. Keep the direct release. Isolate the multisampled capture cost
 from the blur kernel, and evaluate a lower-resolution effect against
 foreground edges and shore transparency before promoting a candidate.
 
+#### Capture and blur cost isolation
+
+Fable 5.2 High recommended separating target format, multisampling,
+depth resolve and the blur in the same scene. Opus 5.5 High asked
+for actual camera matrices, capture counts and compositor order.
+The revised loopback diagnostic `9828c305b3bb` pins the dusk camera
+and 660 × 445 buffer, resets GPU queries between phases and records
+the render sequence. Direct renders world, clears depth and renders
+the overlay. The diagnostic adds a composite before the depth clear.
+Every eligible measured frame captured, and the camera matrices and
+world triangles matched across phases. On the same physical Pi in
+Livianos, direct and both requested blur modes produced zero captures
+at the native 363 × 244 buffer. Two independent browser fixture identities
+verified that starting and stopping the diagnostic only affected its
+own viewport.
+
+On physical Pi 5 Normal, direct GPU medians at the start and end
+were 20.81 and 19.20 ms. RGBA8 without AA measured 15.22 ms,
+4× RGBA8 with a depth renderbuffer measured 19.74 ms, and replacing
+that buffer with a sampled depth texture measured 20.25 ms.
+Half-float MSAA capture and copy measured 22.69 ms. Adding the
+eight-tap blur raised this to 23.79 ms. The corresponding frame
+p95 reached 50 ms, while the two direct windows were about 33 ms.
+The run warmed from 72.5°C to 82.3°C and reached the thermal soft
+limit. Treat the adjacent phase differences as candidate-selection
+evidence. They do not establish a calibrated renderer cost.
+
+A second run verified the projection and world camera matrices on
+every measured draw, with zero mismatches. It repeated the capture
+formats in reverse order around the blur. Half-float copy measured
+22.43 and 22.85 ms against 26.53 ms with the blur. RGBA8 with sampled
+depth measured 19.95 ms before those phases and 27.42 ms after them.
+The direct endpoints were 20.52 and 19.32 ms. It also reached the soft
+thermal limit. The result supports measuring both capture and blur
+again in the actual candidate. The apparent eight-bit saving was
+sample-order dependent here.
+
+The RGBA8 shot retained near antialiasing with MSAA, while single
+sampling showed rougher tree edges. The next prototype should measure
+an antialiased eight-bit capture with a smaller far-field kernel against
+dark colors, the transparency of nearby water and a moving foreground.
+The pinned Three.js API accepts an sRGB color space on both the target
+texture and its multisample storage. Test that path for dark precision
+with ordinary render targets. It still needs a direct-image comparison
+because storing sRGB does not establish identical tone mapping or
+transparency blending.
+This diagnostic is retained outside production. The protected build
+remains `9179b7880e8e`, with rollback `20835117a7cd`. The RTX 2060
+was unreachable for the new comparison.
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock
