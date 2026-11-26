@@ -609,7 +609,10 @@ softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The
 [selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
 rechecks the approach in motion on RTX and Pi, with a remaining hard
-plinth join and an entry prompt across the avatar. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
+plinth join and an entry prompt across the avatar. The
+[walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
+adds a reproducible camera framing issue and duplicate exit cue to #3/#28.
+The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
 adds filtered colour variation around the existing route, with matched
 day, dusk and lightweight measurements. The live [rooted banks](playtest-iteration.md#rooted-meadow-banks-around-the-shared-route)
 dress five regions around the house in both profiles. The live

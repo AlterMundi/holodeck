@@ -1836,6 +1836,26 @@ run ends at the doorway; it does not extend the earlier interior or
 two-visitor qualification. The selected release and its immediate
 rollback `71e175bad8d1` were retained.
 
+## Continuous approach and foyer exit orbit
+
+The exact selected package `e6093e9e889f` completed the exterior walk,
+E entry, short foyer walk, return to the door, free mouse orbit and E
+exit on physical RTX 2060 Normal and Pi 5 Livianos. The browser page
+and renderer marker survived both crossings. Neither route was
+teleported to the threshold. Captures were taken during the foyer
+orbit and after return to the exterior.
+
+The tracked camera-to-avatar shoulder distance dropped from about
+1.5 m after entry to 0.48–0.50 m while returning toward the exit.
+The sampled center line reported no blocking collider before the
+shoulder in these settled foyer frames. The rendered orbit capture
+nonetheless shows the underside of the avatar filling the screen and
+both the attached gold-line prompt and a second HUD exit button.
+This is a reproduced framing and prompt issue. Center-line sampling
+does not verify camera corners or render-only meshes; the route's final
+return was verified by scope, marker and screenshot. Production
+selection and rollback `71e175bad8d1` were unchanged.
+
 ## Packaged Sand3D verge on the flagstone approach
 
 Source `46dc397` adds irregular groups of pumice, fern and feather reed
