@@ -3065,3 +3065,15 @@ candidate p95 was 16.8 ms in two samples and 33.3 ms in one.
 The exact candidate passed 477 required tests, two optional skips,
 and both physical render profiles. Its independent second fixture
 visitor resolved the same door and requested no Sand3D in Livianos.
+
+Fable High reviewed the tradeoff between extra noise and dynamic branches.
+The completed Opus 5.5 High review found no shader-logic problem and
+reported a non-applying diff and a parser error. Applying the exact
+reviewed patch to the real Git preimage in an isolated index yielded
+the exact expected output blob. Both Git blobs passed Node syntax checks,
+and the archived candidate compiled and rendered on Pi WebGL. The
+two reported source failures did not reproduce.
+
+Protected selection completed with `4948f734eb53` active and
+`a4301a1817a57` retained. The served Brotli client matched the selected
+archive. The health response and all 14 sampled state files matched.

@@ -1,5 +1,26 @@
 # Current MVP work
 
+## November 26 — Packed earth through the house approach
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `4948f734eb53`
+from `75daef5`, with `a4301a1817a57` as rollback. The track has a
+compacted center and looser gravel toward the verge. The new soil
+treatment continues into the existing stone joints.
+
+The physical Pi 5 Normal noon captures retained mean luma while reducing
+the variance of the close trail crop. Solo Normal GPU medians were
+about 1 ms higher at noon, slightly lower at dusk and close at night.
+Livianos solo night medians were 15.2–15.6 ms on the selected build
+against 14.8–15.0 ms. A second fixture visitor saw the same door and
+fetched no Sand3D in Livianos. The 477 required tests passed, with two
+optional skips.
+
+The exact selected package, served Brotli client, healthy receiver,
+protected audience and 14 sampled state files were verified. Independent
+signed-in participant acceptance remains open. See the
+[material and timing comparison](playtest-iteration.md#worn-approach-trail-and-verge)
+and [world art #3](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7195944849).
+
 ## November 26 — Worn flagstones on the house approach
 
 [Holodeck](https://compaii.dmn.homes/holodeck/) serves `a4301a1817a57`
