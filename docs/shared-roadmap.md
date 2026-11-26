@@ -627,7 +627,9 @@ Same-page toggles qualified the active gradient. The plinth contact is
 selected in the current terrain. The [worn flagstone landing](playtest-iteration.md#worn-flagstone-material-at-matched-daylight)
 adds smaller edge stones and distinct stone and soil roughness. The
 matched Pi comparison covers both profiles at Argentine noon, dusk and
-night, with an independently presented second fixture visitor. Signed-in
+night, with an independently presented second fixture visitor. The
+[worn approach trail](playtest-iteration.md#worn-approach-trail-and-verge)
+extends the finish onto the existing earth and verge. Signed-in
 participant acceptance remains open. The
 [walk-through and foyer orbit](playtest-iteration.md#continuous-approach-and-foyer-exit-orbit)
 adds a reproducible camera framing issue and duplicate exit cue to #3/#28.

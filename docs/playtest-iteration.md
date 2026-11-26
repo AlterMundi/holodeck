@@ -3014,3 +3014,54 @@ verified the preview left the room unchanged, and returned outside.
 The deployment dry run passed. The protected selector and the shared
 world stayed in place while the game was in use. A production cutover
 and independently authenticated visitor acceptance remain pending.
+
+## Worn approach trail and verge
+
+The existing trail leads into the house paving. Its compacted middle has
+less loose gravel, while ground grain and broad soil variation carry
+through the verge and joints. Close flagstone shapes retain their original
+course warp and fade into the same bed at distance. The terrain material
+adds no textures or draw calls.
+
+The separate-scuff experiment was rejected on the physical Pi 5. It
+raised the Normal GPU median at dusk from 22.3–23.0 ms in repeat
+baseline runs to 26.5 ms. It also darkened the sampled foreground at
+dusk. The revised shader reuses one dust field for the tread, verge and
+flagstone warp. In the matched noon crop, its average grayscale value
+stayed at 149.6/255 and the pixel standard deviation fell from 6.24 to
+4.67. The dusk crop went from 62.24 to 60.14/255.
+
+The second experiment `cb4ecc10bd0e` matched the camera and draw counts
+in both profiles. At 336 × 240, Normal recorded 33.4 ms p95 at noon,
+dusk and night on both versions (160 draws, 349,220 triangles). At
+264 × 189, Livianos recorded 16.7–16.8 ms p95 on the revised candidate
+(93 draws, 173,153 triangles). The second fixture identity resolved
+the same door and made zero Sand3D requests in Livianos. All 477
+required tests passed with two optional skips.
+
+The frame-time percentiles hid a dusk GPU cost in the second experiment.
+The unpaired V3D timer showed 25.5 ms at dusk and 25.4–25.7 ms at night.
+Normal's matched baseline dusk runs were 22.3–23.0 ms and its night runs
+were 24.6–25.2 ms. The second archive stayed in qualification.
+
+The material-only candidate `4948f734eb53` from `75daef5` retains the selected
+apron shader and limits the change to the packed earth, gravel and
+roughness. The V3D median was 21.8 ms at dusk and 24.7–25.2 ms on
+two night samples. Each used 240–245 GPU results. The near-baseline
+night timings temper the apparent dusk gain. This comparison supports
+shipping the material without either flagstone branch experiment.
+
+In a separate solo Normal noon run, the published GPU medians were
+25.5–26.1 ms and the material-only candidate was 26.8–27.1 ms.
+Both produced an occasional 49–50 ms p95; two of the candidate's
+three noon samples were at 33.4 ms. The candidate noon crop remained
+at 149.6/255 with reduced variation, and the dusk crop retained the
+published brightness (62.24 against 62.49/255). This is a material
+comparison with a roughly 1 ms noon cost, not a general speedup.
+
+The repeated solo Livianos night samples measured 14.8–15.0 ms GPU
+on the published package and 15.2–15.6 ms on the candidate. The
+candidate p95 was 16.8 ms in two samples and 33.3 ms in one.
+The exact candidate passed 477 required tests, two optional skips,
+and both physical render profiles. Its independent second fixture
+visitor resolved the same door and requested no Sand3D in Livianos.
