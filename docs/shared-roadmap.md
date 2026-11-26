@@ -612,8 +612,10 @@ preserves the normal-only models and lightweight fallback. The
 [selected Sand3D recovery](playtest-iteration.md#independent-recovery-of-sand3d-verge-models)
 keeps the verified batches visible during a failed fern read and
 retries only that model. Normal and Livianos retained independent
-presentation for two fixture visitors. Sparse coverage beyond the
-verge remains an art-direction gap. The
+presentation for two fixture visitors. The [selected meadow silhouette](playtest-iteration.md#meadow-silhouette-at-matched-arrival-cameras)
+improves clump readability beyond the verge by day and at dusk, in the
+same two draws and triangle budget. Sparse distant coverage and a
+signed-in visit remain open. The
 [selected release noon comparison](playtest-iteration.md#selected-release-approach-at-argentine-noon)
 rechecks the approach in motion on RTX and Pi, with a remaining hard
 plinth join and an entry prompt across the avatar. The

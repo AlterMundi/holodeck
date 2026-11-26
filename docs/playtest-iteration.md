@@ -2733,6 +2733,45 @@ passed. The protected update completed with `2e01edfe1c85` retained as
 rollback. The fault-timing proof applies to the injected browser path,
 and a human session on the selected service remains to be observed.
 
+### Meadow silhouette at matched arrival cameras
+
+Source `cd162ec` broadens the previous narrow field foliage while
+keeping the first two tall blades in each tuft. It widens the lower
+blades, warms their bases and narrows distant tufts before they
+visually sink. The two batches, original deterministic distribution,
+tall blade tips, path guards and art inputs stay in the existing route.
+Fable High reviewed the shape and Opus 5.5 High reviewed the exact
+diff. The wind direction and wider landscape density remain separate.
+
+Physical Pi 5 Normal and Livianos compared the two exact banks of
+package bytes at identical arrival cameras at Argentine noon.
+Normal retained 355 near and 1,920 middle-distance tufts with
+25 and 15 triangles per tuft. Livianos retained 918 outer tufts
+with 12 triangles each and zero Sand3D requests. The recorded
+whole-scene standing draw/triangle counts remained 165/351,274
+and 93/173,153 respectively. Matched Normal dusk stills also
+retained the camera and read the wider clumps against the dark soil.
+
+With the same 461 × 311 Normal buffer and shadows on, 104 elapsed GPU
+samples per package toggled the two field meshes without changing the
+camera. Median/p95 with the meadow visible were 22.99/35.40 ms on
+`5d7af59dd405` and 22.86/34.96 ms on `35f640d7283c`. With the meadow
+hidden they were 21.55/32.85 and 21.69/34.15 ms. The initial moving
+sample varied at the median in Normal (16.7 → 33.2 ms) with similar
+p95 (33.4 → 34.0 ms). The Livianos moving p95 was 33.4 → 33.3 ms.
+These are bounded physical fixture observations.
+
+A geometry check sampled six positions on the approach and compared
+the unswayed field vertices against the stronger trail mask. The two
+implementations matched exactly on the sampled fringe crossings and
+maximum mask values. A separate two-identity browser fixture verified
+one visitor in Normal and one in Livianos in the same scene, with
+independent density and zero optional requests for the latter.
+The protected package is selected, with only the packed browser
+bundle and its inventory entry changed. The 88-file package passed
+474 tests with two optional skips. The immediate rollback is
+`5d7af59dd405`. Independent signed-in observation remains open.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on

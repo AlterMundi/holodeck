@@ -1,8 +1,26 @@
 # Current MVP work
 
+## November 26 — Meadow silhouette beyond the trail
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `35f640d7283c`
+from `cd162ec`, with `5d7af59dd405` as its immediate rollback. Medium
+distance meadow clumps have broader, slightly lower blades between their
+tall blades, a warmer base and a gradual narrowing before they blend
+into the ground. Their existing world roots, counts and material batches
+remain. The view changes on the original torus in both graphics profiles.
+
+At identical noon and dusk arrival cameras on Pi 5, the broader clumps
+are easier to distinguish beyond the planted edge of the trail.
+Matched Normal GPU queries at 461 × 311 measured 22.99 → 22.86 ms
+median with the meadow visible. The two-visitor fixture retained distinct
+graphics selections on the same scene. All 474 required tests passed.
+The protected selection, package manifest and 14 scoped state files were
+verified. Distant vegetation coverage and signed-in player observation
+remain open.
+
 ## November 26 — Sand3D verge recovery
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `5d7af59dd405`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `5d7af59dd405`
 from `a1c00b0`, with `2e01edfe1c85` as the immediate rollback. Normal
 mode presents each verified model independently and retries only the
 unavailable model. Livianos still uses the existing lighter ground
