@@ -168,16 +168,76 @@ export async function openCharacterStudio(document){
   scene.background=new Color(0x0b1e2a);
   scene.fog=new Fog(0x0b1e2a,5,15);
   studioLights(scene);
+  const camera=new PerspectiveCamera(36,1,.03,35);
+  const hudCamera=new OrthographicCamera(-1,1,1,-1,.1,12);
+  hudCamera.position.z=4;
+  const pointer=new Vector2(),ray=new Raycaster();
+  const review=createCharacterReview({document,url,scene,hudScene,status,
+    accessibilityRoot:stage.querySelector('.studio-a11y'),
+    rayForPointer:event=>{
+      const {left,top,width,height}=renderer.domElement.getBoundingClientRect();
+      if(!width||!height)return;
+      pointer.set((event.clientX-left)/width*2-1,1-(event.clientY-top)/height*2);
+      ray.setFromCamera(pointer,hudCamera);
+      return {ray:ray.ray};
+    },canvas:renderer.domElement});
+  let previousWidth=0,previousHeight=0;
+  function render(now){
+    if(document.hidden)return;
+    review.update(now);
+    const width=stage.clientWidth,height=stage.clientHeight;
+    if(!width||!height)return;
+    if(width!==previousWidth||height!==previousHeight){
+      previousWidth=width;
+      previousHeight=height;
+      renderer.setSize(width,height,false);
+      camera.aspect=width/height;
+      camera.updateProjectionMatrix();
+    }
+    const compact=width<670,a=review.angle,distance=compact?4.7:4.4;
+    camera.position.set(Math.sin(a)*distance,1.95,Math.cos(a)*distance);
+    camera.lookAt(0,.78,0);
+    if(compact)camera.setViewOffset(width,height,0,Math.round(height*.20),width,height);
+    else camera.setViewOffset(width,height,Math.round(width*.19),0,width,height);
+    renderer.autoClear=true;
+    renderer.render(scene,camera);
+    if(review.group&&review.hasPose){
+      const scale=Math.min(169,(compact?width*.90:width*.36)/2.02,
+        (compact?height*.47:height*.75)/1.87);
+      placeHudInViewport(review.group,hudCamera,{width,height,pixelsPerUnit:scale,
+        x:width*(compact?.5:.77),y:height*(compact?.53:.18),depth:1});
+      renderer.autoClear=false;
+      renderer.clearDepth();
+      renderer.render(hudScene,hudCamera);
+      if(document.body.hasAttribute('data-world-starting')){
+        document.body.removeAttribute('data-world-starting');
+        window.dispatchEvent(new Event('holodeck:entered'));
+      }
+    }
+  }
+  function pageHidden(event){
+    if(event.persisted)return;
+    window.removeEventListener('pagehide',pageHidden);
+    renderer.setAnimationLoop(null);
+    review.dispose();
+    scene.traverse(object=>{if(object.isMesh||object.isLineSegments){object.geometry.dispose();object.material.dispose();}});
+    renderer.dispose();
+  }
+  window.addEventListener('pagehide',pageHidden);
+  renderer.setAnimationLoop(render);
+  await review.ready;
+}
+
+function createCharacterReview({document,url,scene,hudScene,status,accessibilityRoot,canvas,
+    rayForPointer,inRoom=false,invalidate=()=>{},onClose=()=>{}}){
+  const window=document.defaultView;
+  const lifecycle=new AbortController();
   const waterline=new Mesh(new PlaneGeometry(3.5,3.5),new MeshBasicMaterial({
     color:0x3999b0,transparent:true,opacity:.20,depthWrite:false,
   }));
   waterline.rotation.x=-Math.PI/2;
   waterline.visible=false;
   scene.add(waterline);
-  const camera=new PerspectiveCamera(36,1,.03,35);
-  const hudCamera=new OrthographicCamera(-1,1,1,-1,.1,12);
-  hudCamera.position.z=4;
-  const pointer=new Vector2(),ray=new Raycaster();
   const loader=new ModelLoader();
   const viewAngles={front:0,angle:.62,side:Math.PI/2};
   let view=Object.hasOwn(viewAngles,url.searchParams.get('vista'))?url.searchParams.get('vista'):'angle';
@@ -185,14 +245,17 @@ export async function openCharacterStudio(document){
   let sequence=0,readySequence=-1,elapsed=0,previous=0,visible=true;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const hud=createSpatialHud({document,parent:hudScene,accessibilityRoot:stage.querySelector('.studio-a11y'),controlStyle:'optical',
+  const hud=createSpatialHud({document,parent:hudScene,accessibilityRoot,controlStyle:'optical',
     placeSurface(value){group=value;},send:({action:requested})=>void activate(requested?.name,requested?.context).catch(()=>report('No se pudo aplicar el cambio.'))});
-  document.body.addEventListener('focusin',event=>{
-    if(playing&&hud.ownsTextInput(event.target)){playing=false;scrub(frame);}
-  });
+  accessibilityRoot.addEventListener('focusin',event=>{
+    if(playing&&hud.ownsTextInput(event.target)){playing=false;scrub(frame);refresh();}
+  },{signal:lifecycle.signal});
   const receive=(type,value)=>hud.receive({version:'1.0',[type]:{surfaceId,...value}});
   receive('createSurface',{catalogId:spatialHudCatalog.id});
-  receive('updateComponents',{components:controls});
+  const components=inRoom
+    ? [{...controls[0],children:[...controls[0].children,'done']},...controls.slice(1),button('done','Cerrar revisión')]
+    : controls;
+  receive('updateComponents',{components});
   hud.setPalette({background:'#102834e8',button:'#263e46',pressed:'#43766e',text:'#eff7f0',focus:'#ecc782',disabled:'#25353d'});
   const beginRangeDrag=hud.beginRangeDrag;
   hud.beginRangeDrag=(ray,options)=>{
@@ -203,18 +266,13 @@ export async function openCharacterStudio(document){
     }
     return began;
   };
-  const unbind=bindSpatialHudPointer({element:renderer.domElement,hud,rayForPointer:event=>{
-    const {left,top,width,height}=renderer.domElement.getBoundingClientRect();
-    pointer.set((event.clientX-left)/width*2-1,1-(event.clientY-top)/height*2);
-    ray.setFromCamera(pointer,hudCamera);
-    return {ray:ray.ray};
-  }});
+  const unbind=bindSpatialHudPointer({element:canvas,hud,rayForPointer});
 
   const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
 
   async function readAsset(file){
     const source=new URL(file,url);
-    const response=await fetch(source);
+    const response=await fetch(source,{signal:lifecycle.signal});
     if(!response.ok)throw Error('Missing rig or clip');
     const bytes=await response.arrayBuffer();
     const hash=new Uint8Array(await window.crypto.subtle.digest('SHA-256',bytes));
@@ -336,9 +394,15 @@ export async function openCharacterStudio(document){
     elapsed=frame/motionStudyRate;
     playback?.draw(Math.min(playback.duration,elapsed));
   }
-  function report(text){message=text;status.textContent=text;refresh();}
+  function report(text){
+    if(!visible)return;
+    message=text;
+    status.textContent=text;
+    refresh();
+  }
   function refresh(){
-    if(!figure||!clip)return;
+    if(!visible||!figure||!clip)return;
+    invalidate();
     const options=clipOptions(rigs[rig],figure);
     receive('updateDataModel',{value:{rig,clip,rigOptions:choices(Object.fromEntries(Object.entries(rigs).map(([id,value])=>[id,value.label]))),
       clipOptions:choices(Object.fromEntries(options.map(id=>[id,names[id]||id]))),frame,
@@ -353,7 +417,8 @@ export async function openCharacterStudio(document){
     return share.href;
   }
   async function activate(name,{value,timelineKey:requestedTimeline}={}){
-    if(!name)return;
+    if(!visible||!name)return;
+    if(name==='done'){onClose();return;}
     const selectsRig=name==='rig'&&Object.hasOwn(rigs,value)&&rig!==value;
     const selectsClip=name==='clip'&&typeof value==='string'&&figure&&clip!==value;
     if(selectsRig||selectsClip){
@@ -367,7 +432,7 @@ export async function openCharacterStudio(document){
       }
       return;
     }
-    if(Object.hasOwn(viewAngles,name)){view=name;return;}
+    if(Object.hasOwn(viewAngles,name)){view=name;invalidate();return;}
     if(!playback||readySequence!==sequence)return;
     if(name==='clock'){
       if(requestedTimeline!==timelineKey()||!Number.isInteger(value)||value<0||value>frameLimit())return;
@@ -393,7 +458,7 @@ export async function openCharacterStudio(document){
     refresh();
   }
 
-  function render(now){
+  function update(now){
     if(!visible||document.hidden)return;
     const dt=Math.min(.05,(now-(previous||now))/1000);
     previous=now;
@@ -403,52 +468,87 @@ export async function openCharacterStudio(document){
       frame=Math.floor(elapsed*motionStudyRate);
       if(now-showedAt>150){showedAt=now;refresh();}
     }
-    const width=stage.clientWidth,height=stage.clientHeight;
-    if(!width||!height)return;
-    if(renderer.domElement.clientWidth!==width||renderer.domElement.clientHeight!==height||
-      camera.aspect!==width/height){
-      renderer.setSize(width,height,false);
-      camera.aspect=width/height;
-      camera.updateProjectionMatrix();
-    }
-    const compact=width<670,a=viewAngles[view],distance=compact?4.7:4.4;
-    camera.position.set(Math.sin(a)*distance,1.95,Math.cos(a)*distance);
-    camera.lookAt(0,.78,0);
-    if(compact)camera.setViewOffset(width,height,0,Math.round(height*.20),width,height);
-    else camera.setViewOffset(width,height,Math.round(width*.19),0,width,height);
-    renderer.autoClear=true;
-    renderer.render(scene,camera);
     hud.update();
-    if(group&&figure&&clip){
-      const scale=Math.min(169,(compact?width*.90:width*.36)/2.02,
-        (compact?height*.47:height*.75)/1.87);
-      placeHudInViewport(group,hudCamera,{width,height,pixelsPerUnit:scale,
-        x:width*(compact?.5:.77),y:height*(compact?.53:.18),depth:1});
-      renderer.autoClear=false;
-      renderer.clearDepth();
-      renderer.render(hudScene,hudCamera);
-      if(document.body.hasAttribute('data-world-starting')){
-        document.body.removeAttribute('data-world-starting');
-        window.dispatchEvent(new Event('holodeck:entered'));
-      }
-    }
   }
 
-  window.addEventListener('pagehide',event=>{
-    if(event.persisted)return;
+  function dispose(){
+    if(!visible)return;
     visible=false;
     sequence++;
-    renderer.setAnimationLoop(null);
+    lifecycle.abort();
     unbind();
     hud.dispose();
     playback?.stop();
     disposeFigure(figure);
-    scene.traverse(object=>{if(object.isMesh||object.isLineSegments){object.geometry.dispose();object.material.dispose();}});
-    renderer.dispose();
-  });
-  renderer.setAnimationLoop(render);
+    waterline.removeFromParent();
+    waterline.geometry.dispose();
+    waterline.material.dispose();
+    invalidate();
+  }
+
   const initial=Object.hasOwn(rigs,url.searchParams.get('rig'))?url.searchParams.get('rig'):'companion';
-  await loadRig(initial,url.searchParams.get('clip'),url.searchParams.get('fotograma'),url.searchParams.get('edicion'))
-    .then(()=>{playing=!reduce.matches&&!url.searchParams.has('fotograma');refresh();})
-    .catch(()=>report('No se pudo abrir el personaje. Podés volver al mundo.'));
+  const ready=loadRig(initial,url.searchParams.get('clip'),url.searchParams.get('fotograma'),url.searchParams.get('edicion'))
+    .then(()=>{if(visible){playing=!inRoom&&!reduce.matches&&!url.searchParams.has('fotograma');refresh();}})
+    .catch(()=>report(inRoom?'No se pudo abrir el personaje.':'No se pudo abrir el personaje. Podés volver al mundo.'));
+  return {ready,update,dispose,hud,get angle(){return viewAngles[view];},
+    get group(){return group;},get hasPose(){return Boolean(figure&&clip);}};
+}
+
+export function mountRoomCharacterReview({document,scene,canvas,hudScene,hudCamera,station,rayForPointer,invalidate,onClose}){
+  const root=new Group();
+  root.name='Character review model';
+  root.position.set(station.x,station.y,station.z);
+  root.scale.setScalar(.54);
+  scene.add(root);
+  const accessibilityRoot=document.createElement('div'),status=document.createElement('output');
+  accessibilityRoot.className='room-character-review';
+  status.setAttribute('aria-live','polite');
+  accessibilityRoot.append(status);
+  document.body.append(accessibilityRoot);
+
+  const url=new URL('./',document.baseURI);
+  url.searchParams.set('taller','personajes');
+  const review=createCharacterReview({document,url,scene:root,hudScene,accessibilityRoot,canvas,status,
+    rayForPointer,inRoom:true,invalidate,onClose});
+  if(!document.defaultView.matchMedia('(pointer: coarse)').matches){
+    void review.ready.then(()=>{
+      if(accessibilityRoot.isConnected&&review.hasPose)review.hud.focusAccessibleControl(surfaceId,'rig');
+    });
+  }
+  let layout;
+  return {
+    ownsInput:target=>accessibilityRoot.contains(target),
+    overControl:event=>{
+      if(!review.hasPose)return false;
+      const projection=rayForPointer(event);
+      return Boolean(projection&&review.hud.pointerTarget(projection.ray)!==undefined);
+    },
+    update(now,presented){
+      accessibilityRoot.hidden=!presented;
+      if(presented)review.update(now);
+      root.rotation.y=-review.angle;
+      const group=review.group;
+      if(!group)return;
+      const visible=presented&&review.hasPose;
+      if(group.visible!==visible){group.visible=visible;invalidate();}
+      if(!group.visible)return;
+      const width=canvas.clientWidth,height=canvas.clientHeight;
+      const compact=width<700,portrait=height>width;
+      const box=[width,height,group];
+      if(layout?.every((value,i)=>value===box[i]))return;
+      layout=box;
+      const scale=Math.min(156,(portrait?width*.90:width*(compact?.39:.34))/2.02,
+        height*(portrait?.47:.60)/2.35);
+      placeHudInViewport(group,hudCamera,{width,height,pixelsPerUnit:scale,
+        x:width*(portrait?.50:.79),y:height*(portrait?.42:.24),depth:.82});
+      invalidate();
+    },
+    dispose(){
+      const focused=accessibilityRoot.contains(document.activeElement);
+      review.dispose();
+      accessibilityRoot.remove();
+      root.removeFromParent();
+      if(focused){canvas.tabIndex=-1;canvas.focus({preventScroll:true});}
+    },
+  };
 }

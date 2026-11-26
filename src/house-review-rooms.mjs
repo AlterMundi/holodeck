@@ -1,6 +1,10 @@
 // Stable room identifiers shared by the world and its character review.
 export const ATELIER_FOYER = 'compaii-vestibulo';
 export const CHARACTER_STUDIO = 'compaii-character-studio';
+export const CHARACTER_REVIEW_STATION=Object.freeze({
+  id:'character-review-station',kind:'workstation',title:'Revisar movimiento',
+  position:Object.freeze({x:0,y:.83,z:-2}),revision:1,
+});
 
 export function houseReviewRooms(rooms, house, matterId, labId) {
   const find = id => rooms.find(room => room.id === id && room.house === house);

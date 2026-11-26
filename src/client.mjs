@@ -58,7 +58,8 @@ import {WorldHistory} from './world-history.mjs';
 import { snapshotMayApply, sameRequest } from './client-order.mjs';
 import { WorldNotice } from './client-feedback.mjs';
 import {arrivalDoor,doorLocation,readSpace,showSpaceLinks} from './space-travel.mjs';
-import {CHARACTER_STUDIO} from './house-review-rooms.mjs';
+import {CHARACTER_REVIEW_STATION,CHARACTER_STUDIO} from './house-review-rooms.mjs';
+import {mountRoomCharacterReview} from './character-studio.mjs';
 const reviewedHudLook=selectedHudLook(location.href);
 if(reviewedHudLook)document.body.dataset.hudLook=reviewedHudLook;
 bindHudAppearance(document,window);
@@ -240,17 +241,8 @@ const entryDeadline=setTimeout(()=>entryLocation.abort(),30000);
 let activeSpace;
 try{activeSpace=await readSpace(entryLocation.signal);}
 finally{clearTimeout(entryDeadline);}
-function goToCharacterStudio(space){
-  if(space.id!==CHARACTER_STUDIO)return false;
-  const target=new URL('./',document.baseURI);
-  target.searchParams.set('taller','personajes');
-  location.replace(target);
-  return true;
-}
-if(!goToCharacterStudio(activeSpace)){
-  if(activeSpace.id!=='outside'&&activeSpace.live!==1)startInterior(activeSpace);
-  else startWorld(activeSpace);
-}
+if(activeSpace.id!=='outside'&&activeSpace.live!==1)startInterior(activeSpace);
+else startWorld(activeSpace);
 
 function startInterior(space){
   document.body.classList.add('inside-house');
@@ -619,7 +611,6 @@ function onNear(destination){
 }
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
-  if(goToCharacterStudio(next))return;
   const changed=next.id!==activeSpace.id;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;
@@ -730,9 +721,25 @@ function beaconWorldAvailable(){
     !updateDoor.doorOffer?.()&&!client.getRenderer()?.coreCameraManager?.isFlyCameraOn();
 }
 
+let roomCharacterReview=null,offerCharacterReview=null;
+
+function closeCharacterReview(){
+  if(!roomCharacterReview)return false;
+  roomCharacterReview.dispose();
+  roomCharacterReview=null;
+  return true;
+}
+
 // MML captures document keys by default. Preserve ordinary text editing and
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
+  if(roomCharacterReview?.ownsInput(event.target)){
+    if(event.key==='Escape'&&!event.isComposing){
+      closeCharacterReview();
+      event.preventDefault();event.stopImmediatePropagation();
+    }
+    return;
+  }
   if(matterHud?.hud.ownsTextInput?.(event.target))return;
   keepWorldTab(event);
   if(matterHud?.settings.group||worldHistory?.native||matterHud?.visit.indexActive||matterHud?.visit.viewerActive||(beaconControls.opened&&beaconControls.native)){
@@ -742,6 +749,12 @@ document.addEventListener('keydown',event=>{
   }
   if(matterHud?.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(updateDoor.key?.(event)){event.stopImmediatePropagation();return;}
+  if((event.key==='Escape'&&roomCharacterReview&&!event.isComposing||
+      event.code==='KeyE'&&offerCharacterReview&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&
+      !(event.target instanceof Element&&event.target.closest('button,input,select,textarea,[contenteditable]')))&&
+      (roomCharacterReview?closeCharacterReview():offerCharacterReview())){
+    event.preventDefault();event.stopImmediatePropagation();return;
+  }
   if(matterHud?.useNearbyTable(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyE'&&beaconWorldAvailable()&&beaconControls.useNearby(event,activeSpace.objects,
       client.getLocalCharacterState()?.position,()=>matterHud.beacon.openNearby())){
@@ -1044,6 +1057,22 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     let presentedHelp=verticalHelp.textContent;
     let sceneryAfter=null,releaseTableFlight=null,releaseSearchKeys=null;
     const worldCanvas=worldPicker.canvas;
+    const reviewButton=document.createElement('button');
+    reviewButton.type='button';
+    reviewButton.className='room-character-review-launch';
+    reviewButton.textContent=CHARACTER_REVIEW_STATION.title;
+    reviewButton.hidden=true;
+    reviewButton.addEventListener('click',()=>offerCharacterReview?.());
+    document.body.append(reviewButton);
+    const openCharacterReview=()=>{
+      if(roomCharacterReview||reviewButton.hidden)return false;
+      roomCharacterReview=mountRoomCharacterReview({document,scene:renderer.mmlCompositionScene.group,
+        canvas:worldCanvas,hudScene:matterHud.scene,hudCamera:matterHud.camera,station:CHARACTER_REVIEW_STATION.position,
+        rayForPointer:event=>matterHud.rayForPointer(event),invalidate:()=>matterHud.layer.invalidate(),onClose:closeCharacterReview});
+      client.keyInputManager?.handleUnfocus();
+      reviewButton.hidden=true;
+      return true;
+    };
     worldCanvas.classList.add('world-interaction-canvas');
     const worldFocus=new AbortController();
     worldCanvas.addEventListener('pointerdown',event=>{
@@ -1063,7 +1092,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         !document.hidden&&!mapPanel.open&&!document.querySelector('dialog[open]')&&
         !contentVisitor?.isOpeningOverWorld()&&!options.coreCameraManager.activePointers.size&&
         !matterHud.capturedPointers.size,
-      overWorld:pointer=>!matterHud.overControl(pointer)&&
+      overWorld:pointer=>!roomCharacterReview?.overControl(pointer)&&!matterHud.overControl(pointer)&&
         document.elementFromPoint(pointer.clientX,pointer.clientY)===worldCanvas,
     });
     let tableGaze=null;
@@ -1307,6 +1336,14 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const passageAvailable=worldToolsVisible&&!quietTouch&&!matterHud.map.landscape&&(conversation.hidden||concurrentRoomDoors())&&
         !matterHud.active&&Boolean(matterHud.toolGroup)&&!signalEditor.active;
       matterHud.door.update(passageAvailable,Boolean(matterHud.toolLayout?.compact));
+      const station=CHARACTER_REVIEW_STATION.position;
+      const inStudio=activeSpace.id===CHARACTER_STUDIO&&roomReady&&position;
+      const reviewDistance=inStudio?Math.hypot(position.x-station.x,position.z-station.z):Infinity;
+      const reviewAvailable=passageAvailable&&!updateDoor.doorOffer?.()&&conversation.hidden;
+      if(roomCharacterReview&&(!reviewAvailable||reviewDistance>3.25))closeCharacterReview();
+      reviewButton.hidden=!reviewAvailable||reviewDistance>2.45||Boolean(roomCharacterReview);
+      offerCharacterReview=reviewButton.hidden?null:openCharacterReview;
+      roomCharacterReview?.update(performance.now(),reviewAvailable);
       let label=null;
       if(inside&&passageAvailable&&!matterHud.coarsePointer.matches){
         // Keep the same precedence as E. The label never runs an action.
@@ -1316,7 +1353,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         else if(!door&&bench&&matterHud.nearbyTableAvailable&&
             !options.coreCameraManager.isFlyCameraOn()&&client.getCharacterManager().localController){
           label={anchor:{x:bench.x,y:bench.y+.78,z:bench.z},label:'Usar mesa',key:'E'};
-        }else if(beaconWorldAvailable())label=beaconControls.nearbyAction();
+        }else if(offerCharacterReview)label={anchor:station,label:CHARACTER_REVIEW_STATION.title,key:'E'};
+        else if(beaconWorldAvailable())label=beaconControls.nearbyAction();
       }
       actionLabel.update(label,options.coreCameraManager.getCameraState(),matterHud.canvas.clientHeight,
         {light:document.body.dataset.hudTheme==='light',feet:position});
@@ -1345,12 +1383,12 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         if(source?.startsWith(url('assets/').pathname))model.setAttribute('src',source);
       }
     };
-    renderer.dispose=()=>{poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{closeCharacterReview();offerCharacterReview=null;reviewButton.remove();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;
         const releaseRun=bindWorldKeyShortcuts(keys);
-        const capture=()=>!matterHud?.hud.ownsTextInput(document.activeElement)&&shouldCapture.call(keys);
+        const capture=()=>!roomCharacterReview?.ownsInput(document.activeElement)&&!matterHud?.hud.ownsTextInput(document.activeElement)&&shouldCapture.call(keys);
         keys.shouldCaptureKeyPress=capture;
         releaseSearchKeys=()=>{releaseRun();if(keys.shouldCaptureKeyPress===capture)keys.shouldCaptureKeyPress=shouldCapture;};
       }

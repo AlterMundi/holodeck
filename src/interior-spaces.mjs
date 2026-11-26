@@ -1,6 +1,7 @@
 import {EXHIBIT_LABEL,EXHIBIT_POSITION} from './room-exhibits.mjs';
 import {passageAt,passageMarkup,roomFloor,roomPerimeter} from './interior-geometry.mjs';
 import {exteriorDoor} from './houses.mjs';
+import {CHARACTER_REVIEW_STATION,CHARACTER_STUDIO} from './house-review-rooms.mjs';
 import {attribute} from './workshop-projection.mjs';
 
 export const FOYER_DOOR = Object.freeze({x:0,y:.11,z:4.9});
@@ -215,17 +216,27 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
   // The Blender benches already carry their own physical nameplates.
   const controlAnchors=(art?.controls??[]).map(control=>
     `<m-group id="${control.id}" x="${control.position.x}" z="${control.position.z}"></m-group>`).join('');
-  const {floor,wall,end} = art?.palette ?? (room.entry ? {floor:'#aa9376',wall:'#486966',end:'#557675'} :
+  const studio=room.id===CHARACTER_STUDIO?CHARACTER_REVIEW_STATION:null;
+  const studioPalette=studio?{floor:'#786f66',wall:'#375355',end:'#2b4549'}:null;
+  const {floor,wall,end} = studioPalette ?? art?.palette ?? (room.entry ? {floor:'#aa9376',wall:'#486966',end:'#557675'} :
     room.level<0 ? {floor:'#657378',wall:'#415666',end:'#4c6376'} :
     room.level>0 ? {floor:'#bfaa86',wall:'#667b86',end:'#7a8890'} :
     {floor:'#b5a28e',wall:'#5b7471',end:'#668581'});
+  const reviewStand=studio?`<m-group id="${studio.id}" x="${studio.position.x}" z="${studio.position.z}">
+    <m-cylinder y=".12" radius=".68" height=".22" color="#46575b"></m-cylinder>
+    <m-cylinder y=".49" radius=".42" height=".54" color="#34464a"></m-cylinder>
+    <m-cylinder y=".78" radius=".64" height=".10" color="#b0966a"></m-cylinder>
+    <m-cylinder y=".69" radius=".53" height=".035" color="#78c8cd" collide="false" cast-shadows="false"></m-cylinder>
+    <m-light type="point" x="-1.2" y="2.35" z="1.15" color="#ffe3c6" intensity="12" distance="5" cast-shadows="false"></m-light>
+    <m-light type="point" x="1.3" y="2.3" z="-1.1" color="#b4f4f1" intensity="7" distance="4.5" cast-shadows="false"></m-light>
+  </m-group>`:'';
   return `<m-group id="${room.id}">
     ${roomFloor(passages,art&&!art.palette?'#746d61':floor,!art?.replacesShell)}
     ${stationMarkup}${controlAnchors}
     ${art?'<m-model id="room-art" src="'+attribute(art.src)+'" collide="false"></m-model>'+art.colliders+
       (art.dressing??'')+(art.lightRig??''):''}
     ${roomPerimeter(ceiling,wall,end,showWalls,art?.innerWallFaces)}
-    <m-cube id="room-ceiling-collider" y="${ceiling+.1}" width="12.2" height=".2" depth="12.2" opacity="0" cast-shadows="false"></m-cube>
+    <m-cube id="room-ceiling-collider" y="${ceiling+.1}" width="12.2" height=".2" depth="12.2" ${studio?'color="#2c373b"':'opacity="0"'} cast-shadows="false"></m-cube>
     ${exhibit?`<m-group id="house-exhibit" data-exhibit-revision="${exhibit.revision}" x="${EXHIBIT_POSITION.x}" z="${EXHIBIT_POSITION.z}">
       ${art?.authoredExhibitBase?'':`<m-cylinder y=".48" radius=".69" height=".76" color="#526b66"></m-cylinder>
       <m-cube y="1.10" width="1.34" height=".49" depth=".77" color="#b89165"></m-cube>`}
@@ -241,6 +252,6 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
     }).join('')}
     ${room.entry?'<m-group id="house-exit"><m-cube y="1.13" z="5.86" width="1.35" height="2.06" depth=".08" color="#c8a36d" collide="false"></m-cube><m-cube x=".45" y="1.05" z="5.79" width=".06" height=".14" depth=".08" color="#343e40" collide="false"></m-cube><m-label y="2.53" z="5.81" ry="180" width="1.55" height=".37" font-size="19" content="Salida" collide="false"></m-label></m-group>':''}
     ${art&&!art.palette?'':`<m-label x="0" y="2.3" z="-5.87" width="4" height=".65" font-size="26" content="${attribute(room.title)}"${art?.palette?' color="#163b3f" font-color="#f6edda"':''} collide="false"></m-label>`}
-    ${art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
+    ${studio?reviewStand:art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
   </m-group>`;
 }

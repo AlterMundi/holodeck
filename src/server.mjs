@@ -4,7 +4,7 @@ import {indoorGardenTemplates} from './indoor-garden-recipe.mjs';
 import {COMPAII_HOUSE,interiorArt} from './interior-art.mjs';
 import {ATELIER_EXPANSION_WRITES,ATELIER_PROFILE,ATELIER_ROOMS,atelierLabReturn,matchesAtelierLayout,packedExteriorArt,selectAtelier} from './compaii-atelier.mjs';
 import {RoomExhibits,EXHIBIT_SAVE_BYTES} from './room-exhibits.mjs';
-import {ATELIER_FOYER,CHARACTER_STUDIO,houseReviewRooms} from './house-review-rooms.mjs';
+import {ATELIER_FOYER,CHARACTER_REVIEW_STATION,CHARACTER_STUDIO,houseReviewRooms} from './house-review-rooms.mjs';
 import {InteriorSpaces, OUTSIDE, SPACE_SAVE_BYTES, interiorDocument} from './interior-spaces.mjs';
 import {InteriorLayouts,LAYOUT_SAVE_BYTES} from './interior-layouts.mjs';
 import {RoomDesigns,DESIGN_SAVE_BYTES} from './room-designs.mjs';
@@ -448,7 +448,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }
   function roomObjects(view){
     const art=artForRoom(spaces.rooms.get(view.id),view.exits ?? []);
-    const objects=art?.replacesShell||art?.hideMarker?[]:view.objects;
+    const objects=view.id===CHARACTER_STUDIO?[CHARACTER_REVIEW_STATION]:
+      art?.replacesShell||art?.hideMarker?[]:view.objects;
     const stations=[art?.station,...(art?.controls??[])].filter(Boolean);
     const fixtures=(art?.fixtures??[]).map(fixture=>({...fixture,revision:art.designRevision??fixture.revision}));
     return [...objects,...fixtures,...stations.map(station=>({id:station.id,kind:'workstation',title:station.title,

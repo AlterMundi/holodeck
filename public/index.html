@@ -205,6 +205,11 @@ body:has(#conversation-panel:not([hidden])) #collection-worktable,body:has(#cont
 #house-door[data-native-door],.is-operating-matter #house-door,body:has(dialog[open]) #house-door,body:has(#space-travel[open]) #house-door,body:has(#signal-editor:not([hidden])) #house-door{display:none!important}
 #house-door{position:fixed;z-index:23;bottom:max(98px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 30px)}
 .inside-house #house-door{bottom:max(92px,env(safe-area-inset-bottom))}
+.room-character-review-launch{position:fixed;z-index:23;left:50%;bottom:max(92px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+.room-character-review{position:fixed;inset:0;pointer-events:none;z-index:11}
+.room-character-review output:not(:empty){position:absolute;right:1rem;bottom:max(92px,env(safe-area-inset-bottom));padding:.45rem .65rem;border-radius:.6rem;background:#102834;color:#edf3ec}
+@media(pointer:fine){.room-character-review-launch:not(:focus){opacity:0;pointer-events:none}}
+
 body:has(#conversation-panel:not([hidden])) #house-door,body:has(#creator:not([hidden])) #house-door,body:has(#content-visit:not([hidden]):not(.is-walking)) #house-door{display:none}
 #space-travel[data-native-map]{visibility:hidden;pointer-events:none}
 #space-travel{position:fixed;z-index:23;top:73px;right:22px;max-width:min(260px,calc(100vw - 44px));padding:8px 12px;border-radius:14px}#space-travel summary{min-height:42px;align-content:center;cursor:pointer}#space-travel nav{display:flex;flex-direction:column;gap:6px;max-height:40dvh;overflow:auto}#space-travel button{text-align:left}
