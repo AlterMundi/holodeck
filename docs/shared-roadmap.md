@@ -729,12 +729,15 @@ compact layout usable in Telegram's ordinary in-app browser and wherever
 fullscreen is unavailable, denied or exited. Qualify both launch routes
 before claiming the client navigation bar is hidden.
 
-The deployed short landscape slice uses circular optical movement controls,
-a centered icon strip, a user-activated fullscreen shortcut and motion-based
+The deployed short landscape HUD uses circular movement controls, a
+centered icon strip, a user-activated fullscreen shortcut and motion-based
 suppression of ancillary chrome. Compact touch suspends locomotion while
-Conversation is open. See [installed evidence](STATUS.md#november-25-clear-touch-controls-in-landscape)
-and [HUD #16](https://github.com/AlterMundi/holodeck/issues/16). Real Android
-Telegram and the canonical audio-only presentation remain open.
+Conversation is open. The [touch toolbelt qualification](STATUS.md#november-26-full-size-touch-toolbelt)
+verified 48 × 44 CSS px icon targets on the Pi 5, including 568 × 320
+on one row and 480 × 300 with asymmetric safe areas on two balanced rows.
+A narrower center uses movement grips above the dock. Keep
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16) open for real
+Telegram Android acceptance. The canonical audio-only presentation remains open.
 [Web Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)
 and [Telegram Mini Apps](https://core.telegram.org/bots/webapps).
 

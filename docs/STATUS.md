@@ -1,8 +1,25 @@
 # Current MVP work
 
+## November 26 — Full-size touch toolbelt
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `54eb748a30d5`
+from `d7f5196`, with `3dd7ce42fdc6` as rollback. The compact native
+toolbelt keeps 48 × 44 CSS px icon targets. The dock uses one row beside
+the grips when it fits, balances icon-only rows in a narrower lane, and
+puts the grips above the dock when the centered lane is too narrow.
+The dock uses one measured span for layout and placement.
+
+In Livianos, the physical Pi 5 V3D browser passed five emulated touch
+viewports from 360 × 640 to 568 × 320, including three asymmetric inset
+cases. A trusted touch opened Apariencia while the second fixture
+visitor kept its independently rendered desktop dock and settings.
+The exact client matched production, the health route passed, and
+all 14 sampled state files matched. The suite passed 474 tests
+with two optional skips. Real Telegram Android acceptance remains open.
+
 ## November 26 — Inner woodland transition in motion
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `3dd7ce42fdc6`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `3dd7ce42fdc6`
 from `3f4ec1c`, with `74f3f1d70646` as rollback. The existing inner trees
 switch between lit and skyline geometry at stable individual distances
 over 520–640 m. An 8 m return margin limits repeated switches and there
