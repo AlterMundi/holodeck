@@ -878,8 +878,8 @@ The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-p
 reproduces the displaced camera at table entry on both physical
 graphics profiles. The [composed first-person candidate](playtest-iteration.md#composed-first-person-matter-candidate)
 measures zero eye offset, near-plane restoration and enclosure escape
-on Pi 5, with indexed cursor dolly on the dense CAD fixture. Production
-selection and independent Home account acceptance remain open in
+on Pi 5, with indexed cursor dolly on the dense CAD fixture. The
+protected package is selected. Independent Home account acceptance remains open in
 [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 The [catalog recovery](STATUS.md#november-26--matter-collection-recovery-and-companion-stopping)

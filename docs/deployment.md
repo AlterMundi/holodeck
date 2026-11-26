@@ -257,9 +257,10 @@ The server build compacts identifiers, syntax and whitespace and preserves
 runtime function and class names. The selected client bundle, art payloads
 and runtime dependency notices follow the same inventory.
 
-The stage stores the browser bundle once at `runtime/client.js.br`. The
-existing `client/client.js` URL negotiates Brotli and streams the same
-decoded bytes for identity clients. Match served decoded bytes against
+The stage stores the browser bundle and the CAD review worker once in
+`runtime`, as `client.js.br` and `collection-review-worker.js.br`. Their
+existing `client/` URLs negotiate Brotli and stream the same decoded
+bytes for identity clients. Match served decoded bytes against
 the ordinary build during receiving readback. The uncompressed build
 remains available to the development server.
 

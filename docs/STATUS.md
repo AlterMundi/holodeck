@@ -1,8 +1,29 @@
 # Current MVP work
 
+## November 26 — First-person Matter inspection
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `2e01edfe1c85`
+from `a3fc088`, with `e2f80ab8bc2e` as the immediate rollback.
+Matter inspection uses the miniature avatar's eyes, physical cursor and
+pinch movement, and visible CAD contact. The validated CAD index is
+built in the worker and reused for contact and pointing. The same scene
+and the same Pi 5 graphics profile measured about 27 ms median
+wheel-to-next-frame latency in the last 12 samples, down from 238 ms.
+
+The exact build passed 472 tests with two optional skips. Pi 5 verified
+leaving a closed part that became visible around the eye, stopping
+about 38 mm outside it at reentry, and restoring the prior projection
+and pose on exit. Two fixture visitors shared the table across desktop
+and Pi touch emulation, preserving independent cuts and cameras and
+verifying denied writes and post-exit reads. The canonical Conversation
+fixture preserved a single mounted frame and its draft. The receiver
+completed deployment. The selected archive, protected serving pins and
+14 sampled configuration/state files were verified. A live visit from
+the paired human's own session remains open.
+
 ## November 26 — Matter collection recovery and companion stopping
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `e2f80ab8bc2e`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `e2f80ab8bc2e`
 from `69fac90`, with `e6093e9e889f` as the immediate rollback.
 Temporary catalog failures now show a retry notice. If only an edition
 fails verification, the other available models remain usable. The app

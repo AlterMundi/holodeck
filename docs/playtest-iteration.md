@@ -2442,13 +2442,18 @@ A local two-visitor fixture preserved the desktop camera and cut while
 the other visitor published, rejected a revoked edit, and cleared the
 shared table through touch input. Its initial external limit expired
 after return navigation, before the endpoint denial readback. The split
-hardware rerun remains pending. With canonical Conversation mounted
+hardware rerun completed with ITACA desktop and physical Pi 5 touch
+emulation. Shared publication in both directions and clear revision 3,
+local cut 64, independent camera, 409 stale write, 403 revoked edit,
+return to the foyer, and 404 after leaving were confirmed.
+With canonical Conversation mounted
 beside the table, composer typing and frame wheel input moved 0 m,
 the draft survived one mount, and no message was sent. Ordinary world
 wheel and pan, plus Space ascent, still moved the miniature. Opus 5.5
 High reviewed the snapshot and reported no blocker in the reviewed
 path. The published CAD material is front-sided and its bounding box
-is computed at assembly. This candidate is not selected in production.
+is computed at assembly. The protected operation completed with this
+archive selected and `e2f80ab8bc2e` retained as the immediate rollback.
 
 ### Matter catalog timeout and recovery candidate
 
