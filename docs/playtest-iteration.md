@@ -2622,6 +2622,20 @@ sampled off block because the adaptation crossed that block. This is
 one stationary in-game comparison, with models already loaded. It
 does not estimate download, decode or full-route cost.
 
+Three instrumented Normal cold contexts separated request time from
+presentation. All three asset responses were 200 and completed
+0.21–0.24 s after the first request in their run. The two successful
+contexts first showed the cluster at 8.09 and 9.09 s from navigation,
+3.65 and 4.15 s after HUD reveal. Their requests began 3.26 and 3.72 s
+after HUD reveal. The slower context began requesting at 20.85 s
+(9.24 s after HUD reveal), during a 6.85 s main-thread task. Its responses
+completed at 21.08–21.09 s, but no Sand3D SHA-256 computation was
+observed and the group was still empty at the bounded wait. Another
+1.71 s task immediately followed. The existing terrain cover stayed
+usable. This local trace distinguishes an intermittent post-response
+failure from slow transfer. The cause of the main-thread stall and
+the exact point of the optional load failure remain unverified.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
