@@ -2510,6 +2510,25 @@ This is the composed candidate offered for Opus review. The selected
 place. Production and independent participant verification remain
 open.
 
+The matched cold-arrival check used three fresh Chromium contexts for
+each exact archive, interleaved on the physical Pi 5 in Livianos with a
+960 × 600 viewport and Broadcom V3D. It timed mounted local character
+and settled arrival HUD, then the ready facade. It used a loopback test
+fixture rather than deployed Home authentication.
+
+| Arrival measure | Selected median (range) | Candidate median (range) |
+| --- | ---: | ---: |
+| Local character and settled HUD | 5.42 s (4.27–7.55) | 4.37 s (4.03–5.88) |
+| Local character, HUD and facade | 8.97 s (5.80–21.90) | 6.98 s (6.28–9.97) |
+
+All six runs requested zero Matter catalog or work asset routes before
+these milestones and had zero page errors. Each run used 29 distinct
+request paths. Comparing the exact archives gives the same 88 files
+and a 724-byte increase in the compressed startup client. The limited
+sample varies substantially by run and still shows multi-second waits.
+It establishes that the Matter retry did not pull its models into
+the tested arrival path. It does not establish a fleet-wide speedup.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
