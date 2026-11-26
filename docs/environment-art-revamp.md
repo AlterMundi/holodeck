@@ -42,6 +42,10 @@ works and reverts to the browser control if WebGL is lost.
 
 ### Vegetation by distance
 
+The [rooted woodland understory](STATUS.md#november-26-continuous-water-transparency-and-woodland-understory)
+adds low opaque groups between the trees. Keep testing canopy overlap and
+open-field upload costs as separate visual and performance questions.
+
 Use the maintained analytic terrain for elevation, wetness, slope and
 trail masks. Keep the foreground plants grounded on its actual surface
 at both ends of each torus address seam. Group grass by wrapped tiles.

@@ -1,9 +1,41 @@
 # Current MVP work
 
+## November 26 continuous water transparency and woodland understory
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `df929b9352b3`,
+which combines woodland commit `813742d` with
+water commit `b06a462`. It replaces the per-tile choice between blended
+shore water and opaque deep water with one depth-tested blended material.
+Water opacity is capped at .80 everywhere. Shallower edges remain clearer.
+The camera crossing the waterline affects reflection and haze gradually
+and leaves the opacity policy intact. All visible water tiles use the
+same program and one shared sky texture.
+
+Two user captures showed the torso becoming sharply clipped after a small
+orbit. The old code could reach fully opaque water at shallow grazing
+angles, when crossing a deep tile, and when the camera left the shore
+transparency branch. The exact user location was not retained. A controlled
+night swim tested four orbit headings, two shore poses and a submerged
+camera on physical RTX 2060 Normal and Pi 5 Livianos. The body stayed
+visible through the surface. Both runs sustained about 16.7 ms frame p95
+during the short harbor sample. Phone and exact signed-in participant
+feedback remain open.
+
+The woodland adds low groups beneath existing trunks and through the
+middle distance. Each root is resampled on the terrain and avoids trails,
+wet ground and steep sites. Both profiles use one added draw where the
+understory is visible. The matched forest-edge trial measured 145 instances
+on RTX 2060 at 1200 × 740 and 29 on Pi 5 at 363 × 244. Both report about
+16.7 ms frame p95 in the short static sample. Tree collision was preserved
+and qualified during the walk. Fable 5.2 High and Opus 5.5 High
+reviewed the corrected line of work. Node 24 passed 427 checks, with two
+optional skips. Live readback matched 86 installed files, 13 protected HTTPS
+responses and four expected denials. The persisted world fingerprint and
+receiving configuration matched. Immediate rollback is `54a0892119ec`.
+
 ## November 26 Proyección in Character Studio
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `54a0892119ec`
-from `340387b` with
+The preceding release `54a0892119ec` came from `340387b` with
 [Proyección alpha.19](https://github.com/AlterMundi/proyeccion/releases/tag/v0.1.0-alpha.19),
 commit `ccc9fe919234`. The Character Studio uses its optical range with a
 local preview and a confirmed frame. Flight and swim input transitions
