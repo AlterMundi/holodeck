@@ -1114,7 +1114,10 @@ route. This qualifies the first meadow-to-woodland walk on both physical
 profiles. Six seeded stands now extend the same immutable roots and
 forest floor to the inner arc. A single distant batch tints their
 crowns with the sky palette, and the near representation preserves
-trunk collision. More species and longer physical traversal remain open.
+trunk collision. The [selected inner-ring treeline](playtest-iteration.md#inner-ring-skyline-light-and-form)
+keeps those roots and gives the distant crowns a more varied silhouette
+and directional haze. The 640 m transition in motion, more species and
+longer physical traversal remain open.
 
 - **Near** — instance actual trunks and understory silhouettes, low-poly
   grass and alpha-cutout cards for leaves and small plants. Keep large,

@@ -1,8 +1,25 @@
 # Current MVP work
 
+## November 26 — Inner-ring treeline and sunlight
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `74f3f1d70646`
+from `5fc3900`, with `35f640d7283c` as its immediate rollback. The
+distant inner-ring crowns keep their roots and height; offset skirts,
+an uneven edge and a shaded base separate their silhouettes. Their
+haze follows the direction of the toroidal sun through noon, dusk and
+night.
+
+The matched physical Pi 5 lookout captured 334 distant instance
+slots at 20 triangles each. Normal kept 46 draws and 168,150 scene
+triangles, and Livianos kept 39 and 82,403. Two fixture visitors used
+independent graphics profiles with the same crown counts. The exact
+package passed 474 tests with two optional skips. The selected archive,
+client pin and 14 state files were verified. LOD transitions during
+travel and an independently signed-in visit remain open.
+
 ## November 26 — Meadow silhouette beyond the trail
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `35f640d7283c`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `35f640d7283c`
 from `cd162ec`, with `5d7af59dd405` as its immediate rollback. Medium
 distance meadow clumps have broader, slightly lower blades between their
 tall blades, a warmer base and a gradual narrowing before they blend

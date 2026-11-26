@@ -2775,6 +2775,36 @@ bundle and its inventory entry changed. The 88-file package passed
 474 tests with two optional skips. The immediate rollback is
 `5d7af59dd405`. Independent signed-in observation remains open.
 
+### Inner-ring skyline light and form
+
+Source `5fc3900` offsets the two closed skirts and retains the 20
+triangles in each distant crown. It darkens the lower rim, adds a
+directional wrap term using the local sun and shares the sky's facing
+colour through haze. The six stand definitions, world roots, trunk
+collision, range and variant selection stay in their original places.
+Fable 5.2 High reviewed the design; Opus 5.5 High reviewed the exact
+change. The normals and instanced material are present and both shaders
+compiled on Pi V3D.
+
+On a matched 30-degree instrumented lookout camera using the ordinary
+position URL in an exterior fixture, each archive selected 223
+standard and 111 spreading crowns. Noon and dusk Normal kept the
+561 × 378 buffer, 46 draws and 168,150 triangles. Frame p95 was
+33.3 → 16.8 ms at noon and 33.4 → 33.4 ms at dusk in those short
+samples. Dusk Livianos kept 363 × 244, 39 draws and 82,403 triangles,
+with p95 16.8 → 17.3 ms. The night exact views matched their pose and
+instance budgets, but the adaptive buffers differed (461 × 311 and
+561 × 378) and are not used for direct performance comparison. The
+more varied dark crowns remain discernible on the shaded face at dusk.
+
+An independent pair of fixture browsers in the same world retained
+223/111 selected crowns in both profiles, with no Sand3D requests
+from the Livianos visitor. The selected 88-file package
+`74f3f1d70646` changes the packed client and its inventory hash only.
+All 474 required tests passed and `35f640d7283c` remains the immediate
+rollback. The short fixed view does not prove a seamless transition
+at 640 m in motion or acceptance by a signed-in player.
+
 ### Independent native HUD preferences on the composed route
 
 Exact `59873be5a42e` ran with two independent browser contexts on
