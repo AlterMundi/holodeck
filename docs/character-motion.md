@@ -99,6 +99,29 @@ and no clipped stop with substantial retained velocity. These are synthetic
 input runs on the packaged rig and runtime. The physical Pi reversal is
 the observed player route.
 
+An additional two-rate comparison drove the live toroidal and Matter
+locomotion controllers with synthetic inputs. It isolated horizontal
+release during exterior boost, surface swimming, submerged swimming and
+miniature flight with an empty table. Companion poses matched the intended
+medium in the two seconds after release and the miniature stayed inside
+the table bounds.
+
+| Route | 20 Hz peak body turn while leader below 0.05 m/s | 60 Hz |
+| --- | ---: | ---: |
+| Exterior boost | 251°/s | 249°/s |
+| Surface swim | 239°/s | 237°/s |
+| Submerged swim | 175°/s | 213°/s |
+| Miniature flight | 539°/s | 541°/s |
+
+The miniature reproduced the clipped-motion rebound at both rates,
+moving away from its target at up to 0.72 m/s in world units. The boost
+retained 17.84–20.60 m/s after clipping, with no measured departure in the
+following three samples on this route. Neither swimming route triggered
+the near-target clip. These tests use an empty bench and do not cover
+perches, model collision, transitions between media or the remote
+hologram. Keep the tabletop stop as a companion regression fixture
+alongside the exterior walk and sprint.
+
 ## Starting evidence
 
 `2d82a5d` was driven through its actual controller, packaged GLB and
