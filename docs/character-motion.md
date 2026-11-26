@@ -122,6 +122,32 @@ perches, model collision, transitions between media or the remote
 hologram. Keep the tabletop stop as a companion regression fixture
 alongside the exterior walk and sprint.
 
+### Companion foot contacts follow the realised step
+
+The player-clearance nudge used to move the companion after its
+animation speed had been calculated. Keep the existing navigation
+velocity for facing and braking. After the planar clearance step and
+before surface correction, send the realised tangent velocity to the
+ground gait. The contact solver uses that direction for the step even
+when the torso is still oriented toward the player.
+
+The same shipped rig and fixed path at 20, 60 and 90 Hz produced the same
+root positions, root rotations and navigation velocities per frame.
+Peak errors between actual planar travel and the animation velocity went
+from 5.40, 5.70 and 5.75 m/s to zero. One pre-change frame at each rate
+had the robot moving over 0.6 m/s with a ground pose input below
+0.12 m/s. No such frames remained in those replays. The ground approach
+curve can still move quickly at very short distances.
+
+The Pi 5 V3D browser drove the same keyboard sequence in Livianos
+on both releases. The closest samples were 32 cm and 29 cm with
+different browser frame timings. Both runs saw articulated feet. The
+second fixture visitor's own companion stayed in place while the first
+visitor moved. Measuring planted-foot drift across close passes and
+testing furniture and thresholds remain open. The
+[receiving record](STATUS.md#november-26-companion-steps-through-close-passes)
+pins the production version and rollback.
+
 ### Companion follow and heading candidate
 
 Fable 5.2 High reviewed the recorded reversal, straight-stop and

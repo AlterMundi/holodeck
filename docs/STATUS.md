@@ -1,8 +1,28 @@
 # Current MVP work
 
+## November 26 — Companion steps through close passes
+
+[Holodeck](https://compaii.dmn.homes/holodeck/) serves `fd75865b0dae`
+from `9417a8b`, with `54eb748a30d5` as rollback. Ground contacts follow
+the realised planar step after player clearance. The controller
+continues to own the motion trajectory and heading.
+
+The shipped-rig replay at 20, 60 and 90 Hz matched every root position,
+orientation and navigation velocity. The largest mismatch between the
+ground step and pose input fell from 5.75 m/s to zero. On physical Pi 5
+Livianos, the directed passes reached 32 cm on the predecessor and 29 cm
+on the candidate. A second fixture visitor kept its own local companion.
+All 475 required tests and the receiving health check passed, with two
+optional tests skipped and 14 sampled state files unchanged.
+
+See [the gait replay](character-motion.md#companion-foot-contacts-follow-the-realised-step)
+and [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+Very quick lateral steps near furniture and interior thresholds still
+need visual acceptance.
+
 ## November 26 — Full-size touch toolbelt
 
-[Holodeck](https://compaii.dmn.homes/holodeck/) serves `54eb748a30d5`
+[Holodeck](https://compaii.dmn.homes/holodeck/) previously served `54eb748a30d5`
 from `d7f5196`, with `3dd7ce42fdc6` as rollback. The compact native
 toolbelt keeps 48 × 44 CSS px icon targets. The dock uses one row beside
 the grips when it fits, balances icon-only rows in a narrower lane, and
