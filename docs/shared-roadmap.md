@@ -885,7 +885,10 @@ adds camera-pitched flight and normal swimming, boosts manual ascent and
 descent, and aligns the camera after a confirmed passage. Both physical
 profiles qualified the main controls. Its package composes the staged
 Character framing without changing published poses. The protected release
-is active and independently signed-in participant feedback remains open.
+is active. On November 26 Nicolás reported that flight control feels
+right and the water spray works as expected. His optional follow-up is
+an art critique of the splash and trail. A separate signed-in observer's
+view of the other pilot remains open.
 
 Track live human acceptance and shared vertical aim in [motion #21](https://github.com/AlterMundi/holodeck/issues/21)
 and [Character Studio #24](https://github.com/AlterMundi/holodeck/issues/24).

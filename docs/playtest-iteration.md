@@ -2363,8 +2363,11 @@ pivot that could pull the eye toward the room surface. The candidate
 writes back the stopped orbit and sweeps from the current eye. A
 focused regression verifies the next frame stays at the reachable
 pose after the blocker is removed. The initial review also identified
-large-model index cost and a possible trap when a model becomes solid
-around the eye. Those remain open. The focused Opus follow-up and the
+large-model index cost and a trap when a model becomes solid around
+the eye. An isolated run of the exact contact code confirmed the
+enclosure: the eye stopped at z=0.3895 m inside a box whose face was
+at z=0.43 m. It could move again after hiding the box. A browser
+interaction and a recovery policy remain open. The focused Opus follow-up and the
 next Fable consultation returned the provider's five-hour limit.
 They did not provide a review of the candidate.
 
