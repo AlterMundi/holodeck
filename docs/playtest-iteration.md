@@ -2395,6 +2395,29 @@ optional skips. The protected app remains `e6093e9e889f` and its
 immediate rollback remains `71e175bad8d1`. Opus follow-up remains
 pending after the provider reported a five-hour limit.
 
+### Combined Matter catalog and indoor passage candidate
+
+The exact composition `7dc2ee33d637` (source `6078f01` on
+`9f84f6f`) joins the catalog recovery and anchored native button.
+The protected archive and candidate have the same 88 entries. Only
+the packed client, server entry and integrity manifest differ.
+459 Node tests passed with two optional skips.
+
+With two fixture identities on Pi 5 Livianos and independent
+software Chromium, a delay scoped to the first visitor produced
+503 and cleared their local stale presentation. The second visitor
+published a new piece and the recovered first visitor loaded it.
+Revocation of the second visitor's edit right denied a clear with
+403 and preserved shared revision 2. The first visitor then went
+from Matter through the foyer to the exterior with E. The foyer
+showed one accessible anchored exit and its leader. The first visitor
+kept the same renderer. The second remained in Matter with the
+shared piece. Browser page-error counts were zero.
+
+`e6093e9e889f` stays selected and `71e175bad8d1` remains its
+immediate rollback. Opus review, release selection and real
+participant readback are pending.
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

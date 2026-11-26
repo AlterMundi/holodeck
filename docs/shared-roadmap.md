@@ -875,6 +875,9 @@ cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/iss
 The [catalog recovery candidate](playtest-iteration.md#matter-catalog-timeout-and-recovery-candidate)
 makes a source timeout visible and retries while the room remains open.
 Deployment and readback on the protected route are pending.
+The [combined candidate](playtest-iteration.md#combined-matter-catalog-and-indoor-passage-candidate)
+verified catalog recovery followed by an anchored foyer exit with two
+fixture visitors and preserved the other visitor's shared revision.
 
 ### Water-flight controls and effects
 
