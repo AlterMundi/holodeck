@@ -2329,7 +2329,15 @@ only. All 88 entries were verified and 465 Node tests passed with
 two optional skips. A synthetic 299,536-triangle sheet took 135 ms to
 index on its first query on the build machine. The warm sweep p95 for
 that layout was 1.32 ms. These are local measurements of the contact
-query and leave the first-use performance on Pi open. The archive is
+query. On exact successor `a19120aed8f1`, the physical browser test
+loaded the same-size vertical sheet through the supported review
+reader. Wheel-to-next-frame medians were 197 ms cold / 160 ms warm on
+RTX 2060 and 243 ms cold / 236 ms warm on Pi 5. The first step that
+reached contact took about 398 ms and 524 ms respectively. Elapsed
+time includes browser scheduling. A separate Pi attribution pass
+measured two direct CAD pick calls per wheel event, taking a median
+219 ms combined during warm approaches. This identifies picking as
+the dominant repeated work in this dense fixture. The archive is
 a candidate. The protected app still selects `e6093e9e889f`.
 
 ### Matter beside canonical Conversation
