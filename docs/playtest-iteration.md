@@ -1879,8 +1879,23 @@ plinth side was −18.2, −6.0, −1.7 and 0.0, respectively, across
 shows a localized fade rather than an extra band in the meadow.
 The two screens retained 93 draw calls and 173,153 triangles
 standing. Standing frame p95 was 16.7 and 16.8 ms across 90 frames
-each. GPU p95 was 12.9 and 15.5 ms in those runs. The GPU difference
-needs repeat measurement before attributing it to the material.
+each. GPU p95 was 12.9 and 15.5 ms in those initial runs.
+A repeated fixed-pose run used one browser and the 363 × 244
+world buffer, with 14 blocks and no GPU timer disjoint events.
+The reference package was measured both before and after the
+candidate. Within the candidate, a fixture disabled only the
+contact uniform for alternating blocks, leaving the shader loaded.
+
+| Pi GPU query group | GPU samples | Median | p95 | Frame p95 |
+| --- | --- | --- | --- | --- |
+| Height-only before | 483 | 10.18 ms | 12.83 ms | 16.8 ms |
+| Candidate contact off | 338 | 10.86 ms | 15.75 ms | 16.8 ms |
+| Candidate contact on | 338 | 10.48 ms | 15.63 ms | 16.8 ms |
+| Height-only after | 458 | 10.89 ms | 15.82 ms | 33.3 ms |
+
+The active gradient showed no measurable GPU penalty in this
+scene. The reference p95 varies enough across pages that the
+small fixed cost of loading the changed shader remains unresolved.
 The fixture crossed the same door and returned on Pi in daylight
 and in software Chromium at 23:10 Argentina time. Opus review and
 production selection are pending.
