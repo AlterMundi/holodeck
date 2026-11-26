@@ -2019,6 +2019,40 @@ live response, the protected entrance retained its sign-in challenge
 and all 14 sampled state files matched before and after activation.
 Independently signed-in participant use remains open.
 
+### Workshop plaques at the Atelier
+
+Archive `a07a6a2a6dc5` from `31c9d81` gives the existing door and
+portal plaques a darker enamel field and warm ivory lettering. The
+toroidal foyer uses three doors. Each door uses a single 2.38 × 0.41 m
+label plane. The separately scoped authored portal uses a revised
+2.08 × 0.42 m bronze header and an inset 1.88 × 0.334 m label. The
+Blender fitting still uses 4,600 triangles and five material batches.
+The plaque text comes from the server's already authorized passages;
+the action label carries the full destination title.
+
+The physical Pi 5 compared both palettes from the same 8, 4 and 1.5 m
+poses at 214 × 429 drawing buffer in Livianos and 363 × 244 in Normal.
+At 4 m, the earlier portrait view cropped the first and last letters
+of Materializador de Materia. Its full name now fits in the view.
+Draw and triangle counts matched across packages at each camera and
+profile. These are frame inventories, without GPU timing. A separate
+two-browser fixture visited the authored portal variant. The authorized
+viewer saw the two permitted plaques, including a 37-character accented
+title. The other viewer saw their permitted plaque. The private fitting
+and title stayed absent in that view.
+
+Fable 5.2 High reviewed the design and Opus 5.5 High reviewed the actual
+layout and size tiers. The bound matches the pinned MML text rasterizer
+and the room renderer escapes the authorized title before placing it.
+481 Node tests passed with two optional skips. The 33,413,120-byte
+archive changes the packed server, manifest and the existing portal
+art payload. Protected readback selected `a07a6a2a6dc5`, with
+`88d54cf41c1f` available as the immediate rollback. The installed
+server, portal, client and worker bytes matched, all 14 sampled state
+files matched, and the entrance retained its sign-in challenge. The
+two visitors used controlled fixture accounts. Independent participant
+acceptance remains open.
+
 ### Single indoor passage control candidate
 
 The already-consulted Fable 5.2 High passage design calls for one

@@ -640,6 +640,9 @@ restores a clear doorway view on Pi Normal and Livianos while preserving
 the requested orbit and its exterior return. Two fixture visitors retained
 independent cameras and shared live motion after restoring the test's
 browser clock. The frozen-clock observation is a fixture artifact.
+The [workshop plaques](playtest-iteration.md#workshop-plaques-at-the-atelier)
+improve contrast and fit at the foyer's doors and the authored portal
+with matched Pi camera poses and two differently authorized views.
 The [single indoor passage control candidate](playtest-iteration.md#single-indoor-passage-control-candidate)
 qualifies anchored click and keyboard on physical fixtures, a compact
 portrait touch route on Pi, and the native HUD's world-framebuffer
