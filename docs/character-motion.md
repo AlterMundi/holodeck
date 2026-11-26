@@ -87,6 +87,18 @@ low-speed heading trigger around a single stop. Peak body turn during
 rest was 543°/s at 60 Hz and 277°/s at 20 Hz. The replay isolates the
 position clamp and the 0.25 m/s heading switch as distinct controls.
 
+A separate straight-stop check used normal toroidal locomotion from the same
+paved start. It released forward input after three seconds of crouching,
+walking or sprinting, using a 60 Hz input clock and companion updates at
+60 Hz, 20 Hz and a repeating uneven cadence (17–50 ms). The straight walk
+reproduced departure after clipping in all three runs (0.10–1.19 m/s away
+from target within the next three samples). Every sprint reproduced it
+more strongly (3.54–4.17 m/s away), together with a 546–560°/s peak turn
+after release. The three crouch runs showed a single heading transition
+and no clipped stop with substantial retained velocity. These are synthetic
+input runs on the packaged rig and runtime. The physical Pi reversal is
+the observed player route.
+
 ## Starting evidence
 
 `2d82a5d` was driven through its actual controller, packaged GLB and
