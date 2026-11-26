@@ -3300,3 +3300,57 @@ silhouette. The selected release remains `20835117a7cd` with rollback
 `7d4b282fc6ac`. The pilot covers the relief of the bank. Vegetation,
 rocks placed as props, buildings and dynamic entities still need their
 own reflection treatment.
+
+#### Shorter bank sampling
+
+Fable 5.2 High proposed exact per-distance slope bounds. A conservative
+bound sampled from the real raster puts even the furthest tap's cutoff
+above 25° of elevation, outside most of the grazing views in this
+comparison. The shorter candidate reuses Fable's inverse normalization
+and hoists the UV and height decode, while sampling at 2.4, 7.1, 25 and
+49 m with a modestly widened transition.
+
+A deterministic CPU comparison used the decoded raster and 776,160
+directions around the bay. Against the seven-sample version, the four
+samples shifted the raw reflection weight by 0.010 at p95. A loss
+from above 0.25 to below 0.10 occurred on 0.18% of the directions with
+reference weight above 0.25. This compares the coverage of the two
+approximate shaders before Fresnel, shading or motion. Source
+`f00ba5a` builds as `9179b7880e8e`, changing only the compressed client
+and package integrity record relative to `d9ec4391f1f4`.
+
+Opus 5.5 High confirmed the normalization, coverage and GLSL ES 3
+changes and identified the gap between 7.1 and 25 m as a possible source
+of brightness variation in motion. Its proposed alternate near positions
+and transition widths were checked on the same CPU sweep. They changed
+the p95 raw weight error by less than 0.0005 near the chosen width, with
+mixed results on low-input-angle coverage. The GPU candidate retains
+the measured four positions. Its farthest texel stays at least 8 m
+inside the chart. All 479 Node tests passed with two optional skips.
+
+The physical Pi 5 comparison used the exact four-sample package with the
+effect on and off. Camera poses, draw counts, terrain coverage and
+660 × 445 buffers matched. Facing the bank, the two 90-frame windows
+measured GPU medians of 25.73–25.98 ms off and 27.48–27.79 ms on.
+Along the shore they measured 26.80–27.24 ms off and 28.44–29.25 ms on.
+Against the same package with the effect off, this is an observed
+increase of 1.51–2.06 ms. The slower frame p95 was 66.6 ms in one
+grazing window, supporting opt-in use. Temperatures started 2.8°C
+apart. Current throttle flags were clear at both endpoints.
+
+The physical browser traversed 46 camera poses at dusk with live
+ripples, then left the bay and recovered the ordinary water program.
+Livianos on the same Pi used standard water and requested no bank
+rows despite the opt-in query. Its GPU median ranged from 13.67 to
+14.32 ms, with frame p95 between 16.7 and 16.8 ms. Two separately
+authorized fixture visitors exercised the Normal and Livianos split,
+the scoped flight broadcast, splash and wake. Their accounts were
+controlled for the fixture.
+
+The protected release selects `9179b7880e8e` with `20835117a7cd` as
+rollback. The deployed client and worker match the qualified archive.
+The receiving route kept the access challenge and all 14 selected
+state checks passed. A fresh exterior browser fixture opened the
+positioned link at the cove and activated the reflection through
+`?reflejos=orilla`. The standard route retains existing water.
+An independently signed-in participant visit is still open.

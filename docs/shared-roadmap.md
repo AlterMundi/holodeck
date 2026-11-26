@@ -1102,8 +1102,9 @@ The [perspective sky coverage release](playtest-iteration.md#perspective-sky-cov
 keeps the panorama aligned to the actual render rotation during a late
 camera override. Ordinary flight and the displaced probes passed on Pi 5.
 The [local bank reflection pilot](playtest-iteration.md#local-bank-reflection-pilot)
-uses the same terrain samples in a bounded, opt-in Normal material. Keep it
-as a candidate while reducing the render cost measured on Pi 5.
+uses the same terrain samples in a bounded, opt-in Normal material. The
+four-sample version is available for preview in the protected world,
+with the standard route and Livianos still using the existing water.
 Signed-in visitor acceptance, broader low-light work and general scene reflections remain open.
 The [depth-of-field candidate](environment-art-revamp.md#background-depth-of-field)
 clears its world target correctly. Matched RTX measurements leave too
