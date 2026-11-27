@@ -13,6 +13,34 @@ spec.loader.exec_module(module)
 
 
 class ReviewDraftContracts(unittest.TestCase):
+    def test_blender_gallery_requires_exact_export_bytes_and_unique_parts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'static.json'
+            site = root / 'gallery'
+            source.write_text(json.dumps({'id': 'pose', 'parts': [{'id': 'coat'}]}))
+
+            def build(command, **options):
+                self.assertEqual(command[-3:], ['--live', '--defer-gallery', '--bootstrap-gallery'])
+                site.mkdir()
+                (site / 'index.html').write_text('Renderer fixture')
+                (site / 'gallery.json').write_text('{"scenes":[]}')
+                (site / 'review-live.json').write_text(json.dumps({
+                    'schema': 'dm.review-live/v1', 'gallery': 'gallery.json',
+                    'sha256': module.digest(site / 'gallery.json')}))
+
+            with patch.object(module.subprocess, 'run', side_effect=build) as builder:
+                _, prepared = module.blender_gallery(source, site, 'viewer-builder')
+                self.assertEqual(prepared['sourceSha256'], module.digest(source))
+                self.assertEqual(module.blender_gallery(source, site, 'viewer-builder')[1], prepared)
+                builder.assert_called_once()
+                (site / 'gallery.json').write_text('{"scenes":[{}]}')
+                with self.assertRaisesRegex(ValueError, 'gallery or its source changed'):
+                    module.blender_gallery(source, site, 'viewer-builder')
+                source.write_text(json.dumps({'id': 'pose', 'parts': [{'id': 'coat'}, {'id': 'coat'}]}))
+                with self.assertRaisesRegex(ValueError, 'unique scene and part IDs'):
+                    module.blender_gallery(source, site, 'viewer-builder')
+
     def test_creation_handoff_strips_private_situation_and_refuses_mismatched_geometry(self):
         with tempfile.TemporaryDirectory() as temporary:
             snapshot = Path(temporary) / 'snapshot.glb';snapshot.write_bytes(b'Controlled source fixture')

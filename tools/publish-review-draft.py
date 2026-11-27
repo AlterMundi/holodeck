@@ -250,6 +250,67 @@ def stage_bytes(root):
     return sum(unique.values())
 
 
+def blender_gallery(scene_path, site, builder):
+    """Use the existing Viewer builder on a static export from a validated pose."""
+    scene = load(scene_path, 8 * 1024 * 1024)
+    if not isinstance(scene, dict) or not isinstance(scene.get('parts'), list):
+        raise ValueError('Select a validated static review scene')
+    part_ids = [part.get('id') if isinstance(part, dict) else None for part in scene['parts']]
+    if (not isinstance(scene.get('id'), str) or not 1 <= len(scene['id']) <= 180
+            or not part_ids or any(not isinstance(ident, str) or not 1 <= len(ident) <= 180 for ident in part_ids)
+            or len(set(part_ids)) != len(part_ids)):
+        raise ValueError('A Blender review export needs exact, unique scene and part IDs')
+    names = {'index.html', 'gallery.json', 'review-live.json'}
+    binding_path = site.parent / 'blender-export.json'
+    source = digest(scene_path)
+    if site.is_symlink():
+        raise ValueError('Select a regular task-owned gallery directory')
+    if not site.exists():
+        if binding_path.exists() or (site.parent / 'draft-publication.intent.json').exists():
+            raise ValueError('Reconcile this stage before replacing its retained draft')
+        subprocess.run(['python3', str(builder), '--scene', str(scene_path), '--out', str(site / 'index.html'),
+                        '--live', '--defer-gallery', '--bootstrap-gallery'], check=True, capture_output=True, timeout=45)
+        binding_path.write_text(json.dumps({'sourceSha256': source, 'files': {
+            name: digest(site / name) for name in sorted(names)}}) + '\n')
+    if site.is_symlink() or not site.is_dir():
+        raise ValueError('Select a regular task-owned gallery directory')
+    files = sorted(site.iterdir())
+    if {path.name for path in files} != names or any(path.is_symlink() or not path.is_file() for path in files):
+        raise ValueError('Only the fixed live gallery files belong in a Blender draft')
+    actual = {'sourceSha256': source, 'files': {path.name: digest(path) for path in files}}
+    if load(binding_path, 4096) != actual:
+        raise ValueError('The prepared Blender gallery or its source changed')
+    manifest = load(site / 'review-live.json', 16384)
+    if manifest != {'schema': 'dm.review-live/v1', 'gallery': 'gallery.json', 'sha256': actual['files']['gallery.json']}:
+        raise ValueError('The Blender gallery does not match its fixed manifest')
+    return files, actual
+
+
+def extract_blender(args):
+    source = args.blender_scene
+    if source.suffix.lower() != '.blend':
+        return source
+    if (source.is_symlink() or not source.is_file() or source.stat().st_size > 128 * 1024 * 1024
+            or not args.collection or not args.scene_id or args.frame is None):
+        raise ValueError('Select a bounded .blend with an explicit review collection, scene ID and frame')
+    staged = args.site.parent / 'blender-scene.json'
+    selection = args.site.parent / 'blender-selection.json'
+    identity = {'blendSha256': digest(source), 'collection': args.collection,
+                'scene': args.scene_id, 'frame': args.frame}
+    if staged.exists():
+        if load(selection, 4096) != {**identity, 'exportSha256': digest(staged)}:
+            raise ValueError('The retained Blender export or its selection changed')
+        return staged
+    if selection.exists() or args.site.exists() or (args.site.parent / 'draft-publication.intent.json').exists():
+        raise ValueError('Reconcile the retained stage before exporting a new pose')
+    exporter = Path(__file__).with_name('export-blender-review.py')
+    subprocess.run([str(args.blender), '--background', '--disable-autoexec', str(source),
+                    '--python-exit-code', '3', '--python', str(exporter), '--', args.collection,
+                    args.scene_id, str(args.frame), str(staged)], check=True, capture_output=True, timeout=90)
+    selection.write_text(json.dumps({**identity, 'exportSha256': digest(staged)}) + '\n')
+    return staged
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path)
@@ -260,10 +321,34 @@ def main():
     parser.add_argument('--observation', type=Path, help='Optional confirmed observation to prepare creation-only metadata')
     parser.add_argument('--scene', type=Path, help='Matching source document produced by export-review-scene.mjs')
     parser.add_argument('--decision', required=True)
+    parser.add_argument('--blender-scene', type=Path, help='Validated .blend or its normalized static scene JSON')
+    parser.add_argument('--blender', type=Path, default=Path.home() / '.local/bin/blender')
+    parser.add_argument('--collection', help='Exact review collection in a .blend')
+    parser.add_argument('--scene-id', help='Stable Viewer scene ID for this Blender pose')
+    parser.add_argument('--frame', type=int, help='Exact Blender frame to freeze')
+    parser.add_argument('--matter-config', type=Path, help='Current receiving configuration for the Matter shelf')
+    parser.add_argument('--expected-resource', help='Existing Viewer artifact reference, 32 hex digits')
+    parser.add_argument('--expected-version', help='Exact current draft predecessor, 64 hex digits')
+    parser.add_argument('--prepare-only', action='store_true', help='Build and verify without invoking Home')
+    parser.add_argument('--viewer-builder', type=Path, default=Path.home() /
+                        '.agents/skills/3d-design-and-fabrication/scripts/review_viewer.py')
     args = parser.parse_args()
     os.umask(0o077)
     if not args.decision.strip() or len(args.decision.encode()) > 4096 or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', args.id):
         raise ValueError('Retain the explicit draft/audience decision')
+    if args.blender_scene and (args.observation or args.scene or not args.matter_config or
+            not re.fullmatch(r'[a-f0-9]{32}', args.expected_resource or '') or
+            not re.fullmatch(r'[a-f0-9]{64}', args.expected_version or '')):
+        raise ValueError('A Blender draft must pin an existing artifact and its exact predecessor')
+    if args.blender_scene:
+        receiving = load(args.matter_config, 128 * 1024)
+        shelves = receiving.get('matterCollection', {}).get('projects', [])
+        matching = [item for item in shelves if args.expected_resource in item.get('resources', [])]
+        if receiving.get('schema') != 'holodeck.receiving/v1' or len(matching) != 1:
+            raise ValueError('The expected Viewer artifact must already be selected on one Matter shelf')
+    if not args.blender_scene and (args.prepare_only or args.expected_resource or args.expected_version
+                                    or args.matter_config):
+        raise ValueError('Select the validated Blender review export')
     with (args.site.parent / 'draft-publication.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if bool(args.observation) != bool(args.scene):
@@ -280,7 +365,11 @@ def main():
                     raise ValueError('Preserve the pending creation; use the next bounded stage after exact readback')
             else:
                 creation_path.write_text(json.dumps(selected, separators=(',', ':'), ensure_ascii=False) + '\n')
-        files = files_in(args.site)
+        blender = None
+        if args.blender_scene:
+            files, blender = blender_gallery(extract_blender(args), args.site, args.viewer_builder)
+        else:
+            files = files_in(args.site)
         if not args.observation and (args.site / 'creation.json').exists() and 'activity' in load(args.site / 'creation.json', 131072):
             raise ValueError('Activity publication needs its confirmed observation and matching scene')
         if stage_bytes(args.site.parent) + 16384 > STAGE_LIMIT:
@@ -294,10 +383,28 @@ def main():
         previous = matches[0] if matches else None
         if args.id in {args.audience_from, args.renderer} or previous and (previous.get('kind') != 'artifact' or previous.get('application')):
             raise ValueError('Preserve the existing application and renderer resources')
-        readers = audience(state['entries'], args.audience_from, args.renderer, previous)
+        if blender:
+            if not previous or previous.get('artifact_ref') != args.expected_resource:
+                raise ValueError('The draft ID no longer selects the expected Viewer project')
+            existing = store / 'objects' / previous['object']
+            marker = load(existing / 'review-live.json', 16384)
+            if (marker.get('schema') != 'dm.review-live/v1' or marker.get('gallery') != 'gallery.json'
+                    or marker.get('sha256') != digest(existing / 'gallery.json')):
+                raise ValueError('The selected project must already be a fixed live review')
+            readers = audience(state['entries'], args.id, args.renderer, previous)
+        else:
+            readers = audience(state['entries'], args.audience_from, args.renderer, previous)
         retained, incoming = history_bytes(store, previous), sum(path.stat().st_size for path in files)
         intent_path = args.site.parent / 'draft-publication.intent.json'
         receipt_path = args.site.parent / 'draft-publication.receipt.json'
+        if blender and args.prepare_only:
+            if previous['version_ref'] != args.expected_version:
+                raise ValueError('The existing Viewer draft differs from its selected predecessor')
+            if retained + incoming > HISTORY_LIMIT:
+                raise ValueError('Draft publication would exceed the200MiB project ceiling; history is preserved')
+            print(json.dumps({'status': 'prepared', 'resource': previous['artifact_ref'],
+                              'expectedVersion': args.expected_version, **blender, 'incomingBytes': incoming}))
+            return
         if intent_path.exists():
             if not receipt_path.exists():
                 raise ValueError('Publication outcome is uncertain; inspect Home state and sync without replaying')
@@ -306,9 +413,13 @@ def main():
             if not previous or retained_receipt.get('publicationVersion') != previous['version_ref'] or retained_receipt.get('resource') != previous['artifact_ref']:
                 raise ValueError('The retained draft selection changed; inspect its current publication')
             selected_files = {path.name: digest(path) for path in files}
-            if retained_receipt.get('files') == selected_files and retained_intent.get('decision') == args.decision:
+            if (retained_receipt.get('files') == selected_files and retained_intent.get('decision') == args.decision
+                    and (not blender or retained_intent.get('sourceSha256') == blender['sourceSha256']
+                         and retained_intent.get('expectedCurrent') == args.expected_version)):
                 print(json.dumps(retained_receipt))
                 return
+        if blender and previous['version_ref'] != args.expected_version:
+            raise ValueError('The existing Viewer draft differs from its selected predecessor')
         # Conservative: count all incoming bytes even when the Home writer can
         # hard-link unchanged files. This cannot understate retained history.
         if retained + incoming > HISTORY_LIMIT:
@@ -324,9 +435,13 @@ def main():
                   'files': {path.name: digest(path) for path in files},
                   'historyLimitBytes': HISTORY_LIMIT, 'retainedBytes': retained, 'incomingBytes': incoming,
                   'meaning': 'Review draft only; no published selection or native model input'}
+        if blender:
+            intent['sourceSha256'] = blender['sourceSha256']
         intent_path.write_text(json.dumps(intent, indent=2) + '\n')
+        title = previous['title'] if blender else 'Holodeck · creación compartida'
+        summary = previous['summary'] if blender else 'Borrador de la isla, el puente y las luces para recorrer y revisar.'
         command = ['daimon-home', '--binding', str(args.binding), 'publish', str(args.site), '--id', args.id,
-                   '--title', 'Holodeck · creación compartida', '--summary', 'Borrador de la isla, el puente y las luces para recorrer y revisar.',
+                   '--title', title, '--summary', summary,
                    '--visibility', 'individual', '--decision', args.decision, '--reuse-identical']
         if previous:
             command += ['--expected-current', previous['version_ref']]
@@ -343,6 +458,8 @@ def main():
                    'files': intent['files'], 'historyBytes': history_bytes(store, current),
                    'historyLimitBytes': HISTORY_LIMIT, 'servedReadback': 'not-yet-verified',
                    'publishedSelection': None}
+        if blender:
+            receipt['sourceSha256'] = blender['sourceSha256']
         receipt_path.write_text(json.dumps(receipt, indent=2) + '\n')
         print(json.dumps(receipt))
 

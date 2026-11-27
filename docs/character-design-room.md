@@ -8,6 +8,9 @@ demonstrates clips driven by named inputs and a released graph.
 Holodeck's rigs, curves, meshes and visual design are original.
 [Masko player](https://masko.ai/docs/player)
 
+[Blender drafts in Viewer and Matter](blender-draft-review.md) describes the
+shared edition path and the distinct static and exact-pose review modes.
+
 ## First playable review
 
 The toroidal Atelier has a foyer with doors to the Matter room, Harmonic
