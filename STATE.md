@@ -7,5 +7,7 @@ The linked issues own the status of their work.
 - **blocked** · [Issue #12](https://github.com/AlterMundi/holodeck/issues/12) · Pair adoption requires verified owner-to-Home binding and authenticated visitor transport.
 - **progress** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Recorded the founding pair's [public lot decisions](docs/public-lots.md) on ACLs, revocable cessions, publisher ownership, the shared budget and optional portals.
 - **next** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Resolve exhibition handling on reclamation, the budget reference device and treatment of installations above a reduced budget. Implement and qualify public lot placement and travel.
+- **progress** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Resolved reclamation choices, hardware-independent limits and the over-limit icon fallback in the [public lot design](docs/public-lots.md).
+- **next** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · The reclamation, reference-device and reduced-budget questions above are superseded. The third reclamation option is still open. Select numerical thresholds, then implement and qualify the lot and portal lifecycle.
 
 [Historical status](https://github.com/AlterMundi/holodeck/blob/0dbddcf175c492357591e077b906c2b45f6c1e4a/docs/STATUS.md)
