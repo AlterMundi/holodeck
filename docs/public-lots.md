@@ -71,7 +71,7 @@ projection. Start with four counters:
 | --- | --- |
 | Rendered vertices | Sum vertex counts for each active mesh instance at the highest detail it can display. This includes the visible copies of an instanced mesh. |
 | Mesh primitives | Count the active mesh-primitive instances as a portable proxy for draw calls. |
-| Texture texels | Sum the decoded dimensions of distinct textures in the active set, including layers and mip levels declared by the asset. |
+| Texture texels | Sum width × height per layer and mip level for each distinct texture in the active set, using dimensions declared by the asset. |
 | Payload bytes | Sum the exact byte lengths of distinct assets admitted to the public projection. |
 
 Apply limits per lot and to the active area. Charge shared assets once for
