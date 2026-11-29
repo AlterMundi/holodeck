@@ -213,6 +213,30 @@ visitor is allowed to see, with authorization checked at the underlying
 resource. A default house grants no access to private sessions or projects.
 Synchronization uses the existing publication and source update paths.
 
+
+### Mounting a DAC application in a house
+
+A house mount starts with the recorded owner of the visitor's current house.
+The hosting integration resolves that owner to a verified Home and obtains
+the Home-selected installation, resource and surface. The Home transport
+binds the request to the visitor's authenticated actor. A browser can select
+an offered control, but cannot supply a Home origin, an actor, a credentials
+forwarding target or a publication grant.
+
+The Holodeck panel negotiates Basic Catalog or Spatial HUD through the
+DAC v0 manifest. It renders the returned A2UI with Proyección and sends
+declared commands with the observed revision and an idempotency key.
+A revision event prompts a new authorized read. Home remains responsible for
+publication discovery, resource access, command effects and revocation.
+Holodeck checks that the visitor is still in the house.
+
+The optional `resolveHouseHome` integration in `createHolodeck` requires a
+verified owner-to-Home lookup and a Home transport for the visitor. The test
+world supplies that transport locally. The production entry point needs the
+maintained Home adapter before the panel can be enabled. Questbook shares the
+spatial renderer and retains its existing routes until its DAC surface
+covers the available journal actions and Room receipts.
+
 ## Transport authentication context
 
 The pinned upstream server callbacks now forward their actual WebSocket context.

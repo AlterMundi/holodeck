@@ -1,5 +1,4 @@
-import {OrthographicCamera,Raycaster,Scene,Vector2,WebGLRenderer} from 'three';
-import {bindSpatialHudPointer,createSpatialHud,placeHudInViewport} from 'proyeccion/spatial-hud';
+import {SpatialPanel} from './spatial-panel.mjs';
 import {loadIntent,saveIntent} from './client-intents.mjs';
 
 const MAX_PENDING_CREATIONS = 8;
@@ -12,7 +11,7 @@ export class Questbook {
     this.dialog = document.querySelector('#questbook-dialog');
     this.status = document.querySelector('#questbook-status');
     this.stage = document.querySelector('#questbook-stage');
-    this.canvas = this.stage.querySelector('canvas');
+    this.panel = new SpatialPanel(document,this.dialog,this.stage,action=>{void this.dispatch(action);});
     this.back = document.querySelector('#questbook-back');
     this.next = document.querySelector('#questbook-next');
     this.createButton = document.querySelector('#questbook-create');
@@ -106,73 +105,9 @@ export class Questbook {
     if (this.scope && this.dialog.open) this.dialog.close();
   }
 
-  mount() {
-    if (this.hud) return;
-    this.scene = new Scene();
-    this.camera = new OrthographicCamera(-1,1,1,-1,.1,12);
-    this.camera.position.z = 4;
-    this.camera.updateMatrixWorld();
-    this.hud = createSpatialHud({
-      document:this.document, parent:this.scene, accessibilityRoot:this.stage,
-      placeSurface:group => { this.group = group; },
-      send:({action}) => { if (action) void this.dispatch(action); },
-    });
-    this.mirror = this.stage.querySelector('[data-spatial-hud-accessibility]');
-    try {
-      this.renderer = new WebGLRenderer({canvas:this.canvas,alpha:true,antialias:true});
-      this.canvas.hidden = false;
-      this.canvas.addEventListener('pointerup',this.drawAfterInput,true);
-      const ray = new Raycaster(), pointer = new Vector2();
-      this.unbind = bindSpatialHudPointer({element:this.canvas,hud:this.hud,rayForPointer:event => {
-        const bounds = this.canvas.getBoundingClientRect();
-        if (!bounds.width || !bounds.height) return;
-        pointer.set(2*(event.clientX-bounds.left)/bounds.width-1,1-2*(event.clientY-bounds.top)/bounds.height);
-        ray.setFromCamera(pointer,this.camera);
-        return {ray:ray.ray};
-      }});
-      this.observer = new ResizeObserver(() => this.draw());
-      this.observer.observe(this.canvas);
-    } catch {
-      this.fallback();
-    }
-    this.canvas.addEventListener('webglcontextlost',this.fallback);
-    this.dialog.addEventListener('focusin',this.draw);
-  }
-
-  fallback = () => {
-    this.canvas.hidden = true;
-    this.mirror?.classList.add('questbook-accessible');
-  };
-
-  draw = () => {
-    if (!this.hud) return;
-    this.hud.update();
-    if (!this.renderer || !this.group || this.canvas.hidden) return;
-    const {width,height} = this.canvas.getBoundingClientRect();
-    const bounds = this.hud.getSurfaceBounds(this.surface);
-    if (!bounds || !width || !height) return;
-    const scale = Math.min((width-12)/(bounds.right-bounds.left),(height-12)/(bounds.top-bounds.bottom),285);
-    const density = Math.min(devicePixelRatio,2);
-    this.renderer.setPixelRatio(density);
-    this.renderer.setSize(width,height,false);
-    placeHudInViewport(this.group,this.camera,{width,height,x:width/2,y:6+bounds.top*scale,pixelsPerUnit:scale,depth:1});
-    this.hud.setTextDensity(this.surface,{cssPixelsPerUnit:scale,pixelRatio:density,fontSize:16});
-    this.hud.update();
-    this.renderer.render(this.scene,this.camera);
-  };
-
-  drawAfterInput = () => requestAnimationFrame(this.draw);
-
   unmount() {
-    this.observer?.disconnect();
-    this.unbind?.();
-    this.canvas.removeEventListener('webglcontextlost',this.fallback);
-    this.dialog.removeEventListener('focusin',this.draw);
-    this.canvas.removeEventListener('pointerup',this.drawAfterInput,true);
-    this.renderer?.dispose();
-    this.hud?.dispose();
-    this.renderer = this.hud = this.group = this.surface = null;
-    this.canvas.hidden = true;
+    this.surface = null;
+    this.panel.unmount();
   }
 
   openTitleEdit() {
@@ -326,18 +261,15 @@ export class Questbook {
       }
       const [create,components,model] = result;
       const {surfaceId,value} = model.updateDataModel;
-      this.mount();
-      const messages = this.surface === surfaceId ? [components,model] : [create,components,model];
       this.surface = surfaceId;
       this.data = value;
       if (this.titleEditor && (this.titleEditor.card !== value.id || !value.canEditTitle)) {
         this.closeTitleEdit();
       }
-      await this.hud.receiveBatch(messages);
+      await this.panel.present([create,components,model]);
       if (reading !== this.reading || !this.dialog.open) return;
       this.next.hidden = !value.next;
       this.status.textContent = notice;
-      this.draw();
     } catch (error) {
       if (reading !== this.reading || !this.dialog.open) return;
       this.unmount();
