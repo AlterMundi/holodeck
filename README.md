@@ -9,7 +9,7 @@ on one world. Holodeck is not a new being or an independent conversational NPC.
 shared creation and native integration have controlled checks plus actual situated
 native actions and a two-human shared trial. The conversational return, complete
 device/revisit acceptance and content publication cycle remain open. See the [roadmap](docs/ROADMAP.md) and
-[current evidence](docs/STATUS.md). No full MVP completion is claimed.
+[current state](STATE.md). No full MVP completion is claimed.
 
 [Open the protected Holodeck trial](https://compaii.dmn.homes/holodeck/) using
 the existing shared sign-in. The protected release selects seven existing paired
@@ -56,6 +56,7 @@ world without changing or redeploying Holodeck.
 ## Plan and evidence
 
 - [Architecture and authority](docs/architecture.md)
+- [Public lots and publication portals](docs/public-lots.md)
 - [Implementation plan](docs/plan.md)
 - [Source-grounded research](docs/research/2026-11-17.md)
 - [Controlled implementation findings](docs/research/2026-11-17-implementation.md)
