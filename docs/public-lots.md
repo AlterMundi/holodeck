@@ -26,14 +26,16 @@ The destination node's creator initially owns its portal icon and may cede
 the icon to another owner or host. Icon stewardship, lot administration and
 authority over the destination are separate records.
 
-At reclamation, the founding pair decides what to do with the lot's markers:
+At reclamation, the founding pair decides what to do with the lot's markers.
+The process stays open: these are examples, not a closed set.
 
 1. Clear the markers. The content remains accessible through Home or its other
    existing entrances.
 2. Keep the markers or group the previous content under one marker. The founding
    pair can take over marker management or let the original holder continue
    when that is compatible with the next lot role.
-3. Reserved for another option if the founding pair chooses one.
+3. Any other handling the founding pair chooses at that moment for the lot's
+   markers and placements.
 
 The decision applies to the lot and its markers. Reclamation preserves the
 publication, its owners, and its audience at the source.
@@ -106,5 +108,4 @@ rights and the destination's visitor policy with their respective authorities.
 
 ## Open decision
 
-The third reclamation option remains open. Threshold values will be selected
-when the budget profile is calibrated.
+Threshold values will be selected when the budget profile is calibrated.
