@@ -1,3 +1,4 @@
+import {HouseDacPanel} from './house-dac-client.mjs';
 import {WorkspacePanels} from './workspace-panels.mjs';
 import {FrameDiagnostics} from './frame-diagnostics.mjs';
 import {WorldViewCapture} from './world-view-capture.mjs';
@@ -148,7 +149,7 @@ document.querySelector('#appearance-form').onsubmit=event=>{
   if(!appearanceSave.disabled)void readAppearance({choice:appearanceChoice.value===''?null:Number(appearanceChoice.value)});
 };
 window.addEventListener('keydown',event=>{
-  if(document.querySelector('#questbook-dialog').open||document.querySelector('#topic-explorer').open||appearanceDialog.open&&!appearanceDialog.hasAttribute('data-native-settings'))event.stopImmediatePropagation();
+  if(document.querySelector('#questbook-dialog[open],#house-home-dialog[open],#topic-explorer[open]')||appearanceDialog.open&&!appearanceDialog.hasAttribute('data-native-settings'))event.stopImmediatePropagation();
 },true);
 const physicalMoves=new Map([['KeyW','w'],['KeyA','a'],['KeyS','s'],['KeyD','d']]);
 const physicalControls=new Map([['AltLeft','alt'],['AltRight','alt'],['ShiftLeft','shift'],['ShiftRight','shift'],['Space',' ']]);
@@ -713,6 +714,7 @@ function onNear(destination){
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
   const changed=next.id!==activeSpace.id;
+  if(changed)houseHome.close();
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;
@@ -1036,7 +1038,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       mic:document.getElementById('tool-mic'),speaker:document.getElementById('tool-speaker'),
       appearance:document.getElementById('appearance-open'),video:document.getElementById('video-open'),
       bridge:document.getElementById('bridge'),plant:document.getElementById('plant'),undo:document.getElementById('undo'),
-      projects:document.getElementById('topic-projects-open'),
+      projects:document.getElementById('topic-projects-open'),home:document.getElementById('house-home-open'),
       activity:document.getElementById('activity-open'),visit:document.getElementById('visit-near'),
       endVisit:document.getElementById('visit-end-near'),fullscreen:document.getElementById('video-fullscreen')};
     const visitAllowed=()=>!moving&&!entering&&document.getElementById('conversation-panel').hidden&&
@@ -1047,7 +1049,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       label:['toggle','mic','speaker'].includes(id)?element.textContent.trim():id==='undo'?'Deshacer':id==='visit'&&element.textContent.startsWith('Visitar ')?'Visitar':
         element.getAttribute('aria-label')??element.textContent.trim(),
       visible:(id==='activity'?activityAllowed():id==='fullscreen'?element.hasAttribute('data-fullscreen-available'):!element.hidden)&&
-        (['toggle','map','talk','mic','speaker','appearance','video','fullscreen','projects'].includes(id)||['visit','endVisit'].includes(id)&&visitAllowed()&&!operating||!inside&&!operating&&
+        (['toggle','map','talk','mic','speaker','appearance','video','fullscreen','projects','home'].includes(id)||['visit','endVisit'].includes(id)&&visitAllowed()&&!operating||!inside&&!operating&&
           !['visit','endVisit'].includes(id))
         &&(!['appearance','video'].includes(id)||document.getElementById('conversation-panel').hidden),
       pinned:Boolean(activeSpace?.topic)&&['talk','map','projects'].includes(id),
@@ -1867,6 +1869,8 @@ function say(text,options){
   else if(!$('#creator').hidden){$('#preview-hint').textContent=text;worldNotice.clear();}
   else worldNotice.show(text,options);
 }
+const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'));
+$('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
   const response=await fetch(url(`api/${path}`),{method:body===undefined?'GET':'POST',credentials:'same-origin',
@@ -2034,6 +2038,7 @@ function projectVoiceControls({recording=false,speaking=false,speakerReady=false
   speaker.disabled=!speakerReady;
 }
 function updateNativeAvailability(){
+  $('#house-home-open').hidden=!activeSpace?.homeSurface;
   const available=state?.native?.available===true;
   const shared=sharedSurface();
   syncRoomTopic();

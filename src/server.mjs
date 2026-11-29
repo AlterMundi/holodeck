@@ -1,3 +1,4 @@
+import {houseDacHandler} from './house-dac.mjs';
 import {createQuintanaWeather} from './quintana-weather.mjs';
 import {parseRenderedView,RenderedViews} from './rendered-view.mjs';
 import {SAND3D_TRAIL_REVISIONS} from './sand3d-trail-assets.mjs';
@@ -65,7 +66,7 @@ import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvata
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,resolveHouseHome=null}={}){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -236,6 +237,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     (house.id===COMPAII_HOUSE?residenceHouseDoor():authoredExteriors.get(house.id)?.door??toroidalParcelPoint(exteriorDoor(house,TOROIDAL_HOUSE_PLOTS))):
     exteriorDoor(house);
   const houseDirectory=()=>room.houses.directory();
+  const houseDacStreams=new Map();
+  const currentDacHouse=actor=>{
+    if(!actor?.rights?.includes('observe')||room.commitUncertain||spaces.fenced)return null;
+    const space=spaces.room(spaces.current(actor));
+    return space&&spaces.allows(actor,space.id)?houseDirectory().find(house=>house.id===space.house):null;
+  };
+
   const exteriorEntrances=actor=>[...spaces.view(actor,OUTSIDE).entrances.filter(
     entrance=>!singleHouse||spaces.rooms.get(entrance.id)?.house===COMPAII_HOUSE).map(
     entrance=>{
@@ -398,6 +406,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     return {id:view.id,objects:roomObjects(view)};
   }
   function closeOutOfScope(actor){
+    for(const stream of houseDacStreams.values())
+      if(stream.actor===actor.id&&currentDacHouse(actor)?.id!==stream.house)stream.close();
     for(const [socket,{session,scope}] of sockets)
       if(session.actor.id===actor.id&&!inScope(actor,scope))socket.close(1008);
     for(const [res,session] of collectionStreams)
@@ -585,6 +595,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(art?.keyLight?{keyLight:art.keyLight}:{}),
       ...(collection?.room===view.id&&art?.shelves?{collectionShelves:true}:{}),
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
+    if(resolveHouseHome&&currentDacHouse(actor))space.homeSurface=true;
     const cell=cellTransports.get(space.id);
     const atelierAnchor=atelierAuthority?.browserAnchor(actor,space);
     if(atelierAnchor){
@@ -1078,7 +1089,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       session[budget].push(now);
     }
     const spaceRoute=['/space','/space/destinations','/space/jump','/space/character-pose-review','/space/character-presentation','/space/content-visits','/space/collection','/space/collection/archive','/space/collection/events','/space/avatar-pose','/space/collection/tabletop-presence','/space/collection/pointing','/space/matter-look','/space/scene','/space/garden','/space/garden-editor'].includes(req.path)||req.path.startsWith('/space/art/')||req.path.startsWith('/space/exteriors/')||req.path.startsWith('/space/destinations/icon/')||req.path.startsWith('/space/collection-model/')||
-      req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||
+      req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||
       (questbookHost&&/^\/questbook(?:\/(?:action|objective|create|receipt))?$/.test(req.path))||/^\/conversation-contexts(?:\/[a-f0-9-]{36}(?:\/(?:release|retry|discard))?)?$/.test(req.path);
     if(spaceRoute&&!actor.rights?.includes('observe'))
       return res.status(403).json({message:'Tu acceso a este lugar cambió.'});
@@ -1087,6 +1098,16 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     req.actor=actor;req.holodeckSession=session;next();
   }));
   const quintanaWeather=createQuintanaWeather();
+  if(resolveHouseHome){
+    const mountedHome=houseDacHandler({currentHouse:currentDacHouse,resolveHome:resolveHouseHome,streams:houseDacStreams,
+      stillHere:async(req,house)=>{
+        const current=await currentActor(req,req.holodeckSession);
+        const selected=current&&currentDacHouse(current);
+        return current?.id===req.actor.id&&selected?.id===house.id&&selected?.owner===house.owner;
+      }});
+    app.get(route('api/space/home/:operation'),asyncRoute(mountedHome));
+    app.post(route('api/space/home/:operation'),asyncRoute(mountedHome));
+  }
   app.get(route('api/quintana-weather'),asyncRoute(async(req,res)=>{
     if(!req.actor.rights?.includes('observe'))return res.sendStatus(403);
     res.json(await quintanaWeather());
@@ -1844,7 +1865,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const known=error instanceof RoomError;
     res.status(known?409:error.type==='entity.too.large'?413:503).json({message:known?'El mundo cambió o esa acción no está disponible. Revisá el lugar antes de intentarlo de nuevo.':'No pude completar esa acción. Conservé los cambios que ya estaban confirmados.'});
   });
-  return {app,room,native,spaces,close(){for(const res of collectionStreams.keys())res.end();if(authorizationTimer)clearInterval(authorizationTimer);for(const socket of sockets.keys())socket.close(1001);for(const port of installedWorldPorts)port.close();network.dispose();document.dispose();arrivalDocument?.dispose();for(const cell of cellTransports.values()){cell.network.dispose();}cellTransports.clear();}};
+  return {app,room,native,spaces,close(){for(const stream of houseDacStreams.values())stream.close();for(const res of collectionStreams.keys())res.end();if(authorizationTimer)clearInterval(authorizationTimer);for(const socket of sockets.keys())socket.close(1001);for(const port of installedWorldPorts)port.close();network.dispose();document.dispose();arrivalDocument?.dispose();for(const cell of cellTransports.values()){cell.network.dispose();}cellTransports.clear();}};
 }
 
 export function validateWorldPorts({worldSocket=null,worldSocketBeingRef=null,worldPorts=[],nativeRoutes=null}={}){
