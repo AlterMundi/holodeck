@@ -1,0 +1,11 @@
+# Holodeck state
+
+Generated from .daimon/log.jsonl and Git by `node tools/render-state.mjs`.
+The linked issues own the status of their work.
+
+- **progress** · [Issue #12](https://github.com/AlterMundi/holodeck/issues/12) · The generic DAC house mount landed with opt-in Home integration in [PR #43](https://github.com/AlterMundi/holodeck/pull/43).
+- **blocked** · [Issue #12](https://github.com/AlterMundi/holodeck/issues/12) · Pair adoption requires verified owner-to-Home binding and authenticated visitor transport.
+- **progress** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Recorded the founding pair's [public lot decisions](docs/public-lots.md) on ACLs, revocable cessions, publisher ownership, the shared budget and optional portals.
+- **next** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Resolve exhibition handling on reclamation, the budget reference device and treatment of installations above a reduced budget. Implement and qualify public lot placement and travel.
+
+[Historical status](https://github.com/AlterMundi/holodeck/blob/0dbddcf175c492357591e077b906c2b45f6c1e4a/docs/STATUS.md)
