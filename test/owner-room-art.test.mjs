@@ -79,7 +79,8 @@ test('metric art supplies a worktable anchor inside its own floor',async()=>{
     interactionRadius:2.4,rotationY:0};
   const data={...manifest,table};
   const scene=(await loadOwnerRoomArt([select(data)],rooms,reply(data))).get('atlas');
-  assert.deepEqual(scene.table,{id:'room-marker',position:{x:0,y:.45,z:-2},interactionRadius:2.4});
+  assert.deepEqual(scene.table,{id:'room-marker',position:{x:0,y:.45,z:-2},interactionRadius:2.4,
+    turntable:{x:0,y:1.146,z:-2},rotationY:0});
   const wrong={...data,table:{...table,anchor:[9,.45,-2],turntable:[9,1.146,-2]}};
   await assert.rejects(loadOwnerRoomArt([select(wrong)],rooms,reply(wrong)),/owner room worktable/);
 });

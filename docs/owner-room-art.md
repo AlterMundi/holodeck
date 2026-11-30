@@ -178,6 +178,27 @@ separate from activation in Holodeck.
 
 ## Casa Linterna receiving review
 
+### Native Claymon workbench candidate
+
+When the room includes the validated turntable and tool rack, the paired
+Atelier visitor sees the current workspace mesh on the room's turntable.
+The A2UI scene surface binds the mesh to Share point and the rack's third
+tool to Smooth. A pick identifies the exact object, triangle and barycentric
+coordinates in the displayed revision. The signed Atelier receiver owns the
+mesh edit and its receipt. Holodeck reads back that revision and releases
+the surface and workspace data on exit.
+
+The room-scoped `stroke` relay also supports a newer Atelier receiver's
+revision-checked brush command. Chromium verified an in-scene pick and
+Smooth against the Casa Linterna room art and the packaged receiver on a copy
+of Claymon. The separate Atelier HTTP view returned the same saved revision.
+A fixture request through the same protected room route separately verified an
+Arcilla stroke. An unpaired guest and a paired visitor after leaving the room
+were refused. The published room has yet to select this candidate, and the
+Home camera and hand controls have yet to render and operate on this surface.
+
+### Earlier receiving and asset checkpoints
+
 The receiving integration carries the owner-room reader from #39, the
 Atelier workbench from #38, and the Linterna tool-caddy contract from
 `e46cfce`. The code candidate builds with the current toroidal release

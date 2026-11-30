@@ -591,6 +591,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       space.atelierTable=atelierAnchor.id;
       if(owned?.table?.id===atelierAnchor.id)space.atelierTableReach=owned.table.interactionRadius;
       if(owned?.widgets)space.atelierWidgets=owned.widgets;
+      const rack=owned?.widgets?.find(widget=>widget.id==='atelier.tools');
+      if(owned?.table?.id===atelierAnchor.id&&rack){
+        const {turntable,rotationY}=owned.table;
+        space.atelierSpatial={workspace:atelierAuthority.description.workspace,turntable,rotationY,rack,
+          writable:actor.rights.includes('edit')};
+      }
     }
     if(!cell)return space;
     return {...space,participants:roomParticipants(space.id)};

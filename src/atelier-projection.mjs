@@ -3,6 +3,7 @@ import {ActivityError} from './activity.mjs';
 const types={html:'text/html; charset=utf-8',script:'text/javascript; charset=utf-8'};
 const marker='<!-- atelier-home-context -->';
 const csp="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+const writes=new Set(['select','smooth','stroke']);
 
 export function atelierProjectionHandler({authority, scope, authorize}) {
   return async function atelierProjection(req,res) {
@@ -12,9 +13,10 @@ export function atelierProjectionHandler({authority, scope, authorize}) {
     if(!authority?.browserAnchor(req.actor,position))return unavailable();
     const base='/api/workspaces/'+authority.description.workspace;
     const asset=req.path==='/'?'html':req.path==='/workshop.js'?'script':null;
-    const operation=asset?'projection':req.path===base?'view':req.path===base+'/selection'?'select':req.path===base+'/smooth'?'smooth':null;
-    if(!operation||req.method!==(operation==='select'||operation==='smooth'?'POST':'GET'))return unavailable();
-    if((operation==='select'||operation==='smooth')&&!req.actor.rights.includes('edit'))return unavailable();
+    const operation=asset?'projection':req.path===base?'view':req.path===base+'/selection'?'select':
+      req.path===base+'/smooth'?'smooth':req.path===base+'/stroke'?'stroke':null;
+    if(!operation||req.method!==(writes.has(operation)?'POST':'GET'))return unavailable();
+    if(writes.has(operation)&&!req.actor.rights.includes('edit'))return unavailable();
     if(req.method==='POST'&&!req.is('application/json'))return res.status(415).json({error:'json-required'});
     try {
       const value=await authority.dispatch(req.actor,position,operation,asset?{asset}:req.method==='POST'?req.body:{});

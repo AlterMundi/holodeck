@@ -12,7 +12,10 @@ const ERRORS=new Set(['workspace-unavailable','stale-revision','operation-confli
   'workspace-storage-full','invalid-command','invalid-selection','invalid-brush']);
 const FIELDS=new Map([['read',''],['result','operationId'],
   ['view',''],['projection','asset'],['select','expectedRevision,selection'],
-  ['smooth','expectedRevision,operationId,radiusMm,selection,strength,type']]);
+  ['smooth','expectedRevision,operationId,radiusMm,selection,strength,type'],
+  ['stroke','brush,expectedRevision,operationId,samples,type']]);
+const edits=new Set(['smooth','stroke']);
+const writes=new Set(['select',...edits]);
 const replyLimits=new Map([['view',21*1024**2],['projection',6*1024**2]]);
 
 function exchange(path,request,limit){
@@ -76,12 +79,12 @@ export function createAtelierRoomAuthority(selection){
     const human=Boolean(browserAnchor(actor,position));
     const native=position?.id===room&&actor?.kind==='daimon'&&actor.id===actor.ref&&BEING.test(actor.ref)&&
       actor.rights?.includes('observe')&&['read','smooth','result'].includes(operation);
-    if(!(human||native)||!FIELDS.has(operation)||(['smooth','select'].includes(operation)&&!actor.rights.includes('edit')))
+    if(!(human||native)||!FIELDS.has(operation)||(writes.has(operation)&&!actor.rights.includes('edit')))
       throw Error('The actor must be admitted in the configured Atelier room');
     if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).sort().join(',')!==FIELDS.get(operation)||
-       (['smooth','result'].includes(operation)&&!UUID.test(args.operationId??''))||
-       (['smooth','select'].includes(operation)&&!UUID.test(args.expectedRevision??''))||
-       (operation==='smooth'&&args.type!=='smooth')||
+       ((edits.has(operation)||operation==='result')&&!UUID.test(args.operationId??''))||
+       (writes.has(operation)&&!UUID.test(args.expectedRevision??''))||
+       (edits.has(operation)&&args.type!==operation)||
        (operation==='projection'&&!['html','script'].includes(args.asset)))throw new ActivityError('invalid-command',400,'Operación de Atelier inválida.');
     const issuedAtMs=Date.now();
     const request=Buffer.from(JSON.stringify({schema:'atelier.native-request/v1',audience:'atelier-shared-workshop',
@@ -104,7 +107,7 @@ export function createAtelierRoomAuthority(selection){
     }
     if((['read','view'].includes(operation)&&(!UUID.test(value.revision?.id??'')||!DIGEST.test(value.revision?.sha256??'')))||
        (operation==='select'&&(value.actor!==actor.ref||value.revisionId!==args.expectedRevision))||
-       (['smooth','result'].includes(operation)&&(value.actor!==actor.ref||value.operationId!==args.operationId||
+       ((edits.has(operation)||operation==='result')&&(value.actor!==actor.ref||value.operationId!==args.operationId||
         !UUID.test(value.revisionId??''))))throw Error('The Atelier response does not match the requested operation');
     return reply.result;
   }

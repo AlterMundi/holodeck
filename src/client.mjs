@@ -81,6 +81,7 @@ import {mountTopicExplorer} from './topic-explorer.mjs';
 import {TopicProjectDoors} from './topic-project-doors.mjs';
 import { SharedConversationHost } from './shared-conversation-host.mjs';
 import { AtelierTable } from './atelier-table.mjs';
+import { AtelierSpatial } from './atelier-spatial.mjs';
 import { WorldAudio } from './world-audio.mjs';
 import {WorldHistory} from './world-history.mjs';
 import { snapshotMayApply, sameRequest } from './client-order.mjs';
@@ -1268,6 +1269,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const render=renderer.render.bind(renderer),dispose=renderer.dispose.bind(renderer);
     const draw=renderer.composer.render.bind(renderer.composer);
     const mainCamera=renderer.threeJSCameraManager.mainCamera;
+    const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
+      camera:mainCamera,canvas:worldPicker.canvas,endpoint:url('api/space/atelier/'),report:say});
     beaconControls.setWorld({scene:renderer.mmlCompositionScene.group,camera:mainCamera,canvas:worldPicker.canvas,renderer:renderer.composer.renderer});
     const pendingGaze=new Vector3(),pendingSpeaker=new Vector3();
     const worldNear=mainCamera.near;
@@ -1685,6 +1688,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       if(!conversation.hidden)fitConversationWindow();
       const worldToolsVisible=!entering&&!moving&&!needsSync&&drawWorld&&!opaqueVisit&&!toolModal&&!settingsOpen;
       const navigationVisible=worldToolsVisible&&!quietTouch;
+      atelierSpatial.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,position,
+        worldToolsVisible&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active);
       const terrainPosition=outsideRing()?position:null;
       const peekTerrain=Boolean(terrainPosition&&compactTouch&&navigationVisible&&!mapPanel.open&&
         !matterHud.active&&!updateDoor.bearing?.());
@@ -1718,7 +1723,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
             !options.coreCameraManager.isFlyCameraOn()&&client.getCharacterManager().localController){
           const anchor=characterRoom?bench:{...bench,y:bench.y+.78};
           label={anchor,label:'Usar mesa',key:'E'};
-        }else if(beaconWorldAvailable())label=beaconControls.nearbyAction();
+        }else if(!door)label=atelierSpatial.label()??(beaconWorldAvailable()?beaconControls.nearbyAction():null);
       }
       const actionPlacement=actionLabel.update(label,options.coreCameraManager.getCameraState(),matterHud.canvas.clientHeight,
         {light:document.body.dataset.hudTheme==='light',feet:position,card:!anchoredDoor});
@@ -1741,7 +1746,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         mainCamera.near=near;
         mainCamera.updateProjectionMatrix();
       }
-      atelierTable.update(inside&&!moving&&remoteScene?activeSpace:null,position);
+      atelierTable.update(inside&&!moving&&remoteScene&&!activeSpace.atelierSpatial?activeSpace:null,position);
       render(renderState);
       if(drawWorld)presentWorldFrame();
       if(!inside&&drawWorld)geometryProbe.afterRender();
@@ -1759,7 +1764,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       frameDiagnostics.end();
     };
-    renderer.dispose=()=>{weatherRequest?.abort();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{weatherRequest?.abort();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;
