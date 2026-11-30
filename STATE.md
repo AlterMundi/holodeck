@@ -15,5 +15,6 @@ The linked issues own the status of their work.
 - **progress** · [Issue #18](https://github.com/AlterMundi/holodeck/issues/18) · Restore the A2UI dock audio send through the canonical Conversation composer.
 - **progress** · [Issue #18](https://github.com/AlterMundi/holodeck/issues/18) · Add C to the world voice action and share placement between the movable compact composer and expanded Conversation.
 - **progress** · [Issue #18](https://github.com/AlterMundi/holodeck/issues/18) · Distinguish a tap from push-to-talk on C and cue the companion from the live microphone state.
+- **progress** · [Issue #18](https://github.com/AlterMundi/holodeck/issues/18) · Keep the current camera when releasing the world voice key.
 
 [Historical status](https://github.com/AlterMundi/holodeck/blob/0dbddcf175c492357591e077b906c2b45f6c1e4a/docs/STATUS.md)
