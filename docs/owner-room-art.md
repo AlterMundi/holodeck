@@ -188,14 +188,32 @@ coordinates in the displayed revision. The signed Atelier receiver owns the
 mesh edit and its receipt. Holodeck reads back that revision and releases
 the surface and workspace data on exit.
 
-The room-scoped `stroke` relay also supports a newer Atelier receiver's
-revision-checked brush command. Chromium verified an in-scene pick and
-Smooth against the Casa Linterna room art and the packaged receiver on a copy
-of Claymon. The separate Atelier HTTP view returned the same saved revision.
-A fixture request through the same protected room route separately verified an
-Arcilla stroke. An unpaired guest and a paired visitor after leaving the room
-were refused. The published room has yet to select this candidate, and the
-Home camera and hand controls have yet to render and operate on this surface.
+The optional camera input reuses the Atelier VR detector and gesture input.
+It starts on an explicit A2UI action in the room. The existing Arcilla
+implement selects the brush, and each hand's marker uses the same ray into
+the scene as the workbench. A completed contact submits one bounded
+`stroke` command to the Atelier receiver, and the mesh updates after the
+confirmed revision. Leaving the room or stopping the camera discards an
+unfinished contact.
+
+The serving operator selects the matching Atelier stroke receiver before
+enabling camera input. Its separate, digest-addressed detector files come
+from Atelier's `bundle-camera.py --world-input`. The optional
+`atelierCamera` receiving record selects the local `directory` of
+compressed blobs and the exact `files` digest map from that build. The
+paired actor with edit rights can read them only inside this room through
+Holodeck's existing authenticated route. The worker response allows the
+pinned detector to initialize WebAssembly under a narrowly scoped policy.
+The files need their own receiving storage because they take around 17 MB
+compressed. No camera frames are sent to Holodeck or Atelier.
+
+Local qualification uses the real Casa Linterna room asset and a workspace
+copy. These are review changes. Physical-device acceptance, preview while
+the pinch is held, the rest of the Atelier cabinet and selection in the
+published world remain open. The initial Arcilla projection uses a fixed 5 mm
+radius with symmetry so the controlled edit stays within the compatible
+revision store's current capacity. The full cabinet needs the existing
+brush-size control and capacity qualification for larger edits.
 
 ### Earlier receiving and asset checkpoints
 

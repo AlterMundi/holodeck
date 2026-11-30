@@ -3,14 +3,26 @@ import {ActivityError} from './activity.mjs';
 const types={html:'text/html; charset=utf-8',script:'text/javascript; charset=utf-8'};
 const marker='<!-- atelier-home-context -->';
 const csp="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+const workerCsp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:";
 const writes=new Set(['select','smooth','stroke']);
 
-export function atelierProjectionHandler({authority, scope, authorize}) {
+export function atelierProjectionHandler({authority, scope, authorize, cameraAsset}) {
   return async function atelierProjection(req,res) {
     res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'});
     const unavailable=()=>res.status(404).json({error:'workspace-unavailable'});
     const position=scope(req.actor);
     if(!authority?.browserAnchor(req.actor,position))return unavailable();
+    if(req.method==='GET'&&cameraAsset&&req.path.startsWith('/camera/')){
+      if(!req.actor.rights.includes('edit'))return unavailable();
+      try{
+        const name=req.path.slice('/camera/'.length);
+        const asset=await cameraAsset(name);
+        const current=await authorize(req,req.holodeckSession);
+        if(!asset||!authority.browserAnchor(current,scope(current))||!current.rights.includes('edit'))return unavailable();
+        if(name==='hands-worker.js')res.set('Content-Security-Policy',workerCsp);
+        return res.set({'Content-Type':asset.type,'Content-Encoding':'gzip'}).send(asset.body);
+      }catch{return res.status(503).json({error:'atelier-camera-unavailable'});}
+    }
     const base='/api/workspaces/'+authority.description.workspace;
     const asset=req.path==='/'?'html':req.path==='/workshop.js'?'script':null;
     const operation=asset?'projection':req.path===base?'view':req.path===base+'/selection'?'select':
