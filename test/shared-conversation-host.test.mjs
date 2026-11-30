@@ -721,3 +721,23 @@ test('toolbar send delegates once to the canonical voice control and never submi
  assert.equal(submits,1);
  host.dispose();
 });
+
+test('releasing push-to-talk before permission calls the canonical stop without discarding a draft',async()=>{
+ const {host}=fixture();
+ await host.mount();
+ host.channel=randomUUID();
+ const mic={dataset:{capturePhase:'permission'},getAttribute:()=>null};
+ const stop={textContent:'Detener',hidden:true,disabled:false,click(){
+   stopped++;
+   mic.dataset.capturePhase='idle';
+ }};
+ let stopped=0;
+ host.voiceControls=()=>({page:{querySelectorAll:()=>[stop]},mic});
+ host.stopToolbarCapture();
+ assert.equal(stopped,0,'the world does not stop an unrelated capture');
+ host.toolbarCaptureActive=true;
+ host.stopToolbarCapture();
+ assert.equal(stopped,1);
+ assert.equal(host.toolbarCaptureActive,false);
+ host.dispose();
+});

@@ -161,14 +161,11 @@ export class SharedConversationHost{
   stopToolbarCapture(){
     const {page,mic}=this.voiceControls();
     if(!page||!this.toolbarCaptureActive||this.currentActor()!==this.selected?.actorRef)return;
-    if(mic?.dataset.capturePhase==='permission'){
-      const discard=page.querySelector('#conversation-voice-discard');
-      if(discard&&!discard.hidden&&!discard.disabled)discard.click();
-    }else{
-      const stop=[...page.querySelectorAll('#conversation-voice button')]
-        .find(button=>button.textContent==='Detener'&&!button.hidden&&!button.disabled);
-      stop?.click();
-    }
+    const permission=mic?.dataset.capturePhase==='permission';
+    // The canonical stop action also cancels permission before any audio exists.
+    const stop=[...page.querySelectorAll('#conversation-voice button')].find(button=>
+      button.textContent==='Detener'&&(permission||!button.hidden)&&!button.disabled);
+    stop?.click();
     this.syncVoiceControls();
   }
 
