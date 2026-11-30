@@ -6,7 +6,8 @@ function fixture(cinema=false){
   const document=Object.assign(new EventTarget(),{body:{style:{}}});
   const canvas=Object.assign(new EventTarget(),{ownerDocument:document,clientWidth:500,clientHeight:500});
   const camera={theta:1,phi:1,targetTheta:1,targetPhi:1,minPolarAngle:.2,maxPolarAngle:2.8,
-    activePointers:new Map(),isFlyCameraOn:()=>cinema};
+    activePointers:new Map(),isFlyCameraOn:()=>cinema,flyCameraYaw:0,flyCameraPitch:Math.PI/2,flyCameraDistance:3,
+    flyCameraLookAt:{x:1,y:2,z:3,set(x,y,z){Object.assign(this,{x,y,z});}}};
   const orbit=bindWorldOrbitInput(camera,canvas,()=>1,undefined,undefined,undefined,undefined,undefined,()=>cinema);
   const pointer=(target,type,fields)=>target.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),
     {pointerId:1,pointerType:'mouse',clientX:100,clientY:100,...fields}));
@@ -25,5 +26,24 @@ test('cinema preserves left drag and routes right drag to character steering',()
     pointer(document,'pointerup',{button:2});
     assert.equal(orbit.aiming(),false);
     assert.equal(camera.activePointers.size,0);
+  }finally{orbit();}
+});
+
+test('the Cine wheel dollies on the shot axis without collapsing the draggable orbit',()=>{
+  const {camera,canvas,orbit,pointer}=fixture(true);
+  const {flyCameraLookAt:center}=camera;
+  let upstreamWheel=0;
+  canvas.addEventListener('wheel',()=>upstreamWheel++);
+  try{
+    assert.equal(pointer(canvas,'wheel',{deltaY:-120,deltaMode:0}),false);
+    assert.equal(center.z,1.5);
+    assert.equal(pointer(canvas,'wheel',{deltaY:7.5,deltaMode:1}),false);
+    assert.equal(center.z,3);
+    camera.flyCameraYaw=Math.PI/2;
+    assert.equal(pointer(canvas,'wheel',{deltaY:-10000,deltaMode:0}),false);
+    assert.equal(center.x,-5);
+    assert.ok(Math.abs(center.y-2)<1e-12&&Math.abs(center.z-3)<1e-12);
+    assert.equal(camera.flyCameraDistance,3);
+    assert.equal(upstreamWheel,0);
   }finally{orbit();}
 });
