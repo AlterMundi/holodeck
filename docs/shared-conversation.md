@@ -61,7 +61,10 @@ composer. Pause and Continue preserve one original and the editable live
 transcript. Stop finalizes it. When the canonical composer accepts a voice
 send, the A2UI world dock changes Mic to **Enviar audio** and activates the
 same Conversation Send control. C invokes that dock control while the world
-has keyboard focus. An editor or the Conversation frame receives its ordinary
+has keyboard focus. A tap starts the persistent recorder or sends its current
+draft. Holding C for 240 ms makes that capture push-to-talk, with an explicit
+send on release and the companion facing the player while the mic is live.
+An editor or the Conversation frame receives its ordinary
 keystrokes. The compact composer and expanded conversation share their screen
 anchor and width, retain separate resized heights, and use the same mounted
 Conversation frame. The adjacent speaker

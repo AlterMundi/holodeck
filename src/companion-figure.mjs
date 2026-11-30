@@ -154,7 +154,7 @@ export async function loadCompanionFigure(url){
     weights:()=>Object.fromEntries([...base].map(([name,{weight}])=>[name,weight])),
     gestures:()=>[...layers].filter(([,layer])=>layer.live).map(([name])=>name),
     greet(){greeting=3.2;},
-    pose({seconds,level=0,speed=0,velocity,motion=true,medium='ground',wading=0,gaze=null,attending=false,
+    pose({seconds,level=0,speed=0,velocity,motion=true,medium='ground',wading=0,gaze=null,attending=false,listening=false,
       reset=false,notification=0,liftAllowed=true,place=null,pitch=0,bank=0,crouch=0,braking=0,miniature=false}){
       glance.restore();
       gait.restore();
@@ -255,7 +255,7 @@ export async function loadCompanionFigure(url){
         moodHold=Math.max(0,moodHold-step);
         const gesture=[...layers].filter(([,layer])=>layer.live).map(([name])=>moods[name]).find(Boolean);
         const resting=lively>40&&level<.02&&!attending;
-        screen.set(moodHold>0?mood:gesture??(attending?'curious':resting?'sleep':'calm'));
+        screen.set(listening?'focus':moodHold>0?mood:gesture??(attending?'curious':resting?'sleep':'calm'));
         screen.update(step,{speech:clamp(level),motion});
       }
       // The playback signal alone opens the jaw. Small bodies need a wider,
