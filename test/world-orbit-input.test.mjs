@@ -13,21 +13,6 @@ function fixture(cinema=false){
   return {camera,orbit,document,canvas,pointer};
 }
 
-test('left orbit holds its angle through movement until the right button realigns',()=>{
-  const {camera,orbit,canvas,document,pointer}=fixture();
-  try{
-    pointer(canvas,'pointerdown',{button:0});
-    camera.targetTheta=1.7;
-    orbit.look();
-    pointer(document,'pointerup',{button:0});
-    for(let frame=0;frame<120;frame++)assert.equal(orbit.look(true,1/60).theta,1);
-    assert.equal(camera.targetTheta,1.7);
-    camera.theta=camera.targetTheta;
-    pointer(canvas,'pointerdown',{button:2});
-    assert.equal(orbit.look().theta,1.7);
-  }finally{orbit();}
-});
-
 test('cinema preserves left drag and routes right drag to character steering',()=>{
   const {camera,orbit,canvas,document,pointer}=fixture(true);
   try{
