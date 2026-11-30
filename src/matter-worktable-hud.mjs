@@ -76,17 +76,17 @@ const toolPanelMinWidth=.5; // Minimum in the Proyección HudPanel catalog.
 const toolScale=286; // Proyección's .154-unit button target is 44 CSS px at this scale.
 const toolGap=.035,touchToolGap=.018,toolRowHeight=.18,toolPadding=.12,dockBottomMargin=.035;
 const iconToolPixels=48;
-const toolNames=['toggle','map','teleport','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
-const toolPixels={toggle:148,map:130,teleport:120,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
+const toolNames=['toggle','map','teleport','cinema','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
+const toolPixels={toggle:148,map:130,teleport:120,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
 
 function opticalRole(surface,id,component){
   if(surface===worldMapId||surface===worldBearingId||id==='map')return 'navigation';
   if(['talk','open','share','discuss'].includes(id))return 'primary';
   if(surface===toolbeltId||component==='HudRange'||component==='HudChoice')return 'utility';
 }
-const toolIcons={map:'map',teleport:'map',talk:'conversation',appearance:'appearance',video:'video',activity:'activity',
+const toolIcons={map:'map',teleport:'map',cinema:'video',talk:'conversation',appearance:'appearance',video:'video',activity:'activity',
   fullscreen:'resize'};
-const toolPriority=['open','mic','speaker','talk','projects','home','map','teleport','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
+const toolPriority=['open','mic','speaker','talk','projects','home','map','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
 const compactToolPixels={open:86,map:110,teleport:95,talk:116,appearance:122,video:82,activity:110};
 function pixelsForTool(id,{compact,iconOnly}){
   if(iconOnly&&Object.hasOwn(toolIcons,id))return iconToolPixels;
@@ -124,7 +124,7 @@ function toolComponents(layout){
     ...rows.flatMap(({ids},index)=>[
       row(rowIds[index],ids,{gap}),
       ...ids.map(id=>button(id,path(id+'Label'),{
-        disabled:path(id+'Disabled'),...(['toggle','map','teleport','talk','mic','speaker','appearance','video','fullscreen','more'].includes(id)?{pressed:path(id+'Pressed')}:{}),
+        disabled:path(id+'Disabled'),...(['toggle','map','teleport','cinema','open','talk','mic','speaker','appearance','video','fullscreen','more'].includes(id)?{pressed:path(id+'Pressed')}:{}),
         weight:pixelsForTool(id,layout)/66,...(toolIcons[id]?{icon:toolIcons[id]}:{}),
       })),
     ]),

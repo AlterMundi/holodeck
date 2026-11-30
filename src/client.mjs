@@ -473,6 +473,7 @@ const houseEntrances=space=>space?.entrances?.filter(entrance=>!entrance.portal&
 const nearbyHouseDoors=houseEntrances(activeSpace).filter(({door})=>
   Math.hypot(door.x-TOROIDAL_SPAWN.x,door.z-TOROIDAL_SPAWN.z)<12);
 let firstExteriorDoor=outsideRing()&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
+let cinemaMode=false;
 let flightEnabled=false,firstJumpPending=false,doubleJumpPending=false,trickStarted=-Infinity,radialMovementMode='ground',radialBoosting=false;
 const verticalHelp=document.getElementById('world-vertical-help');
 const dryVerticalHelp=verticalHelp.textContent;
@@ -997,7 +998,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       pan:(x,y)=>tableFlight.translateInspection(client.getCharacterManager().localController,x,y),
     },()=>outsideRing()&&!flightEnabled&&(radialMovementMode==='swim'||radialMovementMode==='surface')&&
       !entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,
-      ()=>outsideRing()&&flightEnabled&&!entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,outsideRing);
+      ()=>outsideRing()&&flightEnabled&&!entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,outsideRing,
+      ()=>cinemaMode);
     // The boost kick is screen-only: never in VR, never with reduced motion.
     let boostKick=null;
     const releaseFraming=bindAvatarFraming(options.coreCameraManager,worldInteractionCanvas,
@@ -1082,7 +1084,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       pinned:Boolean(activeSpace?.topic)&&['talk','map','projects'].includes(id),
       disabled:element.disabled,
       pressed:element.getAttribute(['fullscreen','mic','speaker'].includes(id)?'aria-pressed':'aria-expanded')==='true',
-    }])),{teleport:{label:'Teletransporte',visible:!operating,disabled:moving||entering,
+    }])),{cinema:{label:'Cine',visible:!operating,disabled:moving||entering||renderer.composer.renderer.xr.isPresenting,pressed:cinemaMode},
+      teleport:{label:'Teletransporte',visible:!operating,disabled:moving||entering,
       pressed:Boolean(matterHud?.teleport.group)}});
     let settingsInputCaptured=false;
     let tabletopRevision=0;
@@ -1145,7 +1148,22 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         },
       },
       workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,activateTool:id=>{
-        if(id==='teleport'){toggleTeleport();return;}
+        if(id==='cinema'){
+          releaseOrbit.release();
+          const camera=options.coreCameraManager;
+          cinemaMode=!camera.isFlyCameraOn();
+          camera.toggleFlyCamera();
+          renderer.fitContainer();
+          return;
+        }
+        if(id==='teleport'){
+          if(cinemaMode){
+            releaseOrbit.release();cinemaMode=false;
+            if(options.coreCameraManager.isFlyCameraOn())options.coreCameraManager.toggleFlyCamera();
+            renderer.fitContainer();
+          }
+          toggleTeleport();return;
+        }
         if(id==='resumeTable'){workspace.set('table',true);syncWorkspace();focusWorkspace();return;}
         if(id==='mic')matterHud.teleport.close();
         if(id==='endVisit'){if(visitAllowed())void contentVisitor?.endVisit();return;}
@@ -1692,6 +1710,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           if(document.pointerLockElement===matterHud.canvas)document.exitPointerLock();
           options.coreCameraManager.activePointers.clear();
         }
+      }
+      if(cinemaMode&&(!options.coreCameraManager.isFlyCameraOn()||renderer.composer.renderer.xr.isPresenting)){
+        releaseOrbit.release();
+        cinemaMode=false;
+        if(options.coreCameraManager.isFlyCameraOn())options.coreCameraManager.toggleFlyCamera();
       }
       const conversation=document.getElementById('conversation-panel');
       const compactTouch=matterHud.compactTouch();

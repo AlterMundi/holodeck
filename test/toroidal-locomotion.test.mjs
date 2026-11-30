@@ -395,9 +395,9 @@ test('a left drag orbits the camera alone and a right drag steers body and camer
   // Released and still: the framed view stays for a photo.
   view=release.look(false,1/60);
   assert.ok(Math.abs(camera.targetTheta-1.4)<1e-9&&Math.abs(view.theta)<1e-9);
-  // Moving again, the camera swings back behind the body.
+  // Moving again preserves both the shot and the prior steering direction.
   for(let i=0;i<120;i++){view=release.look(true,1/60);camera.theta=camera.targetTheta;camera.phi=camera.targetPhi;}
-  assert.ok(Math.abs(camera.targetTheta)<.01&&Math.abs(view.theta)<.01,JSON.stringify({camera,view}));
+  assert.ok(Math.abs(camera.targetTheta-1.4)<1e-9&&Math.abs(view.theta)<1e-9,JSON.stringify({camera,view}));
   // Right drag: steering follows the camera immediately.
   emit(canvas,'pointerdown',{button:0});
   orbit(.8,0);
