@@ -2029,8 +2029,12 @@ $('#room-topic-choice').onchange=event=>{
   const item=roomObjects().find(object=>object.id===event.target.value);
   roomTopic=item?{id:item.id,revision:item.revision}:null;
 };
-function projectVoiceControls({recording=false,speaking=false,speakerReady=false}={}){
+function projectVoiceControls({recording=false,speaking=false,speakerReady=false,canSendAudio=false,audioBusy=false}={}){
   const mic=$('#tool-mic'),speaker=$('#tool-speaker');
+  mic.textContent=canSendAudio?'Enviar audio':'Mic';
+  mic.setAttribute('aria-label',canSendAudio?'Enviar audio':'Micrófono');
+  mic.dataset.voiceCommand=canSendAudio?'send':'start';
+  mic.disabled=audioBusy;
   mic.setAttribute('aria-pressed',String(recording));
   speaker.textContent=speaking?'🔊 Audio':'🔇 Audio';
   speaker.setAttribute('aria-pressed',String(speaking));
@@ -2572,14 +2576,18 @@ async function captureConversationView(){
 $('#tool-mic').onclick=async()=>{
   if(!sharedSurface()||moving||entering)return;
   const button=$('#tool-mic');
+  const intent=button.dataset.voiceCommand;
   button.disabled=true;
   try{
     if(inside&&activeSpace.id===CHARACTER_STUDIO&&matterHud?.active)
       conversationCharacterPose=matterHud.table?.currentPose?.()??null;
     if(!workspace.visible('conversation'))openConversation(true,{composerOnly:true});
-    await ensureSharedConversation().pressToolbarMic();
+    await ensureSharedConversation().pressToolbarMic(intent);
   }catch(error){say(error.message,{transient:true});}
-  finally{button.disabled=false;}
+  finally{
+    button.disabled=false;
+    sharedConversation?.syncVoiceControls();
+  }
 };
 $('#tool-speaker').onclick=()=>sharedConversation?.toggleToolbarSpeaker();
 $('#conversation-close').onclick=()=>openConversation(false);

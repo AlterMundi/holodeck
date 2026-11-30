@@ -598,6 +598,7 @@ export class ToroidalScenery {
     this.fieldCells.clear();
     this.scatterCells.clear();
     this.overlook.dispose();
+    this.residence.dispose();
     for(const mesh of this.meshes){
       mesh.geometry.dispose();
       mesh.material.dispose();
