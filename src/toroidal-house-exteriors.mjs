@@ -1,6 +1,7 @@
 import {Box3,Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeModel} from './gallery-models.mjs';
+import {houseLoadingMesh} from './low-poly-loading.mjs';
 import {fetchExact} from './toroidal-residence.mjs';
 
 const viewDistance=900;
@@ -15,6 +16,8 @@ class HouseExterior {
     this.root.position.set(origin.x,origin.y,origin.z);
     this.root.rotation.y=yaw*Math.PI/180;
     this.root.visible=false;
+    this.placeholder=houseLoadingMesh(description.facade);
+    this.root.add(this.placeholder);
     this.models=new Map();
     this.pending=new Map();
     this.retryAt=new Map();
@@ -67,6 +70,7 @@ class HouseExterior {
     else if(distance>=distanceFromMetres)this.showNear=false;
     if(near)near.visible=this.showNear||!distant;
     if(distant)distant.visible=!near?.visible;
+    this.placeholder.visible=!near&&!distant;
     const collision=this.root.visible&&this.collision&&distance<distanceFromMetres;
     if(Boolean(collision)!==Boolean(this.colliding)){
       if(collision)this.colliders.addCollider(this.collision);

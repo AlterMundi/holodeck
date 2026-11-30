@@ -210,8 +210,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const canSeeExterior=(actor,house)=>actor.rights?.includes('observe')&&
     [...spaces.rooms.values()].some(room=>room.house===house&&room.entry&&spaces.allows(actor,room.id));
   const exteriorViews=actor=>[...authoredExteriors.values()].filter(value=>canSeeExterior(actor,value.house))
-    .map(({house,revision,title,origin,yaw,nearUntilMetres,distanceFromMetres,assets})=>({
-      house,revision,title,origin,yaw,nearUntilMetres,distanceFromMetres,
+    .map(({house,revision,title,facade,origin,yaw,nearUntilMetres,distanceFromMetres,assets})=>({
+      house,revision,title,facade,origin,yaw,nearUntilMetres,distanceFromMetres,
       assets:Object.fromEntries(Object.entries(assets).map(([kind,model])=>[kind,{
         path:route('api/space/exteriors/'+house+'/'+kind+'/'+model.sha256+'.glb'),
         bytes:model.length,sha256:model.sha256,
@@ -942,7 +942,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       s.connection=connection;
       room.atomic(()=>room.event(actor,'participant.joined',{name:actor.name||'Explorador'}));
       outsidePosePeers.set(connection,{session:s,poseKey:createHash('sha256').update(poseKeyMaterial(token)).digest()});
-      return {userId:actor.id,connectionKey:`session:${s.id}`,username:actor.name||`Explorador ${s.id}`,characterDescription:avatarProfile(actor),colors:null};
+      return {userId:actor.id,connectionKey:`session:${s.id}`,username:actor.name||`Explorador ${s.id}`,characterDescription:avatarProfile(actor),colors:avatars.loadingColors(actor)};
     },
     onClientDisconnect(connection){dropPose(OUTSIDE,connection,outsidePosePeers,network);for(const s of sessions.values())if(s.connection===connection){s.connection=null;if(!room.commitUncertain)room.atomic(()=>room.event(s.actor,'participant.left',{}));}},
     onClientUserIdentityUpdate(){return false;}
@@ -971,7 +971,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         record.presenceSession=session;
         connections.set(connection,{actor,session,accessSession:record.session,poseKey:createHash('sha256').update(poseKeyMaterial(token)).digest()});
         return {userId:actor.id,connectionKey:`session:${session.id}`,username:actor.name||'Explorador',
-          characterDescription:avatarProfile(actor),colors:null};
+          characterDescription:avatarProfile(actor),colors:avatars.loadingColors(actor)};
       },
       onClientDisconnect(connection){
         const peer=connections.get(connection);
@@ -982,7 +982,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     },worldConfig:{mmlDocuments:{interior:{url:'ws://'+address+'world'}},enableChat:false,enableTweakPane:false,
       environmentConfiguration:{groundPlane:false,sun:{intensity:.9},fog:{fogFar:0},
         ambientLight:{intensity:artForRoom(spaces.room(id))?.ambient ?? 1.5}},
-      avatarConfiguration:{allowCustomAvatars:false},allowCustomDisplayName:false,allowOrbitalCamera:true,
+      avatarConfiguration:{allowCustomAvatars:false},allowCustomDisplayName:false,allowOrbitalCamera:false,
       spawnConfiguration:{spawnPosition:{x:0,y:1,z:4},spawnYRotation:180},hud:{respawnButton:false}}});
     const cell={connections,network:scopedNetwork};
     cellTransports.set(id,cell);
@@ -995,7 +995,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       environmentConfiguration:{groundPlane:false,sun:{intensity:1.4},ambientLight:{intensity:toroidal?.85:1.2},
         fog:toroidal?{fogNear:500,fogFar:5100,fogColor:{r:.67,g:.78,b:.79}}:valley?{fogNear:36,fogFar:106,fogColor:{r:.716,g:.776,b:.784}}:
           {fogNear:45,fogFar:140,fogColor:{r:.67,g:.78,b:.79}}},
-      avatarConfiguration:{allowCustomAvatars:false},allowCustomDisplayName:false,allowOrbitalCamera:true,
+      avatarConfiguration:{allowCustomAvatars:false},allowCustomDisplayName:false,allowOrbitalCamera:false,
       spawnConfiguration:{spawnPosition:toroidal?TOROIDAL_SPAWN:
         {x:0,y:TERRACE_TOP+.001,z:6},spawnYRotation:180,
         ...(toroidal?{respawnTrigger:{minY:-2500}}:{})},hud:{respawnButton:false}}
@@ -1194,10 +1194,14 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     for(const session of sessions.values()){
       if(session.actor.id===actor.id&&session.connection!==null)
         network.userNetworkingServer.updateUserCharacterDescription(session.connection,profile);
+        network.userNetworkingServer.updateUserColors(session.connection,avatars.loadingColors(actor));
     }
     for(const cell of cellTransports.values()){
       for(const [connection,peer] of cell.connections){
-        if(peer.actor.id===actor.id)cell.network.userNetworkingServer.updateUserCharacterDescription(connection,profile);
+        if(peer.actor.id===actor.id){
+          cell.network.userNetworkingServer.updateUserCharacterDescription(connection,profile);
+          cell.network.userNetworkingServer.updateUserColors(connection,avatars.loadingColors(actor));
+        }
       }
     }
     res.json({choice:avatars.preference(actor),...(avatars.ownsPersonalAvatar(actor)?{personalDefault:true}:{})});

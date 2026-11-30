@@ -92,7 +92,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
     const descend=keyInputManager.isKeyPressed('alt');
     const touchVertical=touch?.vertical??Number(Boolean(touch?.jump));
     const manual=ascend||descend?Number(ascend)-Number(descend):touchVertical;
-    const steer=freeVertical&&!ascend&&!descend&&!manual&&!camera.isFlyCameraOn()?
+    const steer=freeVertical&&!ascend&&!descend&&!manual&&(!camera.isFlyCameraOn()||look?.cinema?.())?
       steerToroidalFlight(control?.direction,view.phi,!flying&&!motion.swimming&&wet,flying?view.phi-Math.PI/2:loopPitch()):
       {direction:control?.direction,forward:Number(moving),climb:0};
     const travelYaw=moving?Math.PI/2-view.theta+steer.direction:motion.yaw;

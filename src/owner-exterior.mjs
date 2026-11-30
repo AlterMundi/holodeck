@@ -58,7 +58,7 @@ export async function loadOwnerExteriors(selections,houses,request){
       checkGlb(bytes);
       assets[kind]={bytes,length:asset.bytes,sha256:asset.sha256};
     }
-    exteriors.set(house.id,{revision:selection.sha256,house:house.id,title:house.facade.title,
+    exteriors.set(house.id,{revision:selection.sha256,house:house.id,title:house.facade.title,facade:house.facade,
       origin,door,yaw,nearUntilMetres,distanceFromMetres,assets});
   }
   return exteriors;
