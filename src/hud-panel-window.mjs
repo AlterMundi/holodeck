@@ -8,12 +8,18 @@ export function conversationTravelLane({width,height,visualHeight,touch,zoom},pr
   return '';
 }
 
+export function conversationVoiceShortcut(event,{chatOwns=false,editorOwns=false,worldAvailable=false}={}){
+  return event.code==='KeyC'&&!event.defaultPrevented&&!event.isComposing&&!event.altKey&&
+    !event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!chatOwns&&!editorOwns&&worldAvailable;
+}
+
 /** Local placement for a floating HUD panel with explicit drag and resize grips. */
-export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),resize,canMove=()=>true,readInsets=()=>({})}){
+export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),resize,canMove=()=>true,readInsets=()=>({}),readMode=()=>'',readDefaultHeight=()=>undefined}){
   const window=panel.ownerDocument.defaultView;
   const abort=new AbortController();
   const listener={signal:abort.signal};
-  let placement,lane='',edge=0,safe={};
+  let placement,lane='',edge=0,safe={},mode=readMode();
+  const preferredHeights=new Map();
   const gap=8;
   const size=()=>({width:window.innerWidth,height:window.innerHeight});
   const coarse=window.matchMedia('(pointer: coarse)');
@@ -35,7 +41,10 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
     const height=clamp(next.height,Math.min(255,maxHeight),maxHeight);
     const left=clamp(next.left,minLeft,Math.max(minLeft,right-width));
     const top=clamp(next.top,minTop,Math.max(minTop,bottom-height));
-    if(remember)placement={left,top,width,height};
+    if(remember){
+      placement={left,top,width,height};
+      preferredHeights.set(readMode(),height);
+    }
     Object.assign(panel.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',
       right:'auto',bottom:'auto',maxWidth:'none',transform:'none'});
   }
@@ -65,7 +74,12 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
         panel.style.removeProperty('--conversation-travel-edge');
       }
     }
-    if(placement&&(reflow||changed||insetsChanged))place(placement,false);
+    const nextMode=readMode(),modeChanged=mode!==nextMode;
+    mode=nextMode;
+    if(placement&&(reflow||changed||insetsChanged||modeChanged)){
+      const height=preferredHeights.get(mode)??readDefaultHeight(mode,limits().bottom-placement.top)??placement.height;
+      place({...placement,height},false);
+    }
   }
 
   for(const [grip,resizing] of [[move,false],[resize,true]]){

@@ -64,7 +64,7 @@ import { CollectionShelves } from './collection-shelves.mjs';
 import { MatterWorktableHud } from './matter-worktable-hud.mjs';
 import {CharacterWorktable} from './character-worktable.mjs';
 import { ConversationDisplay } from './conversation-display.mjs';
-import { bindHudPanelWindow } from './hud-panel-window.mjs';
+import { bindHudPanelWindow, conversationVoiceShortcut } from './hud-panel-window.mjs';
 import { bindWorldOrbitInput } from './world-orbit-input.mjs';
 import { bindToroidalMinimap } from './toroidal-minimap.mjs';
 import {applyGallerySigns} from './gallery-display.mjs';
@@ -882,6 +882,16 @@ document.addEventListener('keydown',event=>{
   if(matterHud?.teleport.group||matterHud?.settings.group||worldHistory?.native||matterHud?.visit.indexActive||matterHud?.visit.viewerActive||(beaconControls.opened&&beaconControls.native)){
     if(matterHud.settingsKey(event))event.preventDefault();
     event.stopImmediatePropagation();
+    return;
+  }
+  const mic=document.getElementById('tool-mic');
+  if(event.code==='KeyC'&&conversationVoiceShortcut(event,{
+    chatOwns:$('#conversation-panel').contains(document.activeElement)||$('#conversation-panel').contains(event.target),
+    editorOwns:editorOwns(event),
+    worldAvailable:Boolean(sharedSurface()&&!moving&&!entering&&!mic.hidden&&!document.querySelector('dialog[open]')),
+  })){
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!event.repeat&&!mic.disabled)mic.click();
     return;
   }
   if(matterHud?.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
@@ -2536,6 +2546,9 @@ function openConversation(open,{composerOnly=false}={}){
 const conversationWindow=$('#conversation-panel');
 fitConversationWindow=bindHudPanelWindow(conversationWindow,{
   resize:$('#conversation-resize'),
+  readMode:()=>conversationWindow.hasAttribute('data-composer-only')?'composer':'history',
+  readDefaultHeight:(mode,available)=>mode==='composer'?Math.min(310,innerHeight*.55):Math.max(440,available),
+
   canMove:event=>sharedSurface()||!$('#conversation-panel').hasAttribute('data-hud-chrome')||!!event.target.closest?.('#conversation-move'),
   readInsets:()=>{
     const insets=matterHud?.conversationTravelInsets()??{};

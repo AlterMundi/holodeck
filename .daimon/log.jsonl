@@ -8,3 +8,4 @@
 {"kind":"next","issue":"https://github.com/AlterMundi/holodeck/issues/45","text":"Select numerical thresholds, then implement and qualify the lot and portal lifecycle."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/12","text":"Dispose the exterior Residence and its collision shell when leaving the outdoor scene."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Restore the A2UI dock audio send through the canonical Conversation composer."}
+{"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Add C to the world voice action and share placement between the movable compact composer and expanded Conversation."}
