@@ -108,8 +108,9 @@ export class SharedConversationHost{
     if(mic&&this.channel)this.toolbarVoiceReady?.();
   }
 
-  async pressToolbarMic(intent='start'){
+  async pressToolbarMic(intent='start',signal){
     await this.mount();
+    if(signal?.aborted)return;
     if(intent==='send'){
       const {page,mic,send}=this.voiceControls();
       if(!this.channel||this.currentActor()!==this.selected?.actorRef||!this.audioSendControl(mic,send))return;
@@ -138,7 +139,11 @@ export class SharedConversationHost{
     };
     if(start())return;
     await new Promise((resolve,reject)=>{
-      const done=()=>{clearTimeout(timer);this.toolbarVoiceReady=null;this.cancelToolbarVoice=null;};
+      const cancel=()=>{done();resolve();};
+      const done=()=>{
+        clearTimeout(timer);this.toolbarVoiceReady=null;this.cancelToolbarVoice=null;
+        signal?.removeEventListener('abort',cancel);
+      };
       const timer=setTimeout(()=>{done();reject(Error('El micrófono todavía no está disponible.'));},3500);
       const ready=()=>{
         this.toolbarVoiceReady=null;
@@ -148,8 +153,23 @@ export class SharedConversationHost{
         }catch(error){done();reject(error);}
       };
       this.toolbarVoiceReady=ready;
+      signal?.addEventListener('abort',cancel,{once:true});
       this.cancelToolbarVoice=()=>{done();reject(Error('Se cerró la conversación antes de grabar.'));};
     });
+  }
+
+  stopToolbarCapture(){
+    const {page,mic}=this.voiceControls();
+    if(!page||!this.toolbarCaptureActive||this.currentActor()!==this.selected?.actorRef)return;
+    if(mic?.dataset.capturePhase==='permission'){
+      const discard=page.querySelector('#conversation-voice-discard');
+      if(discard&&!discard.hidden&&!discard.disabled)discard.click();
+    }else{
+      const stop=[...page.querySelectorAll('#conversation-voice button')]
+        .find(button=>button.textContent==='Detener'&&!button.hidden&&!button.disabled);
+      stop?.click();
+    }
+    this.syncVoiceControls();
   }
 
   toggleToolbarSpeaker(){
