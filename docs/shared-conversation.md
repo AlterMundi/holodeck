@@ -58,8 +58,9 @@ The chat leaves space below for the A2UI toolbar.
 
 Mic starts the ordinary paired Conversation recorder and reveals the
 composer. Pause and Continue preserve one original and the editable live
-transcript. Stop finalizes it. Send is separate. The A2UI world dock only
-opens and starts the canonical composer. The adjacent speaker
+transcript. Stop finalizes it. When the canonical composer accepts a voice
+send, the A2UI world dock changes Mic to **Enviar audio** and activates the
+same Conversation Send control. The adjacent speaker
 controls canonical spoken replies and turns on after another toolbar recording
 is accepted. A recording awaiting review stays in the canonical composer.
 The canonical composer reports whether it is opening, recording or awaiting

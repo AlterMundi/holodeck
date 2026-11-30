@@ -77,7 +77,7 @@ const toolScale=286; // Proyección's .154-unit button target is 44 CSS px at th
 const toolGap=.035,touchToolGap=.018,toolRowHeight=.18,toolPadding=.12,dockBottomMargin=.035;
 const iconToolPixels=48;
 const toolNames=['toggle','map','teleport','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
-const toolPixels={toggle:148,map:130,teleport:120,open:154,talk:134,projects:166,home:122,mic:105,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
+const toolPixels={toggle:148,map:130,teleport:120,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
 
 function opticalRole(surface,id,component){
   if(surface===worldMapId||surface===worldBearingId||id==='map')return 'navigation';

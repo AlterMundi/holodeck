@@ -47,8 +47,8 @@ export class SharedConversationHost{
     if(!page)return;
     page.body?.toggleAttribute('data-holodeck-composer',this.composerOnly===true);
     this.voiceObserver=new page.defaultView.MutationObserver(()=>this.syncVoiceControls());
-    for(const node of page.querySelectorAll('#conversation-talk,#conversation-voice-replies'))
-      this.voiceObserver.observe(node,{attributes:true,attributeFilter:['aria-pressed','disabled','aria-label','data-capture-phase','data-capture-opening-error']});
+    for(const node of page.querySelectorAll('#conversation-talk,#conversation-send,#conversation-voice-replies'))
+      this.voiceObserver.observe(node,{attributes:true,attributeFilter:['aria-pressed','disabled','aria-label','type','data-capture-phase','data-capture-opening-error']});
     this.syncVoiceControls();
     // Older same-origin shells can share the shortcut without forwarding any
     // data. Once the child negotiates dismissal it owns the key.
@@ -76,18 +76,28 @@ export class SharedConversationHost{
 
   voiceControls(){
     const page=this.composerDocument();
-    return {page,mic:page?.querySelector('#conversation-talk'),speaker:page?.querySelector('#conversation-voice-replies')};
+    return {page,mic:page?.querySelector('#conversation-talk'),send:page?.querySelector('#conversation-send'),speaker:page?.querySelector('#conversation-voice-replies')};
+  }
+
+  audioSendControl(mic,send){
+    const phase=mic?.dataset.capturePhase;
+    if(send?.type!=='button'||send.disabled)return null;
+    const voice=phase===undefined?send.getAttribute('aria-label')==='Send voice message':
+      ['recording','editing','ready'].includes(phase);
+    return voice?send:null;
   }
 
   syncVoiceControls(){
-    const {mic,speaker}=this.voiceControls();
+    const {mic,send,speaker}=this.voiceControls();
     const recording=mic?.getAttribute('aria-pressed')==='true';
     const owned=this.toolbarCaptureActive;
-    const phase=owned?(mic?.dataset.capturePhase??
-      (recording?'recording':mic?.getAttribute('aria-label')==='Send recording'?'ready':mic?.disabled?'permission':'idle')):null;
+    const phase=mic?.dataset.capturePhase??
+      (recording?'recording':mic?.getAttribute('aria-label')==='Send recording'?'ready':mic?.disabled?'permission':'idle');
     const openingError=owned&&phase==='idle'?mic?.dataset.captureOpeningError:undefined;
     this.onVoiceControls({
       recording,phase,openingError,
+      canSendAudio:Boolean(this.audioSendControl(mic,send)),
+      audioBusy:['permission','finalizing','sending'].includes(phase),
       needsReview:owned&&mic?.title==='Retry sending the same recording',
       speaking:speaker?.getAttribute('aria-pressed')==='true',
       speakerReady:!!speaker&&!this.closed,
@@ -98,12 +108,20 @@ export class SharedConversationHost{
     if(mic&&this.channel)this.toolbarVoiceReady?.();
   }
 
-  async pressToolbarMic(){
+  async pressToolbarMic(intent='start'){
     await this.mount();
+    if(intent==='send'){
+      const {page,mic,send}=this.voiceControls();
+      if(!this.channel||this.currentActor()!==this.selected?.actorRef||!this.audioSendControl(mic,send))return;
+      page.defaultView.PcmSpeech?.unlock();
+      send.click();
+      this.syncVoiceControls();
+      return;
+    }
     const start=()=>{
       const {page,mic}=this.voiceControls();
       if(!this.channel||!mic||this.currentActor()!==this.selected?.actorRef)return false;
-      // The visible canonical composer owns all capture actions after start.
+      // Starting never submits an existing capture. A send needs its own toolbar action.
       if(mic.getAttribute('aria-pressed')==='true'||
         ['permission','recording','editing','ready','finalizing','sending'].includes(mic.dataset.capturePhase)||
         mic.title==='Retry sending the same recording')return true;

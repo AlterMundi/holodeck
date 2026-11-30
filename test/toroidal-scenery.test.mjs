@@ -18,6 +18,25 @@ test('stone contact uses the wrapped footprint at each root and leaves distant g
   assert.equal(scale(.00001,.251),1);
 });
 
+test('leaving the toroidal scenery removes the loaded residence and its collider',()=>{
+  const scene=new Scene(), colliders=new Set();
+  const scenery=new ToroidalScenery(scene,null,{
+    addCollider:mesh=>colliders.add(mesh),removeCollider:mesh=>colliders.delete(mesh),
+  });
+  const {residence}=scenery;
+  // The loaded Residence is a sibling of the rest of the terrain scenery.
+  scene.add(residence.root);
+  residence.root.visible=true;
+  residence.obstruction=residence.root;
+  residence.colliding=true;
+  colliders.add(residence.obstruction);
+
+  scenery.dispose();
+
+  assert.equal(residence.root.parent,null);
+  assert.equal(colliders.size,0);
+});
+
 test('the lookout collider remains active while analytical plants wait for detailed terrain',()=>{
   const scene=new Scene(),colliders=new Set();
   const cover=new ToroidalScenery(scene,null,{

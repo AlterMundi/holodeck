@@ -11,5 +11,7 @@ The linked issues own the status of their work.
 - **next** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · The reclamation, reference-device and reduced-budget questions above are superseded. The third reclamation option is still open. Select numerical thresholds, then implement and qualify the lot and portal lifecycle.
 - **progress** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Recorded that reclamation stays open-ended: the founding pair can reclaim a lot and choose any handling of its markers at that moment; the listed options are examples.
 - **next** · [Issue #45](https://github.com/AlterMundi/holodeck/issues/45) · Select numerical thresholds, then implement and qualify the lot and portal lifecycle.
+- **progress** · [Issue #12](https://github.com/AlterMundi/holodeck/issues/12) · Dispose the exterior Residence and its collision shell when leaving the outdoor scene.
+- **progress** · [Issue #18](https://github.com/AlterMundi/holodeck/issues/18) · Restore the A2UI dock audio send through the canonical Conversation composer.
 
 [Historical status](https://github.com/AlterMundi/holodeck/blob/0dbddcf175c492357591e077b906c2b45f6c1e4a/docs/STATUS.md)
