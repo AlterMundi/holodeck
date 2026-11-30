@@ -37,7 +37,7 @@ export function houseDacHandler({currentHouse,resolveHome,stillHere,streams}){
     const close=()=>controller.abort();
     res.once('close',close);
     try{
-      const home=await resolveHome({owner:house.owner,actor:req.actor,signal});
+      const home=await resolveHome({owner:house.owner,actor:req.actor,cookie:req.headers.cookie,signal});
       if(!home||home.owner!==house.owner||!/^home:[a-f0-9]{32}$/.test(home.homeRef)||
         !reference(home.resource)||!reference(home.surface)||typeof home.request!=='function')return fail(404);
       const request=(path,options)=>home.request(path,{...options,signal});
