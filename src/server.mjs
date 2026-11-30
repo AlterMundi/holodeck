@@ -1,4 +1,5 @@
 import {houseDacHandler} from './house-dac.mjs';
+import {hostedHouseHome} from './hosted-house-home.mjs';
 import {createQuintanaWeather} from './quintana-weather.mjs';
 import {parseRenderedView,RenderedViews} from './rendered-view.mjs';
 import {SAND3D_TRAIL_REVISIONS} from './sand3d-trail-assets.mjs';
@@ -241,7 +242,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const currentDacHouse=actor=>{
     if(!actor?.rights?.includes('observe')||room.commitUncertain||spaces.fenced)return null;
     const space=spaces.room(spaces.current(actor));
-    return space&&spaces.allows(actor,space.id)?houseDirectory().find(house=>house.id===space.house):null;
+    const house=space&&spaces.allows(actor,space.id)?houseDirectory().find(house=>house.id===space.house):null;
+    return house&&(!resolveHouseHome?.supportsOwner||resolveHouseHome.supportsOwner(house.owner))?house:null;
   };
 
   const exteriorEntrances=actor=>[...spaces.view(actor,OUTSIDE).entrances.filter(
@@ -1904,7 +1906,7 @@ export async function main(){
   validateWorldPorts({...receiving});
   const nativeRoomAuthority=receiving&&Object.hasOwn(receiving,'authoritySocket')?createNativeRoomAuthority(receiving.authoritySocket):null;
   const nativeReviewAuthority=nativeRoomAuthority?createNativeReviewAuthority(receiving.authoritySocket):null;
-  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,questbook:configuredQuestbook(receiving,stateDir)});
+  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir)});
   const port=Number(process.env.PORT||18940);
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Select a valid loopback port');
   if(process.env.HOST&&process.env.HOST!=='127.0.0.1')throw Error('Use the existing loopback gateway');

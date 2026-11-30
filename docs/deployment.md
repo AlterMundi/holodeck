@@ -1210,3 +1210,14 @@ operator's existing exact-origin own-being reader can check health/static bytes
 using its supported Home session cookie; revoke that task-created reader after
 readback. This is not a human session, and the app's human-only identity endpoint
 correctly refuses it. Do not change authentication to accommodate an operator probe.
+
+## Opt-in Home DAC house mount
+
+One home-origin deployment can select one registered installation in its
+private `receiving.json`: `houseHomeDac` with `owner`, `homeRef`,
+`resource`, `surface: "publications"` and a loopback HTTP `base` ending in
+a slash. The owner must match the house's authoritative directory entry.
+Use the shared origin of this Holodeck and Home web installation. The
+private Home receiver revalidates the browser session and applies its
+publication policy. The mount is absent without this selection and for
+houses of other owners. The existing visit permissions still apply.
