@@ -867,6 +867,7 @@ function beaconWorldAvailable(){
     !updateDoor.doorOffer?.()&&!client.getRenderer()?.coreCameraManager?.isFlyCameraOn();
 }
 
+let voiceKeyOwnsPress=false;
 const voiceKey=worldVoiceKey({
   start:signal=>{void activateWorldMic('start',signal);},
   send:()=>{void activateWorldMic('send');},
@@ -876,6 +877,7 @@ const voiceKey=worldVoiceKey({
 // MML captures document keys by default. Preserve ordinary text editing and
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
+  if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(atelierTable.opened&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();atelierTable.close();return;}
   if(event.code==='KeyQ'&&!event.defaultPrevented&&!event.isComposing&&!event.altKey&&!event.metaKey&&!event.ctrlKey&&
      !editorOwns(event)&&!matterHud?.hud.ownsTextInput?.(event.target)){
@@ -898,6 +900,7 @@ document.addEventListener('keydown',event=>{
     worldAvailable:Boolean(sharedSurface()&&!moving&&!entering&&!mic.hidden&&!document.querySelector('dialog[open]')),
   })){
     event.preventDefault();event.stopImmediatePropagation();
+    voiceKeyOwnsPress=true;
     if(!event.repeat&&!mic.disabled)voiceKey.down(mic.dataset.voiceCommand??'start');
     return;
   }
@@ -2609,7 +2612,14 @@ async function activateWorldMic(intent,signal){
     sharedConversation?.syncVoiceControls();
   }
 }
-window.addEventListener('keyup',event=>{if(event.code==='KeyC')voiceKey.up();},true);
+window.addEventListener('keyup',event=>{
+  if(event.code!=='KeyC'||!voiceKeyOwnsPress)return;
+  voiceKeyOwnsPress=false;
+  // MML's orbital camera binding runs on keyup, even for a consumed keydown.
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  voiceKey.up();
+},true);
 window.addEventListener('blur',()=>voiceKey.cancel());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)voiceKey.cancel();});
 $('#conversation-panel').addEventListener('focusin',()=>voiceKey.cancel());

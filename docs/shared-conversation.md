@@ -64,7 +64,8 @@ same Conversation Send control. C invokes that dock control while the world
 has keyboard focus. A tap starts the persistent recorder or sends its current
 draft. Holding C for 240 ms makes that capture push-to-talk, with an explicit
 send on release and the companion facing the player while the mic is live.
-An editor or the Conversation frame receives its ordinary
+The world claims both halves of the shortcut so the engine keeps the current
+camera mode and zoom. An editor or the Conversation frame receives its ordinary
 keystrokes. The compact composer and expanded conversation share their screen
 anchor and width, retain separate resized heights, and use the same mounted
 Conversation frame. The adjacent speaker
