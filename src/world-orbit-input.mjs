@@ -18,6 +18,22 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       1-2*(clientY-rect.top)/rect.height,clientX,clientY);
   };
   canvas.addEventListener('wheel',event=>{
+    if(cinema()&&camera.isFlyCameraOn()){
+      event.stopImmediatePropagation();
+      if(blocked()||event.ctrlKey||event.metaKey)return;
+      // Translate the orbit center and camera together along the shot axis.
+      // Collapsing the orbit radius makes a subsequent drag appear stuck.
+      const units=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;
+      const pixels=event.deltaY*units;
+      if(!Number.isFinite(pixels)||pixels===0)return;
+      const distance=Math.max(-480,Math.min(480,pixels))*.0125;
+      const {flyCameraLookAt:center,flyCameraPitch:pitch,flyCameraYaw:yaw}=camera;
+      const horizontal=distance*Math.sin(pitch);
+      center.set(center.x+horizontal*Math.sin(yaw),center.y+distance*Math.cos(pitch),
+        center.z+horizontal*Math.cos(yaw));
+      event.preventDefault();
+      return;
+    }
     if(inspection?.wheel?.(event)||!inspection?.active())return;
     event.preventDefault();
     event.stopImmediatePropagation();

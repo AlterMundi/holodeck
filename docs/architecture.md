@@ -330,8 +330,9 @@ browser is reserved for experiences whose content is a webpage.
 Left drag keeps the normal orbit's angle until right drag brings the player's
 heading back to the camera. **Cine** selects the independent orbit. Left drag
 and the wheel compose the shot there. Right drag steers the player while the
-independent camera keeps its composition. The ordinary camera resumes when Cine
-is turned off or a teleport starts.
+independent camera keeps its composition. The wheel moves the camera forward
+or backward along the shot while keeping its orbit radius and field of view.
+The ordinary camera resumes when Cine is turned off or a teleport starts.
 
 The human avatar uses the existing animated low-detail instance with a palette
 selected from the public profile. The companion and house exteriors can draw a
