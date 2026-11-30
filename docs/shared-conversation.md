@@ -66,7 +66,8 @@ draft. Holding C for 240 ms makes that capture push-to-talk, with an explicit
 send on release and the companion facing the player while the mic is live.
 The world claims both halves of the shortcut so the engine keeps the current
 camera mode and zoom. An editor or the Conversation frame receives its ordinary
-keystrokes. The compact composer and expanded conversation share their screen
+keystrokes. Plain Tab opens or closes the same Conversation mode, initially the
+full conversation. Shift+Tab stays available for keyboard navigation. The compact composer and expanded conversation share their screen
 anchor and width, retain separate resized heights, and use the same mounted
 Conversation frame. The adjacent speaker
 controls canonical spoken replies and turns on after another toolbar recording

@@ -11,3 +11,4 @@
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Add C to the world voice action and share placement between the movable compact composer and expanded Conversation."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Distinguish a tap from push-to-talk on C and cue the companion from the live microphone state."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Keep the current camera when releasing the world voice key."}
+{"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Return focus from the toolbar to its panel or the world, and use Tab to retain the active Conversation presentation."}

@@ -1,3 +1,8 @@
+export function conversationTabShortcut(event){
+  return event.code==='Tab'&&!event.defaultPrevented&&!event.isComposing&&
+    !event.shiftKey&&!event.altKey&&!event.ctrlKey&&!event.metaKey;
+}
+
 // Keep a complete conversation and a separate, touch-sized movement region.
 const insetEdges=['left','right','top','bottom'];
 
