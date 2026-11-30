@@ -742,8 +742,9 @@ export class MatterWorktableHud{
       else this.enter();
     }
     else{
+      const focused=this.document.activeElement;
       this.activateTool(name);
-      if(this.hud.currentFocus()?.surfaceId===toolbeltId)this.focusWorld();
+      if(this.document.activeElement===focused&&this.hud.currentFocus()?.surfaceId===toolbeltId)this.focusWorld();
     }
   }
 
