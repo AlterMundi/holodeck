@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {bindHudPanelWindow,conversationTravelLane,conversationVoiceShortcut} from '../src/hud-panel-window.mjs';
+import {bindHudPanelWindow,conversationTravelLane,conversationTabShortcut,conversationVoiceShortcut} from '../src/hud-panel-window.mjs';
 
 test('touch Conversation only shares travel controls when the viewport has room',()=>{
   const lane=(width,height,options={},previous='')=>conversationTravelLane({
@@ -83,4 +83,12 @@ test('compact and expanded Conversation preserve their anchor and separately res
   mode='history';
   fit();
   assert.equal(panel.style.height,'532px');
+});
+
+
+test('plain Tab toggles Conversation while modified and composing Tab stay available',()=>{
+  assert.equal(conversationTabShortcut({code:'Tab'}),true);
+  for(const flag of ['shiftKey','altKey','metaKey','ctrlKey','isComposing','defaultPrevented'])
+    assert.equal(conversationTabShortcut({code:'Tab',[flag]:true}),false);
+  assert.equal(conversationTabShortcut({code:'KeyC'}),false);
 });

@@ -234,7 +234,7 @@ export class MatterWorktableHud{
     document.body.append(this.a11y,this.toolInset);
     this.map=new WorldMapHud({...navigation,send:(type,content,id)=>this.send(type,content,id),
       focusBearing:()=>this.hud.focusAccessibleControl(worldBearingId,'dismiss'),
-      focusLauncher:()=>{this.syncSettingsInput();this.focusTool('map');},invalidate:this.layer.invalidate});
+      focusLauncher:()=>{this.syncSettingsInput();this.focusWorld();},invalidate:this.layer.invalidate});
     const finePointer=this.document.defaultView.matchMedia('(pointer: fine)');
     this.coarsePointer=this.document.defaultView.matchMedia('(pointer: coarse)');
     this.door=new DoorPromptHud({...navigation.door,send:(type,content,id)=>this.send(type,content,id),
@@ -272,7 +272,7 @@ export class MatterWorktableHud{
     this.diagnostics=new DiagnosticsHud({monitor:frameDiagnostics,send:(type,content,id)=>this.send(type,content,id),
       focus:name=>this.hud.focusAccessibleControl(diagnosticsId,name)});
     this.settings=new SettingsHud({document,send:(type,content,id)=>this.send(type,content,id),
-      focusControl:name=>this.hud.focusAccessibleControl(settingsId,name),focusLauncher:name=>this.focusTool(name),
+      focusControl:name=>this.hud.focusAccessibleControl(settingsId,name),focusLauncher:()=>this.focusWorld(),
       onSurfaceChange:()=>this.syncSettingsInput(),onSound:toggleSound,onDiagnostics:()=>this.diagnostics.open()});
     this.teleport=new TeleportHud({...teleport,send:(type,content,id)=>{
       if(type==='deleteSurface')this.teleportModels.detach();
@@ -526,7 +526,7 @@ export class MatterWorktableHud{
     this.pointerPosition.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
     this.pointerRay.setFromCamera(this.pointerPosition,this.camera);
     if(this.teleportMode==='workspace'){
-      const hudRay={ray:this.pointerRay.ray,surfaceIds:[teleportViewId]};
+      const hudRay={ray:this.pointerRay.ray,surfaceIds:[teleportViewId,toolbeltId,worldMapId]};
       if(typeof this.hud.pointerTarget(hudRay.ray,hudRay)==='string')return hudRay;
       this.teleportWorkspace.place.updateMatrixWorld(true);
       this.pointerRay.setFromCamera(this.pointerPosition,this.teleportWorkspace.camera);
@@ -609,9 +609,9 @@ export class MatterWorktableHud{
 
   enter(){
     if(!this.nearbyTableAvailable||!this.canEnter())return;
-    this.previousFocus=this.document.activeElement;
-    this.restoreEntryFocus=this.ownsAccessibleInput(this.previousFocus);
-    this.previousFocus?.blur();
+    const focused=this.document.activeElement;
+    this.restoreEntryFocus=this.ownsAccessibleInput(focused);
+    focused?.blur();
     this.setMode('work');
     this.syncToolbelt(this.toolsVisible);
     if(this.restoreEntryFocus)this.hud.focusAccessibleControl(surfaceId,this.table.firstControl??'project');
@@ -622,11 +622,8 @@ export class MatterWorktableHud{
   leave(){
     this.setMode(this.table.available&&!this.blocked?'enter':null);
     this.syncToolbelt(this.toolsVisible);
-    const focused=this.restoreEntryFocus&&this.mode==='enter'&&this.focusTool('open');
-    if(!focused&&this.previousFocus?.isConnected&&this.previousFocus!==this.document.body)
-      this.previousFocus.focus({preventScroll:true});
+    this.focusWorld();
     this.restoreEntryFocus=false;
-    this.previousFocus=null;
   }
 
   handleAction(requested){
@@ -700,7 +697,8 @@ export class MatterWorktableHud{
   toolState(){
     const tools=this.readTools(this.active);
     for(const name of ['appearance','video'])tools[name].pressed=this.settings.current===name;
-    const open={label:'Usar mesa',visible:this.mode==='enter',disabled:false};
+    const open={label:this.tablePresented?'Cerrar mesa':this.active?'Volver a la mesa':'Usar mesa',
+      visible:this.mode==='enter'||this.active,disabled:false,pressed:this.tablePresented};
     if(!tools.toggle.pressed){
       const pinned=Object.fromEntries(Object.entries(tools).filter(([,tool])=>tool.pinned));
       return {toggle:tools.toggle,open,...pinned};
@@ -717,14 +715,14 @@ export class MatterWorktableHud{
       this.toolOverflowOpen=false;
       this.activateTool(name);
       this.syncToolbelt(this.toolsVisible);
-      this.focusTool('toggle');
+      this.focusWorld();
       return;
     }
     if(name==='more'){
       this.lookPreview.hit(toolbeltId);
       this.toolOverflowOpen=!this.toolOverflowOpen;
       this.syncToolbelt(true);
-      this.focusTool('more');
+      this.focusWorld();
       return;
     }
     if(this.toolOverflowOpen){
@@ -738,9 +736,23 @@ export class MatterWorktableHud{
       return;
     }
     this.settings.close(false);
-    if(name==='open')this.enter();
-    else this.activateTool(name);
+    if(name==='open'){
+      if(this.tablePresented)this.leave();
+      else if(this.active)this.activateTool('resumeTable');
+      else this.enter();
+    }
+    else{
+      this.activateTool(name);
+      if(this.hud.currentFocus()?.surfaceId===toolbeltId)this.focusWorld();
+    }
   }
+
+  focusWorld(){
+    this.canvas.tabIndex=-1;
+    this.canvas.focus({preventScroll:true});
+  }
+
+  focusMap(){return this.hud.focusAccessibleControl(worldMapId,'close');}
 
   focusTool(name){
     const visible=this.toolLayout?.rows.some(row=>row.ids.includes(name));
@@ -929,19 +941,14 @@ export class MatterWorktableHud{
   syncSettingsInput(){
     const scope=this.teleport.group?teleportHudId:this.beacon.viewerGroup?beaconViewerId:this.activity.owner()?.native?activityHudId:this.visit.indexActive?exhibitionHudId:
       this.visit.viewerGroup?visitHudId:this.settings.group?settingsId:null;
-    const mapTakesFocus=Boolean(this.teleport.group||this.mapPresented&&(this.workspace?.compact()||this.map.compact));
-    for(const group of [this.toolGroup]){
-      if(group&&group.visible===mapTakesFocus){
-        group.visible=!mapTakesFocus;
-        this.layer.invalidate();
-      }
-    }
+    const mapTakesFocus=this.mapPresented&&(this.workspace?.compact()||this.map.compact);
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
     if(focusedSurface===this.modalScope)return;
     if(this.windows.drag?.id===worldMapId)this.windows.cancelDrag();
     this.modalScope=focusedSurface;
     this.hud.setInteractionScope(focusedSurface?{
-      surfaceIds:focusedSurface===teleportHudId?[teleportHudId,teleportViewId]:[focusedSurface],blockOutside:true,
+      surfaceIds:focusedSurface===teleportHudId?[teleportHudId,teleportViewId,toolbeltId,worldMapId]:
+        [worldMapId,settingsId].includes(focusedSurface)?[focusedSurface,toolbeltId]:[focusedSurface],blockOutside:true,
     }:undefined);
     if(focusedSurface===worldMapId)this.hud.focusAccessibleControl(worldMapId,'close');
   }

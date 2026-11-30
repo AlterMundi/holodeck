@@ -1,3 +1,5 @@
+import {conversationTabShortcut} from './hud-panel-window.mjs';
+
 // Only correlation and immutable machine context cross this boundary.
 // Canonical Conversation retains all human content, drafts, media and sends.
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
@@ -7,8 +9,8 @@ const microphoneLifetime=300;
 const machineMode='owner-journal/v1';
 const bounded=value=>{try{return JSON.stringify(value).length<=8192;}catch{return false;}};
 export class SharedConversationHost{
-  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onVoiceControls=()=>{},onStatus=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
-    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onVoiceControls,onStatus,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
+  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls=()=>{},onStatus=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
+    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls,onStatus,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
     this.records=new Map();this.topicReady=[];this.visit=window.crypto.randomUUID();this.receive=this.receive.bind(this);
     window.addEventListener('message',this.receive);
     this.clearMicrophone=()=>{this.microphoneSample=null;};
@@ -54,10 +56,12 @@ export class SharedConversationHost{
     // data. Once the child negotiates dismissal it owns the key.
     this.localDismiss=new page.defaultView.AbortController();
     page.defaultView.addEventListener('keydown',event=>{
-      if(this.closed||event.key!=='Escape'||event.isComposing)return;
+      if(this.closed||event.isComposing)return;
+      const toggle=conversationTabShortcut(event)&&this.onToggle;
+      if(!toggle&&event.key!=='Escape')return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if(!event.repeat)this.onDismiss();
+      if(!event.repeat)(toggle||this.onDismiss)();
     },{capture:true,signal:this.localDismiss.signal});
   }
   composerDocument(){
