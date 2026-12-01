@@ -81,9 +81,9 @@ export function readMatterWorkshopArt(profile='matter-workshop-v1'){
     roomLooks:visualStyles?compileRoomLooks(looks,file=>
       readFileSync(new URL('../public/room-art/matter-style/'+file,import.meta.url))):null,lightRig:orbital?orbitalLightRig:lightRig,ambient:orbital?.44:.34,
     keyLight:{
-      position:[-.48,2.36,-.43],target:[0,1,-.43],color:orbital?'#dcecff':'#ffdbad',intensity:orbital?70:53,
-      ...(visualStyles?{inspection:{position:[-.80,2.42,.06],
-        target:[worktable[0],worktable[1]+.16,worktable[2]],color:'#fff1d7',intensity:53,shadowRadius:2.8}}:{}),
+      position:[-.72,3.48,-.18],target:[0,1,-.43],color:orbital?'#dcecff':'#ffdbad',intensity:orbital?46:36,
+      ...(visualStyles?{inspection:{position:[-.95,3.55,.27],
+        target:[worktable[0],worktable[1]+.16,worktable[2]],color:'#fff1d7',intensity:36,shadowRadius:2.8}}:{}),
     },
     archive:position(anchors['archive-model']),
     shelves:Array.from({length:6},(_,index)=>position(anchors['shelf-'+index])),

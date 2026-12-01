@@ -77,6 +77,7 @@ export function makeModel(review,anchor){
       const mesh=new Mesh(geometry,new MeshStandardMaterial({color:part.color,roughness:.54,metalness:.12,clipShadows:true}));
       mesh.name=part.id;mesh.castShadow=true;mesh.receiveShadow=true;
       mesh.userData.matterClosed=part.closed;
+      mesh.userData.matterColour=mesh.material.color.clone();
       inside.add(mesh);parts.set(part.id,mesh);
       bounds.union(geometry.boundingBox);
     }
@@ -415,9 +416,9 @@ export class CollectionWorktable{
     }
     for(const [id,mesh] of parts){
       mesh.visible=!this.hidden.has(id);
-      if(mesh.userData.matterProxy)mesh.material.opacity=id===this.part.value?.35:0;
-      mesh.material.emissive.setHex(id===this.part.value?0x7a4f19:0);
-      mesh.material.emissiveIntensity=.65;
+      const selected=id===this.part.value;
+      if(mesh.userData.matterProxy)mesh.material.opacity=selected?.35:0;
+      mesh.material.color.copy(mesh.userData.matterColour).multiplyScalar(selected?1.22:1);
       mesh.material.clippingPlanes=plane;
       // The inspection cut opens the mesh. It still casts from the remaining faces.
       mesh.material.shadowSide=clipping?DoubleSide:null;
