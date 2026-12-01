@@ -88,7 +88,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   if(typeof ownNative!=='boolean'||ownNative&&!nativeRoomAuthority)throw Error('Own native access requires selected central authority and receiving socket policy');
   if(atelierWorkshop!==null&&(!ownNative||!nativeRoomAuthority))throw Error('The Atelier room requires the selected own-native return lane');
   const atelierAuthority=atelierWorkshop&&createAtelierRoomAuthority(atelierWorkshop);
-  const atelierCameraAsset=atelierAuthority&&selectAtelierCameraAssets(atelierCamera);
+  const atelierCameraAsset=atelierAuthority?.dac&&selectAtelierCameraAssets(atelierCamera);
   const route=path=>basePath+path;
   const mosaicRoute=NAVEGANTE_VARIANTS.mosaic.model;
   let mosaicAsset=null;
@@ -607,7 +607,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       if(owned?.table?.id===atelierAnchor.id)space.atelierTableReach=owned.table.interactionRadius;
       if(owned?.widgets)space.atelierWidgets=owned.widgets;
       const rack=owned?.widgets?.find(widget=>widget.id==='atelier.tools');
-      if(owned?.table?.id===atelierAnchor.id&&rack){
+      if(atelierAuthority.dac&&owned?.table?.id===atelierAnchor.id&&rack){
         const {turntable,rotationY}=owned.table;
         const writable=actor.rights.includes('edit');
         space.atelierSpatial={workspace:atelierAuthority.description.workspace,turntable,rotationY,rack,writable,

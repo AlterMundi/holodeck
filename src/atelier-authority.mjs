@@ -49,7 +49,8 @@ function exchange(path,request,limit){
 }
 
 export function createAtelierRoomAuthority(selection){
-  if(!selection||Object.keys(selection).filter(key=>key!=='projection').sort().join(',')!=='room,signingKey,socket,workspace'||
+  if(!selection||Object.keys(selection).filter(key=>!['projection','dac'].includes(key)).sort().join(',')!=='room,signingKey,socket,workspace'||
+     (selection.dac!==undefined&&typeof selection.dac!=='boolean')||
      typeof selection.room!=='string'||!/^[a-z0-9][a-z0-9-]{0,80}$/.test(selection.room)||selection.room==='outside'||
      typeof selection.workspace!=='string'||!UUID.test(selection.workspace)||
      typeof selection.socket!=='string'||!selection.socket.startsWith('/')||selection.socket.includes('\0')||Buffer.byteLength(selection.socket)>103||
@@ -77,6 +78,8 @@ export function createAtelierRoomAuthority(selection){
     return position.objects?.find(object=>object.id===projection.anchor)??null;
   }
   async function dispatch(actor,position,operation,args){
+    if(operation.startsWith('dac.')&&selection.dac!==true)
+      throw new ActivityError('workspace-unavailable',404,'La proyección DAC no está seleccionada.');
     const human=Boolean(browserAnchor(actor,position));
     const native=position?.id===room&&actor?.kind==='daimon'&&actor.id===actor.ref&&BEING.test(actor.ref)&&
       actor.rights?.includes('observe')&&['read','smooth','result','dac.surface','dac.action'].includes(operation);
@@ -125,5 +128,5 @@ export function createAtelierRoomAuthority(selection){
         !UUID.test(value.revisionId??''))))throw Error('The Atelier response does not match the requested operation');
     return reply.result;
   }
-  return {description,browserAnchor,dispatch};
+  return {description,browserAnchor,dispatch,dac:selection.dac===true};
 }

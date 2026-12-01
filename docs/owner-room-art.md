@@ -197,7 +197,8 @@ confirmed revision. Leaving the room or stopping the camera discards an
 unfinished contact.
 
 The serving operator selects the matching Atelier stroke receiver before
-enabling camera input. Its separate, digest-addressed detector files come
+enabling the room projection with `atelierWorkshop.dac: true`.
+After that, the camera can be enabled separately. Its digest-addressed detector files come
 from Atelier's `bundle-camera.py --world-input`. The optional
 `atelierCamera` receiving record selects the local `directory` of
 compressed blobs and the exact `files` digest map from that build. The
