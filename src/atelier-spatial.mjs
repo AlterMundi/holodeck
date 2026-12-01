@@ -4,10 +4,16 @@ import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyecci
 
 const surfaceId='atelierWorkbench';
 const id=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const revisionPath={'@path':'/revision'};
-const button=(name,label)=>({id:name,component:'HudButton',label,disabled:{'@path':'/'+name+'Disabled'},
-  action:{event:{name,context:{revision:revisionPath}}}});
-const controls=[button('share','Compartir punto'),button('smooth','Alisar')];
+const toolLabels={clay:'Arcilla',smooth:'Alisar',flatten:'Aplanar',pinch:'Pellizcar'};
+const toolOffsets={clay:-.14,smooth:0,flatten:.07,pinch:.14};
+
+function replacePositions(mesh, positions){
+  const geometry=mesh.geometry;
+  geometry.attributes.position.array.set(positions);
+  geometry.attributes.position.needsUpdate=true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+}
 
 function cameraSwitch(document,position){
   const plaque=new Group(), canvas=document.createElement('canvas');
@@ -44,7 +50,7 @@ export async function buildAtelierPiece(revision,turntable,yaw=0){
   const project=JSON.parse(document);
   if(project.schema!=='sculpt.project/v1'||project.units!=='mm'||project.id!==projectId||
      !Array.isArray(project.objects)||project.objects.length>6)throw Error('Invalid Atelier project');
-  const group=new Group(), meshes=[];
+  const group=new Group(), meshes=[], originals=new Map();
   group.name='atelier-spatial-piece';
   let triangles=0;
   try{
@@ -64,6 +70,7 @@ export async function buildAtelierPiece(revision,turntable,yaw=0){
       mesh.position.fromArray(position);
       mesh.scale.setScalar(scale);
       mesh.userData.atelierObject=shape.id;
+      originals.set(shape.id,shape);
       mesh.castShadow=mesh.receiveShadow=true;
       group.add(mesh);
       meshes.push(mesh);
@@ -79,7 +86,7 @@ export async function buildAtelierPiece(revision,turntable,yaw=0){
       group.position.set(turntable.x,turntable.y,turntable.z).sub(offset);
       group.updateMatrixWorld(true);
     }
-    return {group,meshes};
+    return {group,meshes,originals};
   }catch(error){dispose(group);throw error;}
 }
 
@@ -139,22 +146,22 @@ export class AtelierSpatial {
       createButtonModel:({componentId})=>{
         if(componentId==='share'&&this.piece?.meshes.length)
           return {object:this.piece.group,targets:this.piece.meshes};
-        if(componentId==='smooth')return {object:this.tool,targets:[this.tool.children[0]]};
-        if(componentId==='clay')return {object:this.clayTool,targets:[this.clayTool.children[0]]};
+        const tool=this.tools.get(componentId);
+        if(tool)return {object:tool,targets:[tool.children[0]]};
         if(componentId==='camera')return this.cameraPlaque;
       },send:({action})=>{if(action)void this.activate(action);}});
-    // The baked rack stays in the room art. The third tool is Alisar.
-    this.tool=new Group();
     const {x,y,z}=binding.rack.position;
-    this.tool.position.set(x,y+.10,z);
-    this.tool.name='atelier-authored-smooth-hit';
-    this.tool.add(new Mesh(new BoxGeometry(.062,.22,.075),new MeshBasicMaterial({colorWrite:false,depthWrite:false})));
+    this.tools=new Map();
+    for(const [kind,offset] of Object.entries(toolOffsets)){
+      if(kind!=='smooth'&&!binding.camera)continue;
+      const object=new Group();
+      object.position.set(x+offset,y+.10,z);
+      object.name='atelier-authored-'+kind+'-hit';
+      object.add(new Mesh(new BoxGeometry(.054,.20,.012),new MeshBasicMaterial({colorWrite:false,depthWrite:false})));
+      this.tools.set(kind,object);
+    }
     if(binding.camera){
       this.cameraPlaque=cameraSwitch(this.document,binding.turntable);
-      this.clayTool=new Group();
-      this.clayTool.name='atelier-authored-clay-hit';
-      this.clayTool.position.set(x-.14,y+.10,z);
-      this.clayTool.add(new Mesh(new BoxGeometry(.064,.22,.074),new MeshBasicMaterial({colorWrite:false,depthWrite:false})));
       this.handMarks=new Map([['Left',0xf6a6d4],['Right',0x8edbff]].map(([role,color])=>{
         const marker=new Mesh(new SphereGeometry(.008,12,8),new MeshBasicMaterial({color,depthTest:false}));
         marker.visible=false;
@@ -176,10 +183,7 @@ export class AtelierSpatial {
       return {ray:this.ray.ray};
     if(this.pending||this.stroke)return;
     const clay=this.ray.intersectObjects(this.piece.meshes,false)[0];
-    const tool=this.ray.intersectObject(this.tool.children[0],false)[0];
-    const clayTool=this.clayTool&&this.ray.intersectObject(this.clayTool.children[0],false)[0];
-    if(clayTool&&(!clay||clayTool.distance<clay.distance)&&(!tool||clayTool.distance<tool.distance))
-      return this.canSmooth?{ray:this.ray.ray}:undefined;
+    const tool=this.ray.intersectObjects([...this.tools.values()].map(object=>object.children[0]),false)[0];
     this.pointed=this.canShare?atelierSurfaceTarget(clay):null;
     if(tool&&(!clay||tool.distance<clay.distance))return this.canSmooth?{ray:this.ray.ray}:undefined;
     if(this.pointed)return {ray:this.ray.ray};
@@ -192,16 +196,20 @@ export class AtelierSpatial {
   model(){
     if(!this.state)return;
     this.send('updateDataModel',{value:{revision:this.state.revision.id,
+      smoothArgs:{...this.smoothArgs, selection:this.state.selection?.target??null},
+      gestureKey:this.state.revision.id+JSON.stringify(this.state.selection?.target??null),
       shareDisabled:!this.canShare||this.pending||Boolean(this.stroke),
-      smoothDisabled:!this.canSmooth||this.pending||Boolean(this.stroke)||!this.state.selection,
+      smoothDisabled:!this.canSmooth||this.pending||Boolean(this.stroke)||!(this.state.selection||this.handCamera),
       clayDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
+      flattenDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
+      pinchDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
       cameraDisabled:!this.canShare,
       cameraLabel:this.handCamera?'Apagar cámara':'Encender cámara'}});
     this.hud.update();
   }
 
   async request(path='',body,signal){
-    const url=new URL('api/workspaces/'+this.spatial.workspace+path,this.endpoint);
+    const url=new URL(path.startsWith('dac/')?path:'api/workspaces/'+this.spatial.workspace+path,this.endpoint);
     const response=await fetch(url,{signal,credentials:'same-origin',cache:'no-store',...(body?{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
     if(!response.ok)throw Error([401,403,404].includes(response.status)?'access':response.status===409?'stale':'unconfirmed');
@@ -218,18 +226,23 @@ export class AtelierSpatial {
       if(signal.aborted)return;
       if(data.workspace!==this.spatial.workspace)throw Error('scope');
       if(this.state?.revision.id!==data.revision.id){
+        const query=new URLSearchParams({ref:data.workspace,catalog:spatialHudCatalog.id});
+        const snapshot=await this.request('dac/surfaces/workbench?'+query,null,signal);
+        if(signal.aborted)return;
+        if(snapshot.ref!==data.workspace||snapshot.revision!==data.revision.id)throw Error('snapshot changed');
+        const [{createSurface:surface}]=snapshot.messages;
+        if(surface.surfaceId!==surfaceId||surface.catalogId!==spatialHudCatalog.id)throw Error('surface scope');
+        this.smoothArgs=surface.dataModel.smoothArgs;
         const next=await buildAtelierPiece(data.revision,this.spatial.turntable,this.spatial.rotationY);
         if(signal.aborted){dispose(next.group);return;}
         this.send('deleteSurface');
         if(this.piece)dispose(this.piece.group);
         this.piece=next;
         this.pointed=null;
-        const buttons=next.meshes.length?[...controls,...(this.spatial.camera?[
-          button('clay','Arcilla'),button('camera',{'@path':'/cameraLabel'})]:[])]:[];
-        const components=[{id:'root',component:'HudPanel',chrome:'none',label:'Mesa de Claymon',
-          width:1,children:buttons.map(c=>c.id)},...buttons];
-        this.send('createSurface',{catalogId:spatialHudCatalog.id});
-        this.send('updateComponents',{components});
+        const ids=new Set(next.meshes.length?['share',...this.tools.keys(),...(this.cameraPlaque?['camera']:[])]:[]);
+        const components=surface.components.filter(c=>c.id==='root'||ids.has(c.id)).map(c=>
+          c.id==='root'?{...c,children:c.children.filter(id=>ids.has(id))}:c);
+        this.hud.receive({version:'1.0',createSurface:{...surface,components}});
       }
       this.state=data;
       this.model();
@@ -255,32 +268,34 @@ export class AtelierSpatial {
   }
 
   async activate(action){
-    if(!this.state||action.surfaceId!==surfaceId||
-       action.context?.revision!==this.state.revision.id)return;
-    if(action.name==='camera'&&this.canShare&&this.spatial.camera){await this.toggleCamera();return;}
+    if(!this.state||action.surfaceId!==surfaceId)return;
+    const kind=action.context?.args?.kind;
+    if(action.name==='atelier.view.camera'&&this.canShare&&this.spatial.camera){await this.toggleCamera();return;}
     if(this.pending||this.reading||this.stroke)return;
-    if(action.name==='clay'&&this.canSmooth&&this.spatial.camera){
-      this.brush={kind:'clay',radiusMm:5,strength:.45,symmetry:true,invert:false};
-      this.report('Arcilla seleccionada. Cerrá la pinza sobre Claymon para empezar.');
+    const pick=action.name==='atelier.view.brush'&&this.tools.has(kind)?kind:
+      action.name==='atelier.smooth'&&this.handCamera?'smooth':null;
+    if(pick&&this.canSmooth&&this.spatial.camera){
+      this.brush={kind:pick,radiusMm:5,strength:.45,symmetry:true,invert:false};
+      this.report(toolLabels[pick]+' · Cerrá la pinza sobre Claymon para empezar.');
       return;
     }
-    const name=action.name, expectedRevision=this.state.revision.id;
-    const selection=name==='share'&&this.canShare?this.pointed:
-      name==='smooth'&&this.canSmooth?this.state.selection?.target:null;
+    const shared=action.name==='atelier.view.share'&&this.canShare;
+    const selection=shared?this.pointed:action.name==='atelier.smooth'&&this.canSmooth?action.context?.args?.selection:null;
+    const expectedRevision=this.state.revision.id;
     if(!selection)return;
     const {signal}=this.life;
     this.pending=true;
     this.model();
     try{
-      const input=name==='share'?{expectedRevision,selection}:
-        {type:'smooth',expectedRevision,selection,operationId:crypto.randomUUID(),radiusMm:5,strength:.4};
-      const receipt=await this.request(name==='share'?'/selection':'/smooth',input,
-        AbortSignal.any([signal,AbortSignal.timeout(8000)]));
+      const timeout=AbortSignal.any([signal,AbortSignal.timeout(8000)]);
+      const receipt=shared?await this.request('/selection',{expectedRevision,selection},timeout):
+        await this.dacAction(action.name,expectedRevision,action.context.args,timeout);
       if(signal.aborted)return;
-      if(receipt.workspace!==this.spatial.workspace||!id.test(receipt.revisionId)||
-         (name==='share'?receipt.revisionId!==expectedRevision:receipt.operationId!==input.operationId))throw Error('receipt');
-      if(!await this.refresh(receipt.revisionId))throw Error('readback');
-      if(!signal.aborted)this.report(name==='share'?'Punto compartido.':'Suavizado confirmado.');
+      const revision=shared?receipt.revisionId:receipt.revision;
+      if(!id.test(revision)||shared&&(receipt.workspace!==this.spatial.workspace||revision!==expectedRevision))
+        throw Error('receipt');
+      if(!await this.refresh(revision))throw Error('readback');
+      if(!signal.aborted)this.report(shared?'Punto compartido.':'Suavizado confirmado.');
     }catch(error){
       if(!signal.aborted){
         if(error.message==='access')this.clear();
@@ -294,6 +309,13 @@ export class AtelierSpatial {
     }
   }
 
+  async dacAction(name,expectedRevision,args,signal){
+    const input={target:this.spatial.workspace,expectedRevision,idempotencyKey:crypto.randomUUID(),args};
+    const receipt=await this.request('dac/actions/'+name,input,signal);
+    if(receipt.ok!==true||!id.test(receipt.revision))throw Error('receipt');
+    return receipt;
+  }
+
   async toggleCamera(){
     if(this.handCamera){this.handCamera.stop();return;}
     if(this.cameraLoading)return;
@@ -301,7 +323,11 @@ export class AtelierSpatial {
     this.cameraLoading=true;
     const prefix=new URL('camera/',this.endpoint);
     try{
-      const {createSceneHandCamera}=await import(new URL('input.mjs',prefix).href);
+      const [{createSceneHandCamera},preview]=await Promise.all([
+        import(new URL('input.mjs',prefix).href),
+        import(new URL('brush-preview.mjs',prefix).href),
+      ]);
+      this.createStrokePreview=preview.createStrokePreview;
       if(signal.aborted||!this.canShare)return;
       this.handCamera=createSceneHandCamera({workerUrl:new URL('hands-worker.js',prefix),signal,
         deliver:(hand,input)=>this.handInput(hand,input),status:event=>{
@@ -347,40 +373,66 @@ export class AtelierSpatial {
     }
     if(phase!=='start'&&(phase!=='move'||!stroke?.contacts.has(hand)))return;
     const hit=atelierSurfaceTarget(contact);
-    if(!hit){if(stroke?.contacts.has(hand))this.cancelStroke();return;}
+    if(!hit)return;
     const active=stroke??(this.stroke={revision:this.state.revision.id,brush:this.brush,samples:[],contacts:new Map()});
     if(active.samples.length&&active.samples[0].objectId!==hit.objectId){this.cancelStroke();return;}
     const last=active.contacts.get(hand);
     if(!last||Math.hypot(x-last.x,y-last.y)>=.012){
       active.contacts.set(hand,{x,y});
-      if(active.samples.length<16)active.samples.push(hit);
+      if(active.samples.length<16){
+        try{
+          active.preview??=this.createStrokePreview(this.piece.originals.get(hit.objectId),active.brush);
+          active.mesh=contact.object;
+          replacePositions(active.mesh,active.preview.stamp(hit));
+          active.samples.push(hit);
+        }catch{
+          this.cancelStroke();
+          this.report('No pude previsualizar este trazo.');
+          return;
+        }
+      }
     }
     if(!stroke)this.model();
   }
 
   cancelStroke(){
     if(!this.stroke)return;
+    const stroke=this.stroke;
     this.stroke=null;
+    this.releasePreview(stroke);
     this.model();
   }
 
+  releasePreview(stroke){
+    if(!stroke.preview)return;
+    if(stroke.mesh)replacePositions(stroke.mesh,this.piece.originals.get(stroke.mesh.userData.atelierObject).positions);
+    stroke.preview.dispose();
+    stroke.preview=null;
+  }
+
   async commitStroke(stroke){
-    if(stroke.revision!==this.state.revision.id||!stroke.samples.length){this.model();return;}
+    if(stroke.revision!==this.state.revision.id||!stroke.samples.length){this.releasePreview(stroke);this.model();return;}
     const {signal}=this.life;
     this.pending=true;
     this.model();
-    const operationId=crypto.randomUUID();
     try{
-      const receipt=await this.request('/stroke',{type:'stroke',expectedRevision:stroke.revision,operationId,
-        brush:stroke.brush,samples:stroke.samples},AbortSignal.any([signal,AbortSignal.timeout(8000)]));
+      const receipt=await this.dacAction('atelier.stroke',stroke.revision,{brush:stroke.brush,samples:stroke.samples},
+        AbortSignal.any([signal,AbortSignal.timeout(8000)]));
       if(signal.aborted)return;
-      if(receipt.workspace!==this.spatial.workspace||receipt.operationId!==operationId||!id.test(receipt.revisionId)||
-         !await this.refresh(receipt.revisionId))throw Error('readback');
-      if(!signal.aborted)this.report(receipt.changedVertices?'Trazo guardado en Atelier.':'Trazo sin cambios.');
+      this.releasePreview(stroke);
+      if(!await this.refresh(receipt.revision))throw Error('readback');
+      if(!signal.aborted)this.report(receipt.result.changedVertices?'Trazo guardado en Atelier.':'Trazo sin cambios.');
     }catch(error){
       if(!signal.aborted&&error.message==='access')this.clear();
-      else if(!signal.aborted){await this.refresh();if(!signal.aborted)this.report('No pude confirmar el trazo.');}
-    }finally{if(!signal.aborted){this.pending=false;this.model();}}
+      else if(!signal.aborted){
+        this.releasePreview(stroke);
+        await this.refresh();
+        if(!signal.aborted)this.report('No pude confirmar el trazo.');
+      }
+    }finally{
+      if(signal.aborted)stroke.preview?.dispose();
+      else{this.pending=false;this.model();}
+    }
   }
 
   label(){
@@ -396,18 +448,19 @@ export class AtelierSpatial {
     this.life?.abort();
     this.handCamera?.stop('room-exit');
     this.handCamera=null;
-    this.stroke=this.brush=null;
+    this.cancelStroke();
+    this.brush=null;
     this.cameraLoading=false;
     this.release?.();
     this.hud?.dispose();
     this.access?.remove();
     if(this.piece)dispose(this.piece.group);
-    if(this.tool)dispose(this.tool);
-    if(this.clayTool)dispose(this.clayTool);
+    for(const tool of this.tools?.values()??[])dispose(tool);
+    this.tools=null;
     if(this.cameraPlaque)dispose(this.cameraPlaque.object);
     for(const marker of this.handMarks?.values()??[])dispose(marker);
     this.handMarks=null;
-    this.cameraPlaque=this.clayTool=null;
+    this.cameraPlaque=null;
     this.hud=this.life=this.piece=this.tool=this.state=this.pointed=null;
     this.nextRead=0;
     this.reading=this.pending=false;

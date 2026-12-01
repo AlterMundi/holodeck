@@ -13,9 +13,10 @@ const ERRORS=new Set(['workspace-unavailable','stale-revision','operation-confli
 const FIELDS=new Map([['read',''],['result','operationId'],
   ['view',''],['projection','asset'],['select','expectedRevision,selection'],
   ['smooth','expectedRevision,operationId,radiusMm,selection,strength,type'],
-  ['stroke','brush,expectedRevision,operationId,samples,type']]);
+  ['stroke','brush,expectedRevision,operationId,samples,type'],
+  ['dac.surface',''],['dac.action','input,name']]);
 const edits=new Set(['smooth','stroke']);
-const writes=new Set(['select',...edits]);
+const writes=new Set(['select','dac.action',...edits]);
 const replyLimits=new Map([['view',21*1024**2],['projection',6*1024**2]]);
 
 function exchange(path,request,limit){
@@ -78,12 +79,12 @@ export function createAtelierRoomAuthority(selection){
   async function dispatch(actor,position,operation,args){
     const human=Boolean(browserAnchor(actor,position));
     const native=position?.id===room&&actor?.kind==='daimon'&&actor.id===actor.ref&&BEING.test(actor.ref)&&
-      actor.rights?.includes('observe')&&['read','smooth','result'].includes(operation);
+      actor.rights?.includes('observe')&&['read','smooth','result','dac.surface','dac.action'].includes(operation);
     if(!(human||native)||!FIELDS.has(operation)||(writes.has(operation)&&!actor.rights.includes('edit')))
       throw Error('The actor must be admitted in the configured Atelier room');
     if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).sort().join(',')!==FIELDS.get(operation)||
        ((edits.has(operation)||operation==='result')&&!UUID.test(args.operationId??''))||
-       (writes.has(operation)&&!UUID.test(args.expectedRevision??''))||
+       (['select',...edits].includes(operation)&&!UUID.test(args.expectedRevision??''))||
        (edits.has(operation)&&args.type!==operation)||
        (operation==='projection'&&!['html','script'].includes(args.asset)))throw new ActivityError('invalid-command',400,'Operación de Atelier inválida.');
     const issuedAtMs=Date.now();
@@ -97,6 +98,19 @@ export function createAtelierRoomAuthority(selection){
     if(reply?.ok!==true||(!reply.result&&!(operation==='result'&&reply.result===null)))throw Error('The Atelier response is unconfirmed');
     const value=reply.result;
     if(value===null)return null;
+    if(operation==='dac.surface'){
+      const create=value.messages?.[0]?.createSurface;
+      if(value.ref!==workspace||!UUID.test(value.revision??'')||value.messages?.length!==1||
+         create?.catalogId!=='https://altermundi.github.io/proyeccion/catalogs/spatial-hud/1.0'||
+         create?.surfaceId!=='atelierWorkbench'||create.dataModel?.revision!==value.revision||!Array.isArray(create.components))
+        throw Error('The Atelier response does not match the selected A2UI surface');
+      return value;
+    }
+    if(operation==='dac.action'){
+      if(value.ok!==true||!UUID.test(value.revision??'')||!Number.isSafeInteger(value.result?.changedVertices))
+        throw Error('The Atelier response does not match the DAC action');
+      return value;
+    }
     if(value.workspace!==workspace)throw Error('The Atelier response does not match the requested workspace');
     if(operation==='projection'){
       if(value.asset!==args.asset||typeof value.content!=='string')throw Error('The Atelier projection asset is unavailable');

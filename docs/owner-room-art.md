@@ -207,10 +207,26 @@ pinned detector to initialize WebAssembly under a narrowly scoped policy.
 The files need their own receiving storage because they take around 17 MB
 compressed. No camera frames are sent to Holodeck or Atelier.
 
+The workbench mounts the Spatial Catalog snapshot supplied by Atelier's
+Daimon App Contract v0. The room pins the workspace and the actor's scoped
+connection. It checks that the snapshot and editable document describe the
+same revision, then places the supplied control IDs on Casa Linterna's own
+mesh and rack. The same DAC action envelope reaches Atelier through the
+paired browser or the already authorized own-native room port. Atelier
+remains responsible for the revision check and the idempotent receipt.
+The room's point-sharing action uses the existing exact-revision awareness
+route.
+
+Pinching can preview Clay, Smooth, Flatten and Pinch locally using the
+same stamp engine as the writer. Only a completed gesture goes through
+`atelier.stroke`. A preview never determines the committed positions.
+Add the digest-pinned `brush-preview.mjs` to the same camera selection
+when enabling it. Build it from the selected Atelier receiver source.
+
 Local qualification uses the real Casa Linterna room asset and a workspace
-copy. These are review changes. Physical-device acceptance, preview while
-the pinch is held, the rest of the Atelier cabinet and selection in the
-published world remain open. The initial Arcilla projection uses a fixed 5 mm
+copy. These are review changes. Physical-device acceptance, the rest of the
+Atelier cabinet and selection in the published world remain open.
+The initial brush projection uses a fixed 5 mm
 radius with symmetry so the controlled edit stays within the compatible
 revision store's current capacity. The full cabinet needs the existing
 brush-size control and capacity qualification for larger edits.
