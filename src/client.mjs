@@ -1354,7 +1354,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         if(backgroundFocus&&outsideRing()&&!rendererBudget.lightweight)backgroundFocus.draw(draw);
         else{
           backgroundFocus?.dispose();
-          if(cinematicGrade&&!rendererBudget.lightweight)cinematicGrade.draw(draw);
+          const tableModelVisible=Boolean(activeSpace.collectionShelves&&collectionShelves.room===activeSpace.id&&
+            collectionShelves.worktable.model?.group.visible);
+          if(cinematicGrade&&!rendererBudget.lightweight)cinematicGrade.draw(draw,{bloom:!tableModelVisible});
           else{
             cinematicGrade?.dispose();
             draw();

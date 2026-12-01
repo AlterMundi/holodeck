@@ -201,7 +201,7 @@ export class CinematicGrade {
       gl.outputColorSpace!==SRGBColorSpace||!gl.extensions.has('EXT_color_buffer_float'));
   }
 
-  draw(drawWorld){
+  draw(drawWorld,{bloom=true}={}){
     const gl=this.webgl;
     const {x,y}=gl.getDrawingBufferSize(this.size);
     if(!x||!y||x*y>MAX_PIXELS||!this.available){
@@ -217,7 +217,7 @@ export class CinematicGrade {
       }
       gl.render=render;
       try{
-        this.renderWorld(render,scene,camera,x,y);
+        this.renderWorld(render,scene,camera,x,y,bloom);
       }finally{
         gl.render=render;
       }
@@ -290,7 +290,7 @@ export class CinematicGrade {
     render.call(this.webgl,mesh,this.camera);
   }
 
-  renderWorld(render,scene,camera,width,height){
+  renderWorld(render,scene,camera,width,height,bloom){
     const gl=this.webgl;
     if(!this.target&&!this.allocate(render,scene,camera,width,height)){
       render.call(gl,scene,camera);
@@ -321,39 +321,42 @@ export class CinematicGrade {
       // Every pass below overwrites or deliberately accumulates its target.
       gl.autoClear=false;
 
-      // Bloom: threshold, a downsample chain, then a tent upsample chain.
-      const prefilter=this.prefilter.material.uniforms;
-      prefilter.source.value=this.target.texture;
-      prefilter.texel.value.set(1/width,1/height);
-      this.pass(render,this.prefilter,this.levels[0]);
-      const down=this.down.material.uniforms;
-      for(let i=1;i<BLOOM_LEVELS;i++){
-        down.source.value=this.levels[i-1].texture;
-        down.texel.value.set(1/this.levels[i-1].width,1/this.levels[i-1].height);
-        this.pass(render,this.down,this.levels[i]);
-      }
-      // ups[i] holds the accumulated bloom at level i.
-      let source=this.levels[BLOOM_LEVELS-1];
-      for(let i=BLOOM_LEVELS-2;i>=0;i--){
-        const copy=this.copyUp.material.uniforms;
-        // Start from this level's own blur, then add the coarser accumulation.
-        copy.source.value=this.levels[i].texture;
-        copy.texel.value.set(.5/this.levels[i].width,.5/this.levels[i].height);
-        copy.weight.value=1;
-        this.pass(render,this.copyUp,this.ups[i]);
-        const up=this.up.material.uniforms;
-        up.source.value=source.texture;
-        up.texel.value.set(1/source.width,1/source.height);
-        up.weight.value=.85;
-        this.pass(render,this.up,this.ups[i]);
-        source=this.ups[i];
+      if(bloom){
+        // Bloom: threshold, a downsample chain, then a tent upsample chain.
+        const prefilter=this.prefilter.material.uniforms;
+        prefilter.source.value=this.target.texture;
+        prefilter.texel.value.set(1/width,1/height);
+        this.pass(render,this.prefilter,this.levels[0]);
+        const down=this.down.material.uniforms;
+        for(let i=1;i<BLOOM_LEVELS;i++){
+          down.source.value=this.levels[i-1].texture;
+          down.texel.value.set(1/this.levels[i-1].width,1/this.levels[i-1].height);
+          this.pass(render,this.down,this.levels[i]);
+        }
+        // ups[i] holds the accumulated bloom at level i.
+        let source=this.levels[BLOOM_LEVELS-1];
+        for(let i=BLOOM_LEVELS-2;i>=0;i--){
+          const copy=this.copyUp.material.uniforms;
+          // Start from this level's own blur, then add the coarser accumulation.
+          copy.source.value=this.levels[i].texture;
+          copy.texel.value.set(.5/this.levels[i].width,.5/this.levels[i].height);
+          copy.weight.value=1;
+          this.pass(render,this.copyUp,this.ups[i]);
+          const up=this.up.material.uniforms;
+          up.source.value=source.texture;
+          up.texel.value.set(1/source.width,1/source.height);
+          up.weight.value=.85;
+          this.pass(render,this.up,this.ups[i]);
+          source=this.ups[i];
+        }
       }
     }finally{
       gl.autoClear=autoClear;
       gl.setRenderTarget(null);
     }
     const uniforms=this.composite.material.uniforms;
-    uniforms.bloom.value=this.ups[0].texture;
+    uniforms.bloom.value=bloom?this.ups[0].texture:this.target.texture;
+    uniforms.bloomStrength.value=bloom?this.settings.bloomStrength:0;
     uniforms.clipRange.value.set(camera.near,camera.far);
     uniforms.texel.value.set(1/width,1/height);
     uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse);
