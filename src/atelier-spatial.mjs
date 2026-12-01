@@ -1,6 +1,7 @@
 import {Box3,BoxGeometry,BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,
   MeshStandardMaterial,Raycaster,SphereGeometry,Triangle,Vector2,Vector3} from 'three';
 import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
+import {AtelierTableMode} from './atelier-table-mode.mjs';
 
 const surfaceId='atelierWorkbench';
 const id=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -102,7 +103,7 @@ export function atelierSurfaceTarget(hit){
 }
 
 export class AtelierSpatial {
-  constructor({document,scene,camera,canvas,endpoint,report}){
+  constructor({document,scene,camera,canvas,endpoint,report,navigation,onTableEnter}){
     Object.assign(this,{document,scene,camera,canvas,endpoint,report});
     this.pointer=new Vector2();
     this.ray=new Raycaster();
@@ -110,6 +111,14 @@ export class AtelierSpatial {
     this.mark.name='atelier-saved-point';
     this.mark.visible=false;
     scene.add(this.mark);
+    this.table=new AtelierTableMode({document,scene,canvas,navigation,onEnter:onTableEnter,
+      edit:(event,phase)=>this.pointerStroke(event,phase),
+      onView:sculpt=>{if(!sculpt)this.cancelStroke();},
+      onBrush:kind=>{
+        this.brush=this.brushFor(kind);
+        if(this.spatial.camera)void this.loadPreview(this.life.signal).catch(()=>{});
+      },
+      onCamera:()=>void this.toggleCamera(),onLeave:()=>this.handCamera?.stop('room-exit')});
   }
 
   update(space,position,canInteract){
@@ -132,8 +141,11 @@ export class AtelierSpatial {
       this.canSmooth=canInteract&&active.writable&&rack;
       this.model();
     }
+    const tableReach=Boolean(canInteract&&position&&piece&&this.state);
+    this.table.update(active,position,tableReach,{camera:active.camera,on:Boolean(this.handCamera),
+      editable:active.writable,enabledBrushes:this.brushOptions??[],busy:Boolean(this.pending||this.stroke)});
     if(this.handCamera&&(!this.canShare||!active.camera))this.handCamera.stop('room-exit');
-    if(this.cameraPlaque)this.cameraPlaque.object.quaternion.copy(this.camera.quaternion);
+    if(this.cameraPlaque)this.cameraPlaque.object.quaternion.copy(this.projectionCamera.quaternion);
     if(!this.pending&&!this.reading&&!this.stroke&&performance.now()>=(this.nextRead??0))void this.refresh();
   }
 
@@ -174,7 +186,7 @@ export class AtelierSpatial {
   }
 
   point(event){
-    if(!this.state||(!this.canShare&&!this.canSmooth))return;
+    if(this.table.active||!this.state||(!this.canShare&&!this.canSmooth))return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;
     this.pointer.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
@@ -188,6 +200,8 @@ export class AtelierSpatial {
     if(tool&&(!clay||tool.distance<clay.distance))return this.canSmooth?{ray:this.ray.ray}:undefined;
     if(this.pointed)return {ray:this.ray.ray};
   }
+
+  get projectionCamera(){return this.table.active?this.table.camera:this.camera;}
 
   send(type,data={}){
     this.hud?.receive({version:'1.0',[type]:{surfaceId,...data}});
@@ -233,6 +247,12 @@ export class AtelierSpatial {
         const [{createSurface:surface}]=snapshot.messages;
         if(surface.surfaceId!==surfaceId||surface.catalogId!==spatialHudCatalog.id)throw Error('surface scope');
         this.smoothArgs=surface.dataModel.smoothArgs;
+        this.brushOptions=Object.keys(toolLabels).filter(kind=>surface.components.some(component=>{
+          if(component.id!==kind)return false;
+          const event=component.action?.event;
+          if(kind==='smooth')return event?.name==='atelier.smooth';
+          return event?.name==='atelier.view.brush'&&event.context?.args?.kind===kind;
+        }));
         const next=await buildAtelierPiece(data.revision,this.spatial.turntable,this.spatial.rotationY);
         if(signal.aborted){dispose(next.group);return;}
         this.send('deleteSurface');
@@ -275,7 +295,7 @@ export class AtelierSpatial {
     const pick=action.name==='atelier.view.brush'&&this.tools.has(kind)?kind:
       action.name==='atelier.smooth'&&this.handCamera?'smooth':null;
     if(pick&&this.canSmooth&&this.spatial.camera){
-      this.brush={kind:pick,radiusMm:5,strength:.45,symmetry:true,invert:false};
+      this.brush=this.brushFor(pick);
       this.report(toolLabels[pick]+' · Cerrá la pinza sobre Claymon para empezar.');
       return;
     }
@@ -309,6 +329,14 @@ export class AtelierSpatial {
     }
   }
 
+  brushFor(kind){return {kind,radiusMm:5,strength:.45,symmetry:true,invert:false};}
+
+  async loadPreview(signal){
+    if(this.createStrokePreview)return;
+    const preview=await import(new URL('camera/brush-preview.mjs',this.endpoint).href);
+    if(!signal.aborted)this.createStrokePreview=preview.createStrokePreview;
+  }
+
   async dacAction(name,expectedRevision,args,signal){
     const input={target:this.spatial.workspace,expectedRevision,idempotencyKey:crypto.randomUUID(),args};
     const receipt=await this.request('dac/actions/'+name,input,signal);
@@ -320,15 +348,15 @@ export class AtelierSpatial {
     if(this.handCamera){this.handCamera.stop();return;}
     if(this.cameraLoading)return;
     const {signal}=this.life;
+    const tableActive=this.table.active;
     this.cameraLoading=true;
     const prefix=new URL('camera/',this.endpoint);
     try{
-      const [{createSceneHandCamera},preview]=await Promise.all([
+      const [{createSceneHandCamera}]=await Promise.all([
         import(new URL('input.mjs',prefix).href),
-        import(new URL('brush-preview.mjs',prefix).href),
+        this.loadPreview(signal),
       ]);
-      this.createStrokePreview=preview.createStrokePreview;
-      if(signal.aborted||!this.canShare)return;
+      if(signal.aborted||!this.canShare||tableActive!==this.table.active)return;
       this.handCamera=createSceneHandCamera({workerUrl:new URL('hands-worker.js',prefix),signal,
         deliver:(hand,input)=>this.handInput(hand,input),status:event=>{
           if(event.state==='off'){
@@ -337,7 +365,8 @@ export class AtelierSpatial {
           }
           if(signal.aborted)return;
           this.model();
-          if(event.state==='ready')this.report('Cámara encendida. Elegí Arcilla en el portaherramientas.');
+          if(event.state==='ready')this.report(this.table.active?'Cámara encendida. Elegí un pincel y hacé una pinza sobre Claymon.':
+            'Cámara encendida. Elegí Arcilla en el portaherramientas.');
           if(event.state==='off'&&event.reason==='permission-denied')this.report('El navegador no autorizó la cámara.');
           else if(event.state==='off'&&event.reason!=='room-exit')this.report('Cámara apagada.');
         }});
@@ -351,6 +380,7 @@ export class AtelierSpatial {
     const marker=this.handMarks?.get(hand);
     if(marker)marker.visible=false;
     const stroke=this.stroke;
+    if(stroke?.source==='pointer'||this.table.active&&!this.table.sculpt)return;
     if(phase==='cancel'){
       if(stroke?.contacts.delete(hand)&&!stroke.contacts.size)this.cancelStroke();
       return;
@@ -364,7 +394,7 @@ export class AtelierSpatial {
       return;
     }
     this.pointer.set(x*2-1,1-y*2);
-    this.ray.setFromCamera(this.pointer,this.camera);
+    this.ray.setFromCamera(this.pointer,this.projectionCamera);
     const contact=this.ray.intersectObjects(this.piece.meshes,false)[0];
     if(contact&&marker){
       marker.position.copy(contact.point);
@@ -374,25 +404,65 @@ export class AtelierSpatial {
     if(phase!=='start'&&(phase!=='move'||!stroke?.contacts.has(hand)))return;
     const hit=atelierSurfaceTarget(contact);
     if(!hit)return;
-    const active=stroke??(this.stroke={revision:this.state.revision.id,brush:this.brush,samples:[],contacts:new Map()});
+    const active=stroke??(this.stroke={source:'hands',revision:this.state.revision.id,brush:this.brush,
+      samples:[],contacts:new Map()});
     if(active.samples.length&&active.samples[0].objectId!==hit.objectId){this.cancelStroke();return;}
     const last=active.contacts.get(hand);
     if(!last||Math.hypot(x-last.x,y-last.y)>=.012){
       active.contacts.set(hand,{x,y});
-      if(active.samples.length<16){
-        try{
-          active.preview??=this.createStrokePreview(this.piece.originals.get(hit.objectId),active.brush);
-          active.mesh=contact.object;
-          replacePositions(active.mesh,active.preview.stamp(hit));
-          active.samples.push(hit);
-        }catch{
-          this.cancelStroke();
-          this.report('No pude previsualizar este trazo.');
-          return;
-        }
-      }
+      if(!this.sampleStroke(active,contact,hit))return;
     }
     if(!stroke)this.model();
+  }
+
+  pointerStroke(event,phase){
+    const stroke=this.stroke;
+    if(phase==='cancel'){
+      if(stroke?.source==='pointer')this.cancelStroke();
+      return;
+    }
+    if(stroke?.source==='hands')return false;
+    if(phase==='end'){
+      if(stroke?.source==='pointer'){
+        this.stroke=null;
+        void this.commitStroke(stroke);
+      }
+      return;
+    }
+    if(!this.canShare||!this.brush||!this.piece||this.pending||this.reading)return false;
+    const bounds=this.canvas.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return false;
+    this.pointer.set(2*(event.clientX-bounds.left)/bounds.width-1,1-2*(event.clientY-bounds.top)/bounds.height);
+    this.ray.setFromCamera(this.pointer,this.projectionCamera);
+    const contact=this.ray.intersectObjects(this.piece.meshes,false)[0];
+    const hit=atelierSurfaceTarget(contact);
+    if(!hit)return false;
+    const active=stroke??(this.stroke={source:'pointer',revision:this.state.revision.id,brush:this.brush,samples:[],
+      x:event.clientX,y:event.clientY,livePreview:Boolean(this.createStrokePreview)});
+    if(stroke&&(Math.hypot(active.x-event.clientX,active.y-event.clientY)<5||
+      active.samples[0]?.objectId!==hit.objectId))return false;
+    active.x=event.clientX;
+    active.y=event.clientY;
+    const accepted=this.sampleStroke(active,contact,hit);
+    if(!stroke)this.model();
+    return accepted;
+  }
+
+  sampleStroke(stroke,contact,hit){
+    if(stroke.samples.length>=16)return true;
+    try{
+      if(stroke.source==='hands'||stroke.livePreview){
+        stroke.preview??=this.createStrokePreview(this.piece.originals.get(hit.objectId),stroke.brush);
+        stroke.mesh=contact.object;
+        replacePositions(stroke.mesh,stroke.preview.stamp(hit));
+      }
+      stroke.samples.push(hit);
+      return true;
+    }catch{
+      this.cancelStroke();
+      this.report('No pude previsualizar este trazo.');
+      return false;
+    }
   }
 
   cancelStroke(){
@@ -436,7 +506,7 @@ export class AtelierSpatial {
   }
 
   label(){
-    if(!this.canShare||!this.state)return null;
+    if(!this.canShare||!this.state||this.table.active)return null;
     if(this.state.selection&&this.canSmooth){
       const {x,y,z}=this.spatial.rack.position;
       return {anchor:{x,y:y+.17,z},label:'Alisar'};
@@ -445,6 +515,7 @@ export class AtelierSpatial {
   }
 
   clear(){
+    this.table.dispose();
     this.life?.abort();
     this.handCamera?.stop('room-exit');
     this.handCamera=null;
@@ -463,6 +534,7 @@ export class AtelierSpatial {
     this.cameraPlaque=null;
     this.hud=this.life=this.piece=this.tool=this.state=this.pointed=null;
     this.nextRead=0;
+    this.brushOptions=null;
     this.reading=this.pending=false;
     this.mark.visible=false;
     this.reach=null;

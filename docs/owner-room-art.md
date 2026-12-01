@@ -232,6 +232,19 @@ radius with symmetry so the controlled edit stays within the compatible
 revision store's current capacity. The full cabinet needs the existing
 brush-size control and capacity qualification for larger edits.
 
+### Claymon close worktable
+
+Use “Usar mesa” or E inside the authored turntable's interaction radius.
+The view acquires the shared worktable navigation slot and frames the real
+Claymon mesh in the room. “Mirar” orbits and zooms. “Esculpir” and the four
+DAC brush controls work with mouse or touch. Each completed stroke uses the
+existing scoped `atelier.stroke` action and reloads its confirmed revision.
+The optional hand camera uses its existing protected route. Its brush module
+can also provide live pointer previews when that inventory is installed.
+“Salir de la mesa” or Escape restores the ordinary view. Leaving during a
+gesture discards the draft and never submits it. This view keeps the room
+and actor positions and the project's existing revision owner.
+
 ### Earlier receiving and asset checkpoints
 
 The receiving integration carries the owner-room reader from #39, the

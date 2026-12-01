@@ -503,6 +503,28 @@ body[data-teleport-workspace] #help{display:none}
 .house-home-viewport{position:relative;width:100%;height:min(410px,59dvh);overflow:hidden}
 .spatial-panel .spatial-panel-accessible{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;pointer-events:auto!important;padding:10px 0}
 .spatial-panel .spatial-panel-accessible button{margin:4px}
+.claymon-table-controls{position:fixed;z-index:15;top:max(16px,env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);color:#fff0d6}
+.claymon-table-controls.is-at-table{top:auto;bottom:max(16px,env(safe-area-inset-bottom));
+  width:min(800px,calc(100vw - 24px));max-height:40dvh;overflow:auto;box-sizing:border-box;padding:8px;
+  background:#142c31f5;border:1px solid #b69a68;border-radius:15px;box-shadow:0 6px 28px #071a2299}
+.claymon-table-controls [data-spatial-hud-accessibility]{position:static!important;width:auto!important;height:auto!important;
+  overflow:visible!important;clip-path:none!important;pointer-events:auto!important}
+.claymon-table-controls [role="group"]{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.claymon-table-controls button{min-height:44px;padding:6px 12px;background:#24494e;color:#fff0d6;
+  font:600 16px/1.25 system-ui,sans-serif;border:1px solid #749096;border-radius:9px}
+.claymon-table-controls button::after{content:attr(aria-label)}
+.claymon-table-controls button[aria-pressed="true"]{color:#172d31;background:#f1d095;border-color:#f1d095}
+.claymon-table-controls button:focus-visible{outline:2px solid #8be1d5;outline-offset:2px}
+.claymon-table-controls button:disabled{opacity:.64}
+@media (max-width:560px){
+  .claymon-table-controls button{padding-inline:9px}
+  .claymon-table-controls button[aria-label^="Girar"],.claymon-table-controls button:is([aria-label="Acercar"],[aria-label="Alejar"]){min-width:44px}
+  .claymon-table-controls button[aria-label="Girar izquierda"]::after{content:"↶"}
+  .claymon-table-controls button[aria-label="Girar derecha"]::after{content:"↷"}
+  .claymon-table-controls button[aria-label="Acercar"]::after{content:"+"}
+  .claymon-table-controls button[aria-label="Alejar"]::after{content:"−"}
+}
 </style></head><body data-world-starting>
 <section id="world-entry" class="glass" aria-label="Conexión con Holodeck" hidden>
   <p id="world-entry-status" role="status"></p>
