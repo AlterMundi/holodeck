@@ -689,6 +689,55 @@ test('toolbar microphone projects a failed opening and lets the next press recor
  assert.equal(projected.at(-1).recording,true);
  assert.equal(projected.at(-1).phase,'recording');
  await host.pressToolbarMic();
- assert.equal(presses,2,'The world button leaves send and stop to the composer');
+ assert.equal(presses,2,'A stale start action cannot submit the composer');
+ host.dispose();
+});
+
+test('toolbar send delegates once to the canonical voice control and never submits text',async()=>{
+ const {host}=fixture();
+ await host.mount();
+ host.channel=randomUUID();
+ const projected=[];
+ host.onVoiceControls=state=>projected.push(state);
+ const mic={dataset:{capturePhase:'recording'},getAttribute:()=>null};
+ let submits=0;
+ const send={type:'button',disabled:false,click(){
+   submits++;
+   mic.dataset.capturePhase='finalizing';
+   this.disabled=true;
+ }};
+ host.voiceControls=()=>({page:{defaultView:{}},mic,send});
+ host.syncVoiceControls();
+ assert.equal(projected.at(-1).canSendAudio,true);
+ await host.pressToolbarMic('send');
+ assert.equal(projected.at(-1).audioBusy,true);
+ await host.pressToolbarMic('send');
+ assert.equal(submits,1);
+ mic.dataset.capturePhase='idle';send.type='submit';send.disabled=false;
+ host.syncVoiceControls();
+ await host.pressToolbarMic('send');
+ assert.equal(projected.at(-1).canSendAudio,false);
+ assert.equal(projected.at(-1).audioBusy,false);
+ assert.equal(submits,1);
+ host.dispose();
+});
+
+test('releasing push-to-talk before permission calls the canonical stop without discarding a draft',async()=>{
+ const {host}=fixture();
+ await host.mount();
+ host.channel=randomUUID();
+ const mic={dataset:{capturePhase:'permission'},getAttribute:()=>null};
+ const stop={textContent:'Detener',hidden:true,disabled:false,click(){
+   stopped++;
+   mic.dataset.capturePhase='idle';
+ }};
+ let stopped=0;
+ host.voiceControls=()=>({page:{querySelectorAll:()=>[stop]},mic});
+ host.stopToolbarCapture();
+ assert.equal(stopped,0,'the world does not stop an unrelated capture');
+ host.toolbarCaptureActive=true;
+ host.stopToolbarCapture();
+ assert.equal(stopped,1);
+ assert.equal(host.toolbarCaptureActive,false);
  host.dispose();
 });

@@ -1,3 +1,5 @@
+import {conversationTabShortcut} from './hud-panel-window.mjs';
+
 // Only correlation and immutable machine context cross this boundary.
 // Canonical Conversation retains all human content, drafts, media and sends.
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
@@ -7,8 +9,8 @@ const microphoneLifetime=300;
 const machineMode='owner-journal/v1';
 const bounded=value=>{try{return JSON.stringify(value).length<=8192;}catch{return false;}};
 export class SharedConversationHost{
-  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onVoiceControls=()=>{},onStatus=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
-    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onVoiceControls,onStatus,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
+  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls=()=>{},onStatus=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
+    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls,onStatus,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
     this.records=new Map();this.topicReady=[];this.visit=window.crypto.randomUUID();this.receive=this.receive.bind(this);
     window.addEventListener('message',this.receive);
     this.clearMicrophone=()=>{this.microphoneSample=null;};
@@ -47,17 +49,19 @@ export class SharedConversationHost{
     if(!page)return;
     page.body?.toggleAttribute('data-holodeck-composer',this.composerOnly===true);
     this.voiceObserver=new page.defaultView.MutationObserver(()=>this.syncVoiceControls());
-    for(const node of page.querySelectorAll('#conversation-talk,#conversation-voice-replies'))
-      this.voiceObserver.observe(node,{attributes:true,attributeFilter:['aria-pressed','disabled','aria-label','data-capture-phase','data-capture-opening-error']});
+    for(const node of page.querySelectorAll('#conversation-talk,#conversation-send,#conversation-voice-replies'))
+      this.voiceObserver.observe(node,{attributes:true,attributeFilter:['aria-pressed','disabled','aria-label','type','data-capture-phase','data-capture-opening-error']});
     this.syncVoiceControls();
     // Older same-origin shells can share the shortcut without forwarding any
     // data. Once the child negotiates dismissal it owns the key.
     this.localDismiss=new page.defaultView.AbortController();
     page.defaultView.addEventListener('keydown',event=>{
-      if(this.closed||event.key!=='Escape'||event.isComposing)return;
+      if(this.closed||event.isComposing)return;
+      const toggle=conversationTabShortcut(event)&&this.onToggle;
+      if(!toggle&&event.key!=='Escape')return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if(!event.repeat)this.onDismiss();
+      if(!event.repeat)(toggle||this.onDismiss)();
     },{capture:true,signal:this.localDismiss.signal});
   }
   composerDocument(){
@@ -76,18 +80,28 @@ export class SharedConversationHost{
 
   voiceControls(){
     const page=this.composerDocument();
-    return {page,mic:page?.querySelector('#conversation-talk'),speaker:page?.querySelector('#conversation-voice-replies')};
+    return {page,mic:page?.querySelector('#conversation-talk'),send:page?.querySelector('#conversation-send'),speaker:page?.querySelector('#conversation-voice-replies')};
+  }
+
+  audioSendControl(mic,send){
+    const phase=mic?.dataset.capturePhase;
+    if(send?.type!=='button'||send.disabled)return null;
+    const voice=phase===undefined?send.getAttribute('aria-label')==='Send voice message':
+      ['recording','editing','ready'].includes(phase);
+    return voice?send:null;
   }
 
   syncVoiceControls(){
-    const {mic,speaker}=this.voiceControls();
+    const {mic,send,speaker}=this.voiceControls();
     const recording=mic?.getAttribute('aria-pressed')==='true';
     const owned=this.toolbarCaptureActive;
-    const phase=owned?(mic?.dataset.capturePhase??
-      (recording?'recording':mic?.getAttribute('aria-label')==='Send recording'?'ready':mic?.disabled?'permission':'idle')):null;
+    const phase=mic?.dataset.capturePhase??
+      (recording?'recording':mic?.getAttribute('aria-label')==='Send recording'?'ready':mic?.disabled?'permission':'idle');
     const openingError=owned&&phase==='idle'?mic?.dataset.captureOpeningError:undefined;
     this.onVoiceControls({
       recording,phase,openingError,
+      canSendAudio:Boolean(this.audioSendControl(mic,send)),
+      audioBusy:['permission','finalizing','sending'].includes(phase),
       needsReview:owned&&mic?.title==='Retry sending the same recording',
       speaking:speaker?.getAttribute('aria-pressed')==='true',
       speakerReady:!!speaker&&!this.closed,
@@ -98,12 +112,21 @@ export class SharedConversationHost{
     if(mic&&this.channel)this.toolbarVoiceReady?.();
   }
 
-  async pressToolbarMic(){
+  async pressToolbarMic(intent='start',signal){
     await this.mount();
+    if(signal?.aborted)return;
+    if(intent==='send'){
+      const {page,mic,send}=this.voiceControls();
+      if(!this.channel||this.currentActor()!==this.selected?.actorRef||!this.audioSendControl(mic,send))return;
+      page.defaultView.PcmSpeech?.unlock();
+      send.click();
+      this.syncVoiceControls();
+      return;
+    }
     const start=()=>{
       const {page,mic}=this.voiceControls();
       if(!this.channel||!mic||this.currentActor()!==this.selected?.actorRef)return false;
-      // The visible canonical composer owns all capture actions after start.
+      // Starting never submits an existing capture. A send needs its own toolbar action.
       if(mic.getAttribute('aria-pressed')==='true'||
         ['permission','recording','editing','ready','finalizing','sending'].includes(mic.dataset.capturePhase)||
         mic.title==='Retry sending the same recording')return true;
@@ -120,7 +143,11 @@ export class SharedConversationHost{
     };
     if(start())return;
     await new Promise((resolve,reject)=>{
-      const done=()=>{clearTimeout(timer);this.toolbarVoiceReady=null;this.cancelToolbarVoice=null;};
+      const cancel=()=>{done();resolve();};
+      const done=()=>{
+        clearTimeout(timer);this.toolbarVoiceReady=null;this.cancelToolbarVoice=null;
+        signal?.removeEventListener('abort',cancel);
+      };
       const timer=setTimeout(()=>{done();reject(Error('El micrófono todavía no está disponible.'));},3500);
       const ready=()=>{
         this.toolbarVoiceReady=null;
@@ -130,8 +157,20 @@ export class SharedConversationHost{
         }catch(error){done();reject(error);}
       };
       this.toolbarVoiceReady=ready;
+      signal?.addEventListener('abort',cancel,{once:true});
       this.cancelToolbarVoice=()=>{done();reject(Error('Se cerró la conversación antes de grabar.'));};
     });
+  }
+
+  stopToolbarCapture(){
+    const {page,mic}=this.voiceControls();
+    if(!page||!this.toolbarCaptureActive||this.currentActor()!==this.selected?.actorRef)return;
+    const permission=mic?.dataset.capturePhase==='permission';
+    // The canonical stop action also cancels permission before any audio exists.
+    const stop=[...page.querySelectorAll('#conversation-voice button')].find(button=>
+      button.textContent==='Detener'&&(permission||!button.hidden)&&!button.disabled);
+    stop?.click();
+    this.syncVoiceControls();
   }
 
   toggleToolbarSpeaker(){

@@ -8,6 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {residenceFrame} from './toroidal-terrain.mjs';
 import {disposeModel} from './gallery-models.mjs';
+import {residenceLoadingMesh} from './low-poly-loading.mjs';
 import {residenceAssets} from './toroidal-residence-assets.mjs';
 
 export {residenceAssets};
@@ -42,6 +43,9 @@ export class ToroidalResidence {
     this.root.position.copy(origin);
     this.root.quaternion.copy(quaternion);
     this.root.visible=false;
+    this.placeholder=residenceLoadingMesh();
+    this.root.add(this.placeholder);
+    scene.add(this.root);
     this.obstruction=null;
     this.colliding=false;
     this.loading=null;
@@ -52,7 +56,7 @@ export class ToroidalResidence {
     const distance=this.origin.distanceTo(position);
     if(!Number.isFinite(distance))return;
     if(distance<SHOW_DISTANCE&&!this.loaded&&!this.loading)void this.load();
-    this.root.visible=Boolean(this.loaded)&&distance<SHOW_DISTANCE*1.1;
+    this.root.visible=distance<SHOW_DISTANCE*1.1;
     if(!this.obstruction||!this.colliders)return;
     if(!this.colliding&&distance<COLLIDE_DISTANCE){
       this.colliders.addCollider(this.obstruction);
@@ -75,13 +79,13 @@ export class ToroidalResidence {
       shell.visible=false;
       shell.name='Residence walls, columns and roof collision';
       this.root.add(shell);
-      this.scene.add(this.root);
+      this.placeholder.visible=false;
       this.root.updateWorldMatrix(true,true);
       disposeModel(collision.scene);
       this.obstruction=shell;
       this.loaded=true;
     }catch{
-      // A failed or changed download leaves the world unchanged; the next approach retries.
+      // Keep the silhouette visible when the detailed download must retry.
     }finally{
       if(this.loading===loading)this.loading=null;
     }

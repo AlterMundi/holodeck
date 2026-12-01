@@ -78,6 +78,17 @@ export class HumanAvatarProfiles {
     return this.ownsPersonalAvatar(actor)&&this.standardAvatarFor!==actorKey(actor);
   }
 
+  loadingColors(actor){
+    const explorer=this.usesPersonalAvatar(actor);
+    const wardrobe=[0x2d526b,0x69453b,0x425448,0x594b68];
+    const skin=[0xd49672,0xb87d5b,0x936144,0x724c38];
+    const slot=(this.preference(actor)??this.assignments.get(actorKey(actor))??0)%wardrobe.length;
+    const jacket=explorer?0x183552:wardrobe[slot];
+    // MML's animated low-detail instance uses these eight material slots.
+    return [explorer?0xbac2ca:0x342a27,jacket,jacket,0x23323b,0x23323b,0x26252a,
+      explorer?0xc99576:skin[slot],0x884d47].map(color=>[color>>16,(color>>8)&255,color&255]);
+  }
+
   model(actor){
     if(this.usesPersonalAvatar(actor))return personalAvatarFile;
     return profiles[this.preference(actor)??(actor.kind==='human'?this.assignments.get(actorKey(actor)):0)]??profiles[0];

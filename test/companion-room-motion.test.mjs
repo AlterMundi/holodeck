@@ -272,3 +272,18 @@ test('a swing opens for a lateral move that starts before the body turns',async(
     avatar.dispose();
   }
 });
+
+test('the listening companion approaches from the front and switches to focus',async()=>{
+  const {avatar}=await loadCompanion();
+  const frame={position:new Vector3(),yaw:0,outdoor:false,visible:true,seconds:1/60};
+  try{
+    for(let i=0;i<90;i++)avatar.update(frame);
+    assert.ok(avatar.figure.root.position.z<0);
+    for(let i=0;i<150;i++)avatar.update({...frame,listening:true});
+    assert.ok(avatar.figure.root.position.z>1);
+    assert.ok(new Vector3(0,0,1).applyQuaternion(avatar.figure.root.quaternion).z<0);
+    assert.equal(avatar.figure.expression(),'focus');
+    avatar.update(frame);
+    assert.notEqual(avatar.figure.expression(),'focus');
+  }finally{avatar.dispose();}
+});

@@ -168,8 +168,9 @@ body:has(#conversation-panel[data-hud-chrome]:not([hidden])) .touch-controls{vis
 #conversation-resize::after{content:'';position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);border-radius:0 0 3px 0;opacity:.8}
 #conversation-move:focus-visible,#conversation-resize:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #shared-conversation{flex:1;min-height:0;display:flex}
-#conversation-panel.shared-conversation[data-composer-only]{height:min(272px,50dvh)!important;min-height:0}
-#conversation-panel[data-composer-only] .conversation-actions,#conversation-panel[data-composer-only] #conversation-resize{display:none}
+#conversation-panel.shared-conversation[data-composer-only]{height:min(310px,55dvh);min-height:0}
+#conversation-panel[data-composer-only] .conversation-actions{display:none}
+#conversation-panel[data-composer-only] #shared-conversation{margin-bottom:8px}
 #shared-conversation iframe{width:100%;height:100%;min-width:0;flex:1;border:0;border-radius:12px;background:#163b3f}
 #conversation-panel.shared-conversation{
  top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));
@@ -388,7 +389,7 @@ body:has(#space-travel:not([open])+#door-guidance:not([hidden])) #visit-controls
 .inside-house #creator,.inside-house #pointing,.inside-house #play-near,.inside-house #recovery-panel{display:none!important}
 .inside-house #world-tools,.inside-house #dock,.inside-house #companion-status{display:none}
 body.inside-house #dock{display:flex;left:50%;right:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
-.inside-house #dock button:not(#dock-toggle):not(#talk):not(#map-tool):not(#tool-mic):not(#tool-speaker):not(#topic-projects-open),.inside-house:not(.has-situated-conversation) #talk{display:none}
+.inside-house #dock button:not(#dock-toggle):not(#talk):not(#map-tool):not(#tool-mic):not(#tool-speaker):not(#topic-projects-open):not(#house-home-open),.inside-house:not(.has-situated-conversation) #talk{display:none}
 #world-minimap{display:block;width:min(224px,65vw);height:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:8px}
 #space-travel:not([open]){display:none}
 body.is-operating-matter #dock{visibility:visible;pointer-events:auto}
@@ -490,17 +491,18 @@ body.inside-house #hud{display:block;left:max(14px,env(safe-area-inset-left));to
 body[data-world-starting] #pending-book-tool{visibility:hidden;pointer-events:none}
 #pending-book-tool[data-native-pending],#pending-book[data-native-pending]{display:none!important}
 body[data-teleport-workspace] #help{display:none}
-#questbook-dialog{width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:18px;background:#173339;color:var(--ink);overflow:auto}
-#questbook-dialog::backdrop{background:#081b24b8}
-#questbook-dialog header,#questbook-dialog nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#questbook-dialog h2{margin:0;font:clamp(22px,5vw,30px) Georgia,serif}
+:is(#questbook-dialog,#house-home-dialog){width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:18px;background:#173339;color:var(--ink);overflow:auto}
+:is(#questbook-dialog,#house-home-dialog)::backdrop{background:#081b24b8}
+:is(#questbook-dialog,#house-home-dialog) header,#questbook-dialog nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+:is(#questbook-dialog,#house-home-dialog) h2{margin:0;font:clamp(22px,5vw,30px) Georgia,serif}
 #questbook-status:empty{display:none}
 #questbook-title-form:not([hidden]),#questbook-create-form:not([hidden]){display:grid;gap:8px;margin:12px 0}
 #questbook-title-form input,#questbook-create-form input,#questbook-create-form textarea{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#10272c;color:var(--ink);font:inherit}
-#questbook-stage canvas{display:block;width:100%;height:min(410px,59dvh);touch-action:none}
-#questbook-stage canvas[hidden]{display:none}
-#questbook-stage .questbook-accessible{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;pointer-events:auto!important;padding:10px 0}
-#questbook-stage .questbook-accessible button{margin:4px}
+.spatial-panel canvas{display:block;width:100%;height:min(410px,59dvh);touch-action:none}
+.spatial-panel canvas[hidden]{display:none}
+.house-home-viewport{position:relative;width:100%;height:min(410px,59dvh);overflow:hidden}
+.spatial-panel .spatial-panel-accessible{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;pointer-events:auto!important;padding:10px 0}
+.spatial-panel .spatial-panel-accessible button{margin:4px}
 </style></head><body data-world-starting>
 <section id="world-entry" class="glass" aria-label="Conexión con Holodeck" hidden>
   <p id="world-entry-status" role="status"></p>
@@ -574,7 +576,7 @@ body[data-teleport-workspace] #help{display:none}
   <div id="release-update" role="status" hidden></div>
 </div>
 <div id="room-passage" tabindex="-1"><span class="passage-energy" aria-hidden="true"></span><div class="passage-copy"><p id="room-passage-message" role="status"></p><span class="passage-orbit" aria-hidden="true"></span><button id="room-passage-retry" type="button" hidden>Reintentar</button></div></div>
-<nav id="dock" class="glass" aria-label="Acciones del taller"><button id="dock-toggle" type="button" aria-expanded="false" aria-label="Mostrar herramientas">Herramientas</button><button id="bridge" class="primary" hidden>Conectar islas</button><button id="plant" hidden>Crear luz</button><button id="map-tool" type="button" aria-expanded="false" aria-controls="space-travel" disabled>Minimapa</button><button id="talk" aria-expanded="false" aria-controls="conversation-panel">Conversar</button><button id="tool-mic" type="button" aria-pressed="false" hidden>Mic</button><button id="tool-speaker" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" hidden disabled>🔇 Audio</button><button id="topic-projects-open" type="button" aria-haspopup="dialog" hidden>Mesa de proyectos</button><button id="undo" hidden class="icon" title="Deshacer mi último cambio" aria-label="Deshacer mi último cambio" disabled>↶</button></nav>
+<nav id="dock" class="glass" aria-label="Acciones del taller"><button id="dock-toggle" type="button" aria-expanded="false" aria-label="Mostrar herramientas">Herramientas</button><button id="bridge" class="primary" hidden>Conectar islas</button><button id="plant" hidden>Crear luz</button><button id="map-tool" type="button" aria-expanded="false" aria-controls="space-travel" disabled>Minimapa</button><button id="talk" aria-expanded="false" aria-controls="conversation-panel">Conversar</button><button id="house-home-open" type="button" aria-haspopup="dialog" hidden>Publicaciones</button><button id="tool-mic" aria-keyshortcuts="C" title="Micrófono · C" type="button" aria-pressed="false" hidden>Mic</button><button id="tool-speaker" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" hidden disabled>🔇 Audio</button><button id="topic-projects-open" type="button" aria-haspopup="dialog" hidden>Mesa de proyectos</button><button id="undo" hidden class="icon" title="Deshacer mi último cambio" aria-label="Deshacer mi último cambio" disabled>↶</button></nav>
 <section id="pointing" class="glass" aria-label="Indicar un objeto" hidden><p id="point-label"></p><div class="row"><button id="point-visit" class="primary" type="button" hidden>Visitar contenido</button><button id="point-send" class="primary" type="button">Señalar</button><button id="point-edit" type="button" hidden>Editar luz</button><button id="point-clear" type="button">Cancelar</button></div></section>
 <details id="play-near" class="glass" hidden><summary><strong id="play-title"></strong> · Cómo jugar<span id="play-progress" role="status"></span></summary><p id="play-instruction"></p><button id="play-edit" type="button" hidden>Editar jardín</button></details>
 <div id="indoor-design-tools" hidden><button id="indoor-design" type="button">Diseñar jardín</button><button id="indoor-design-forget" type="button" hidden>Cerrar seguimiento</button></div>
@@ -634,6 +636,12 @@ body[data-teleport-workspace] #help{display:none}
     <button id="topic-projects-next" type="button" hidden>Siguiente</button>
   </nav>
 </dialog>
+<dialog id="house-home-dialog" aria-labelledby="house-home-title">
+  <header><h2 id="house-home-title">Publicaciones</h2><form method="dialog"><button type="submit" autofocus>Volver al mundo</button></form></header>
+  <p role="status"></p>
+  <div class="house-home-viewport" hidden></div>
+  <div class="spatial-panel"><canvas aria-hidden="true" hidden></canvas></div>
+</dialog>
 <dialog id="questbook-dialog" aria-labelledby="questbook-title">
   <header><h2 id="questbook-title">Diario de misiones</h2><form method="dialog"><button type="submit" autofocus>Volver al mundo</button></form></header>
   <p id="questbook-status" role="status"></p>
@@ -645,7 +653,7 @@ body[data-teleport-workspace] #help{display:none}
     <textarea id="questbook-create-description" name="description" rows="3" maxlength="4096"></textarea>
     <div class="row"><button type="submit">Crear misión</button><button id="questbook-create-cancel" type="button">Cancelar</button></div>
   </form>
-  <div id="questbook-stage"><canvas aria-hidden="true" hidden></canvas></div>
+  <div id="questbook-stage" class="spatial-panel"><canvas aria-hidden="true" hidden></canvas></div>
   <form id="questbook-title-form" hidden>
     <label for="questbook-title-draft">Título de la misión</label>
     <input id="questbook-title-draft" name="title" type="text" maxlength="240" required>

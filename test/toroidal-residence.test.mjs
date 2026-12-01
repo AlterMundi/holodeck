@@ -113,9 +113,13 @@ test('the palace loads once, owns one collision shell and releases it away from 
   residence.update(new Vector3(NaN, 0, 0));
   assert.equal(residence.loading, null);
   residence.update(near);
+  assert.equal(residence.root.visible,true);
+  assert.equal(residence.placeholder.visible,true,'the loading silhouette is immediately visible');
+  assert.equal(added.length,0,'the silhouette never supplies walkable geometry');
   await residence.load.call(residence);
   residence.update(near);
   assert.equal(scene.children[0].name, 'Residencia de la Nobleza IA');
+  assert.equal(residence.placeholder.visible,false);
   assert.equal(added.length, 1);
   assert.equal(added[0].visible, false);
   assert.equal(added[0].parent, scene.children[0]);

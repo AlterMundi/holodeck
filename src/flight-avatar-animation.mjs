@@ -178,10 +178,13 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       }
       const isLocal=id===state.localCharacterId;
       const atTable=isLocal?table:tabletopPlayers.has?.(id)||tabletopPlayers.includes?.(id);
-      if(isLocal&&glanceMotion&&microphoneLevel!==null){
-        if(entry.mouth===undefined&&microphoneLevel>0)entry.mouth=bindHumanoidMicrophoneMouth(mesh);
+      if(entry.mouth===undefined)entry.mouth=bindHumanoidMicrophoneMouth(mesh);
+      if(isLocal&&glanceMotion&&microphoneLevel!==null)
         entry.mouth?.apply(microphoneLevel,step,atTable?1.25:1);
-      }else entry.mouth?.reset();
+      else{
+        entry.mouth?.reset();
+        entry.mouth?.apply(0,0);
+      }
       if(!glanceMotion)entry.glance?.reset();
       const glanceTarget=atTable&&glanceMotion?(isLocal?gaze:peerGaze?.get(id)):null;
       if(glanceTarget&&!entry.glance){

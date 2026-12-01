@@ -9,7 +9,7 @@ on one world. Holodeck is not a new being or an independent conversational NPC.
 shared creation and native integration have controlled checks plus actual situated
 native actions and a two-human shared trial. The conversational return, complete
 device/revisit acceptance and content publication cycle remain open. See the [roadmap](docs/ROADMAP.md) and
-[current evidence](docs/STATUS.md). No full MVP completion is claimed.
+[current state](STATE.md). No full MVP completion is claimed.
 
 [Open the protected Holodeck trial](https://compaii.dmn.homes/holodeck/) using
 the existing shared sign-in. The protected release selects seven existing paired
@@ -30,6 +30,16 @@ npm run build
 npm start
 ```
 
+Before publishing to the default branch, run the pinned Skills audience check
+with your owner-managed terms list. The public CI uses masked output and
+supplies its terms through the repository secret. Fork pull requests check
+structured identifiers without access to that secret.
+
+```sh
+tools/audience-check.sh --tree HEAD --mask --require-terms
+git config --local core.hooksPath .githooks
+```
+
 Open http://127.0.0.1:18940 in two independent browser tabs. This development
 entrance is anonymous and loopback-only; production uses the existing Home
 identity and service audience, with no alternate login.
@@ -46,6 +56,7 @@ world without changing or redeploying Holodeck.
 ## Plan and evidence
 
 - [Architecture and authority](docs/architecture.md)
+- [Public lots and publication portals](docs/public-lots.md)
 - [Implementation plan](docs/plan.md)
 - [Source-grounded research](docs/research/2026-11-17.md)
 - [Controlled implementation findings](docs/research/2026-11-17-implementation.md)

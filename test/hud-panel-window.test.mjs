@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {bindHudPanelWindow,conversationTravelLane} from '../src/hud-panel-window.mjs';
+import {bindHudPanelWindow,conversationTravelLane,conversationTabShortcut,conversationVoiceShortcut} from '../src/hud-panel-window.mjs';
 
 test('touch Conversation only shares travel controls when the viewport has room',()=>{
   const lane=(width,height,options={},previous='')=>conversationTravelLane({
@@ -38,4 +38,57 @@ test('a moved panel follows changed host insets without losing its preferred pla
   fit();
   assert.equal(panel.style.left,'28px');
   assert.equal(panel.style.top,'35px');
+});
+
+
+test('C is a world voice shortcut only outside the focused chat or editor',()=>{
+  const event={code:'KeyC'};
+  const scope={worldAvailable:true};
+  assert.equal(conversationVoiceShortcut(event,scope),true);
+  for(const claim of [{chatOwns:true},{editorOwns:true},{worldAvailable:false}]){
+    assert.equal(conversationVoiceShortcut(event,{...scope,...claim}),false);
+  }
+  for(const key of ['altKey','ctrlKey','metaKey','shiftKey','isComposing','defaultPrevented']){
+    assert.equal(conversationVoiceShortcut({...event,[key]:true},scope),false);
+  }
+});
+
+test('compact and expanded Conversation preserve their anchor and separately resized heights',()=>{
+  const window=Object.assign(new EventTarget(),{
+    innerWidth:1000,innerHeight:760,navigator:{maxTouchPoints:0},
+    matchMedia:()=>Object.assign(new EventTarget(),{matches:false}),
+  });
+  const panel={ownerDocument:{defaultView:window},style:{},hidden:false,classList:{contains:()=>true},
+    getBoundingClientRect(){
+      return Object.fromEntries(Object.entries({left:600,top:32,width:360,height:270})
+        .map(([key,value])=>[key,parseFloat(this.style[key])||value]));
+    }};
+  const move=new EventTarget(),resize=new EventTarget();
+  let mode='composer';
+  const fit=bindHudPanelWindow(panel,{move,resize,readMode:()=>mode,
+    readDefaultHeight:mode=>mode==='composer'?270:540});
+  const arrow=(grip,key)=>grip.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key}));
+  arrow(move,'ArrowLeft');
+  arrow(resize,'ArrowDown');
+  assert.equal(panel.style.height,'278px');
+  mode='history';
+  fit();
+  assert.equal(panel.style.height,'540px');
+  assert.equal(panel.style.left,'592px');
+  assert.equal(panel.style.top,'32px');
+  arrow(resize,'ArrowUp');
+  mode='composer';
+  fit();
+  assert.equal(panel.style.height,'278px');
+  mode='history';
+  fit();
+  assert.equal(panel.style.height,'532px');
+});
+
+
+test('plain Tab toggles Conversation while modified and composing Tab stay available',()=>{
+  assert.equal(conversationTabShortcut({code:'Tab'}),true);
+  for(const flag of ['shiftKey','altKey','metaKey','ctrlKey','isComposing','defaultPrevented'])
+    assert.equal(conversationTabShortcut({code:'Tab',[flag]:true}),false);
+  assert.equal(conversationTabShortcut({code:'KeyC'}),false);
 });

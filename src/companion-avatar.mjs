@@ -1,4 +1,4 @@
-import {Quaternion, Ray, Vector3} from 'three';
+import {Group, Quaternion, Ray, Vector3} from 'three';
 import {AVATARS,NAVEGANTE_VARIANTS} from './avatar-registry.mjs';
 import {toroidalRotation} from './toroidal-locomotion.mjs';
 import {TOROIDAL_TERRAIN,terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
@@ -8,6 +8,7 @@ import {COMPANION_BODY,avatarMedium,exteriorSample,immersion} from './avatar-med
 import {Follower,clamp,ease} from './avatar-motion-curves.mjs';
 import {loadCompanionFigure} from './companion-figure.mjs';
 import {CompanionRoomClearance} from './companion-room-clearance.mjs';
+import {companionLoadingMesh} from './low-poly-loading.mjs';
 import {CompanionTransfer} from './companion-transfer.mjs';
 
 const appearance='compaii-navegante-white-v1';
@@ -71,14 +72,31 @@ export class CompanionAvatar{
       model.searchParams.set('v',asset.modelSha256);
       return loadCompanionFigure(model);
     };
+    const root=new Group(),mesh=companionLoadingMesh(mosaic);
+    root.add(mesh);
+    root.visible=false;
+    scene.add(root);
+    this.placeholder={root,greet(){},resetGlance(){},pose({pitch,bank}){
+      mesh.rotation.set(pitch,0,bank);
+    },dispose(){root.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}};
+    this.hologram=new MatterHologram(root,{depthWrite:true});
     const standard=AVATARS[appearance];
     const selected=mosaic?load(NAVEGANTE_VARIANTS.mosaic).catch(()=>load(standard)):load(standard);
     void selected.then(figure=>{
       if(this.disposed){figure.dispose();return;}
+      this.transfer.cancel();
+      this.hologram.restore();
+      figure.root.position.copy(root.position);
+      figure.root.quaternion.copy(root.quaternion);
+      figure.root.scale.copy(root.scale);
+      figure.root.up.copy(root.up);
+      figure.root.visible=root.visible;
       this.figure=figure;
       this.hologram=new MatterHologram(figure.root,{depthWrite:true});
-      this.figure.root.visible=false;
-      scene.add(this.figure.root);
+      this.previousTable=undefined;
+      scene.add(figure.root);
+      this.placeholder.dispose();
+      this.placeholder=null;
     }).catch(error=>{console.warn('The companion avatar could not be loaded.',error);});
   }
   attend(resolve,mesh){
@@ -92,7 +110,7 @@ export class CompanionAvatar{
   }
   // Speaking holds across the short pauses between phrases.
   speaking(now){return now-(this.voicedAt??-Infinity)<speechHold;}
-  get object(){return this.figure?.root.visible?this.figure.root:null;}
+  get object(){const root=(this.figure??this.placeholder)?.root;return root?.visible?root:null;}
 
   // Height from a point to the support under it. Authored surfaces are
   // preferred when they are in reach. Elsewhere outside, use the terrain.
@@ -110,13 +128,14 @@ export class CompanionAvatar{
     if(offset!==null&&Math.abs(offset)<.5)point.addScaledVector(up,offset);
   }
 
-  update({position,yaw=0,outdoor,table,gaze,gazeMesh,eye,notification=0,notificationTarget,visible,seconds,water=null,grounded=true,explicitFlight=false,crouch=false,colliders}){
-    const root=this.figure?.root;
+  update({position,yaw=0,outdoor,table,gaze,gazeMesh,eye,notification=0,notificationTarget,visible,seconds,water=null,grounded=true,explicitFlight=false,crouch=false,listening=false,colliders}){
+    const figure=this.figure??this.placeholder;
+    const root=figure?.root;
     if(!root)return;
     root.visible=Boolean(position&&visible);
     if(!root.visible){
       this.transfer.cancel();this.roomClearance.reset();this.previous=null;
-      this.attention=null;this.perch.clear();this.figure.resetGlance();return;
+      this.attention=null;this.perch.clear();figure.resetGlance();return;
     }
     const now=performance.now();
     const small=Boolean(table?.active);
@@ -167,7 +186,7 @@ export class CompanionAvatar{
       }
       this.leaderMoving=travelling;
     }
-    const conversing=!small&&samePlace&&!this.leaderMoving&&!flying&&!diving&&this.speaking(now);
+    const conversing=!small&&samePlace&&!flying&&!diving&&(listening||!this.leaderMoving&&this.speaking(now));
     const angle=this.followAngle.setFromAxisAngle(localUp,conversing?yaw:this.followYaw??yaw).premultiply(frame);
     const height=(diving?.25:flying?.16:water?0:-.037)*scale;
     const [shoulder,trail]=rearOffsets[this.followSlot];
@@ -324,7 +343,7 @@ export class CompanionAvatar{
     this.previous=scale;
     this.previousOutdoor=outdoor;
     // Facing the player while answering; a held attention point still wins.
-    this.face({root,position,point:point||(this.conversing?position:null),small,speed,reset,moving,dt});
+    this.face({root,position,point:listening&&!small?position:point||(this.conversing?position:null),small,speed,reset,moving,dt});
     this.forward=this.facingDirection.copy(localForward).applyQuaternion(root.quaternion);
     const acceleration=dt>0&&!reset&&moving?
       (this.followVelocity.dot(this.forward)-this.lastVelocity.dot(this.forward))/(dt*scale):0;
@@ -337,12 +356,12 @@ export class CompanionAvatar{
     const bank=small&&speed<.2?0:airborne?clamp(-turnRate*(.07+.055*speed),-.52,.52):
       wet?clamp(-turnRate*.10,-.30,.30):clamp(-turnRate*speed*.022,-.17,.17);
     const level=moving&&now-(this.speechAt??-Infinity)<300?this.level:0;
-    const strolling=notificationTarget??(small?gaze:point||null);
-    if(reset&&!small&&moving&&!relocated)this.figure.greet();
+    const strolling=listening&&!small?position:notificationTarget??(small?gaze:point||null);
+    if(reset&&!small&&moving&&!relocated)figure.greet();
     const useGroundTravel=groundSpeed!==null&&!airborne&&!wet;
-    this.figure.pose({seconds:dt,level,speed:useGroundTravel?groundSpeed:speed,
+    figure.pose({seconds:dt,level,speed:useGroundTravel?groundSpeed:speed,
       velocity:useGroundTravel?this.groundPoseVelocity:this.followVelocity,motion:moving,notification,medium:small?'air':this.medium,
-      wading:sample?immersion(COMPANION_BODY,measured):0,gaze:strolling,attending:Boolean(point||small&&gaze),reset,
+      wading:sample?immersion(COMPANION_BODY,measured):0,gaze:strolling,listening,attending:Boolean(listening||point||small&&gaze),reset,
       liftAllowed:flying,place:this.place,pitch,bank,crouch:crouch&&supported?1:0,braking:Math.max(0,-thrust),miniature:small});
     this.transfer.paint(root,relocated);
   }
@@ -394,5 +413,6 @@ export class CompanionAvatar{
     this.hologram?.restore();
     this.transfer.dispose();
     this.figure?.dispose();
+    this.placeholder?.dispose();
   }
 }

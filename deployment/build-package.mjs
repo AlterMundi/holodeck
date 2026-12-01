@@ -72,6 +72,7 @@ const deeplyPackedArt=new Set([
   'room-art/compaii-atelier/beacon-return.glb',
   'room-art/compaii-atelier/beacon.glb',
   'room-art/compaii-atelier/foyer.glb',
+  'room-art/compaii-atelier/gallery.glb',
 ]);
 for(const [path,revision] of Object.entries({...ATELIER_ASSET_REVISIONS,...VALLEY_ASSET_REVISIONS,...ANIMATION_ASSET_REVISIONS,...OWNED_PACKED_ART_REVISIONS,...MATTER_ART_REVISIONS,...SAND3D_TRAIL_REVISIONS,...RESIDENCE_REVISIONS})){
   if(!path.endsWith('.glb'))continue;

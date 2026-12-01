@@ -58,8 +58,18 @@ The chat leaves space below for the A2UI toolbar.
 
 Mic starts the ordinary paired Conversation recorder and reveals the
 composer. Pause and Continue preserve one original and the editable live
-transcript. Stop finalizes it. Send is separate. The A2UI world dock only
-opens and starts the canonical composer. The adjacent speaker
+transcript. Stop finalizes it. When the canonical composer accepts a voice
+send, the A2UI world dock changes Mic to **Enviar audio** and activates the
+same Conversation Send control. C invokes that dock control while the world
+has keyboard focus. A tap starts the persistent recorder or sends its current
+draft. Holding C for 240 ms makes that capture push-to-talk, with an explicit
+send on release and the companion facing the player while the mic is live.
+The world claims both halves of the shortcut so the engine keeps the current
+camera mode and zoom. An editor or the Conversation frame receives its ordinary
+keystrokes. Plain Tab opens or closes the same Conversation mode, initially the
+full conversation. Shift+Tab stays available for keyboard navigation. The compact composer and expanded conversation share their screen
+anchor and width, retain separate resized heights, and use the same mounted
+Conversation frame. The adjacent speaker
 controls canonical spoken replies and turns on after another toolbar recording
 is accepted. A recording awaiting review stays in the canonical composer.
 The canonical composer reports whether it is opening, recording or awaiting
@@ -266,7 +276,7 @@ Core and receiver configuration matched their preimages. The owner
 dashboard and speech-rendering CI passed on the exact PR head. The broader
 text job subsequently passed and PR #1035 merged as `eca802cc`.
 
-Eko, Oliva, Pixin, Calipso, C-137 and Noodles shared a different legacy
+Six paired receivers shared a different legacy
 frame and recorder baseline. The mic-only overlay retains their attachment
 and playback contracts. The scope-specific tests passed the frame and live
 PCM callback checks on those exact bytes. All six origins returned the same

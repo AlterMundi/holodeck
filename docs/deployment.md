@@ -1031,8 +1031,9 @@ own reader was revoked. Historical first-edition browser loading retained its ol
 pin/model/GPU result without silently selecting current content. The generic
 Nexus deliverable-lifecycle proposal remains unimplemented.
 
-The shared 3D package is clean3.10.53 on ITACA and five remote bodies. Eko's
-pre-existing modified3.9 package retains its Bambu guidance and receives only the
+The shared 3D package is clean at 3.10.53 on the primary host and five remote
+bodies. The receiving body with a locally modified 3.9 package keeps its Bambu
+guidance and receives only the
 two compatible template deltas (global hidden styling and hidden version span),
 with no new JavaScript. Its actual builder generated a bounded triangle fixture
 successfully; clean package convergence is not claimed. Home separately selects
@@ -1209,3 +1210,14 @@ operator's existing exact-origin own-being reader can check health/static bytes
 using its supported Home session cookie; revoke that task-created reader after
 readback. This is not a human session, and the app's human-only identity endpoint
 correctly refuses it. Do not change authentication to accommodate an operator probe.
+
+## Opt-in Home DAC house mount
+
+One home-origin deployment can select one registered installation in its
+private `receiving.json`: `houseHomeDac` with `owner`, `homeRef`,
+`resource`, `surface: "publications"` and a loopback HTTP `base` ending in
+a slash. The owner must match the house's authoritative directory entry.
+Use the shared origin of this Holodeck and Home web installation. The
+private Home receiver revalidates the browser session and applies its
+publication policy. The mount is absent without this selection and for
+houses of other owners. The existing visit permissions still apply.

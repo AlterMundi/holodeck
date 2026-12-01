@@ -1,6 +1,6 @@
 // Keep the host's picking gestures and touch orbit. Mouse look can use raw
 // movement while locked so a sustained drag can pass the edge of the screen.
-export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,inspection,canLoop=()=>false,canPitch=()=>false,canFreeLook=()=>true){
+export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,inspection,canLoop=()=>false,canPitch=()=>false,canFreeLook=()=>true,cinema=()=>false){
   const document=canvas.ownerDocument;
   const abort=new AbortController(),capture={capture:true,signal:abort.signal};
   let rightHeld=false,locked=false,pan=null,tableDrag=null,loopPitch=null,loopPole=0;
@@ -18,6 +18,22 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       1-2*(clientY-rect.top)/rect.height,clientX,clientY);
   };
   canvas.addEventListener('wheel',event=>{
+    if(cinema()&&camera.isFlyCameraOn()){
+      event.stopImmediatePropagation();
+      if(blocked()||event.ctrlKey||event.metaKey)return;
+      // Translate the orbit center and camera together along the shot axis.
+      // Collapsing the orbit radius makes a subsequent drag appear stuck.
+      const units=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;
+      const pixels=event.deltaY*units;
+      if(!Number.isFinite(pixels)||pixels===0)return;
+      const distance=Math.max(-480,Math.min(480,pixels))*.0125;
+      const {flyCameraLookAt:center,flyCameraPitch:pitch,flyCameraYaw:yaw}=camera;
+      const horizontal=distance*Math.sin(pitch);
+      center.set(center.x+horizontal*Math.sin(yaw),center.y+distance*Math.cos(pitch),
+        center.z+horizontal*Math.cos(yaw));
+      event.preventDefault();
+      return;
+    }
     if(inspection?.wheel?.(event)||!inspection?.active())return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -27,7 +43,9 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     dolly(delta,event.clientX,event.clientY);
   },{...capture,passive:false});
   canvas.addEventListener('mousedown',event=>{
-    if(event.button===1&&inspect(event))event.preventDefault();
+    if(event.button===2&&cinema()){
+      event.preventDefault();event.stopImmediatePropagation();
+    }else if(event.button===1&&inspect(event))event.preventDefault();
   },capture);
   const turn=(x,y)=>{
     const scale=20*sensitivity();
@@ -105,6 +123,10 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     rightHeld=true;
     // The body turns to wherever the camera now looks.
     offsetTheta=offsetPhi=0;anchored=false;
+    if(cinema()){
+      camera.activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      event.preventDefault();event.stopImmediatePropagation();
+    }
     try{canvas.requestPointerLock?.()?.catch(()=>{});}catch{}
   },capture);
   document.addEventListener('pointermove',event=>{
@@ -163,7 +185,7 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       return;
     }
     if(rightHeld&&!(event.buttons&2))release();
-    if(blocked()||camera.isFlyCameraOn()||!canvas.clientWidth||!canvas.clientHeight)return;
+    if(blocked()||camera.isFlyCameraOn()&&!(cinema()&&rightHeld)||!canvas.clientWidth||!canvas.clientHeight)return;
     const pointer=camera.activePointers.get(event.pointerId);
     if(document.pointerLockElement===canvas){
       turn(event.movementX,event.movementY);
@@ -172,8 +194,14 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       pointer.x=event.clientX;
       pointer.y=event.clientY;
     }else return;
+    if(cinema()&&rightHeld){
+      // The normal camera manager does not integrate its angles while the
+      // independent camera is on screen. Update only the character reference.
+      camera.theta=camera.targetTheta;
+      camera.phi=camera.targetPhi;
+    }
     event.preventDefault();
-    if(canPitch()||document.pointerLockElement===canvas)event.stopImmediatePropagation();
+    if(cinema()||canPitch()||document.pointerLockElement===canvas)event.stopImmediatePropagation();
   },capture);
   const releaseTouches=()=>{
     for(const id of touchIds)camera.activePointers.delete(id);
@@ -193,6 +221,7 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     pan=null;
     releaseTouches();
     recordLook();
+    if(cinema()&&rightHeld)camera.activePointers.clear();
     rightHeld=false;
     leftHeld=false;
     lookTouches.clear();
@@ -230,23 +259,20 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     abort.abort();
     release();
   };
-  dispose.aiming=()=>rightHeld&&!blocked()&&!camera.isFlyCameraOn();
+  dispose.aiming=()=>rightHeld&&!blocked()&&(!camera.isFlyCameraOn()||cinema());
+  dispose.cinema=cinema;
   dispose.pitch=()=>dispose.aiming()&&canLoop()?loopPitch:null;
   dispose.release=release;
   // Once per movement update: the angles the body steers by. While a free
-  // look is held the camera's own turns become offset. Released and moving,
-  // a mouse view swings back behind the body; a touch view hands its
-  // heading to the body, so a finger can still steer.
+  // look is held the camera's own turns become offset. A mouse view holds
+  // this offset until right-drag takes control. A touch view hands its
+  // heading to the body while moving, so a finger can still steer.
   dispose.look=(moving=false,seconds=0)=>{
     if(looking())recordLook();
-    else if(moving&&!rightHeld&&!blocked()&&(offsetTheta||offsetPhi)){
+    else if(lookByTouch&&moving&&!rightHeld&&!blocked()&&(offsetTheta||offsetPhi)){
       const settle=1-Math.exp(-Math.max(0,seconds)*4);
       const dt=offsetTheta*settle,dp=offsetPhi*settle;
       offsetTheta-=dt;offsetPhi-=dp;
-      if(!lookByTouch){
-        camera.targetTheta-=dt;camera.targetPhi-=dp;
-        camera.targetPhi=Math.max(camera.minPolarAngle,Math.min(camera.maxPolarAngle,camera.targetPhi));
-      }
       if(Math.abs(offsetTheta)+Math.abs(offsetPhi)<1e-4)offsetTheta=offsetPhi=0;
     }
     if(anchored&&!looking()&&!offsetTheta&&!offsetPhi&&
