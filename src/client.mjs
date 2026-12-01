@@ -1,3 +1,4 @@
+import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
 import {HouseDacPanel} from './house-dac-client.mjs';
 import {WorkspacePanels} from './workspace-panels.mjs';
 import {FrameDiagnostics} from './frame-diagnostics.mjs';
@@ -382,6 +383,7 @@ function startInterior(space){
         gallery:()=>visitor.galleryTargets(galleryModels,document,client.getLocalCharacterState()?.position),
         onPick:({entry})=>visitor.openGallery(entry).catch(()=>notice.show('No pude abrir esta edición.'))});
       const render=renderer.render.bind(renderer),dispose=renderer.dispose.bind(renderer);
+      const filterSelf=createSelfAvatarFilter(id=>client.getUserProfile(id));
       const draw=renderer.composer.render.bind(renderer.composer);
       renderer.composer.render=()=>{if(!visitor.isOpeningOverWorld())draw();};
       renderer.render=state=>{
@@ -393,7 +395,7 @@ function startInterior(space){
         beaconControls.update(space.objects,position);atelierTable.update(space,position);
         actionLabel.update(beaconAvailable()&&!matchMedia('(pointer: coarse)').matches?beaconControls.nearbyAction():null,
           options.coreCameraManager.getCameraState(),renderer.composer.renderer.domElement.clientHeight,{feet:position});
-        render(state);
+        render(filterSelf(state));
         presentWorldFrame();
         if(entering&&position&&entryRoomReady(document.getElementById(space.id)))worldEntered();
       };
@@ -1322,6 +1324,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       ()=>({worktable:worktableTopic?.reference??null,history:worldHistory?.reference()??null}));
     conversationDisplay=display;
     const render=renderer.render.bind(renderer),dispose=renderer.dispose.bind(renderer);
+    const filterSelf=createSelfAvatarFilter(id=>client.getUserProfile(id));
     const draw=renderer.composer.render.bind(renderer.composer);
     const mainCamera=renderer.threeJSCameraManager.mainCamera;
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
@@ -1809,7 +1812,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         mainCamera.updateProjectionMatrix();
       }
       atelierTable.update(inside&&!moving&&remoteScene&&!activeSpace.atelierSpatial?activeSpace:null,position);
-      render(renderState);
+      render(filterSelf(renderState));
       if(drawWorld)presentWorldFrame();
       if(!inside&&drawWorld)geometryProbe.afterRender();
       else if(inside)keepRoomArt();
