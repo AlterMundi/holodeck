@@ -158,8 +158,18 @@ const avatarRendering={
         maxTextureSize,
         abortController
       );
-      return await this.loadFromBuffer(processedBuffer, fileUrl);`,`      if (holodeckPersonalAvatars.some(path => new URL(path, document.baseURI).href === new URL(fileUrl, document.baseURI).href)) {
-        const direct = await this.modelLoader.load(fileUrl, undefined, abortController);
+      return await this.loadFromBuffer(processedBuffer, fileUrl);`,`      const modelUrl = new URL(fileUrl, document.baseURI).href;
+      const publicExplorer = new URL(holodeckPersonalAvatars[0], document.baseURI).href;
+      const privateExplorer = new URL(holodeckPersonalAvatars[1], document.baseURI).href;
+      if (modelUrl === publicExplorer || modelUrl === privateExplorer) {
+        let direct;
+        try {
+          direct = await this.modelLoader.load(modelUrl, undefined, abortController);
+        } catch (error) {
+          if (abortController?.signal.aborted) return null;
+          if (modelUrl !== privateExplorer) throw error;
+          direct = await this.modelLoader.load(publicExplorer, undefined, abortController);
+        }
         if (abortController?.signal.aborted) return null;
         direct.group.animations = direct.animations.filter(clip => clip.name === "hero_idle" || clip.name === "hero_landing");
         return direct.group;
