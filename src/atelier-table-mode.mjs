@@ -1,17 +1,11 @@
-import {Group,PerspectiveCamera,Quaternion,Vector3} from 'three';
-import {createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
+import {PerspectiveCamera,Quaternion,Vector3} from 'three';
 
-const surfaceId='claymon-table-controls';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-const model=name=>({'@path':'/'+name});
-const button=(id,label,event,props={})=>({id,component:'HudButton',label,
-  action:{event:{name:event}},...props});
-const brushes=[['clay','Arcilla'],['smooth','Alisar'],['flatten','Aplanar'],['pinch','Pellizcar']];
 
 export class AtelierTableMode {
-  constructor({document,canvas,scene,navigation,edit,onView,onBrush,onCamera,onEnter,onLeave}){
-    Object.assign(this,{document,canvas,scene,navigation,edit,onView,onBrush,onCamera,onEnter,onLeave});
-    this.camera=new PerspectiveCamera(45,1,.045,100);
+  constructor({document,canvas,scene,navigation,edit,control,onView,onEnter,onLeave}){
+    Object.assign(this,{document,canvas,scene,navigation,edit,control,onView,onEnter,onLeave});
+    this.camera=new PerspectiveCamera(46,1,.045,100);
     this.focus=new Vector3();
     this.aim=new Vector3();
     this.savedPosition=new Vector3();
@@ -19,12 +13,6 @@ export class AtelierTableMode {
   }
 
   mount(){
-    this.panel=this.document.createElement('aside');
-    this.panel.className='claymon-table-controls';
-    this.panel.hidden=true;
-    this.document.body.append(this.panel);
-    this.hud=createSpatialHud({parent:new Group(),document:this.document,accessibilityRoot:this.panel,
-      send:({action})=>{if(action?.surfaceId===surfaceId)this.action(action.name);}});
     this.events=new AbortController();
     const options={capture:true,signal:this.events.signal};
     this.document.addEventListener('pointerdown',this.down,options);
@@ -38,72 +26,12 @@ export class AtelierTableMode {
     this.document.defaultView.addEventListener('blur',this.cancelPointer,{signal:this.events.signal});
   }
 
-  update(binding,position,near,state){
+  update(binding,position,near){
     this.binding=binding;
     this.position=position;
     this.near=near;
-    this.state=state;
+    if(near&&!this.events)this.mount();
     if(!near)this.exit();
-    if(!near&&!this.active&&!this.panel)return;
-    if(!this.panel)this.mount();
-    this.panel.hidden=!near&&!this.active;
-    this.panel.classList.toggle('is-at-table',Boolean(this.active));
-    this.model();
-  }
-
-  send(type,props={}){
-    this.hud.receive({version:'1.0',[type]:{surfaceId,...props}});
-  }
-
-  model(){
-    if(!this.hud||this.panel.hidden)return;
-    const {camera,on,editable,enabledBrushes,busy}=this.state;
-    const availability=this.active?'table:'+camera+':'+enabledBrushes.join(','):'entry';
-    if(availability!==this.structure){
-      if(this.structure)this.send('deleteSurface');
-      this.structure=availability;
-      const components=this.active?[
-        button('look','Mirar','look',{pressed:model('look')}),
-        button('sculpt','Esculpir','sculpt',{pressed:model('sculpt'),disabled:model('disabled')}),
-        ...brushes.filter(([id])=>enabledBrushes.includes(id)).map(([id,label])=>
-          button(id,label,id,{pressed:model(id),disabled:model('disabled')})),
-        button('rotateLeft','Girar izquierda','rotateLeft'),
-        button('rotateRight','Girar derecha','rotateRight'),
-        button('zoomIn','Acercar','zoomIn'),
-        button('zoomOut','Alejar','zoomOut'),
-        ...(camera?[button('camera',model('cameraLabel'),'camera',{disabled:model('cameraDisabled')})]:[]),
-        button('exit','Salir de la mesa','exit'),
-      ]:[button('enter','Usar mesa','enter')];
-      this.send('createSurface',{catalogId:spatialHudCatalog.id,components:[
-        {id:'root',component:'HudPanel',chrome:'none',label:'Mesa de Claymon',width:1,
-          children:components.map(component=>component.id)},...components],dataModel:{}});
-      this.modelKey=null;
-    }
-    const key=[this.sculpt,this.brush,on,editable,busy].join(':');
-    if(key!==this.modelKey){
-      this.modelKey=key;
-      this.send('updateDataModel',{value:{look:!this.sculpt,sculpt:this.sculpt,
-        disabled:!editable||busy,cameraDisabled:!editable,
-        cameraLabel:on?'Apagar cámara':'Encender cámara',
-        ...Object.fromEntries(brushes.map(([id])=>[id,Boolean(this.sculpt&&this.brush===id)]))}});
-      this.hud.update();
-    }
-  }
-
-  action(name){
-    if(name==='enter'){this.enter();return;}
-    if(!this.active)return;
-    if(name==='exit'){this.exit(true);return;}
-    if(name==='look'){this.setSculpt(false);return;}
-    if(name==='camera'&&this.state.camera&&this.state.editable){this.onCamera();return;}
-    if(name==='rotateLeft'||name==='rotateRight'){this.orbit(name==='rotateLeft'?-.32:.32,0);return;}
-    if(name==='zoomIn'||name==='zoomOut'){this.zoom(name==='zoomIn'?-.16:.16);return;}
-    if(!this.state.editable||this.state.busy)return;
-    const brush=name==='sculpt'?this.brush??this.state.enabledBrushes[0]:name;
-    if(!this.state.enabledBrushes.includes(brush))return;
-    this.brush=brush;
-    this.onBrush(brush);
-    this.setSculpt(true);
   }
 
   enter(){
@@ -111,58 +39,54 @@ export class AtelierTableMode {
     if(!this.navigation.mount(this,{
       enter:()=>true,leave:()=>this.leave(),lift:distance=>this.orbit(0,distance),
     }))return false;
-    const {turntable}=this.binding;
-    this.focus.set(turntable.x,turntable.y+.18,turntable.z);
+    const {turntable,rack}=this.binding;
+    this.focus.set(turntable.x+(rack.position.x-turntable.x)*.32,turntable.y+.10,turntable.z+.05);
     this.scene.localToWorld(this.focus);
     const front=this.binding.rotationY*Math.PI/180;
     const angle=Math.atan2(this.position.x-turntable.x,this.position.z-turntable.z)-front;
-    this.yaw=front+clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.65,.65);
-    this.pitch=.46;
-    this.distance=1.12;
+    this.yaw=front+clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.46,.46);
+    this.pitch=.60;
+    this.distance=1.75;
     this.active=true;
     this.sculpt=false;
     this.placeCamera();
     this.onEnter?.();
-    this.panel.classList.add('is-at-table');
-    this.model();
-    this.focusButton('Mirar');
     return true;
   }
 
-  focusButton(label){
-    this.panel.querySelector('button[aria-label="'+label+'"]')?.focus({preventScroll:true});
-  }
-
-  exit(restoreFocus=false){
+  exit(){
     if(!this.active)return false;
     this.navigation.unmount(this);
-    if(restoreFocus&&this.near)this.focusButton('Usar mesa');
     return true;
   }
 
   leave(){
     this.cancelPointer();
     this.active=false;
-    this.brush=null;
     this.setSculpt(false);
     this.onLeave();
-    this.panel.classList.remove('is-at-table');
-    this.panel.hidden=!this.near;
-    this.model();
   }
 
   setSculpt(value){
-    if(this.sculpt!==value){
-      this.cancelPointer();
-      this.sculpt=value;
-      this.onView(value);
-    }
-    this.model();
+    if(this.sculpt===value)return;
+    this.cancelPointer();
+    this.sculpt=value;
+    this.onView(value);
   }
 
   key(event){
     if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey)return false;
-    if(event.key==='Escape'&&this.active)return !event.repeat?this.exit(true):true;
+    if(event.key==='Escape'&&this.active)return !event.repeat?this.exit():true;
+    if(this.active&&!this.pointer){
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        this.orbit(event.key==='ArrowLeft'?-.16:.16,0);
+        return true;
+      }
+      if(event.key==='+'||event.key==='-'){
+        this.zoom(event.key==='+'?-.12:.12);
+        return true;
+      }
+    }
     if(event.code!=='KeyE'||this.active||event.repeat||
       event.target?.closest?.('input, textarea, select, button, [contenteditable="true"]'))return false;
     return this.enter();
@@ -171,10 +95,11 @@ export class AtelierTableMode {
   placeCamera(){
     const aspect=this.canvas.clientWidth/Math.max(1,this.canvas.clientHeight);
     this.camera.aspect=Math.max(.2,aspect);
-    const radius=this.distance*Math.max(1,Math.min(1.6,.76/this.camera.aspect));
+    const radius=this.distance*Math.max(1,Math.min(3.4,1.10/this.camera.aspect));
+    this.camera.fov=this.camera.aspect<.76?54:46;
     this.camera.position.setFromSphericalCoords(radius,Math.PI/2-this.pitch,this.yaw).add(this.focus);
     this.aim.copy(this.focus);
-    this.aim.y-=radius*(this.camera.aspect<.76?.16:.04);
+    this.aim.y-=radius*.02;
     this.camera.lookAt(this.aim);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld(true);
@@ -182,12 +107,12 @@ export class AtelierTableMode {
 
   orbit(yaw,pitch){
     this.yaw+=yaw;
-    this.pitch=clamp(this.pitch+pitch,.18,1.19);
+    this.pitch=clamp(this.pitch+pitch,.30,1.08);
     this.placeCamera();
   }
 
   zoom(step){
-    this.distance=clamp(this.distance*Math.exp(step),.68,1.8);
+    this.distance=clamp(this.distance*Math.exp(step),1.58,2.35);
     this.placeCamera();
   }
 
@@ -224,16 +149,20 @@ export class AtelierTableMode {
     if(!this.active||event.target!==this.canvas||![0,2].includes(event.button))return;
     this.consume(event);
     if(this.pointer)return;
-    const edit=this.sculpt&&event.button===0;
-    if(edit&&!this.edit(event,'start'))return;
-    this.pointer={id:event.pointerId,edit,x:event.clientX,y:event.clientY};
+    const control=event.button===0?this.control(event):null;
+    const edit=!control&&this.sculpt&&event.button===0&&this.edit(event,'start');
+    this.pointer={id:event.pointerId,edit,control,x:event.clientX,y:event.clientY};
     this.canvas.setPointerCapture(event.pointerId);
   };
 
   move=event=>{
     const pointer=this.pointer;
-    if(!pointer||pointer.id!==event.pointerId)return;
+    if(!pointer||pointer.id!==event.pointerId){
+      if(this.active&&event.target===this.canvas&&event.pointerType!=='touch')this.control(event);
+      return;
+    }
     this.consume(event);
+    if(pointer.control)return;
     if(pointer.edit)this.edit(event,'move');
     else this.orbit((pointer.x-event.clientX)*.008,(event.clientY-pointer.y)*.008);
     pointer.x=event.clientX;
@@ -243,9 +172,10 @@ export class AtelierTableMode {
   up=event=>{
     if(!this.pointer||this.pointer.id!==event.pointerId)return;
     this.consume(event);
-    const {edit}=this.pointer;
+    const {edit,control,x,y}=this.pointer;
     this.pointer=null;
-    if(edit)this.edit(event,'end');
+    if(control&&Math.hypot(x-event.clientX,y-event.clientY)<=8)this.control(event,control);
+    else if(edit)this.edit(event,'end');
   };
 
   cancel=event=>{
@@ -275,10 +205,7 @@ export class AtelierTableMode {
   dispose(){
     this.exit();
     this.events?.abort();
-    this.hud?.dispose();
-    this.panel?.remove();
-    this.panel=this.hud=null;
-    this.structure=null;
+    this.events=null;
     this.near=false;
   }
 }

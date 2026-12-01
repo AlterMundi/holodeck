@@ -1,5 +1,5 @@
 import {Box3,BoxGeometry,BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,
-  MeshStandardMaterial,Raycaster,SphereGeometry,Triangle,Vector2,Vector3} from 'three';
+  MeshStandardMaterial,Raycaster,SphereGeometry,TorusGeometry,Triangle,Vector2,Vector3} from 'three';
 import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
 import {AtelierTableMode} from './atelier-table-mode.mjs';
 
@@ -16,13 +16,13 @@ function replacePositions(mesh, positions){
   geometry.computeBoundingSphere();
 }
 
-function cameraSwitch(document,position){
+function plaqueAt(document,name,x,y,z,width,height){
   const plaque=new Group(), canvas=document.createElement('canvas');
   canvas.width=320;canvas.height=72;
   const ink=canvas.getContext('2d'), texture=new CanvasTexture(canvas);
-  const mesh=new Mesh(new BoxGeometry(.46,.104,.025),new MeshBasicMaterial({map:texture}));
-  plaque.name='atelier-camera-switch';
-  plaque.position.set(position.x+.42,position.y+.27,position.z+.52);
+  const mesh=new Mesh(new BoxGeometry(width,height,.018),new MeshBasicMaterial({map:texture}));
+  plaque.name=name;
+  plaque.position.set(x,y,z);
   plaque.add(mesh);
   let previous;
   return {object:plaque,targets:[mesh],update({label}){
@@ -30,11 +30,23 @@ function cameraSwitch(document,position){
     previous=label;
     ink.fillStyle='#143536';ink.fillRect(0,0,320,72);
     ink.strokeStyle='#d2b886';ink.lineWidth=3;ink.strokeRect(4,4,312,64);
-    ink.fillStyle='#fff5dc';ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 27px sans-serif';
-    ink.fillText(label,160,37);
+    ink.fillStyle='#fff5dc';ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 39px sans-serif';
+    ink.fillText(label,160,38,292);
     texture.needsUpdate=true;
   }};
 }
+
+function objectTarget(name,x,y,z,width,height,depth){
+  const object=new Group();
+  object.name=name;
+  object.position.set(x,y,z);
+  const target=new Mesh(new BoxGeometry(width,height,depth),new MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+  object.add(target);
+  return {object,targets:[target]};
+}
+
+const localControl=(id,label,disabled)=>({id,component:'HudButton',label:{'@path':'/'+label},
+  disabled:{'@path':'/'+disabled},action:{event:{name:'atelier.view.'+id}}});
 
 function dispose(group){
   group.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});
@@ -111,14 +123,17 @@ export class AtelierSpatial {
     this.mark.name='atelier-saved-point';
     this.mark.visible=false;
     scene.add(this.mark);
-    this.table=new AtelierTableMode({document,scene,canvas,navigation,onEnter:onTableEnter,
+    this.table=new AtelierTableMode({document,scene,canvas,navigation,
+      onEnter:()=>{onTableEnter?.();this.model();},
       edit:(event,phase)=>this.pointerStroke(event,phase),
-      onView:sculpt=>{if(!sculpt)this.cancelStroke();},
-      onBrush:kind=>{
-        this.brush=this.brushFor(kind);
-        if(this.spatial.camera)void this.loadPreview(this.life.signal).catch(()=>{});
-      },
-      onCamera:()=>void this.toggleCamera(),onLeave:()=>this.handCamera?.stop('room-exit')});
+      control:(event,expected)=>this.tableControl(event,expected),
+      onView:sculpt=>{if(!sculpt)this.cancelStroke();this.model();},
+      onLeave:()=>{
+        this.handCamera?.stop('room-exit');
+        this.hint.object.visible=false;
+        this.model();
+      }});
+
   }
 
   update(space,position,canInteract){
@@ -127,7 +142,7 @@ export class AtelierSpatial {
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(active)this.mount(active);
+      if(active)this.mount(active,space.atelierWidgets);
     }
     this.spatial=active;
     if(!active)return;
@@ -142,14 +157,16 @@ export class AtelierSpatial {
       this.model();
     }
     const tableReach=Boolean(canInteract&&position&&piece&&this.state);
-    this.table.update(active,position,tableReach,{camera:active.camera,on:Boolean(this.handCamera),
-      editable:active.writable,enabledBrushes:this.brushOptions??[],busy:Boolean(this.pending||this.stroke)});
+    const changed=tableReach!==this.table.near;
+    this.table.update(active,position,tableReach);
+    if(changed)this.model();
     if(this.handCamera&&(!this.canShare||!active.camera))this.handCamera.stop('room-exit');
     if(this.cameraPlaque)this.cameraPlaque.object.quaternion.copy(this.projectionCamera.quaternion);
+    if(this.hint?.object.visible)this.hint.object.quaternion.copy(this.projectionCamera.quaternion);
     if(!this.pending&&!this.reading&&!this.stroke&&performance.now()>=(this.nextRead??0))void this.refresh();
   }
 
-  mount(binding){
+  mount(binding,widgets){
     this.spatial=binding;
     this.life=new AbortController();
     this.access=this.document.createElement('div');
@@ -158,22 +175,36 @@ export class AtelierSpatial {
       createButtonModel:({componentId})=>{
         if(componentId==='share'&&this.piece?.meshes.length)
           return {object:this.piece.group,targets:this.piece.meshes};
-        const tool=this.tools.get(componentId);
-        if(tool)return {object:tool,targets:[tool.children[0]]};
-        if(componentId==='camera')return this.cameraPlaque;
+        return this.controls.get(componentId);
       },send:({action})=>{if(action)void this.activate(action);}});
     const {x,y,z}=binding.rack.position;
-    this.tools=new Map();
+    const {turntable}=binding;
+    this.controls=new Map();
     for(const [kind,offset] of Object.entries(toolOffsets)){
-      if(kind!=='smooth'&&!binding.camera)continue;
-      const object=new Group();
-      object.position.set(x+offset,y+.10,z);
-      object.name='atelier-authored-'+kind+'-hit';
-      object.add(new Mesh(new BoxGeometry(.054,.20,.012),new MeshBasicMaterial({colorWrite:false,depthWrite:false})));
-      this.tools.set(kind,object);
+      this.controls.set(kind,objectTarget('atelier-authored-'+kind+'-hit',x+offset,y+.10,z,.056,.25,.060));
     }
+    const brake=widgets?.find(widget=>widget.id==='atelier.mode')?.position;
+    if(brake){
+      this.controls.set('mode',objectTarget('atelier-authored-brake-hit',brake.x-.025,brake.y+.017,
+        brake.z+.023,.155,.075,.115));
+    }
+    const tag=plaqueAt(this.document,'atelier-desk-tag',turntable.x-.43,turntable.y-.108,
+      turntable.z+.64,.29,.073);
+    tag.object.rotation.x=-.78;
+    this.controls.set('desk',tag);
+    this.hint=plaqueAt(this.document,'atelier-object-hint',0,0,0,.27,.064);
+    this.hint.object.visible=false;
+    this.hint.targets[0].material.depthTest=false;
+    this.hint.targets[0].renderOrder=2;
+    this.scene.add(this.hint.object);
+    this.toolMark=new Mesh(new TorusGeometry(.030,.004,6,20),new MeshBasicMaterial({color:0xffc775}));
+    this.toolMark.rotation.x=-Math.PI/2;
+    this.toolMark.visible=false;
+    this.scene.add(this.toolMark);
     if(binding.camera){
-      this.cameraPlaque=cameraSwitch(this.document,binding.turntable);
+      this.cameraPlaque=plaqueAt(this.document,'atelier-camera-switch',turntable.x+.42,turntable.y+.27,
+        turntable.z+.52,.46,.104);
+      this.controls.set('camera',this.cameraPlaque);
       this.handMarks=new Map([['Left',0xf6a6d4],['Right',0x8edbff]].map(([role,color])=>{
         const marker=new Mesh(new SphereGeometry(.008,12,8),new MeshBasicMaterial({color,depthTest:false}));
         marker.visible=false;
@@ -186,19 +217,47 @@ export class AtelierSpatial {
   }
 
   point(event){
-    if(this.table.active||!this.state||(!this.canShare&&!this.canSmooth))return;
-    const rect=this.canvas.getBoundingClientRect();
-    if(!rect.width||!rect.height)return;
-    this.pointer.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
-    this.ray.setFromCamera(this.pointer,this.camera);
-    if(this.cameraPlaque&&this.canShare&&this.ray.intersectObject(this.cameraPlaque.targets[0],false).length)
-      return {ray:this.ray.ray};
+    if(this.table.active||!this.state||!this.setRay(event))return;
+    const {clay,control}=this.pickObject();
+    if(control==='desk'||control==='camera'&&this.canShare||control&&this.canSmooth&&!this.pending)
+      return {ray:this.ray.ray,maxDistance:clay?.distance??Infinity};
     if(this.pending||this.stroke)return;
-    const clay=this.ray.intersectObjects(this.piece.meshes,false)[0];
-    const tool=this.ray.intersectObjects([...this.tools.values()].map(object=>object.children[0]),false)[0];
     this.pointed=this.canShare?atelierSurfaceTarget(clay):null;
-    if(tool&&(!clay||tool.distance<clay.distance))return this.canSmooth?{ray:this.ray.ray}:undefined;
     if(this.pointed)return {ray:this.ray.ray};
+  }
+
+  setRay(event){
+    const rect=this.canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return false;
+    this.pointer.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
+    this.ray.setFromCamera(this.pointer,this.projectionCamera);
+    return true;
+  }
+
+  pickObject(){
+    const clay=this.ray.intersectObjects(this.piece.meshes,false)[0];
+    const models=[...this.controls].filter(([name,{object}])=>object.parent&&(this.table.active||name!=='mode'));
+    const nearest=this.ray.intersectObjects(models.flatMap(([,model])=>model.targets),false)[0];
+    const control=nearest&&(!clay||nearest.distance<clay.distance)?
+      models.find(([,model])=>model.targets.includes(nearest.object))?.[0]:null;
+    return {clay,control};
+  }
+
+  tableControl(event,expected){
+    if(!this.state||!this.setRay(event))return;
+    const {clay,control}=this.pickObject();
+    const label=toolLabels[control]??(control==='mode'?(this.table.sculpt?'Mirar':'Esculpir'):null);
+    this.hint.object.visible=Boolean(label);
+    if(label){
+      this.hint.object.position.copy(this.controls.get(control).object.position);
+      this.hint.object.position.y+=control==='mode'?.09:.20;
+      this.hint.update({label});
+    }
+    if(!control)return;
+    const limit={maxDistance:clay?.distance??Infinity};
+    const target=this.hud.pointerTarget(this.ray.ray,limit);
+    if(expected&&target===expected)this.hud.activateRay(this.ray.ray,limit);
+    return target;
   }
 
   get projectionCamera(){return this.table.active?this.table.camera:this.camera;}
@@ -209,14 +268,26 @@ export class AtelierSpatial {
 
   model(){
     if(!this.state)return;
+    const {active,sculpt}=this.table;
+    const canBrush=active?this.canShare:this.canSmooth&&this.spatial.camera;
+    const busy=this.pending||Boolean(this.stroke);
+    this.toolMark.visible=Boolean(active&&sculpt&&this.brush);
+    if(this.toolMark.visible){
+      this.toolMark.position.copy(this.controls.get(this.brush.kind).object.position);
+      this.toolMark.position.y+=.04;
+    }
     this.send('updateDataModel',{value:{revision:this.state.revision.id,
       smoothArgs:{...this.smoothArgs, selection:this.state.selection?.target??null},
       gestureKey:this.state.revision.id+JSON.stringify(this.state.selection?.target??null),
       shareDisabled:!this.canShare||this.pending||Boolean(this.stroke),
-      smoothDisabled:!this.canSmooth||this.pending||Boolean(this.stroke)||!(this.state.selection||this.handCamera),
-      clayDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
-      flattenDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
-      pinchDisabled:!this.canSmooth||this.pending||Boolean(this.stroke),
+      smoothDisabled:busy||(active?!this.canShare:!this.canSmooth||!(this.state.selection||this.handCamera)),
+      clayDisabled:!canBrush||busy,
+      flattenDisabled:!canBrush||busy,
+      pinchDisabled:!canBrush||busy,
+      deskLabel:active?'Salir de la mesa':'Usar mesa',
+      deskDisabled:!active&&!this.table.near,
+      modeLabel:sculpt?'Mirar':'Esculpir',
+      modeDisabled:!active||!this.canShare,
       cameraDisabled:!this.canShare,
       cameraLabel:this.handCamera?'Apagar cámara':'Encender cámara'}});
     this.hud.update();
@@ -259,9 +330,16 @@ export class AtelierSpatial {
         if(this.piece)dispose(this.piece.group);
         this.piece=next;
         this.pointed=null;
-        const ids=new Set(next.meshes.length?['share',...this.tools.keys(),...(this.cameraPlaque?['camera']:[])]:[]);
+        const ids=new Set(next.meshes.length?['share',...this.controls.keys()]:[]);
         const components=surface.components.filter(c=>c.id==='root'||ids.has(c.id)).map(c=>
           c.id==='root'?{...c,children:c.children.filter(id=>ids.has(id))}:c);
+        if(next.meshes.length){
+          for(const [id,label,disabled] of [['desk','deskLabel','deskDisabled'],['mode','modeLabel','modeDisabled']]){
+            if(!this.controls.has(id))continue;
+            components[0].children.push(id);
+            components.push(localControl(id,label,disabled));
+          }
+        }
         this.hud.receive({version:'1.0',createSurface:{...surface,components}});
       }
       this.state=data;
@@ -289,14 +367,23 @@ export class AtelierSpatial {
 
   async activate(action){
     if(!this.state||action.surfaceId!==surfaceId)return;
-    const kind=action.context?.args?.kind;
+    if(action.name==='atelier.view.desk'){
+      if(this.table.active)this.table.exit();
+      else if(this.table.enter())this.report('Tocá un pincel para esculpir. El freno del torno vuelve a Mirar.');
+      return;
+    }
     if(action.name==='atelier.view.camera'&&this.canShare&&this.spatial.camera){await this.toggleCamera();return;}
+    if(action.name==='atelier.view.mode'&&this.table.active&&this.canShare){
+      if(this.table.sculpt)this.table.setSculpt(false);
+      else if(!this.pending)this.selectBrush(this.brush?.kind??this.brushOptions[0]);
+      return;
+    }
     if(this.pending||this.reading||this.stroke)return;
-    const pick=action.name==='atelier.view.brush'&&this.tools.has(kind)?kind:
-      action.name==='atelier.smooth'&&this.handCamera?'smooth':null;
-    if(pick&&this.canSmooth&&this.spatial.camera){
-      this.brush=this.brushFor(pick);
-      this.report(toolLabels[pick]+' · Cerrá la pinza sobre Claymon para empezar.');
+    const kind=action.context?.args?.kind;
+    const pick=action.name==='atelier.view.brush'&&this.brushOptions.includes(kind)?kind:
+      action.name==='atelier.smooth'&&(this.table.active||this.handCamera)?'smooth':null;
+    if(pick&&(this.table.active?this.canShare:this.canSmooth&&this.spatial.camera)){
+      this.selectBrush(pick);
       return;
     }
     const shared=action.name==='atelier.view.share'&&this.canShare;
@@ -327,6 +414,18 @@ export class AtelierSpatial {
     }finally{
       if(!signal.aborted){this.pending=false;this.model();}
     }
+  }
+
+  selectBrush(kind){
+    if(!this.brushOptions.includes(kind))return;
+    this.brush=this.brushFor(kind);
+    if(this.table.active){
+      this.table.setSculpt(true);
+      this.hint.object.visible=false;
+      if(this.spatial.camera)void this.loadPreview(this.life.signal).catch(()=>{});
+    }
+    this.model();
+    this.report(toolLabels[kind]+(this.handCamera?' · Cerrá la pinza sobre Claymon para empezar.':''));
   }
 
   brushFor(kind){return {kind,radiusMm:5,strength:.45,symmetry:true,invert:false};}
@@ -511,7 +610,7 @@ export class AtelierSpatial {
       const {x,y,z}=this.spatial.rack.position;
       return {anchor:{x,y:y+.17,z},label:'Alisar'};
     }
-    return {anchor:{...this.spatial.turntable,y:this.spatial.turntable.y+.34},label:'Compartir punto'};
+    return {anchor:this.controls.get('desk').object.position,label:'Usar mesa',key:'E'};
   }
 
   clear(){
@@ -526,9 +625,10 @@ export class AtelierSpatial {
     this.hud?.dispose();
     this.access?.remove();
     if(this.piece)dispose(this.piece.group);
-    for(const tool of this.tools?.values()??[])dispose(tool);
-    this.tools=null;
-    if(this.cameraPlaque)dispose(this.cameraPlaque.object);
+    for(const control of this.controls?.values()??[])dispose(control.object);
+    if(this.hint)dispose(this.hint.object);
+    if(this.toolMark)dispose(this.toolMark);
+    this.controls=this.hint=this.toolMark=null;
     for(const marker of this.handMarks?.values()??[])dispose(marker);
     this.handMarks=null;
     this.cameraPlaque=null;

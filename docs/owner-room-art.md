@@ -234,11 +234,14 @@ brush-size control and capacity qualification for larger edits.
 
 ### Claymon close worktable
 
-Use “Usar mesa” or E inside the authored turntable's interaction radius.
-The view acquires the shared worktable navigation slot and frames the real
-Claymon mesh in the room. “Mirar” orbits and zooms. “Esculpir” and the four
-DAC brush controls work with mouse or touch. Each completed stroke uses the
-existing scoped `atelier.stroke` action and reloads its confirmed revision.
+Tap the table's “Usar mesa” plate or press E inside the authored turntable's
+interaction radius. The view frames Claymon and the oak tool rack in the
+same room. Select Arcilla, Alisar, Aplanar or Pellizcar by touching its actual
+tool, and use the authored bronze brake to switch between sculpting and
+inspection. Drag to orbit in inspection and scroll to zoom. The A2UI targets
+sit on the authored objects and expose their labels to keyboard navigation.
+Each completed stroke uses the scoped `atelier.stroke` action and reloads
+its confirmed revision.
 The optional hand camera uses its existing protected route. Its brush module
 can also provide live pointer previews when that inventory is installed.
 “Salir de la mesa” or Escape restores the ordinary view. Leaving during a
