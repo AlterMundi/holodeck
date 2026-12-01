@@ -104,7 +104,8 @@ function worktable(table,cell){
        anchor[2]>=floor.z[0]&&anchor[2]<=floor.z[1]&&anchor[1]>=floor.top)||
      anchor[0]!==turntable[0]||anchor[2]!==turntable[2]||turntable[1]<=anchor[1])
     throw Error('Invalid owner room worktable');
-  return {id,position:{x:anchor[0],y:anchor[1],z:anchor[2]},interactionRadius};
+  return {id,position:{x:anchor[0],y:anchor[1],z:anchor[2]},interactionRadius,
+    turntable:{x:turntable[0],y:turntable[1],z:turntable[2]},rotationY:table.rotationY};
 }
 
 function worktableWidgets(contract,cell,table,passages){

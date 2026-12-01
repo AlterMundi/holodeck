@@ -12,7 +12,11 @@ const ERRORS=new Set(['workspace-unavailable','stale-revision','operation-confli
   'workspace-storage-full','invalid-command','invalid-selection','invalid-brush']);
 const FIELDS=new Map([['read',''],['result','operationId'],
   ['view',''],['projection','asset'],['select','expectedRevision,selection'],
-  ['smooth','expectedRevision,operationId,radiusMm,selection,strength,type']]);
+  ['smooth','expectedRevision,operationId,radiusMm,selection,strength,type'],
+  ['stroke','brush,expectedRevision,operationId,samples,type'],
+  ['dac.surface',''],['dac.action','input,name']]);
+const edits=new Set(['smooth','stroke']);
+const writes=new Set(['select','dac.action',...edits]);
 const replyLimits=new Map([['view',21*1024**2],['projection',6*1024**2]]);
 
 function exchange(path,request,limit){
@@ -45,7 +49,8 @@ function exchange(path,request,limit){
 }
 
 export function createAtelierRoomAuthority(selection){
-  if(!selection||Object.keys(selection).filter(key=>key!=='projection').sort().join(',')!=='room,signingKey,socket,workspace'||
+  if(!selection||Object.keys(selection).filter(key=>!['projection','dac'].includes(key)).sort().join(',')!=='room,signingKey,socket,workspace'||
+     (selection.dac!==undefined&&typeof selection.dac!=='boolean')||
      typeof selection.room!=='string'||!/^[a-z0-9][a-z0-9-]{0,80}$/.test(selection.room)||selection.room==='outside'||
      typeof selection.workspace!=='string'||!UUID.test(selection.workspace)||
      typeof selection.socket!=='string'||!selection.socket.startsWith('/')||selection.socket.includes('\0')||Buffer.byteLength(selection.socket)>103||
@@ -73,15 +78,17 @@ export function createAtelierRoomAuthority(selection){
     return position.objects?.find(object=>object.id===projection.anchor)??null;
   }
   async function dispatch(actor,position,operation,args){
+    if(operation.startsWith('dac.')&&selection.dac!==true)
+      throw new ActivityError('workspace-unavailable',404,'La proyección DAC no está seleccionada.');
     const human=Boolean(browserAnchor(actor,position));
     const native=position?.id===room&&actor?.kind==='daimon'&&actor.id===actor.ref&&BEING.test(actor.ref)&&
-      actor.rights?.includes('observe')&&['read','smooth','result'].includes(operation);
-    if(!(human||native)||!FIELDS.has(operation)||(['smooth','select'].includes(operation)&&!actor.rights.includes('edit')))
+      actor.rights?.includes('observe')&&['read','smooth','result','dac.surface','dac.action'].includes(operation);
+    if(!(human||native)||!FIELDS.has(operation)||(writes.has(operation)&&!actor.rights.includes('edit')))
       throw Error('The actor must be admitted in the configured Atelier room');
     if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).sort().join(',')!==FIELDS.get(operation)||
-       (['smooth','result'].includes(operation)&&!UUID.test(args.operationId??''))||
-       (['smooth','select'].includes(operation)&&!UUID.test(args.expectedRevision??''))||
-       (operation==='smooth'&&args.type!=='smooth')||
+       ((edits.has(operation)||operation==='result')&&!UUID.test(args.operationId??''))||
+       (['select',...edits].includes(operation)&&!UUID.test(args.expectedRevision??''))||
+       (edits.has(operation)&&args.type!==operation)||
        (operation==='projection'&&!['html','script'].includes(args.asset)))throw new ActivityError('invalid-command',400,'Operación de Atelier inválida.');
     const issuedAtMs=Date.now();
     const request=Buffer.from(JSON.stringify({schema:'atelier.native-request/v1',audience:'atelier-shared-workshop',
@@ -94,6 +101,19 @@ export function createAtelierRoomAuthority(selection){
     if(reply?.ok!==true||(!reply.result&&!(operation==='result'&&reply.result===null)))throw Error('The Atelier response is unconfirmed');
     const value=reply.result;
     if(value===null)return null;
+    if(operation==='dac.surface'){
+      const create=value.messages?.[0]?.createSurface;
+      if(value.ref!==workspace||!UUID.test(value.revision??'')||value.messages?.length!==1||
+         create?.catalogId!=='https://altermundi.github.io/proyeccion/catalogs/spatial-hud/1.0'||
+         create?.surfaceId!=='atelierWorkbench'||create.dataModel?.revision!==value.revision||!Array.isArray(create.components))
+        throw Error('The Atelier response does not match the selected A2UI surface');
+      return value;
+    }
+    if(operation==='dac.action'){
+      if(value.ok!==true||!UUID.test(value.revision??'')||!Number.isSafeInteger(value.result?.changedVertices))
+        throw Error('The Atelier response does not match the DAC action');
+      return value;
+    }
     if(value.workspace!==workspace)throw Error('The Atelier response does not match the requested workspace');
     if(operation==='projection'){
       if(value.asset!==args.asset||typeof value.content!=='string')throw Error('The Atelier projection asset is unavailable');
@@ -104,9 +124,9 @@ export function createAtelierRoomAuthority(selection){
     }
     if((['read','view'].includes(operation)&&(!UUID.test(value.revision?.id??'')||!DIGEST.test(value.revision?.sha256??'')))||
        (operation==='select'&&(value.actor!==actor.ref||value.revisionId!==args.expectedRevision))||
-       (['smooth','result'].includes(operation)&&(value.actor!==actor.ref||value.operationId!==args.operationId||
+       ((edits.has(operation)||operation==='result')&&(value.actor!==actor.ref||value.operationId!==args.operationId||
         !UUID.test(value.revisionId??''))))throw Error('The Atelier response does not match the requested operation');
     return reply.result;
   }
-  return {description,browserAnchor,dispatch};
+  return {description,browserAnchor,dispatch,dac:selection.dac===true};
 }

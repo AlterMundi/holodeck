@@ -6,7 +6,8 @@ import {situatedGardenCommandId} from './indoor-gardens.mjs';
 import {MAX_WORLD_REQUEST_BYTES} from './world-limits.mjs';
 import {CHARACTER_STUDIO} from './house-review-rooms.mjs';
 
-const atelierActions=new Map([['atelier.read','read'],['atelier.smooth','smooth'],['atelier.result','result']]);
+const atelierActions=new Map([['atelier.read','read'],['atelier.smooth','smooth'],['atelier.result','result'],
+  ['atelier.dac.surface','dac.surface'],['atelier.dac.action','dac.action']]);
 
 const characterReviewCommands=new Set(['character-review.current','character-review.focus',
   'character-review.notes','character-review.add-note']);

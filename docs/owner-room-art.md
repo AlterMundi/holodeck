@@ -178,6 +178,62 @@ separate from activation in Holodeck.
 
 ## Casa Linterna receiving review
 
+### Native Claymon workbench candidate
+
+When the room includes the validated turntable and tool rack, the paired
+Atelier visitor sees the current workspace mesh on the room's turntable.
+The A2UI scene surface binds the mesh to Share point and the rack's third
+tool to Smooth. A pick identifies the exact object, triangle and barycentric
+coordinates in the displayed revision. The signed Atelier receiver owns the
+mesh edit and its receipt. Holodeck reads back that revision and releases
+the surface and workspace data on exit.
+
+The optional camera input reuses the Atelier VR detector and gesture input.
+It starts on an explicit A2UI action in the room. The existing Arcilla
+implement selects the brush, and each hand's marker uses the same ray into
+the scene as the workbench. A completed contact submits one bounded
+`stroke` command to the Atelier receiver, and the mesh updates after the
+confirmed revision. Leaving the room or stopping the camera discards an
+unfinished contact.
+
+The serving operator selects the matching Atelier stroke receiver before
+enabling the room projection with `atelierWorkshop.dac: true`.
+After that, the camera can be enabled separately. Its digest-addressed detector files come
+from Atelier's `bundle-camera.py --world-input`. The optional
+`atelierCamera` receiving record selects the local `directory` of
+compressed blobs and the exact `files` digest map from that build. The
+paired actor with edit rights can read them only inside this room through
+Holodeck's existing authenticated route. The worker response allows the
+pinned detector to initialize WebAssembly under a narrowly scoped policy.
+The files need their own receiving storage because they take around 17 MB
+compressed. No camera frames are sent to Holodeck or Atelier.
+
+The workbench mounts the Spatial Catalog snapshot supplied by Atelier's
+Daimon App Contract v0. The room pins the workspace and the actor's scoped
+connection. It checks that the snapshot and editable document describe the
+same revision, then places the supplied control IDs on Casa Linterna's own
+mesh and rack. The same DAC action envelope reaches Atelier through the
+paired browser or the already authorized own-native room port. Atelier
+remains responsible for the revision check and the idempotent receipt.
+The room's point-sharing action uses the existing exact-revision awareness
+route.
+
+Pinching can preview Clay, Smooth, Flatten and Pinch locally using the
+same stamp engine as the writer. Only a completed gesture goes through
+`atelier.stroke`. A preview never determines the committed positions.
+Add the digest-pinned `brush-preview.mjs` to the same camera selection
+when enabling it. Build it from the selected Atelier receiver source.
+
+Local qualification uses the real Casa Linterna room asset and a workspace
+copy. These are review changes. Physical-device acceptance, the rest of the
+Atelier cabinet and selection in the published world remain open.
+The initial brush projection uses a fixed 5 mm
+radius with symmetry so the controlled edit stays within the compatible
+revision store's current capacity. The full cabinet needs the existing
+brush-size control and capacity qualification for larger edits.
+
+### Earlier receiving and asset checkpoints
+
 The receiving integration carries the owner-room reader from #39, the
 Atelier workbench from #38, and the Linterna tool-caddy contract from
 `e46cfce`. The code candidate builds with the current toroidal release
