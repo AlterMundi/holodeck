@@ -56,7 +56,6 @@ export class OrchestrationBridge{
     this.plinth.position.set(0,.13,-.65);
     this.rig.add(this.plinth);
     this.scene.add(this.rig);
-    this.models=new Map();
     this.hud=createSpatialHud({parent:this.rig,document:this.document,accessibilityRoot:this.access,
       createButtonModel:({componentId})=>this.model(componentId),
       send:({action})=>{if(action)void this.activate(action);}});
@@ -68,6 +67,7 @@ export class OrchestrationBridge{
       this.ray.setFromCamera(this.pointer,this.camera);
       return {ray:this.ray.ray};
     }});
+    this.hud.receive({version:'1.0',createSurface:{surfaceId:surface,catalogId:spatialHudCatalog.id}});
     this.pages=[undefined];
     this.cards=[];
     this.offset=0;
@@ -75,14 +75,11 @@ export class OrchestrationBridge{
   }
 
   model(id){
-    if(this.models.has(id))return this.models.get(id);
     const match=/^project-(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
     const place=index!==null?[(index%3-1)*1.53,1.75-Math.floor(index/3)*.52,-.65,1.43]:
       id==='general'?[0,.70,-.65,1.70]:[id==='back'?-1.45:1.45,.70,-.65,.94];
-    const model=station(this.document,...place);
-    this.models.set(id,model);
-    return model;
+    return station(this.document,...place);
   }
 
   async load(){
@@ -138,8 +135,8 @@ export class OrchestrationBridge{
       ...visible.map((card,index)=>({id:'project-'+index,label:[card.title,...card.summary].join('\n')})),
     ];
     const revision=this.revision=(this.revision??0)+1;
-    this.hud.receive({version:'1.0',createSurface:{surfaceId:surface,catalogId:spatialHudCatalog.id,
-      components:[{id:'root',component:'HudPanel',children:actions.map(a=>a.id)},
+    this.hud.receive({version:'1.0',updateComponents:{surfaceId:surface,
+      components:[{id:'root',component:'HudPanel',label:'Bridge de orquestación',children:actions.map(a=>a.id)},
         ...actions.map(({id,label})=>({id,component:'HudButton',label,
           action:{event:{name:id,context:{revision}}}}))]}});
     this.hud.update();
@@ -168,7 +165,6 @@ export class OrchestrationBridge{
     this.life.abort();
     this.release();
     this.hud.dispose();
-    for(const model of this.models.values())model.dispose();
     this.plinth.geometry.dispose();
     this.plinth.material.dispose();
     this.rig.removeFromParent();
