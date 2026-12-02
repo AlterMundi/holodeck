@@ -20,7 +20,12 @@ export class PerillasStation{
       this.key=key;
       if(key)this.mount();
     }
-    this.interactive=Boolean(interactive&&position&&Math.hypot(position.x,position.z)<3.8&&!this.dialog.open);
+    if(this.anchor&&position){
+      const side=position.z<0?-1:1;
+      this.anchor.position.z=side*.82;
+      this.anchor.rotation.y=side<0?Math.PI:0;
+    }
+    this.interactive=Boolean(interactive&&position&&Math.hypot(position.x,position.z)<4.5&&!this.dialog.open);
     if(this.access)this.access.inert=!this.interactive;
   }
 
@@ -29,7 +34,7 @@ export class PerillasStation{
     this.document.body.append(this.access);
     const pointer=new Vector2(),ray=new Raycaster();
     this.hud=createSpatialHud({parent:this.scene,document:this.document,accessibilityRoot:this.access,
-      placeSurface:group=>{group.position.set(0,1.73,-.82);group.rotation.y=Math.PI;},
+      placeSurface:group=>{this.anchor=group;group.position.set(0,1.73,.82);},
       send:({action})=>{if(action?.surfaceId===surfaceId&&action.name==='open')void this.open();}});
     this.unbind=bindSpatialHudPointer({element:this.canvas,hud:this.hud,rayForPointer:event=>{
       if(!this.interactive)return;
@@ -79,7 +84,7 @@ export class PerillasStation{
     this.unbind?.();
     this.hud?.dispose();
     this.access?.remove();
-    this.unbind=this.hud=this.access=null;
+    this.unbind=this.hud=this.access=this.anchor=null;
     this.key=null;
   }
 }
