@@ -14,3 +14,6 @@
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/18","text":"Return focus from the toolbar to its panel or the world, and use Tab to retain the active Conversation presentation."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/55","text":"Show colored companion and exterior loading silhouettes and give the animated humanoid fallback a profile palette."}
 {"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/57","text":"Use the visually checked closed-jaw pose at Explorer rest and open it with local speech activity."}
+{"kind":"progress","issue":"https://github.com/AlterMundi/holodeck/issues/68","text":"Mounted general and project A2UI stations in the house bridge ([PR #66](https://github.com/AlterMundi/holodeck/pull/66), [PR #67](https://github.com/AlterMundi/holodeck/pull/67))."}
+{"kind":"test","issue":"https://github.com/AlterMundi/holodeck/issues/68","text":"Chromium fixture confirmed physical station controls and canonical Conversation and project navigation at `ad8c9fe`. The HTTP test confirmed paired-actor visibility and the return route."}
+{"kind":"next","issue":"https://github.com/AlterMundi/holodeck/issues/68","text":"Connect the ship hatch to the bridge and its doors to cabin rooms when their anchors are available."}
