@@ -75,7 +75,7 @@ export class OrchestrationBridge{
   }
 
   model(id){
-    const match=/^project-(\d)$/.exec(id);
+    const match=/^project(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
     const place=index!==null?[(index%3-1)*1.53,1.75-Math.floor(index/3)*.52,-.65,1.43]:
       id==='general'?[0,.70,-.65,1.70]:[id==='back'?-1.45:1.45,.70,-.65,.94];
@@ -132,7 +132,7 @@ export class OrchestrationBridge{
       {id:'general',label:'Conversación general\n'+status},
       ...(this.offset||this.pages.length>1?[{id:'back',label:'Anterior'}]:[]),
       ...(this.offset+pageSize<this.cards.length||this.next?[{id:'next',label:'Siguiente'}]:[]),
-      ...visible.map((card,index)=>({id:'project-'+index,label:[card.title,...card.summary].join('\n')})),
+      ...visible.map((card,index)=>({id:'project'+index,label:[card.title,...card.summary].join('\n')})),
     ];
     const revision=this.revision=(this.revision??0)+1;
     this.hud.receive({version:'1.0',updateComponents:{surfaceId:surface,
@@ -150,7 +150,7 @@ export class OrchestrationBridge{
     if(name==='back'&&this.offset){this.offset-=pageSize;this.paint();return;}
     if(name==='next'&&this.next){this.pages.push(this.next);await this.load();return;}
     if(name==='back'&&this.pages.length>1){this.pages.pop();await this.load();return;}
-    const index=/^project-(\d)$/.exec(name)?.[1];
+    const index=/^project(\d)$/.exec(name)?.[1];
     const selected=this.visible[index];
     if(!selected)return;
     this.pending=true;
