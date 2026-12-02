@@ -68,7 +68,7 @@ async function boundedJSON(response,limit){
   }finally{reader.cancel().catch(()=>{});}
 }
 
-function sourceCookie(cookie){
+export function sourceCookie(cookie){
   if(typeof cookie!=='string'||Buffer.byteLength(cookie)>8192||/[\x00-\x1f\x7f]/.test(cookie))return null;
   const matches=cookie.split(';').map(part=>part.trim()).filter(part=>part.startsWith('__Host-home='));
   return matches.length===1?matches[0]:null;

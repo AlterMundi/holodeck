@@ -2,6 +2,19 @@
 export const ATELIER_FOYER = 'compaii-vestibulo';
 export const CHARACTER_STUDIO = 'compaii-character-studio';
 
+export const PERILLAS_ROOM = 'compaii-perillas';
+
+export function withPerillasRoom(rooms,house){
+  const foyer=rooms.find(room=>room.id===ATELIER_FOYER&&room.house===house);
+  if(!foyer)return rooms;
+  if(rooms.some(room=>room.id===PERILLAS_ROOM)||foyer.links.length>=6)
+    throw Error('Select an available bridge door for the Perillas room');
+  const door=to=>({kind:'door',to});
+  return [...rooms.map(room=>room===foyer?{...room,links:[...room.links,door(PERILLAS_ROOM)]}:room),
+    {id:PERILLAS_ROOM,house,title:'Perillas',level:foyer.level,entry:false,guests:foyer.guests,
+      links:[door(foyer.id)]}];
+}
+
 export function houseReviewRooms(rooms, house, matterId, labId) {
   const otherHouses = rooms.filter(room => room.house && room.house !== house);
   const find = id => rooms.find(room => room.id === id && room.house === house);
