@@ -1,3 +1,4 @@
+import {PerillasStation} from './perillas-station.mjs';
 import {OrchestrationBridge} from './orchestration-bridge.mjs';
 import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
 import {HouseDacPanel} from './house-dac-client.mjs';
@@ -1332,6 +1333,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
       enter:enterTopicRoom,conversation:()=>openConversation(true),report:say});
+    const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
+      camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,endpoint:url('api/space/atelier/'),report:say});
     beaconControls.setWorld({scene:renderer.mmlCompositionScene.group,camera:mainCamera,canvas:worldPicker.canvas,renderer:renderer.composer.renderer});
@@ -1760,6 +1763,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const navigationVisible=worldToolsVisible&&!quietTouch&&!settingsOpen;
       bridge.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
+      perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
+        worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       atelierSpatial.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,position,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active);
       const terrainPosition=outsideRing()?position:null;
@@ -1836,7 +1841,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       frameDiagnostics.end();
     };
-    renderer.dispose=()=>{weatherRequest?.abort();bridge.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{weatherRequest?.abort();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;

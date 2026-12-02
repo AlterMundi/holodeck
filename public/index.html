@@ -49,6 +49,12 @@ body:has(#conversation-panel:not([hidden])) #visit-controls,.room-transition #vi
 #beacon-control:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 #beacon-status-text{margin:0;padding:7px 11px;border-radius:10px;font-size:14px}
 #beacon-status-text:empty{padding:0;border:0;box-shadow:none}
+#perillas-panel{width:min(440px,calc(100vw - 32px));padding:20px;border:1px solid var(--line);border-radius:18px;background:#152738;color:#f3e9d5}
+#perillas-panel::backdrop{background:#081b24b8}
+#perillas-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#perillas-panel h2{margin:0;font-size:1.1rem}
+#perillas-panel a{color:#f7dbb0;display:inline-block;margin:12px 0 0;padding:8px 0}
+#perillas-panel [hidden],#perillas-panel [role=status]:empty{display:none}
 #beacon-panel{width:min(960px,calc(100vw - 36px));height:min(740px,calc(100dvh - 36px));max-width:none;max-height:none;padding:12px;border:1px solid var(--line);border-radius:20px;background:#163b3f;color:var(--ink);overflow:hidden}
 #beacon-panel[open]{display:flex;flex-direction:column;gap:10px}#beacon-panel::backdrop{background:#081b24b8}
 #beacon-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#beacon-panel h2{margin:0}
@@ -635,6 +641,11 @@ body[data-teleport-workspace] #help{display:none}
     <button id="topic-projects-back" type="button" hidden>Anterior</button>
     <button id="topic-projects-next" type="button" hidden>Siguiente</button>
   </nav>
+</dialog>
+<dialog id="perillas-panel" aria-labelledby="perillas-panel-title">
+  <header><h2 id="perillas-panel-title">Laboratorio Perillas</h2><form method="dialog"><button autofocus type="submit">Volver a la sala</button></form></header>
+  <p role="status"></p>
+  <a target="_blank" rel="noopener noreferrer" hidden>Abrir en el visor de Home ↗</a>
 </dialog>
 <dialog id="house-home-dialog" aria-labelledby="house-home-title">
   <header><h2 id="house-home-title">Publicaciones</h2><form method="dialog"><button type="submit" autofocus>Volver al mundo</button></form></header>

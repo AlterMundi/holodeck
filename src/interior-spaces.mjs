@@ -1,4 +1,4 @@
-import {CHARACTER_STUDIO,characterWorktable} from './house-review-rooms.mjs';
+import {CHARACTER_STUDIO,PERILLAS_ROOM,characterWorktable} from './house-review-rooms.mjs';
 import {EXHIBIT_LABEL,EXHIBIT_POSITION} from './room-exhibits.mjs';
 import {passageAt,passageMarkup,roomFloor,roomPerimeter} from './interior-geometry.mjs';
 import {exteriorDoor} from './houses.mjs';
@@ -311,6 +311,19 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
       font-color="#f4e6c6" content="Char Design" collide="false"></m-label>
     <m-light y="2.44" type="point" intensity="6" distance="4" color="#ffead1" cast-shadows="false"></m-light>
   </m-group>`:'';
+  const perillas=room.id===PERILLAS_ROOM;
+  const laboratory=perillas?`<m-group id="perillas-station">
+    <m-cube y=".48" width="3.10" height=".84" depth="1.28" color="#213141"></m-cube>
+    <m-cube y=".94" width="3.40" height=".16" depth="1.48" color="#121e30"></m-cube>
+    <m-cylinder x="-1.10" y="1.10" radius=".28" height=".14" color="#bf6b79" collide="false"></m-cylinder>
+    <m-cylinder y="1.10" radius=".28" height=".14" color="#51ac9b" collide="false"></m-cylinder>
+    <m-cylinder x="1.10" y="1.10" radius=".28" height=".14" color="#677fca" collide="false"></m-cylinder>
+    <m-label y="2.01" z=".07" width="2.45" height=".34" font-size="20" color="#152439"
+      font-color="#f7dbb0" content="Laboratorio Perillas" collide="false"></m-label>
+    <m-label y="2.01" z="-.07" ry="180" width="2.45" height=".34" font-size="20" color="#152439"
+      font-color="#f7dbb0" content="Laboratorio Perillas" collide="false"></m-label>
+    <m-light y="2.75" type="point" intensity="7" distance="5" color="#ffe1ba" cast-shadows="false"></m-light>
+  </m-group>`:'';
   const station=art?.station;
   const stationMarkup=station?`<m-group id="${station.id}" x="${station.position.x}" z="${station.position.z}">
     ${station.authoredSign?'':`<m-label y="1.21" z=".52" width="2.33" height=".32" font-size="20" content="${attribute(station.title)}" collide="false"></m-label>
@@ -325,7 +338,7 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
     {floor:'#b5a28e',wall:'#5b7471',end:'#668581'});
   return `<m-group id="${room.id}">
     ${roomFloor(passages,art&&!art.palette?'#746d61':floor,!art?.replacesShell)}
-    ${stationMarkup}${controlAnchors}${characterFurniture}
+    ${stationMarkup}${controlAnchors}${characterFurniture}${laboratory}
     ${characterTable?'<m-cube id="studio-ceiling" y="3.26" width="11.8" height=".08" depth="11.8" color="#526365" collide="false"></m-cube>':''}
     ${art?'<m-model id="room-art" src="'+attribute(art.src)+'" collide="false"></m-model>'+art.colliders+
       (art.dressing??'')+(art.lightRig??''):''}
@@ -346,6 +359,6 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
     }).join('')}
     ${room.entry?'<m-group id="house-exit"><m-cube y="1.13" z="5.86" width="1.35" height="2.06" depth=".08" color="#c8a36d" collide="false"></m-cube><m-cube x=".45" y="1.05" z="5.79" width=".06" height=".14" depth=".08" color="#343e40" collide="false"></m-cube><m-label y="2.53" z="5.81" ry="180" width="1.55" height=".37" font-size="19" content="Salida" collide="false"></m-label></m-group>':''}
     ${characterTable||art&&!art.palette?'':`<m-label x="0" y="2.3" z="-5.87" width="4" height=".65" font-size="26" content="${attribute(room.title)}"${art?.palette?' color="#163b3f" font-color="#f6edda"':''} collide="false"></m-label>`}
-    ${characterTable||art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
+    ${characterTable||perillas||art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
   </m-group>`;
 }

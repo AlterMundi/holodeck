@@ -126,6 +126,20 @@ native/world Unix sockets. `authoritySocket` selects the existing central native
 permission bridge; `contentVisits` selects at most eight protected report or artifact entrances.
 It carries route metadata and private content references, not credentials.
 
+### Perillas laboratory
+
+Set `perillasArtifact` in the private receiving profile to the 32-character
+Home artifact reference for the published `laboratorio.html`. This adds a room
+and a reciprocal door from the bridge using the existing house access policy.
+Omitting the field disables the room and its station. The station checks the
+visitor's authorization through the canonical Home artifact reader on open.
+Home enforces the same audience when the visitor follows the viewer link.
+
+The current Home work viewer sets `frame-ancestors 'none'`. The station opens
+the official viewer in a new tab so the room stays available. In-room content
+needs a Home-supported sandboxed artifact mount. Keep the existing viewer and
+artifact audience during that integration.
+
 ### Questbook pilot
 
 The optional `questbook` selection accepts one project object or a list of
