@@ -572,6 +572,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     return [...seen.values()];
   }
+  const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&inScope(actor,ATELIER_FOYER);
   function describeSpace(actor,includeSky=false){
     if(spaces.fenced)throw new RoomError('space-uncertain','Room placement needs recovery');
     const view=spaces.view(actor),selectedRoom=spaces.room(view.id),
@@ -599,6 +600,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(art?.keyLight?{keyLight:art.keyLight}:{}),
       ...(collection?.room===view.id&&art?.shelves?{collectionShelves:true}:{}),
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
+    if(view.id===ATELIER_FOYER&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
     if(resolveHouseHome&&currentDacHouse(actor))space.homeSurface=true;
     const cell=cellTransports.get(space.id);
     const atelierAnchor=atelierAuthority?.browserAnchor(actor,space);
@@ -1100,7 +1102,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       session[budget].push(now);
     }
     const spaceRoute=['/space','/space/destinations','/space/jump','/space/character-pose-review','/space/character-presentation','/space/content-visits','/space/collection','/space/collection/archive','/space/collection/events','/space/avatar-pose','/space/collection/tabletop-presence','/space/collection/pointing','/space/matter-look','/space/scene','/space/garden','/space/garden-editor'].includes(req.path)||req.path.startsWith('/space/art/')||req.path.startsWith('/space/exteriors/')||req.path.startsWith('/space/destinations/icon/')||req.path.startsWith('/space/collection-model/')||
-      req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||
+      req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||req.path==='/bridge-project'||
       (questbookHost&&/^\/questbook(?:\/(?:action|objective|create|receipt))?$/.test(req.path))||/^\/conversation-contexts(?:\/[a-f0-9-]{36}(?:\/(?:release|retry|discard))?)?$/.test(req.path);
     if(spaceRoute&&!actor.rights?.includes('observe'))
       return res.status(403).json({message:'Tu acceso a este lugar cambió.'});
@@ -1676,6 +1678,20 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       typeof row.repository!=='string'||!id.test(row.repository)||typeof row.commit!=='string'||!hash.test(row.commit)||
       typeof row.label!=='string'||!row.label.trim()||Array.from(row.label).length>80||/[\u0000-\u001f\u007f]/.test(row.label));
   }
+
+  app.get(route('api/bridge-project'),asyncRoute(async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    if(!bridgeReader(req.actor))return res.sendStatus(404);
+    const selected=await topicSelection(req,res,req.query.room,ATELIER_FOYER,true);
+    if(!selected)return;
+    if(!bridgeReader(selected.actor))return res.sendStatus(404);
+    const {projects,work}=selected;
+    if(!projects||!validProjectRepositories(projects.repositories)||work!==undefined&&
+       (!work||!['unknown','idle','queued','working'].includes(work.execution)||
+        typeof work.question!=='boolean'||typeof work.result!=='boolean'))return res.sendStatus(503);
+    res.json({repositories:projects.repositories.map(({project,label})=>({project,label})),
+      ...(work?{work:{execution:work.execution,question:work.question,result:work.result}}:{})});
+  }));
 
   app.get(route('api/topic-projects'),asyncRoute(async(req,res)=>{
     res.set('Cache-Control','private, no-store');
