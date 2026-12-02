@@ -191,7 +191,7 @@ export function selectAtelier(profile,rooms,houses,exterior=packedExteriorArt())
   }
   const asset=name=>assets.get(name+'.glb');
   const foyerArt={...asset('foyer'),...floorProfile,innerWallFaces:foyerWallFaces,ambient:.22,keyLight:foyerKey,authoredDoor:true,
-    fixtures:[fixture('foyer','foyer-orientation-table','Mesa de orientación',0,.66,.16),
+    fixtures:[fixture('foyer','foyer-orientation-table','Estación de orientación',0,.66,.16),
       fixture('foyer','foyer-bench','Banco del vestíbulo',-5.13,.582,1.18)],
     colliders:[
       {x:0,y:.383,z:.16,w:1.78,h:.566,d:2.34},

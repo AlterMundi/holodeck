@@ -295,6 +295,28 @@ gesture and avatar-scale conventions belong to the Holodeck projection.
 A2UI remains the source of the controls and their actions for both spatial and
 camera-mounted surfaces.
 
+## Orchestration bridge
+
+The existing house foyer hosts physical A2UI project panels. The station
+for our general Conversation opens the canonical conversation in place.
+Project panels use the current visitor's Conversation topic catalog and
+the Gateway's authorized project links and work status. A panel enters its
+linked topic room through the existing visit route. Leaving that room
+returns the visitor to the bridge. This changes neither the origin of
+project data nor the permissions of an authored room. The bridge currently
+shows repository links and operational status from Gateway.
+
+The current house entrance is the bridge anchor. The future ship exterior can
+connect its open hatch to the same bridge. Project rooms and workshops can be
+reached as separate cabins through doors on the bridge. The bridge has the
+world-scale footprint; cabin dimensions and placement are independent of the
+exterior. Flight controls belong in the cockpit.
+
+Holodeck's bridge only presents views of the authorized Gateway data. When
+the project or Conversation interfaces change, adapt the catalog, summary
+and navigation reads at this boundary. The station layout and cabin geometry
+are independent of that contract.
+
 ## Harmonic Lab projections
 
 The Lab service owns instrument state and actions. Holodeck subscribes to the

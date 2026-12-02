@@ -20,10 +20,10 @@ export function houseReviewRooms(rooms, house, matterId, labId) {
   ].map(room => ({...room, entry:false, level:foyer.level, links:[door(foyer.id)]}));
   const guests = [...new Set([foyer, matter, lab].flatMap(room => room.guests))];
   if (guests.length > 16) throw Error('The house foyer exceeds the supported guest capacity');
-  return [{...foyer, entry:true, guests, links:roomsOffFoyer.map(room => door(room.id))}, ...roomsOffFoyer, ...otherHouses];
+  return [{...foyer, title:'Bridge de orquestación', entry:true, guests, links:roomsOffFoyer.map(room => door(room.id))}, ...roomsOffFoyer, ...otherHouses];
 }
 
 export const characterWorktable=Object.freeze({
-  id:'character-worktable', kind:'fixture', widget:'character-review', iconRole:'character', title:'Mesa de Char Design', revision:1,
+  id:'character-worktable', kind:'fixture', widget:'character-review', iconRole:'character', title:'Estación de Char Design', revision:1,
   position:Object.freeze({x:0,y:.88,z:0}),
 });
