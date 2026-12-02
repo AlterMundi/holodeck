@@ -142,6 +142,12 @@ export class CollectionWorktable{
       sceneVersion:review.version,part}:null;
   }
 
+  selectedPartReference(){
+    const id=this.part.value;
+    if(!this.available||!id||!this.model?.parts.get(id)?.visible)return null;
+    return this.referenceFor(id);
+  }
+
   discussSelection(){
     const part=this.review?.parts.find(item=>item.id===this.part.value);
     const reference=this.referenceFor(part?.id??null);

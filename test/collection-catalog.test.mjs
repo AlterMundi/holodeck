@@ -243,8 +243,8 @@ test('collection projects stay grouped and editions follow each visitor and thei
         body:JSON.stringify({resource,version})}),
       rearchive:(resource,version)=>fetch(base+'api/space/collection/archive',{headers,method:'POST',
         body:JSON.stringify({resource,version,action:'rearchive'})}),
-      prepare:(worktable,id=randomUUID())=>fetch(base+'api/conversation-contexts',{headers,method:'POST',
-        body:JSON.stringify({id,binding,view:{spaceId:'matter',worktable}})}),
+      prepare:(worktable,id=randomUUID(),automatic=false)=>fetch(base+'api/conversation-contexts',{headers,method:'POST',
+        body:JSON.stringify({id,binding,view:{spaceId:'matter',[automatic?'worktableSelection':'worktable']:worktable}})}),
       events:()=>fetch(base+'api/space/collection/events',{headers}),
       catalog:()=>fetch(base+'api/space/collection',{headers}),
       style:style=>fetch(base+'api/space/matter-look',{method:'POST',headers,body:JSON.stringify({style})}),
@@ -436,7 +436,17 @@ test('collection projects stay grouped and editions follow each visitor and thei
   assert.equal((await speaker.prepare(reference)).status,409);
   assert.equal(observations.length,1);
   assert.equal((await visitor.art(thumbnail)).status,200);
+  const blockedAuto=await speaker.prepare(reference,randomUUID(),true);
+  assert.equal(blockedAuto.status,200,await blockedAuto.clone().text());
+  assert.equal(observations.at(-1).referredWorktable,undefined);
+  assert.equal(observations.at(-1).clientReportedView.value.worktableSelection,undefined);
   historicalDenied=false;
+  const selectedOriginal=randomUUID();
+  const newSpeaker=await session('guest');
+  const automatic=await newSpeaker.prepare(reference,selectedOriginal,true);
+  assert.equal(automatic.status,200,await automatic.clone().text());
+  assert.deepEqual(observations.at(-1).referredWorktable,placed);
+  assert.deepEqual((await observe(socket,selectedOriginal)).result.referredWorktable,placed);
   const curator=await session('owner');
   assert.equal((await visitor.restore(main,oldVersion)).status,403);
   assert.equal((await curator.share(main,2,oldVersion)).status,404);
