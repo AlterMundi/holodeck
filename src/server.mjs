@@ -762,20 +762,28 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       snapshot.roomVisit=Promise.resolve().then(()=>authorizeRoomVisit(cookie,entry.pin))
         .then(allowed=>allowed===true?reference:null,()=>null);
     }
-    if(request.view?.worktable!==undefined){
-      const reference=structuredClone(request.view.worktable);
-      if(!readTableReference||collection.room!==id||!place.objects.some(object=>object.id==='worktable')||
-        !(tableResources.has(reference?.resource)||reference&&restoredPin(reference)))
+    const explicitWorktable=request.view?.worktable!==undefined;
+    const hint=explicitWorktable?request.view.worktable:request.view?.worktableSelection;
+    if(hint!==undefined){
+      const reference=structuredClone(hint);
+      const inTable=readTableReference&&collection.room===id&&place.objects.some(object=>object.id==='worktable')&&
+        (tableResources.has(reference?.resource)||reference&&restoredPin(reference));
+      if(!inTable&&explicitWorktable)
         throw new RoomError('scope-changed','Volvé a seleccionar el modelo en la mesa de trabajo.');
-      snapshot.resolveWorktable=async()=>{
-        const confirmed=await readTableReference(cookie,reference);
-        if(!confirmed||!spaces.allows(await reauthorize()??{},id))
-          throw new RoomError('scope-changed','No pude confirmar esa edición o pieza. El borrador sigue en la conversación.');
-        const target=new URL('/view/'+confirmed.resource,publicOrigin);
-        target.searchParams.set('version',confirmed.version);
-        target.searchParams.set('display','work');
-        return {...confirmed,viewer:target.href};
-      };
+      if(inTable&&(explicitWorktable||typeof reference.part==='string'&&reference.part))
+        snapshot.resolveWorktable=async()=>{
+          let confirmed;
+          try{confirmed=await readTableReference(cookie,reference);}
+          catch(error){if(explicitWorktable)throw error;return null;}
+          if(!confirmed||!spaces.allows(await reauthorize()??{},id)){
+            if(!explicitWorktable)return null;
+            throw new RoomError('scope-changed','No pude confirmar esa edición o pieza. El borrador sigue en la conversación.');
+          }
+          const target=new URL('/view/'+confirmed.resource,publicOrigin);
+          target.searchParams.set('version',confirmed.version);
+          target.searchParams.set('display','work');
+          return {...confirmed,viewer:target.href};
+        };
     }
     return snapshot;
   }

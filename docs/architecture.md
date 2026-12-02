@@ -295,6 +295,12 @@ gesture and avatar-scale conventions belong to the Holodeck projection.
 A2UI remains the source of the controls and their actions for both spatial and
 camera-mounted surfaces.
 
+A message started at the active Matter worktable carries its visible part
+selection. The server attaches the exact edition, scene and part only after
+resolving them against the speaker's authorized Home review. An unavailable
+automatic selection leaves the ordinary message usable. An explicit reference
+from the discussion control retains its existing confirmation behavior.
+
 ## Orchestration bridge
 
 The existing house foyer hosts physical A2UI project panels. The station
