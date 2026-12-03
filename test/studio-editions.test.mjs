@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+import {brotliCompressSync} from 'node:zlib';
+import {includeStudioPoses,readStudioEdition,receivedStudioRigs} from '../src/studio-editions.mjs';
+
+test('receiver character editions preserve exact animation and stock pose digests',t=>{
+  const stateDir=mkdtempSync(join(tmpdir(),'holodeck-studio-'));
+  t.after(()=>rmSync(stateDir,{recursive:true,force:true}));
+  const source=readFileSync(new URL('../public/assets/avatar/navegante-blender.glb',import.meta.url));
+  const initialLength=source.readUInt32LE(12);
+  const glb=JSON.parse(source.toString('utf8',20,20+initialLength));
+  glb.animations[0].name='eko_idle';
+  const json=Buffer.from(JSON.stringify(glb).padEnd(Math.ceil(Buffer.byteLength(JSON.stringify(glb))/4)*4,' '));
+  const header=Buffer.from(source.subarray(0,20)),tail=source.subarray(20+initialLength);
+  header.writeUInt32LE(json.length,12);
+  header.writeUInt32LE(20+json.length+tail.length,8);
+  const bytes=Buffer.concat([header,json,tail]);
+  const sha=createHash('sha256').update(bytes).digest('hex');
+  const file=join(stateDir,`studio-avatar-${sha}.glb.br`);
+  writeFileSync(file,brotliCompressSync(bytes));
+  const eko=readStudioEdition(stateDir,sha);
+  assert.deepEqual(eko.bytes,bytes);
+  const selected=receivedStudioRigs({path:'api/appearance/fixture.glb',bytes},eko);
+  const stock={edition:`ignored.${'a'.repeat(64)}`,maxFrame:24};
+  const catalog={humanoid:{idle:stock}};
+  includeStudioPoses(catalog,selected);
+  assert.equal(catalog.eko.eko_idle.edition,sha+'.'+sha);
+  assert.deepEqual(catalog.sai.idle,{edition:sha+'.'+'a'.repeat(64),maxFrame:24});
+  assert.equal(catalog.eko.idle,undefined);
+  writeFileSync(file,brotliCompressSync(source));
+  assert.equal(readStudioEdition(stateDir,sha),null);
+});

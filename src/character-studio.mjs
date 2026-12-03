@@ -7,13 +7,15 @@ import {
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {ModelLoader} from '@mml-io/model-loader';
 import {bindSpatialHudPointer,createSpatialHud,placeHudInViewport,spatialHudCatalog} from 'proyeccion/spatial-hud';
-import {rigs} from './character-studio-rigs.mjs';
+import {rigs as packagedRigs} from './character-studio-rigs.mjs';
 import {installNaveganteDisplay} from './navegante-screen.mjs';
 import {createHumanMotionStudy,humanMotionStudies,motionStudyRate} from './human-motion-study.mjs';
 import {ATELIER_FOYER,CHARACTER_STUDIO} from './house-review-rooms.mjs';
 import {arrivalDoor,doorLocation,readSpace} from './space-travel.mjs';
 
 const names={
+  eko_idle:'Baile en reposo',eko_walk:'Andar de danza',eko_run:'Carrera con la pollera',
+  eko_takeoff:'Despegue',eko_flight:'Vuelo',eko_land:'Aterrizaje',
   hero_idle:'Reposo heroico · Explorador',hero_landing:'Aterrizaje heroico · Explorador',
   idle:'Reposo',jog:'Trote',air:'En el aire',calm:'Reposo',curious:'Curiosidad',joy:'Alegría',
   sad:'Tristeza',anger:'Enojo',uncertain:'Duda',focus:'Concentración',welcome:'Saludo',
@@ -277,6 +279,7 @@ export function openCharacterStudio(document,table=null){
   waterline.visible=false;
   scene.add(waterline);
   const loader=new ModelLoader(),inputs=new AbortController();
+  const rigs={...packagedRigs};
   const {front,angle,side}=characterReviewCamera;
   const viewAngles={front,angle,side};
   let view=Object.hasOwn(viewAngles,url.searchParams.get('vista'))?url.searchParams.get('vista'):'angle';
@@ -849,11 +852,30 @@ export function openCharacterStudio(document,table=null){
   }
 
   projected?.start(render);
-  const initial=!table&&Object.hasOwn(rigs,url.searchParams.get('rig'))?url.searchParams.get('rig'):'companion';
+  async function discoverRigs(){
+    try{
+      const response=await fetch(new URL('api/space/character-rigs',url),{
+        signal:AbortSignal.any([inputs.signal,AbortSignal.timeout(4000)]),
+      });
+      if(!response.ok)return;
+      const available=await response.json();
+      for(const id of ['sai','eko']){
+        const edition=available[id];
+        if(typeof edition?.label!=='string'||edition.label.length>40||typeof edition.file!=='string'||
+          !/^api\/(?:appearance\/assigned-[a-f0-9]{64}\.glb|space\/character-model\/[a-f0-9]{64})$/.test(edition.file))continue;
+        rigs[id]={file:edition.file,label:edition.label,initial:id==='eko'?'eko_idle':undefined,
+          ...(id==='sai'?{clips:packagedRigs.humanoid.clips}:{})};
+      }
+    }catch{} // Packaged rigs remain available if the optional catalog cannot load.
+  }
   async function openInitialRig(){
     if(!visible||loadingInitialRig)return;
     loadingInitialRig=true;
     try{
+      await discoverRigs();
+      if(!visible)return;
+      const requested=url.searchParams.get('rig');
+      const initial=!table&&Object.hasOwn(rigs,requested)?requested:'companion';
       await loadRig(initial,table?undefined:url.searchParams.get('clip'),
         table?0:url.searchParams.get('fotograma'),table?null:url.searchParams.get('edicion'));
       rigRetryAvailable=false;
