@@ -741,3 +741,26 @@ test('releasing push-to-talk before permission calls the canonical stop without 
  assert.equal(host.toolbarCaptureActive,false);
  host.dispose();
 });
+
+test('the compact mic keeps the part selected before the composer takes focus',async()=>{
+ const f=fixture();
+ await f.host.mount();
+ const ready=f.envelope('ready');
+ f.receive(ready);
+ let part={id:'part-before-mic'};
+ f.host.capture=async focus=>({spaceId:'workshop',worktableSelection:focus?.view.selection??part});
+ const focus={actor:'human:fixture',space:'workshop',view:{selection:{...part}}};
+ const mic={dataset:{capturePhase:'idle'},getAttribute:()=>null,
+   click(){mic.dataset.capturePhase='recording';part=null;}};
+ f.host.voiceControls=()=>({page:{defaultView:{}},mic});
+ await f.host.pressToolbarMic('start',undefined,focus);
+ const prepare=modality=>f.receive({...ready,type:'prepare',modality,id:randomUUID(),request:randomUUID(),
+   capacity:{files:8,bytes:40*1024*1024,context_bytes:65536}});
+ prepare('text');
+ prepare('audio');
+ await tick();
+ const captures=f.calls.filter(call=>call.path==='conversation-contexts');
+ assert.deepEqual(captures.map(call=>call.body.view.worktableSelection),[null,{id:'part-before-mic'}]);
+ assert.equal(f.sent.filter(item=>item.d.type==='prepared').length,2);
+ f.host.dispose();
+});

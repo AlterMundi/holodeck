@@ -107,12 +107,12 @@ export class SharedConversationHost{
       speakerReady:!!speaker&&!this.closed,
     });
     if(owned&&(phase==='idle'||phase==='ready')){
-      this.toolbarCaptureActive=false;this.toolbarRecording=false;
+      this.toolbarCaptureActive=false;this.toolbarRecording=false;this.toolbarFocus=null;
     }
     if(mic&&this.channel)this.toolbarVoiceReady?.();
   }
 
-  async pressToolbarMic(intent='start',signal){
+  async pressToolbarMic(intent='start',signal,focus=null){
     await this.mount();
     if(signal?.aborted)return;
     if(intent==='send'){
@@ -132,7 +132,7 @@ export class SharedConversationHost{
         mic.title==='Retry sending the same recording')return true;
       if(mic.disabled)return false;
       page.defaultView.PcmSpeech?.unlock();
-      this.toolbarRecording=true;this.toolbarCaptureActive=true;
+      this.toolbarRecording=true;this.toolbarCaptureActive=true;this.toolbarFocus=focus;
       mic.click();
       if(mic.dataset.capturePhase==='idle'&&!mic.dataset.captureOpeningError){
         this.syncVoiceControls();
@@ -201,7 +201,7 @@ export class SharedConversationHost{
         this.finishTopicMode(Object.assign(Error('La conversación volvió al modo general.'),{reset:true}));
         if(this.channel)this.onTopicModeReset();
         this.channel=d.channel;
-        this.toolbarRecording=false;this.lastAudioRecord=null;
+        this.toolbarRecording=false;this.toolbarFocus=null;this.lastAudioRecord=null;
         this.mode=d.features?.machineSource===true&&this.selected.machineSource===machineMode?machineMode:undefined;
       }
       this.supportsTopics=d.features?.topicRooms===true;
@@ -360,12 +360,14 @@ export class SharedConversationHost{
       if(this.records.size>=128){this.send(d,'error',{request:d.request,id:d.id,message:'Hay intervenciones por confirmar. Conservá tu borrador.'});return;}
       // capture() copies world position synchronously before its first await.
       record={request:d.request,channel:d.channel,modality:d.modality,mode:d.mode};this.records.set(d.id,record);
+      let focus;
       if(d.modality==='audio'){
         record.toolbarMic=this.toolbarRecording===true;
-        this.toolbarRecording=false;this.lastAudioRecord=record;
+        if(record.toolbarMic)focus=this.toolbarFocus;
+        this.toolbarRecording=false;this.toolbarFocus=null;this.lastAudioRecord=record;
       }
       record.work=(async()=>{
-        const frozenView=this.capture();
+        const frozenView=this.capture(focus);
         const frozenRender=this.captureRender?.();
         const view=await frozenView;
         const frame=await frozenRender;

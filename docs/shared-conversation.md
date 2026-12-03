@@ -796,3 +796,12 @@ to that mission. An expired citation, another project's repository or an
 unregistered commit cannot be rendered as project evidence. A displayed
 historical commit refers to verification at registration, with current
 visibility checked on opening.
+
+### Compact microphone and a selected part
+
+Starting the world microphone freezes the current room's selected part,
+character pose or explicit reference before opening the compact composer.
+Only the correlated audio preparation consumes that focus. The host checks
+that the actor and room still match. The same Conversation composer reserves,
+records and submits the original, and the existing room owner still resolves
+the exact authorized part before it can enter the retained situation.

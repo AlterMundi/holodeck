@@ -1,8 +1,10 @@
+import {knownGesture} from './avatar-gestures.mjs';
 export const avatarPoseBroadcast='holodeck.avatar-pose.v1';
 export const avatarPoseModes=new Set(['ground','crouch','fly','fly-fast','table']);
 export const poseConnection=id=>Number.isSafeInteger(id)&&id>=0;
 export const poseKeyMaterial=token=>avatarPoseBroadcast+'\n'+token;
-export const poseProofMessage=({space,connection,pose,revision})=>JSON.stringify([space,connection,pose,revision]);
+export const poseProofMessage=({space,connection,pose,gesture,revision})=>JSON.stringify(gesture===undefined?
+  [space,connection,pose,revision]:[space,connection,gesture,revision,'gesture']);
 
 const text=new TextEncoder();
 
@@ -29,17 +31,21 @@ export class AvatarPosePresence {
     this.document?.addEventListener('visibilitychange',()=>{if(this.document.hidden)ground();},options);
     this.document?.defaultView.addEventListener('pagehide',ground,options);
     this.peers=new Map();
+    this.gestures=new Map();
     this.revision=0;
-    this.reset=()=>{this.peers.clear();this.sent=null;if(!this.pending?.keepalive)this.pending?.abort();this.pending=null;};
+    this.reset=()=>{this.peers.clear();this.gestures.clear();this.sent=null;if(!this.pending?.keepalive)this.pending?.abort();this.pending=null;};
     this.onEvent=event=>{
       if(['connected','disconnected','reconnecting'].includes(event.type))this.reset();
-      if(event.type==='user_left')this.peers.delete(event.connectionId);
+      if(event.type==='user_left'){this.peers.delete(event.connectionId);this.gestures.delete(event.connectionId);}
     };
   }
 
   receive({broadcastType,payload}){
     if(!this.world?.isConnected()||broadcastType!==avatarPoseBroadcast||payload?.space!==this.space)return;
-    if(Array.isArray(payload.poses)){
+    if(poseConnection(payload.connection)&&knownGesture(payload.gesture)){
+      if(this.gestures.size<128||this.gestures.has(payload.connection))
+        this.gestures.set(payload.connection,{id:payload.gesture,started:performance.now()});
+    }else if(Array.isArray(payload.poses)){
       if(payload.poses.length>128||!payload.poses.every(row=>Array.isArray(row)&&row.length===2&&
         poseConnection(row[0])&&avatarPoseModes.has(row[1])))return;
       this.peers.clear();
@@ -91,6 +97,20 @@ export class AvatarPosePresence {
         this.pending=null;
         selected.retryAt=performance.now()+Math.min(30000,450*2**Math.min(7,selected.tries-1));
       });
+  }
+
+  playGesture(id){
+    const world=this.world,connection=world?.getConnectionId();
+    if(!knownGesture(id)||!world?.isConnected()||!poseConnection(connection))return false;
+    this.gestures.set(connection,{id,started:performance.now()});
+    const body={connection,gesture:id,revision:++this.revision,space:this.space};
+    void this.key?.then(key=>key&&avatarPoseProof(key,body)).then(proof=>{
+      if(!proof||this.world!==world||this.space!==body.space||world.getConnectionId()!==connection)return;
+      return fetch(this.url,{method:'POST',redirect:'error',headers:{
+        'Content-Type':'application/json','X-Holodeck-Pose-Proof':proof,
+      },body:JSON.stringify(body),signal:AbortSignal.timeout(2500)});
+    }).catch(()=>{});
+    return true;
   }
 
   dispose(){

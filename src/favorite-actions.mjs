@@ -1,0 +1,48 @@
+import {avatarGestures,knownGesture} from './avatar-gestures.mjs';
+
+export const favoriteIcons=['✦','◆','✸','♥','☀','♪'];
+export const wheelCapacity=6;
+const libraryCapacity=24;
+const gestureDefaults=Object.entries(avatarGestures).map(([id,{label,icon}])=>
+  ({id,type:'gesture',clip:id,label,icon,favorite:true}));
+const valid=action=>action?.type==='gesture'&&knownGesture(action.clip)&&
+  typeof action.id==='string'&&/^[a-z0-9-]{1,36}$/.test(action.id)&&
+  typeof action.label==='string'&&action.label.length>0&&action.label.length<=24&&
+  favoriteIcons.includes(action.icon)&&typeof action.favorite==='boolean';
+
+export class FavoriteActions {
+  constructor(storage,actor){
+    this.storage=storage;
+    this.key=actor?'holodeck.favorite-actions.v1:'+actor:null;
+  }
+  read(){
+    if(this.key)try{
+      const raw=this.storage.getItem(this.key);
+      const actions=raw?.length<=8192?JSON.parse(raw):null;
+      if(Array.isArray(actions))return actions.filter(valid).slice(0,libraryCapacity);
+    }catch{}
+    return gestureDefaults.map(action=>({...action}));
+  }
+  save(actions){
+    if(!this.key)throw Error('Entrá a Holodeck para guardar tus gestos.');
+    this.storage.setItem(this.key,JSON.stringify(actions));
+  }
+  add(clip,label,icon,id){
+    const actions=this.read();
+    if(actions.length>=libraryCapacity)throw Error('Borrá un gesto para guardar otro.');
+    const action={id,type:'gesture',clip,label:label.trim(),icon,
+      favorite:actions.filter(item=>item.favorite).length<wheelCapacity};
+    if(!valid(action))throw Error('Elegí una animación y escribí un nombre de hasta 24 caracteres.');
+    this.save([...actions,action]);
+    return action;
+  }
+  toggle(id){
+    const actions=this.read(),action=actions.find(item=>item.id===id);
+    if(!action)return;
+    if(!action.favorite&&actions.filter(item=>item.favorite).length>=wheelCapacity)
+      throw Error('Sacá un gesto de favoritos para hacer lugar en la rueda.');
+    action.favorite=!action.favorite;
+    this.save(actions);
+  }
+  remove(id){this.save(this.read().filter(item=>item.id!==id));}
+}

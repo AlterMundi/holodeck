@@ -5,8 +5,8 @@ const previewHeight=.58;
 
 export class CharacterWorktable {
   reviewScale=previewHeight/characterReviewCamera.rigHeight;
-  constructor({document,scene,setAngle}){
-    Object.assign(this,{document,scene,setAngle,available:false,anchor:null});
+  constructor({document,scene,setAngle,currentActor}){
+    Object.assign(this,{document,scene,setAngle,currentActor,available:false,anchor:null});
     this.firstControl='play';
     this.controlRole=characterControlRole;
   }
@@ -30,7 +30,7 @@ export class CharacterWorktable {
 
   start({send,close,ownsTextInput}){
     this.viewer=openCharacterStudio(this.document,{scene:this.scene,origin:this.previewOrigin,
-      height:previewHeight,setAngle:this.setAngle,send,close,ownsTextInput});
+      height:previewHeight,setAngle:this.setAngle,currentActor:this.currentActor,send,close,ownsTextInput});
   }
 
   stop(){

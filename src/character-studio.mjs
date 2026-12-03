@@ -1,3 +1,5 @@
+import {FavoriteActions,favoriteIcons} from './favorite-actions.mjs';
+import {avatarGestures,bindAvatarGestures} from './avatar-gestures.mjs';
 import {characterReviewCamera} from './character-review-camera.mjs';
 import {
   ACESFilmicToneMapping,AnimationMixer,Box3,Color,CylinderGeometry,DirectionalLight,
@@ -51,10 +53,11 @@ const sectionControls={
   Clips:['rig','clip','playOptions'],
   Comparar:['comparison'],
   Vista:['views'],
+  Gestos:['gestureEditor'],
   Notas:['presentation','accessStatus','checkReviewAccess','noteTarget','note','archive','reviewNotes','reviewText'],
 };
 const sectionIds=Object.keys(sectionControls);
-const sectionWeights={Pose:.86,Clips:.93,Comparar:1.65,Vista:.90,Notas:1.10};
+const sectionWeights={Pose:.86,Clips:.93,Comparar:1.45,Vista:.88,Gestos:1.12,Notas:1.05};
 const widePanelWidth=2.60;
 const inlineFields={rig:['Personaje',2],speed:['Velocidad',4],clip:['Ciclo',2],chapter:['Fase',2],reference:['Clip B',2]};
 const maxInlineOptions=8;
@@ -77,8 +80,8 @@ function inlineControls(field,title,columns){
 const compactControls=new Set(sectionIds.flatMap(id=>sectionControls[id]));
 const controls=[
   {id:'root',component:'HudPanel',label:'Revisión de movimiento',width:widePanelWidth,gap:.025,
-    children:['sections','title','rig','rigInline','clip','clipInline','clock','heldPose','chapter','chapterInline','playback','speedInline','playOptions','referenceInline','comparison','views','presentation','accessStatus','checkReviewAccess','noteTarget','note','archive','reviewNotes','reviewText','status']},
-  {...row('sections',sectionIds),gap:.025,visible:path('compact')},
+    children:['sections','title','rig','rigInline','clip','clipInline','clock','heldPose','chapter','chapterInline','playback','speedInline','playOptions','referenceInline','comparison','views','gestureEditor','presentation','accessStatus','checkReviewAccess','noteTarget','note','archive','reviewNotes','reviewText','status']},
+  {...row('sections',sectionIds),gap:.025},
   ...sectionIds.map(id=>({...button(id,id),pressed:path('selectedSection/'+id),weight:sectionWeights[id]})),
   label('title','Revisión de movimiento','title'),choice('rig','Personaje'),choice('clip','Ciclo'),
   {id:'clock',component:'HudRange',label:'Fotograma',min:0,max:path('lastFrame'),step:1,value:path('frame'),
@@ -98,6 +101,18 @@ const controls=[
   {...button('compare',path('compareLabel')),icon:'compare',pressed:path('showingReference'),
     disabled:path('noReference')},
   row('views',['front','angle','side']),button('front','Frente'),{...button('angle','Tres cuartos'),weight:1.45},button('side','Perfil'),
+  {id:'gestureEditor',component:'HudColumn',children:['gestureSources','gestureName','gestureEdit','gestureExisting','gestureManage']},
+  choice('gestureSources','Animación'),
+  {id:'gestureName',component:'HudTextInput',label:'Nombre del gesto',draft:path('draft/gestureName'),
+    value:path('gestureName'),maxLength:24,placeholder:'Nombre del gesto',action:action('gestureSave','gestureName')},
+  row('gestureEdit',['gestureIcon','gestureTry','gestureSave']),
+  choice('gestureIcon','Ícono'),
+  {...button('gestureTry','Probar'),disabled:path('gesturePreviewDisabled')},
+  {...button('gestureSave','Guardar','gestureName'),submitFor:'gestureName',disabled:path('gestureEditingDisabled')},
+  choice('gestureExisting','Mis gestos'),
+  row('gestureManage',['gestureFavorite','gestureDelete']),
+  {...button('gestureFavorite',path('gestureFavoriteLabel')),disabled:path('gestureManageDisabled')},
+  {...button('gestureDelete','Borrar'),disabled:path('gestureManageDisabled')},
   row('presentation',['present','follow']),
   {...poseButton('present','Mostrar pose'),disabled:path('presentationBusy')},
   {...button('follow','Ver pose del Taller'),disabled:path('presentationBusy')},
@@ -286,6 +301,8 @@ export function openCharacterStudio(document,table=null){
   let figure,playback,rig,clip,frame=0,playing=false,revision='',note='',message='',showedAt=-Infinity;
   let sequence=0,readySequence=-1,elapsed=0,previous=0,visible=true,loop=true,speed='1';
   let loadingInitialRig=false,rigRetryAvailable=false;
+  let studioActor,gestureSources='wave',gestureIcon=favoriteIcons[0],gestureExisting='',gesturePreview=null;
+  const favorites=()=>new FavoriteActions(window.localStorage,table?.currentActor?.()??studioActor);
   let compact=Boolean(table),section='Pose',panelWidth=table?2.20:widePanelWidth,layoutHeight=0;
   let primary=null,reference=null,showingReference=false,referenceRequest=0,followedPose;
   let canReview=null,checkingAccess=false,review=null,selectedNote='',readingReview=false,savingNote=false,pendingNote,draftPose,noteReplaced=false,presentationBusy=false;
@@ -294,7 +311,7 @@ export function openCharacterStudio(document,table=null){
     previous=0;
     refresh();
   });
-  const ownsNoteInput=target=>target?.getAttribute?.('aria-label')===noteLabel&&
+  const ownsNoteInput=target=>[noteLabel,'Nombre del gesto'].includes(target?.getAttribute?.('aria-label'))&&
     (table??projected).ownsTextInput(target);
   document.addEventListener('focusin',event=>{
     if(!playback||!ownsNoteInput(event.target)||!playing)return;
@@ -540,6 +557,7 @@ export function openCharacterStudio(document,table=null){
   function frameLimit(duration=timelineDuration()){return Math.ceil(duration*motionStudyRate);}
   function availableChapters(){return displayed()?.chapters??[];}
   function drawPose(){
+    figure?.gestureRig?.restore();
     if(!playback)return;
     const selection=displayed();
     playback.draw(Math.min(selection.duration,frame/motionStudyRate));
@@ -576,7 +594,9 @@ export function openCharacterStudio(document,table=null){
     const reviewText=selected?selected.author+' · '+selected.text:'';
     const show=Object.fromEntries([...compactControls].map(id=>[id,!compact||sectionControls[section].includes(id)]));
     show.title=show.status=!compact;
-    show.playback=true;
+    show.gestureEditor=section==='Gestos';
+    if(show.gestureEditor)for(const key of compactControls)if(key!=='gestureEditor')show[key]=false;
+    show.playback=!show.gestureEditor;
     if(table)show.status=Boolean(displayStatus);
     show.chapter&&=chapters.length>0;
     show.heldPose&&=frame>exactFrame;
@@ -595,7 +615,7 @@ export function openCharacterStudio(document,table=null){
     const referenceOptions=cycleOptions.filter(option=>option.id!==clip);
     const inlineChoices={rig:[rigOptions,rig],speed:[speedOptions,speed],clip:[cycleOptions,clip],
       chapter:[chapters,chapter],reference:[referenceOptions,reference?.name]};
-    let rows=compact?0:Math.max(0,Math.floor((layoutHeight-640)/28));
+    let rows=compact||show.gestureEditor?0:Math.max(0,Math.floor((layoutHeight-640)/28));
     const inline={};
     for(const [field,[,columns]] of Object.entries(inlineFields)){
       const [items,selected]=inlineChoices[field],cost=Math.ceil(items.length/columns);
@@ -609,7 +629,17 @@ export function openCharacterStudio(document,table=null){
       })};
       if(visible&&Object.hasOwn(show,field))show[field]=false;
     }
-    receive('updateDataModel',{value:{rig,clip,compact,show,selectedSection,rigOptions,clipOptions:cycleOptions,frame,pose:currentPose,poseKey,
+    const library=section==='Gestos'?favorites().read():[];
+    const gestureChoice=library.find(item=>item.id===gestureExisting)??library[0];
+    gestureExisting=gestureChoice?.id??'';
+    receive('updateDataModel',{value:{rig,clip,compact,
+      gestureSources,gestureSourcesOptions:choices(Object.fromEntries(Object.entries(avatarGestures).map(([id,item])=>[id,item.label]))),
+      gestureName:'',gestureIcon,gestureIconOptions:favoriteIcons.map(id=>({id,label:id})),
+      gestureExisting,gestureExistingOptions:library.map(item=>({id:item.id,label:item.icon+' '+item.label})),
+      gestureEditingDisabled:!(table?.currentActor?.()??studioActor),
+      gesturePreviewDisabled:figure.gestureRig===null,
+      gestureManageDisabled:!gestureChoice||!(table?.currentActor?.()??studioActor),
+      gestureFavoriteLabel:gestureChoice?.favorite?'Quitar de la rueda':'Agregar a la rueda',show,selectedSection,rigOptions,clipOptions:cycleOptions,frame,pose:currentPose,poseKey,
       inline,choiceMenus:{speed:!inline.speed.visible,reference:!inline.reference.visible},
       reference:reference?.name??'',referenceOptions,
       compareLabel:showingReference?'Ver A':'Ver B',showingReference,noReference:!reference,
@@ -630,7 +660,7 @@ export function openCharacterStudio(document,table=null){
       reviewText,reviewNotes:selected?.id??'',
       reviewNotesOptions:notes.map(item=>({id:item.id,label:item.author+' · '+item.text})),
       playLabel:playing?'Pausar':'Reproducir',playIcon:playing?'pause':'play',note,status:displayStatus,
-      draft:{rig,clip,frame,note,speed,chapter,reference:reference?.name??'',reviewNotes:selected?.id??''}}});
+      draft:{rig,clip,frame,note,speed,chapter,gestureSources,gestureName:'',gestureIcon,gestureExisting,reference:reference?.name??'',reviewNotes:selected?.id??''}}});
   }
   function reviewPose(){
     const selection=displayed();
@@ -754,7 +784,41 @@ export function openCharacterStudio(document,table=null){
     if(name==='retryRig'&&table&&rigRetryAvailable)return openInitialRig();
     if(!name)return;
     if(name==='checkReviewAccess')return checkReviewAccess();
-    if(Object.hasOwn(sectionControls,name)){section=name;refresh();return;}
+    if(Object.hasOwn(sectionControls,name)){
+      section=name;
+      if(section==='Gestos')playing=false;
+      refresh();
+      if(section==='Gestos'&&!table&&!studioActor){
+        studioActor=(await readSpace(inputs.signal).catch(()=>null))?.actorRef;
+        refresh();
+      }
+      return;
+    }
+    if(name==='gestureSources'&&Object.hasOwn(avatarGestures,value))gestureSources=value;
+    if(name==='gestureIcon'&&favoriteIcons.includes(value))gestureIcon=value;
+    if(name==='gestureExisting')gestureExisting=value;
+    if(name==='gestureSave'){
+      try{
+        gestureExisting=favorites().add(gestureSources,String(value??''),gestureIcon,window.crypto.randomUUID()).id;
+        report('Gesto guardado.');
+      }catch(error){report(error.message);}
+      return;
+    }
+    if(name==='gestureFavorite'||name==='gestureDelete'){
+      try{
+        if(name==='gestureFavorite')favorites().toggle(gestureExisting);
+        else favorites().remove(gestureExisting);
+        refresh();
+      }catch(error){report(error.message);}
+      return;
+    }
+    if(name==='gestureTry'&&figure){
+      figure.gestureRig??=bindAvatarGestures(figure.model);
+      if(!figure.gestureRig){report('Elegí un personaje humanoide para ver este gesto.');return;}
+      gesturePreview={figure,id:gestureSources,started:window.performance.now()};
+      return;
+    }
+    if(['gestureSources','gestureIcon','gestureExisting'].includes(name)){refresh();return;}
     if(name==='rig'&&Object.hasOwn(rigs,value)&&rig!==value)return loadRig(value);
     if(name==='clip'&&typeof value==='string'&&(clip!==value||!playback))return loadClip(value);
     if(!playback)return;
@@ -827,6 +891,13 @@ export function openCharacterStudio(document,table=null){
         drawPose();
         if(now-showedAt>150){showedAt=now;refresh();}
       }
+    }
+    if(gesturePreview){
+      const {figure:target,id,started}=gesturePreview;
+      target.gestureRig.restore();
+      const seconds=(now-started)/1000;
+      if(target!==figure||seconds>=avatarGestures[id].duration)gesturePreview=null;
+      else target.gestureRig.apply(id,seconds,target.model);
     }
     projected?.draw(Boolean(figure&&clip),(nextCompact,nextWidth,height)=>{
       compact=nextCompact;
