@@ -685,8 +685,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const publicPlace=(id,title,arrival)=>destinations.push({id,title,to:OUTSIDE,arrival});
     const plaza=toroidal?TOROIDAL_SPAWN:{x:0,y:TERRACE_TOP+.001,z:6};
     publicPlace('terrain:arrival','Plaza de llegada',{...plaza,yaw:180});
-    if(native?.contexts&&native?.conversationSurface&&native?.topicRoom&&actor.kind==='human'){
-      destinations.push({id:'house:topics',house:'topics',houseTitle:topicHomeAvailable()&&actor.id===topicHome.actorRef?topicHome.title:'Casa de topics',title:'Hall de entrada',
+    if(topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
+      destinations.push({id:'house:topics',house:'topics',houseTitle:topicHome.title,title:'Hall de entrada',
         current:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
     }
     if(!toroidal&&!hideWorkshop){
@@ -1824,7 +1824,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const input=req.body;
     const keys=Object.keys(input??{}).sort().join(',');
     const fromHall=keys==='from,hall,topic'&&input.hall===true&&hallBridge&&bridgeReader(req.actor);
-    const generatedHome=keys==='from,home,topic'&&input.home===true;
+    const generatedHome=keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
     if((keys!=='from,topic'&&!fromHall&&!generatedHome)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);

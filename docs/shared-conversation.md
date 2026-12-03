@@ -461,10 +461,10 @@ Discovery and selection use only reads. **Entrar a la sala** performs an
 explicit navigation through the existing MML rendering and presence flow.
 These actions neither route input nor start a model turn.
 
-**Teletransporte → Casas → Casa de topics** opens a generated entrance using
-the pair's existing general room. A receiving installation can also select
-one provisional exterior with `topicHome` (`actorRef`, `parcel`, `title`) on
-an unoccupied toroidal plot. That shell has a walk-up entrance for its pair and
+The receiving installation can select one provisional exterior with `topicHome`
+(`actorRef`, `parcel`, `title`) on an unoccupied toroidal plot. The shell has a
+walk-up entrance for its pair and an entry under **Teletransporte → Casas**.
+Both open a generated hall using the pair's existing general room. The shell
 does not change the house ownership registry. The hall reserves its center for
 future Bridge stations. The existing spatial Bridge components display doors
 from the current authorized topic directory,
