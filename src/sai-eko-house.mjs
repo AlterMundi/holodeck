@@ -48,14 +48,14 @@ export const saiEkoFootprints=saiEkoExterior.map(({size:[width,height,depth],pos
   return [x-halfWidth,x+halfWidth,z-depth/2,z+depth/2];
 });
 
-export function saiEkoHallDocument(id,title){
+export function saiEkoHallDocument(id,title,wall=ivory){
   const trim=saiEkoTopicDoors.flatMap(({x,z})=>[
     box(sage,[.085,2.65,1.8],[x,1.325,z],0,false),
     box(brass,[.095,.11,1.96],[x,2.69,z],0,false),
     ...[-1,1].map(side=>box(clay,[.11,2.65,.09],[x,1.325,z+side*.94],0,false)),
   ]);
   const interior=[
-    ...shell(ivory,sage),...trim,
+    ...shell(wall,sage),...trim,
     box(ivory,[19.3,.035,13.3],[0,.018,0],0,false),
     box(clay,[2.4,.007,13.3],[0,.041,0],0,false),
     ...[-1,1].map(side=>box(brass,[.06,.008,13.3],[side*1.2,.045,0],0,false)),

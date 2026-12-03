@@ -3,7 +3,8 @@ import {basicCatalog, createProyeccion} from 'proyeccion';
 import {SpatialPanel} from './spatial-panel.mjs';
 
 export class HouseDacPanel {
-  constructor(document,api,eventsUrl){
+  constructor(document,api,eventsUrl,afterSave){
+    this.afterSave=afterSave;
     this.api=api;
     this.eventsUrl=eventsUrl;
     this.dialog=document.querySelector('#house-home-dialog');
@@ -97,7 +98,10 @@ export class HouseDacPanel {
     this.sending=true;
     try{
       await this.api('space/home/action',intent,{signal});
-      if(!signal.aborted)await this.read();
+      if(!signal.aborted){
+        await this.afterSave?.(name,signal).catch(()=>{});
+        await this.read();
+      }
     }catch(error){
       if(signal.aborted)return;
       if(error.httpStatus===409||error.httpStatus===403||error.httpStatus===401)await this.read();

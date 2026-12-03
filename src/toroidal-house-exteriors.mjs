@@ -8,11 +8,12 @@ import {fetchExact} from './toroidal-residence.mjs';
 const viewDistance=900;
 const empty=[];
 
-function starterShell(layout){
+function starterShell(layout,facadeColor){
   const shell=new Group();
   if(layout===saiEkoLayout){
     const materials=new Map();
-    for(const {color,size,position,rotation,collide} of saiEkoExterior){
+    for(const {color:original,size,position,rotation,collide} of saiEkoExterior){
+      const color=original==='#632a3d'&&facadeColor?facadeColor:original;
       if(!materials.has(color))materials.set(color,new MeshStandardMaterial({color}));
       const mesh=new Mesh(new BoxGeometry(...size),materials.get(color));
       mesh.position.set(...position);
@@ -51,7 +52,7 @@ class HouseExterior {
     this.root.position.set(origin.x,origin.y,origin.z);
     this.root.rotation.y=yaw*Math.PI/180;
     this.root.visible=false;
-    this.placeholder=description.starter?starterShell(description.layout):houseLoadingMesh(description.facade);
+    this.placeholder=description.starter?starterShell(description.layout,description.facadeColor):houseLoadingMesh(description.facade);
     this.root.add(this.placeholder);
     this.models=new Map();
     this.pending=new Map();

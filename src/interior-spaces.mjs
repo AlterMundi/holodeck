@@ -151,7 +151,8 @@ export class InteriorSpaces {
   allows(actor, id) {
     if (id===OUTSIDE) return true;
     if(id===this.pairedHall?.room.id)
-      return actor?.id===this.pairedHall.actorRef&&actor.rights?.includes('observe')&&this.pairedHall.available();
+      return Boolean(actor?.rights?.includes('observe')&&this.pairedHall.available()&&
+        (actor.id===this.pairedHall.actorRef||this.pairedHall.openToVisitors?.()));
     const room=this.rooms.get(id);
     if (!room&&TOPIC_ROOM.test(id))return this.topicVisit(actor)?.room.id===id;
     if (!room || !allowedActor(actor?.id)) return false;
@@ -300,7 +301,7 @@ export class InteriorSpaces {
       ...(visit.returnToBridge?{returnToBridge:true}:{}),exits:[]};
     if(current===this.pairedHall?.room.id&&this.allows(actor,current)){
       const {room,entryLanding,exitDoor,exteriorDoor}=this.pairedHall;
-      return {id:room.id,title:room.title,level:0,objects:[],exits:[],topicLobby:true,pairedHall:true,
+      return {id:room.id,title:room.title,level:0,objects:[],exits:[],topicLobby:actor.id===this.pairedHall.actorRef,pairedHall:true,
         entryLanding,exitDoor,exteriorDoor};
     }
     const room=this.allows(actor,current)&&this.rooms.get(current);

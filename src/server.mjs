@@ -1,3 +1,4 @@
+import {topicHouseAppearance} from './topic-house-appearance.mjs';
 import {gestureCue,sharedGesture,validDancePosition} from './dance-cues.mjs';
 import {saiEkoHall,saiEkoLayout,saiEkoEntry,saiEkoExit,saiEkoHallDocument,saiEkoTopicDoors} from './sai-eko-house.mjs';
 import {createPerillasReader} from './perillas-home.mjs';
@@ -241,18 +242,21 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     throw Error('Select a valid paired topic house on the current terrain');
   const topicHomeAvailable=()=>Boolean(homePlot&&!houses.directory().some(house=>house.parcel===homePlot.id));
   const designedHome=topicHome?.layout===saiEkoLayout;
+  const houseAppearance=designedHome&&topicHouseAppearance(topicHome,stateDir&&
+    new RoomStore(join(stateDir,'topic-house-appearance'),{maxBytes:4096}));
+  const homeTitle=()=>houseAppearance?.read().title??topicHome?.title;
   const homeEntryId=designedHome?saiEkoHall:'topic-home';
   const homeEntrance=homePlot&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+(designedHome?8.22:5.5),yaw:180});
   const homeExit=designedHome&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+8.65,yaw:0});
   const pairedHall=designedHome?{
     room:{id:saiEkoHall,title:'Hall de entrada',house:null,entry:true,level:0,links:[],guests:[topicHome.actorRef]},
-    actorRef:topicHome.actorRef,available:topicHomeAvailable,entryLanding:saiEkoEntry,exitDoor:saiEkoExit,
+    actorRef:topicHome.actorRef,available:topicHomeAvailable,openToVisitors:()=>houseAppearance?.read().visitors===true,entryLanding:saiEkoEntry,exitDoor:saiEkoExit,
     exteriorDoor:homeExit,
   }:undefined;
-  const starterExterior=homePlot&&{house:'topic-home',
-    revision:(designedHome?saiEkoLayout:'starter-v1')+':'+homePlot.id,title:topicHome.title,
+  const starterExterior=()=>homePlot&&{house:'topic-home',
+    revision:(designedHome?saiEkoLayout:'starter-v1')+':'+homePlot.id+':'+(houseAppearance?.read().revision??0),title:homeTitle(),
     origin:toroidalParcelPoint({x:homePlot.x,y:0,z:homePlot.z}),yaw:0,starter:true,
-    ...(designedHome?{layout:saiEkoLayout}:{})};
+    ...(designedHome?{layout:saiEkoLayout,facadeColor:houseAppearance?.read().facade}:{})};
   const spaces=new InteriorSpaces({definitions,houses,state:spaceStore?.load(),
     exteriorPortals,pairedHall,
     upperLanding:toroidal&&artProfile===ATELIER_PROFILE?atelierLabReturn:undefined,
@@ -272,7 +276,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         path:route('api/space/exteriors/'+house+'/'+kind+'/'+model.sha256+'.glb'),
         bytes:model.length,sha256:model.sha256,
       }]))
-    })),...(topicHomeAvailable()?[starterExterior]:[])];
+    })),...(topicHomeAvailable()?[starterExterior()]:[])];
   function ownerArtFor(room){
     if(tours.art.has(room?.id))return tours.art.get(room.id);
     const selected=ownerArt.get(room?.id);
@@ -321,7 +325,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }),
     ...(toroidal?residenceEntrances(Object.fromEntries(Object.entries(portalRooms).filter(([,id])=>spaces.allows(actor,id))),
       id=>spaces.rooms.get(id)?.title??'Cámara'):[]),
-    ...(topicHomeAvailable()&&actor.id===topicHome.actorRef?[{id:homeEntryId,title:topicHome.title,door:homeEntrance}]:[])];
+    ...(topicHomeAvailable()&&(designedHome?spaces.allows(actor,homeEntryId):actor.id===topicHome.actorRef)?[{id:homeEntryId,title:homeTitle(),door:homeEntrance}]:[])];
   const publicWorld=toroidal?TOROIDAL_TERRAIN.id:valley?VALLEY_LAYOUT:'island-workshop';
   for(const [path,revision] of Object.entries({...ANIMATION_ASSET_REVISIONS,...(valley?VALLEY_ASSET_REVISIONS:{}),...SAND3D_TRAIL_REVISIONS,...(toroidal?RESIDENCE_REVISIONS:{})})){
     const asset=readPackedArt(path,revision);
@@ -536,7 +540,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if(path===activeNetworkPath&&actor?.rights?.includes('observe'))spaces.releaseDeniedPosition(actor);
     const scope=path===activeNetworkPath?spaces.current(actor):req.params.space??OUTSIDE;
     if(!inScope(actor,scope)||socket.readyState!==1){socket.close(1008);return;}
-    const record={session,scope,checking:null,topic:spaces.topicVisit(actor)?.room.id===scope};sockets.set(socket,record);
+    const record={session,scope,path,checking:null,topic:spaces.topicVisit(actor)?.room.id===scope};sockets.set(socket,record);
     // Upstream transports broadcast synchronously. Enforce the current room
     // before any client payload enters or leaves those transports.
     const stillAllowed=()=>sessionFor(cookieToken(req))===session&&Date.now()-session.created<SESSION_MS&&inScope(session.actor,scope)&&record.projectionAllowed?.()!==false;
@@ -590,7 +594,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }
 
   function renderInterior(room,passages,exhibit){
-    if(pairedHall&&room.id===saiEkoHall)return saiEkoHallDocument(room.id,topicHome.title);
+    if(pairedHall&&room.id===saiEkoHall)return saiEkoHallDocument(room.id,homeTitle(),houseAppearance?.read().hall);
     const owned=ownerArtFor(room);
     if(owned){
       const models=[...owned.models.keys()].map((revision,index)=>
@@ -684,6 +688,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
     if(view.id===bridgeScope&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
     if(readPerillas&&view.id===PERILLAS_ROOM)space.perillasStation=true;
+    if(view.pairedHall){space.title=homeTitle();if(houseAppearance?.allows(actor))space.homeSurface=true;}
     if(resolveHouseHome&&currentDacHouse(actor)){
       space.homeSurface=true;
       if(view.id===OUTSIDE)space.residenceHome=true;
@@ -730,12 +735,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const plaza=toroidal?TOROIDAL_SPAWN:{x:0,y:TERRACE_TOP+.001,z:6};
     publicPlace('terrain:arrival','Plaza de llegada',{...plaza,yaw:180});
     if(designedHome?spaces.allows(actor,saiEkoHall):topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
-      destinations.push({id:'house:topics',house:'topics',houseTitle:topicHome.title,title:'Hall de entrada',
+      destinations.push({id:'house:topics',house:'topics',houseTitle:homeTitle(),title:'Hall de entrada',
         ...(designedHome?{to:saiEkoHall,arrival:saiEkoEntry}:{}),
         current:designedHome?spaces.current(actor)===saiEkoHall:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
     }
-    if(designedHome&&topicHomeAvailable()&&actor.id!==topicHome.actorRef){
-      destinations.push({id:'house:sai-eko-exterior',house:'topics',houseTitle:topicHome.title,
+    if(designedHome&&topicHomeAvailable()&&!spaces.allows(actor,saiEkoHall)){
+      destinations.push({id:'house:sai-eko-exterior',house:'topics',houseTitle:homeTitle(),
         title:'Entrada exterior',to:OUTSIDE,arrival:homeExit,iconRole:'home'});
     }
     if(!toroidal&&!hideWorkshop){
@@ -1232,16 +1237,33 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     req.actor=actor;req.holodeckSession=session;next();
   }));
   const quintanaWeather=createQuintanaWeather();
-  if(resolveHouseHome){
-    const mountedHome=houseDacHandler({currentHouse:currentDacHouse,resolveHome:resolveHouseHome,streams:houseDacStreams,
-      stillHere:async(req,house)=>{
-        const current=await currentActor(req,req.holodeckSession);
-        const selected=current&&currentDacHouse(current);
-        return current?.id===req.actor.id&&selected?.id===house.id&&selected?.owner===house.owner;
-      }});
-    app.get(route('api/space/home/:operation'),asyncRoute(mountedHome));
-    app.post(route('api/space/home/:operation'),asyncRoute(mountedHome));
-  }
+  const homePublications=resolveHouseHome&&houseDacHandler({currentHouse:currentDacHouse,
+    resolveHome:resolveHouseHome,streams:houseDacStreams,
+    stillHere:async(req,house)=>{
+      const current=await currentActor(req,req.holodeckSession);
+      const selected=current&&currentDacHouse(current);
+      return current?.id===req.actor.id&&selected?.id===house.id&&selected?.owner===house.owner;
+    }});
+  const mountedHome=async(req,res)=>{
+    if(spaces.current(req.actor)!==saiEkoHall||!houseAppearance?.allows(req.actor))
+      return homePublications?homePublications(req,res):res.sendStatus(404);
+    if(!inScope(req.actor,saiEkoHall))return res.sendStatus(403);
+    res.set('Cache-Control','private, no-store');
+    const {operation}=req.params;
+    if(req.method==='GET'&&operation==='surface')return res.json(houseAppearance.snapshot());
+    if(req.method==='GET'&&operation==='events')return res.sendStatus(204);
+    if(req.method!=='POST'||operation!=='action')return res.sendStatus(404);
+    const status=houseAppearance.save(req.body);
+    if(status!==200)return res.status(status).json({ok:false});
+    for(const [socket,record] of sockets){
+      if(record.scope!==saiEkoHall)continue;
+      if(!inScope(record.session.actor,saiEkoHall))socket.close(1008);
+      else if(record.path===route('spaces/:space/world')&&req.body.name==='saveAppearance')socket.close(1012);
+    }
+    res.json({ok:true,revision:String(houseAppearance.read().revision)});
+  };
+  app.get(route('api/space/home/:operation'),asyncRoute(mountedHome));
+  app.post(route('api/space/home/:operation'),asyncRoute(mountedHome));
   app.get(route('api/quintana-weather'),asyncRoute(async(req,res)=>{
     if(!req.actor.rights?.includes('observe'))return res.sendStatus(403);
     res.json(await quintanaWeather());
@@ -1938,7 +1960,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const keys=Object.keys(input??{}).sort().join(',');
     const fromHall=keys==='from,hall,topic'&&input.hall===true&&hallBridge&&bridgeReader(req.actor);
     const generatedHome=!designedHome&&keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
-    const designedDoor=designedHome&&keys==='from,slot,topic'&&input.from===saiEkoHall&&
+    const designedDoor=designedHome&&req.actor.id===topicHome.actorRef&&keys==='from,slot,topic'&&input.from===saiEkoHall&&
       Number.isInteger(input.slot)&&input.slot>=0&&input.slot<saiEkoTopicDoors.length;
     if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);

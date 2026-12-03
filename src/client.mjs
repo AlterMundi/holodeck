@@ -157,11 +157,13 @@ document.querySelector('#appearance-form').onsubmit=event=>{
   if(!appearanceSave.disabled)void readAppearance({choice:appearanceChoice.value===''?null:Number(appearanceChoice.value)});
 };
 window.addEventListener('keydown',event=>{
+  if(houseEditorOwns(event))return;
   if(document.querySelector('#questbook-dialog[open],#house-home-dialog[open],#topic-explorer[open]')||appearanceDialog.open&&!appearanceDialog.hasAttribute('data-native-settings'))event.stopImmediatePropagation();
 },true);
 const physicalMoves=new Map([['KeyW','w'],['KeyA','a'],['KeyS','s'],['KeyD','d']]);
 const physicalControls=new Map([['AltLeft','alt'],['AltRight','alt'],['ShiftLeft','shift'],['ShiftRight','shift'],['Space',' ']]);
 const editorOwns=event=>event.target?.closest?.('input,textarea,select,[contenteditable]');
+const houseEditorOwns=event=>event.target?.closest?.('#house-home-dialog[open] input,#house-home-dialog[open] textarea');
 const interactiveOwns=event=>editorOwns(event)||
   event.target?.closest?.('button,summary,a[href],[role="button"],[tabindex]:not(canvas)');
 function bindWorldKeyShortcuts(keys){
@@ -917,6 +919,7 @@ const voiceKey=worldVoiceKey({
 // MML captures document keys by default. Preserve ordinary text editing and
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
+  if(houseEditorOwns(event))return;
   if(matterHud?.actionWheel.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(conversationTabShortcut(event)&&!moving&&!entering&&(!editorOwns(event)||$('#conversation-panel').contains(event.target))&&
@@ -1597,7 +1600,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       light.target.position.set(anchor.x,anchor.y,anchor.z);
       light.position.set(anchor.x+x*40,anchor.y+y*40,anchor.z+z*40);
     };
-    const bankReflection=new URLSearchParams(location.search).get('reflejos')==='orilla';
+    const waterOptions=new URLSearchParams(location.search);
+    const bankReflection=waterOptions.get('reflejos')==='orilla';
+    const voronoiCaustics=waterOptions.get('causticas')==='voronoi';
     const houseProjected=()=>Boolean(document.querySelector('#workshop #ring-house')?.isConnected);
     outdoorArrivalReady=()=>outsideRing()?ring?.group.children.length>0:Boolean(geometryProbe?.snapshot());
     outdoorReady=()=>outdoorArrivalReady()&&(!outsideRing()||houseProjected());
@@ -1618,7 +1623,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       const yaw=client.getCharacterManager().localController?.networkState.rotation?.eulerY;
       if(outsideRing()){
-        ring??=new ToroidalTerrainRenderer(renderer.mmlCompositionScene.group,base,undefined,{bankReflection});
+        ring??=new ToroidalTerrainRenderer(renderer.mmlCompositionScene.group,base,undefined,{bankReflection,voronoiCaustics});
         const door=houseEntrances(activeSpace)[0]?.door;
         ring.setEntrance(door);
         ring.setResidenceContact(scenery?.residence.root.visible === true);
@@ -2063,7 +2068,16 @@ function say(text,options){
   else if(!$('#creator').hidden){$('#preview-hint').textContent=text;worldNotice.clear();}
   else worldNotice.show(text,options);
 }
-const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'));
+const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),async(name,signal)=>{
+  if(name!=='saveAppearance'||!activeSpace.pairedHall)return;
+  const id=activeSpace.id;
+  const next=await api('space?live=1',undefined,{signal});
+  if(!signal.aborted&&activeSpace.id===id&&next.id===id&&next.actorRef===activeSpace.actorRef){
+    activeSpace=next;
+    $('#hud h1').textContent=next.title;
+    mountScene();
+  }
+});
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
@@ -2239,6 +2253,13 @@ function projectVoiceControls({recording=false,speaking=false,speakerReady=false
 }
 function updateNativeAvailability(){
   $('#house-home-open').hidden=!activeSpace?.homeSurface||Boolean(activeSpace.residenceHome);
+  if(activeSpace?.pairedHall){
+    $('#house-home-open').textContent='Mi casa';
+    $('#house-home-title').textContent='Mi casa';
+  }else{
+    $('#house-home-open').textContent='Publicaciones';
+    $('#house-home-title').textContent='Publicaciones';
+  }
   const available=state?.native?.available===true;
   const shared=sharedSurface();
   syncRoomTopic();
