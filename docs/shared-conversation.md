@@ -56,6 +56,12 @@ The chat leaves space below for the A2UI toolbar.
 
 ## Toolbar voice and replayable world state
 
+Once the authenticated Conversation surface is known, C uses the same
+recorder while the world is loading or moving between rooms. Recording can
+begin during the transition. Sending a situated message still requires a
+confirmed place, and the Conversation draft remains available if it cannot
+capture that context yet.
+
 During a room transition the open Conversation stays above the loading view
 and keeps its mounted surface. A slow passage offers a manual retry while the
 committed destination can still finish loading. After a full page reload, the
@@ -454,6 +460,17 @@ Holodeck reads the selected room again before showing its current entry.
 Discovery and selection use only reads. **Entrar a la sala** performs an
 explicit navigation through the existing MML rendering and presence flow.
 These actions neither route input nor start a model turn.
+
+The receiving installation can select one provisional exterior with `topicHome`
+(`actorRef`, `parcel`, `title`) on an unoccupied toroidal plot. The shell has a
+walk-up entrance for its pair and an entry under **Teletransporte → Casas**.
+Both open a generated hall using the pair's existing general room. The shell
+does not change the house ownership registry. The hall reserves its center for
+future Bridge stations. The existing spatial Bridge components display doors
+from the current authorized topic directory,
+with pagination and the existing topic admission check on each visit. Use the
+same house icon again to return from a topic. Holodeck keeps no second topic
+catalogue or saved house state for this entrance.
 
 Build the client before running `test/shared-conversation-host.test.mjs`.
 Set `HOLODECK_PLAYWRIGHT` to the installed Playwright Core module and

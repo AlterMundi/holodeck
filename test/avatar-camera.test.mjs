@@ -3,15 +3,15 @@ import test from 'node:test';
 import {Group,Quaternion,Vector3} from 'three';
 import {bindAvatarFraming,bindCloseAvatar} from '../src/avatar-camera.mjs';
 
-test('Shift wheel alone shifts the pivot along avatar up without mutating the supplied target',()=>{
+test('Control and wheel shift the pivot along avatar up without mutating the supplied target',()=>{
   const canvas=new EventTarget();
   const camera={isFlyCameraOn:()=>false,setTarget(target){this.pivot=target.clone();}};
   const rotation=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),Math.PI/2);
   const target=new Vector3(5,8,4);
   const dispose=bindAvatarFraming(camera,canvas,()=>rotation);
-  function wheel(shift){
+  function wheel(control){
     const event=new Event('wheel',{cancelable:true});
-    Object.assign(event,{shiftKey:shift,deltaY:0,deltaX:200,deltaMode:0});
+    Object.assign(event,{ctrlKey:control,deltaY:0,deltaX:200,deltaMode:0});
     canvas.dispatchEvent(event);
     for(let i=0;i<40;i++)camera.setTarget(target);
     return event;

@@ -1,4 +1,4 @@
-import {Box3,Group} from 'three';
+import {Box3,BoxGeometry,Group,Mesh,MeshStandardMaterial} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeModel} from './gallery-models.mjs';
 import {houseLoadingMesh} from './low-poly-loading.mjs';
@@ -6,6 +6,27 @@ import {fetchExact} from './toroidal-residence.mjs';
 
 const viewDistance=900;
 const empty=[];
+
+function starterShell(){
+  const shell=new Group();
+  const material={wall:new MeshStandardMaterial({color:0xb1b79c}),
+    roof:new MeshStandardMaterial({color:0x365858}),step:new MeshStandardMaterial({color:0x726c5c})};
+  const box=(kind,size,position)=>{
+    const mesh=new Mesh(new BoxGeometry(...size),material[kind]);
+    mesh.position.set(...position);
+    mesh.castShadow=mesh.receiveShadow=true;
+    shell.add(mesh);
+  };
+  box('step',[10,.25,11],[0,.04,.22]);
+  box('wall',[9.5,3.2,.25],[0,1.6,-4.65]);
+  for(const side of [-1,1]){
+    box('wall',[.25,3.2,9.3],[side*4.65,1.6,0]);
+    box('wall',[3.8,3.2,.25],[side*2.85,1.6,4.65]);
+  }
+  box('wall',[1.9,.9,.25],[0,2.75,4.65]);
+  box('roof',[10.25,.3,10.15],[0,3.25,0]);
+  return shell;
+}
 
 class HouseExterior {
   constructor(scene,base,colliders,description,loader){
@@ -16,7 +37,7 @@ class HouseExterior {
     this.root.position.set(origin.x,origin.y,origin.z);
     this.root.rotation.y=yaw*Math.PI/180;
     this.root.visible=false;
-    this.placeholder=houseLoadingMesh(description.facade);
+    this.placeholder=description.starter?starterShell():houseLoadingMesh(description.facade);
     this.root.add(this.placeholder);
     this.models=new Map();
     this.pending=new Map();
@@ -59,6 +80,18 @@ class HouseExterior {
     const {nearUntilMetres,distanceFromMetres}=this.description;
     const near=this.models.get('near'),distant=this.models.get('distance');
     this.root.visible=distance<viewDistance;
+    if(this.description.starter){
+      const close=distance<30;
+      if(close!==Boolean(this.colliding)){
+        this.root.updateWorldMatrix(true,true);
+        for(const mesh of this.placeholder.children){
+          if(close)this.colliders.addCollider(mesh);
+          else this.colliders.removeCollider(mesh);
+        }
+        this.colliding=close;
+      }
+      return;
+    }
     if(this.root.visible){
       if(distance<distanceFromMetres){
         void this.load('near');
@@ -81,7 +114,10 @@ class HouseExterior {
 
   dispose(){
     for(const operation of this.pending.values())operation.abort();
-    if(this.colliding)this.colliders.removeCollider(this.collision);
+    if(this.colliding){
+      if(this.description.starter)for(const mesh of this.placeholder.children)this.colliders.removeCollider(mesh);
+      else this.colliders.removeCollider(this.collision);
+    }
     this.root.removeFromParent();
     disposeModel(this.root);
   }

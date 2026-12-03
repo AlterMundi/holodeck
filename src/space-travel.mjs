@@ -51,7 +51,7 @@ export function arrivalDoor(from,next){
 }
 
 export function showSpaceLinks(space,{canLeave=()=>true,onError,onMoved,onArrival,onMoving,revision,onNear,onAccessLost,onDoorDenied,
-  mapEnabled=true,manageShortcut=true,allowWithConversation=()=>false}){
+  mapEnabled=true,manageShortcut=true,allowWithConversation=()=>false,onTopicHome}){
   const travel=document.querySelector('#space-travel'),button=document.querySelector('#house-door');
   const inside=space.id!=='outside';
   const doors=inside
@@ -77,6 +77,12 @@ export function showSpaceLinks(space,{canLeave=()=>true,onError,onMoved,onArriva
     catch{busy=false;onError('No pude comprobar el estado de la visita.');return;}
     if(suspended||(proximityRevision!==undefined&&(near!==destination||nearRevision!==proximityRevision||doorCovered()))){
       busy=false;return;
+    }
+    if(destination.to==='topic-home'&&onTopicHome){
+      button.disabled=true;
+      try{await onTopicHome();}catch(error){onError(error.message);}
+      finally{busy=false;button.disabled=false;}
+      return;
     }
     button.disabled=true;onMoving?.(true);
     for(const control of list.children)control.disabled=true;

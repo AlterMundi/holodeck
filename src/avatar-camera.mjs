@@ -1,8 +1,7 @@
 import {Vector3} from 'three';
 
 export function verticalWheelDistance(event,pageHeight){
-  if(!event.shiftKey||event.ctrlKey||event.metaKey)return null;
-  // Chromium may remap the wheel to the horizontal axis while Shift is held.
+  if(!event.ctrlKey||event.metaKey)return null;
   const units=event.deltaMode===1?16:event.deltaMode===2?pageHeight:1;
   return -(event.deltaY||event.deltaX)*units*.0024;
 }

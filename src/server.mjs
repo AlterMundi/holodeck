@@ -69,7 +69,7 @@ import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvata
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null}={}){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -219,16 +219,25 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const ownerArt=await loadOwnerRoomArt(ownerRoomArt,spaces.rooms,ownerReader);
   const exteriorReader=production?ownerRoomCache(pathToFileURL(join(stateDir,'owner-exteriors')+'/')):ownerArtRequest;
   const authoredExteriors=toroidal?await loadOwnerExteriors(ownerExteriors,houses,exteriorReader):new Map();
+  const homePlot=topicHome&&TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id===topicHome.parcel);
+  if(topicHome&&(!toroidal||!homePlot||homePlot.id==='parcel-west-1'||
+    typeof topicHome.actorRef!=='string'||!topicHome.actorRef.startsWith('human:')||
+    typeof topicHome.title!=='string'||topicHome.title.length>60||!topicHome.title.trim()))
+    throw Error('Select a valid paired topic house on the current terrain');
+  const topicHomeAvailable=()=>homePlot&&!houses.directory().some(house=>house.parcel===homePlot.id);
+  const homeEntrance=homePlot&&toroidalParcelPoint({x:homePlot.x,y:.15,z:homePlot.z+5.5,yaw:180});
+  const starterExterior=homePlot&&{house:'topic-home',revision:'starter-v1:'+homePlot.id,title:topicHome.title,
+    origin:toroidalParcelPoint({x:homePlot.x,y:0,z:homePlot.z}),yaw:0,starter:true};
   const canSeeExterior=(actor,house)=>actor.rights?.includes('observe')&&
     [...spaces.rooms.values()].some(room=>room.house===house&&room.entry&&spaces.allows(actor,room.id));
-  const exteriorViews=actor=>[...authoredExteriors.values()].filter(value=>canSeeExterior(actor,value.house))
+  const exteriorViews=actor=>[...[...authoredExteriors.values()].filter(value=>canSeeExterior(actor,value.house))
     .map(({house,revision,title,facade,origin,yaw,nearUntilMetres,distanceFromMetres,assets})=>({
       house,revision,title,facade,origin,yaw,nearUntilMetres,distanceFromMetres,
       assets:Object.fromEntries(Object.entries(assets).map(([kind,model])=>[kind,{
         path:route('api/space/exteriors/'+house+'/'+kind+'/'+model.sha256+'.glb'),
         bytes:model.length,sha256:model.sha256,
       }]))
-    }));
+    })),...(topicHomeAvailable()?[starterExterior]:[])];
   function ownerArtFor(room){
     if(tours.art.has(room?.id))return tours.art.get(room.id);
     const selected=ownerArt.get(room?.id);
@@ -276,7 +285,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         ...(toroidal&&id===COMPAII_HOUSE?{landmark:'residence'}:{})};
     }),
     ...(toroidal?residenceEntrances(Object.fromEntries(Object.entries(portalRooms).filter(([,id])=>spaces.allows(actor,id))),
-      id=>spaces.rooms.get(id)?.title??'Cámara'):[])];
+      id=>spaces.rooms.get(id)?.title??'Cámara'):[]),
+    ...(topicHomeAvailable()&&actor.id===topicHome.actorRef?[{id:'topic-home',title:topicHome.title,door:homeEntrance}]:[])];
   const publicWorld=toroidal?TOROIDAL_TERRAIN.id:valley?VALLEY_LAYOUT:'island-workshop';
   for(const [path,revision] of Object.entries({...ANIMATION_ASSET_REVISIONS,...(valley?VALLEY_ASSET_REVISIONS:{}),...SAND3D_TRAIL_REVISIONS,...(toroidal?RESIDENCE_REVISIONS:{})})){
     const asset=readPackedArt(path,revision);
@@ -618,6 +628,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         ...(toroidal&&view.exteriorDoor?{exteriorDoor:portalReturns.get(view.id)??
           houseExteriorDoor(houseDirectory().find(house=>house.id===view.house))}:{}),
         ...(view.returnToBridge?{exteriorDoor:residenceHouseDoor()}:{}),
+        ...(view.topicLobby&&topicHomeAvailable()&&actor.id===topicHome.actorRef?{exteriorDoor:homeEntrance}:{}),
         ...(exteriorPortals.has(view.id)?{residenceExit:true}:{})}),
       ...(gardenRoom?(lightExercise?{playableInterior:true}:{gardenReceiptRecovery:true}):{}),
       ...(lightExercise&&gardenEditors.grant(actor,view.id)?{canDesignGarden:true}:{}),
@@ -674,6 +685,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const publicPlace=(id,title,arrival)=>destinations.push({id,title,to:OUTSIDE,arrival});
     const plaza=toroidal?TOROIDAL_SPAWN:{x:0,y:TERRACE_TOP+.001,z:6};
     publicPlace('terrain:arrival','Plaza de llegada',{...plaza,yaw:180});
+    if(topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
+      destinations.push({id:'house:topics',house:'topics',houseTitle:topicHome.title,title:'Hall de entrada',
+        current:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
+    }
     if(!toroidal&&!hideWorkshop){
       const names={overlook:'Mirador',gallery:'Isla de la galería',garden:'Isla del jardín'};
       for(const {id,x,z} of TERRACES){
@@ -1718,7 +1733,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       !selection.title.trim()||Array.from(selection.title).length>80||/[\u0000-\u001f\u007f]/.test(selection.title)){
       res.sendStatus(503);return null;
     }
-    return {actor,id:'topic-'+topic.slice(0,40),topic,title:selection.general?'Nuestra conversación general':selection.title,
+    return {actor,id:'topic-'+topic.slice(0,40),topic,general:selection.general,title:selection.general?'Nuestra conversación general':selection.title,
       projects:selection.projects,work:selection.work};
   }
 
@@ -1809,10 +1824,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const input=req.body;
     const keys=Object.keys(input??{}).sort().join(',');
     const fromHall=keys==='from,hall,topic'&&input.hall===true&&hallBridge&&bridgeReader(req.actor);
-    if((keys!=='from,topic'&&!fromHall)||input.from!==spaces.current(req.actor))
+    const generatedHome=keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
+    if((keys!=='from,topic'&&!fromHall&&!generatedHome)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);
     if(!selected)return;
+    if(generatedHome&&!selected.general)return res.sendStatus(404);
+    if(generatedHome){selected.title='Hall de entrada';selected.topicLobby=true;}
     const {actor}=selected;
     if((fromHall&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
     spaces.topicVisit(actor).checkedAt=Date.now();
@@ -1985,7 +2003,7 @@ export async function main(){
   validateWorldPorts({...receiving});
   const nativeRoomAuthority=receiving&&Object.hasOwn(receiving,'authoritySocket')?createNativeRoomAuthority(receiving.authoritySocket):null;
   const nativeReviewAuthority=nativeRoomAuthority?createNativeReviewAuthority(receiving.authoritySocket):null;
-  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact});
+  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact,topicHome:receiving?.topicHome});
   const port=Number(process.env.PORT||18940);
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Select a valid loopback port');
   if(process.env.HOST&&process.env.HOST!=='127.0.0.1')throw Error('Use the existing loopback gateway');
