@@ -33,7 +33,7 @@ const label = value => typeof value === 'string' && value.trim().length > 0 &&
   value.length <= 60 && !/[\u0000-\u001f\u007f]/.test(value);
 
 export class InteriorSpaces {
-  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, upperLanding, pairedHall, exteriorPortals = new Set()}) {
+  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, homeAccess, upperLanding, pairedHall, exteriorPortals = new Set()}) {
     this.exteriorPortals = exteriorPortals;
     if (!Array.isArray(definitions) || definitions.length > MAX_SPACES)
       throw Error('Select bounded authored interior rooms');
@@ -42,6 +42,7 @@ export class InteriorSpaces {
     this.clock = clock;
     this.guestAccess = guestAccess;
     this.houseGuestAccess=houseGuestAccess;
+    this.homeAccess=homeAccess;
     this.upperLanding = upperLanding;
     this.rooms = new Map();
     this.topicVisits = new Map();
@@ -159,6 +160,9 @@ export class InteriorSpaces {
     const house=this.houses.directory().find(h=>h.id===room.house);
     if (!house) return false;
     if (house.owner===actor.id && actor.kind==='daimon') return true;
+    // A Home-bound house admits only viewers Home authorizes. The guest checks
+    // below are Holodeck's own filters and can only narrow that decision.
+    if (this.homeAccess?.(actor,house)===false) return false;
     const houseDecision=this.houseGuestAccess?.(actor,room);
     if(houseDecision!=null){
       if(!houseDecision||!actor.rights?.includes('observe'))return false;

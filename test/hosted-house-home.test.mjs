@@ -15,7 +15,7 @@ test('one registered house forwards only the authenticated browser session to it
   }).listen(0, '127.0.0.1');
   t.after(() => {receiver.closeAllConnections(); return new Promise(resolve => receiver.close(resolve));});
   await once(receiver, 'listening');
-  const selection = {owner, homeRef, resource: 'pair-home', surface: 'publications',
+  const selection = {owner, homeRef, resource: 'pair-home', surface: 'house-publications',
     base: 'http://127.0.0.1:' + receiver.address().port + '/'};
   const resolver = hostedHouseHome(selection, origin);
   const actor = {kind: 'human', id: 'human:fixture', ref: 'human:fixture'};
@@ -27,12 +27,18 @@ test('one registered house forwards only the authenticated browser session to it
   assert.equal(resolver({owner, actor, cookie: cookie + '; __Host-home=another'}), null);
   assert.equal(resolver({owner, actor: {...actor, id: 'other'}, cookie}), null);
   assert.throws(() => hostedHouseHome({...selection, base: 'https://arbitrary.example/'}, origin));
+  // The house mounts Home's Holodeck surface, never the web one.
+  assert.throws(() => hostedHouseHome({...selection, surface: 'publications'}, origin));
   const home = resolver({owner, actor, cookie});
   assert.equal(home.homeRef, homeRef);
   assert.throws(() => home.request('//outside.example/', {}));
+  assert.throws(() => home.request('surfaces/publications?ref=pair-home', {}));
+  assert.throws(() => home.request('resources/another', {}));
+  assert.equal((await home.request('resources/pair-home', {})).status, 200);
   assert.equal((await home.request('daimon-app.json', {})).status, 200);
   await home.request('actions/home.publish', {method: 'POST', body: {target: home.resource}});
   assert.deepEqual(calls, [
+    ['GET', '/resources/pair-home', '__Host-home=verified', undefined],
     ['GET', '/daimon-app.json', '__Host-home=verified', undefined],
     ['POST', '/actions/home.publish', '__Host-home=verified', origin],
   ]);
