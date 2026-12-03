@@ -26,6 +26,7 @@ import {nodeVisits} from './content-nodes.mjs';
 import express from 'express';
 import { Networked3dWebExperienceServer } from '@mml-io/3d-web-experience-server';
 import { NetworkedDOM } from '@mml-io/networked-dom-server';
+import {knownGesture} from './avatar-gestures.mjs';
 import {avatarPoseBroadcast,avatarPoseModes,poseConnection,poseKeyMaterial,poseProofMessage} from './avatar-pose-presence.mjs';
 import {tabletopPointBroadcast,tabletopPointDuration,tabletopPointProofMessage,validTabletopPoint} from './tabletop-pointing.mjs';
 import {FROM_SERVER_BROADCAST_MESSAGE_TYPE,handleExperienceWebsocketSubprotocol,serializeServerBroadcastMessage} from '@mml-io/3d-web-experience-protocol';
@@ -1460,8 +1461,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }));
   app.post(route('api/space/avatar-pose'),(req,res)=>{
     const input=req.body;
-    if(!input||Object.keys(input).sort().join(',')!=='connection,pose,revision,space'||
-       !poseConnection(input.connection)||!avatarPoseModes.has(input.pose)||
+    const keys=Object.keys(input??{}).sort().join(',');
+    const gesture=keys==='connection,gesture,revision,space'&&knownGesture(input.gesture);
+    const pose=keys==='connection,pose,revision,space'&&avatarPoseModes.has(input.pose);
+    if((!gesture&&!pose)||!poseConnection(input.connection)||
        !Number.isSafeInteger(input.revision)||input.revision<1||
        typeof input.space!=='string'||input.space.length>96)return res.sendStatus(400);
     const scope=spaces.current(req.actor);
@@ -1475,6 +1478,14 @@ export async function createHolodeck({basePath='/',production=false,identityReso
        !/^[a-f0-9]{64}$/.test(proof??''))return res.sendStatus(409);
     const expected=createHmac('sha256',peer.poseKey).update(poseProofMessage(input)).digest();
     if(!timingSafeEqual(expected,Buffer.from(proof,'hex')))return res.sendStatus(409);
+    if(gesture){
+      if(input.revision>(peer.gestureRevision??0)){
+        peer.gestureRevision=input.revision;
+        for(const connection of posePeers(scope).keys())
+          if(connection!==input.connection)sendPose(scope,connection,{connection:input.connection,gesture:input.gesture});
+      }
+      return res.status(204).end();
+    }
     if(input.revision>(peer.poseRevision??0)){
       const previous=peer.pose??'ground';
       peer.poseRevision=input.revision;

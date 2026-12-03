@@ -1,3 +1,4 @@
+import {ActionWheel,isActionWheelSurface} from './action-wheel.mjs';
 import {DiagnosticsHud,diagnosticsId,diagnosticsWidth} from './diagnostics-hud.mjs';
 import {PendingBookHud,pendingToolId,pendingBookId,pendingBookWidth} from './pending-book-hud.mjs';
 import {hudAppearanceKey,readHudAppearance} from './hud-appearance.mjs';
@@ -190,7 +191,7 @@ const portraitWork=[
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE']);
 
 export class MatterWorktableHud{
-  constructor({document,webgl,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onError,readTools,activateTool,navigation,presentMovement,history,visitor,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
+  constructor({document,webgl,favoriteActions,performFavoriteAction,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onError,readTools,activateTool,navigation,presentMovement,history,visitor,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
     this.worktableNavigation=worktableNavigation;
     this.fixedNavigation=fixedNavigation;
     Object.assign(this,{document,webgl,table,workspace,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
@@ -325,12 +326,15 @@ export class MatterWorktableHud{
       canOpenNative:()=>Boolean(this.layer.overlay&&!this.layer.lost&&
         this.canvas.clientWidth>=330&&this.canvas.clientHeight>=320)});
     this.lookPreview=new HudLookPreview({document,parent:this.scene,invalidate:this.layer.invalidate});
+    this.actionWheel=new ActionWheel({document,canvas:this.canvas,scene:this.scene,actions:favoriteActions,
+      execute:performFavoriteAction,send:(...args)=>this.send(...args),place:(...args)=>this.place(...args)});
     this.hud=createSpatialHud({parent:this.scene,document,accessibilityRoot:this.a11y,controlStyle:'optical',retainTextDrafts:true,
       createButtonModel:request=>request.surfaceId===teleportHudId?this.teleportModels.create(request):undefined,
       controlRole:(...args)=>args[0]===surfaceId&&this.table?.controlRole?this.table.controlRole(...args):opticalRole(...args),
       controlIconOnly:(surface,id)=>surface===toolbeltId&&this.toolLayout?.iconOnly===true&&Object.hasOwn(toolIcons,id),
       placeSurface:(group,id)=>{
-        if(id===toolbeltId)this.toolGroup=group;
+        if(isActionWheelSurface(id))this.actionWheel.groups.set(id,group);
+        else if(id===toolbeltId)this.toolGroup=group;
         else if(id===worldMapId)this.map.group=group;
         else if(id===terrainPeekId)this.map.peekGroup=group;
         else if(id===worldBearingId)this.map.bearingGroup=group;
@@ -356,6 +360,7 @@ export class MatterWorktableHud{
       },
       send:({action:requested})=>{
         if(!requested)return;
+        if(isActionWheelSurface(requested.surfaceId))return;
         if(requested.surfaceId===toolbeltId)this.handleTool(requested);
         else if(requested.surfaceId===worldMapId)this.map.activate(requested);
         else if(requested.surfaceId===worldBearingId)this.map.activateBearing(requested);
@@ -1194,6 +1199,7 @@ export class MatterWorktableHud{
     }
     if(!width||!height){this.releaseHudOverrides();this.windows.end();return;}
     const viewport={width,height};
+    this.actionWheel.layout(viewport);
     if(this.cockpit&&this.camera.aspect!==width/height){
       this.camera.aspect=width/height;
       this.camera.updateProjectionMatrix();
@@ -1556,6 +1562,7 @@ export class MatterWorktableHud{
   }
 
   dispose(){
+    this.actionWheel.dispose();
     if(this.active){this.table.stop?.();this.onActive(false);}
     this.unbind();
     this.windows.dispose();

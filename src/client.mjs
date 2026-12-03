@@ -1,3 +1,4 @@
+import {FavoriteActions} from './favorite-actions.mjs';
 import {RESIDENCE_BRIDGE,residenceBridgeDistance} from './residence-portals.mjs';
 import {PerillasStation} from './perillas-station.mjs';
 import {OrchestrationBridge} from './orchestration-bridge.mjs';
@@ -896,6 +897,15 @@ function beaconWorldAvailable(){
     !updateDoor.doorOffer?.()&&!client.getRenderer()?.coreCameraManager?.isFlyCameraOn();
 }
 
+function favoriteWheelAvailable(){
+  return Boolean(matterHud&&networkScope===activeSpace.id&&client.getWorldConnection()?.isConnected()&&
+    !entering&&!moving&&!needsSync&&!document.hidden&&!matterHud.active&&!matterHud.nearbyTableAvailable&&
+    !updateDoor.doorOffer?.()&&!beaconWorldAvailable()&&!matterHud.teleport.group&&!matterHud.teleport.preparing&&
+    !matterHud.settings.group&&!beaconControls.opened&&!atelierTable.opened&&!signalEditor.active&&
+    !worldHistory?.opened&&!contentVisitor?.index?.opened&&
+    !document.querySelector('dialog[open],#creator:not([hidden]),#content-visit:not([hidden]):not(.is-walking)'));
+}
+
 let voiceKeyOwnsPress=false;
 const voiceKey=worldVoiceKey({
   start:signal=>{void activateWorldMic('start',signal);},
@@ -906,6 +916,7 @@ const voiceKey=worldVoiceKey({
 // MML captures document keys by default. Preserve ordinary text editing and
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
+  if(matterHud?.actionWheel.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(conversationTabShortcut(event)&&!moving&&!entering&&(!editorOwns(event)||$('#conversation-panel').contains(event.target))&&
     !matterHud?.hud.ownsTextInput(document.activeElement)&&!matterHud?.settings.group&&!worldHistory?.opened&&
@@ -946,6 +957,13 @@ document.addEventListener('keydown',event=>{
   if(matterHud?.useNearbyTable(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyE'&&beaconWorldAvailable()&&beaconControls.useNearby(event,activeSpace.objects,
       client.getLocalCharacterState()?.position,()=>matterHud.beacon.openNearby())){
+    event.preventDefault();event.stopImmediatePropagation();return;
+  }
+  if(event.code==='KeyE'&&!event.repeat&&!event.defaultPrevented&&!event.isComposing&&
+      !event.ctrlKey&&!event.altKey&&!event.metaKey&&!editorOwns(event)&&
+      !event.target?.closest?.('button,summary,iframe,a[href]')&&favoriteWheelAvailable()&&
+      matterHud.actionWheel.open()){
+    releaseBeaconInput(client);
     event.preventDefault();event.stopImmediatePropagation();return;
   }
   if(event.target===document.getElementById('house-door')){
@@ -1139,8 +1157,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
     }
     const characterTable=new CharacterWorktable({document,scene:renderer.mmlCompositionScene.group,
-      setAngle:angle=>tableFlight.setReviewAngle(angle)});
-    matterHud=new MatterWorktableHud({document,webgl:renderer.composer.renderer,table:collectionShelves.worktable,collection:collectionShelves,
+      setAngle:angle=>tableFlight.setReviewAngle(angle),currentActor:()=>activeSpace.actorRef});
+    matterHud=new MatterWorktableHud({document,webgl:renderer.composer.renderer,
+      favoriteActions:()=>new FavoriteActions(localStorage,activeSpace.actorRef).read(),
+      performFavoriteAction:action=>{if(action.type==='gesture'&&favoriteWheelAvailable())poses.playGesture(action.clip);},
+      table:collectionShelves.worktable,collection:collectionShelves,
       worktableNavigation,fixedNavigation:tableFlight,frameDiagnostics,
       creatorContext:()=>({draft:preview,point:worldIndication?.selected,shared:worldIndication?.own()?.sequence}),
       beaconControls,onBeaconOpen:()=>releaseBeaconInput(client),
@@ -1519,7 +1540,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const localFlightBoost=()=>outsideRing()&&flightEnabled&&!entering&&!moving&&radialBoosting;
     const releaseFlightAnimation=bindFlightAvatarAnimation(renderer.characterManager,()=>({
       outdoor:outsideRing(),flying:flightEnabled,boosting:localFlightBoost(),grounded:client.getCharacterManager().localController?.characterOnGround,table:tableFlight.active,tabletopPlayers:tabletopPlayers(),
-      peerPoses:poses.peers,peerGaze:points.gazes,gaze:tableGaze,wake:!entering&&!moving&&drawWorld?flightWake:null,trample:!entering&&!moving&&drawWorld?grass:null,glanceMotion:!companion.motion.matches&&!document.hidden,
+      peerPoses:poses.peers,gestures:poses.gestures,peerGaze:points.gazes,gaze:tableGaze,wake:!entering&&!moving&&drawWorld?flightWake:null,trample:!entering&&!moving&&drawWorld?grass:null,glanceMotion:!companion.motion.matches&&!document.hidden,
       trickAge:(performance.now()-trickStarted)/1000,
       aimPitch:aiming()?Math.PI/2-options.coreCameraManager.phi:null,loopPitch:flightEnabled?releaseOrbit.steerPhi()-Math.PI/2:releaseOrbit.pitch(),
       splash:!entering&&!moving&&drawWorld&&!document.hidden?waterSplash:null,
@@ -1823,6 +1844,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       matterComposerHadFocus=matterComposerFocused;
       matterHud.update((!collectionRoom&&!characterRoom)||needsSync||
         opaqueVisit||toolModal||settingsOpen,!entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
+      if(matterHud.actionWheel.active&&!favoriteWheelAvailable())matterHud.actionWheel.close();
       characterTable.render(tableNow);
       garden.update(inside&&!moving&&activeSpace.playableInterior?activeSpace.id:null);gardenMarkers();
       if(!inside){worldIndication?.update();if(!moving)playableHUD.update(state?.lightExercise===true?position:null);}
@@ -1858,7 +1880,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const touchAvailable=worldToolsVisible&&!settingsOpen&&(conversation.hidden||!compactTouch&&!!conversation.dataset.travelLane)&&
         !workspace.visible('map')&&!signalEditor.active&&!document.hidden&&document.hasFocus();
       const movementLane=conversation.hidden?'':conversation.dataset.travelLane??'';
-      const touchLocomotion=touchAvailable&&(!tableFlight.active||tableInputAllowed());
+      const touchLocomotion=touchAvailable&&!matterHud.actionWheel.active&&(!tableFlight.active||tableInputAllowed());
       matterHud.syncMovement(touchLocomotion&&Boolean(matterHud.toolGroup)&&navigator.maxTouchPoints>0,
         movementLane,tableFlight.active||mode!=='ground');
       touchControls.pause(!touchLocomotion||!conversation.hidden&&!matterHud.movementPresented);
@@ -2791,8 +2813,9 @@ async function activateWorldMic(intent,signal){
   try{
     if(inside&&activeSpace.id===CHARACTER_STUDIO&&matterHud?.active)
       conversationCharacterPose=matterHud.table?.currentPose?.()??null;
+    const focus=intent==='start'&&inside&&!moving?conversationRoomFocus():null;
     if(!workspace.visible('conversation'))openConversation(true,{composerOnly:true});
-    await ensureSharedConversation().pressToolbarMic(intent,signal);
+    await ensureSharedConversation().pressToolbarMic(intent,signal,focus);
   }catch(error){if(!signal?.aborted)say(error.message,{transient:true});}
   finally{
     button.disabled=false;
@@ -2990,21 +3013,27 @@ async function readTurn(){
   else if(phase==='unknown')noteRecovery('native',result);
   else clearRecovery('native');
 }
-async function captureInteractionContext(){
+// Retain the exact subject before the small composer can take over the HUD.
+function conversationRoomFocus(){
+  const subject=roomSubject(),visit=contentVisitor.reference();
+  const table=collectionShelves?.worktable,characterPose=activeSpace.id===CHARACTER_STUDIO?conversationCharacterPose:null;
+  const selection=!worktableTopic&&activeSpace.collectionShelves&&matterHud?.active&&
+    table===matterHud.table?table?.selectedPartReference():null;
+  return structuredClone({actor:activeSpace.actorRef,space:activeSpace.id,view:{
+    ...(subject?{roomObject:{id:subject.id,revision:subject.revision}}:{}),
+    ...(visit?{roomVisit:visit}:{}),...(worktableTopic?{worktable:worktableTopic.reference}:{}),
+    ...(selection?{worktableSelection:selection}:{}),...(characterPose?{characterPose}:{}),
+  }});
+}
+async function captureInteractionContext(focus){
   const capturedActor=activeSpace?.actorRef??state?.actorRef,capturedSpace=activeSpace?.id??'outside';
   if(moving||!capturedActor)throw Error('Esperá a llegar para conversar desde este lugar.');
+  if(focus&&(focus.actor!==capturedActor||focus.space!==capturedSpace))
+    throw Error('El lugar o tu acceso cambió.');
   if(inside){
     const position=client.getLocalCharacterState()?.position;
-    const subject=roomSubject();
-    const visit=contentVisitor.reference();
-    const characterPose=capturedSpace===CHARACTER_STUDIO?conversationCharacterPose:null;
-    const table=collectionShelves?.worktable;
-    const selection=!worktableTopic&&activeSpace.collectionShelves&&matterHud?.active&&
-      table===matterHud.table?table?.selectedPartReference():null;
     return structuredClone({capturedAt:Date.now(),spaceId:capturedSpace,local:position?{position}:null,
-      ...(subject?{roomObject:{id:subject.id,revision:subject.revision}}:{}),
-      ...(visit?{roomVisit:visit}:{}),...(worktableTopic?{worktable:worktableTopic.reference}:{}),
-      ...(selection?{worktableSelection:selection}:{}),...(characterPose?{characterPose}:{})});
+      ...(focus??conversationRoomFocus()).view});
   }
   const capturedRun=state?.run;
   if(!capturedRun)throw Error('No pude confirmar el mundo desde donde estás pensando.');

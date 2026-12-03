@@ -1,3 +1,4 @@
+import {avatarGestures,bindAvatarGestures} from './avatar-gestures.mjs';
 import {FootfallDetector} from './footfall.mjs';
 import {bindFootPlacement} from './foot-placement.mjs';
 import {terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
@@ -83,6 +84,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
     return advance-residual;
   }
   function restore(entry){
+    entry.gestures?.restore();
     entry.feet?.restore();
     entry.glance?.restore();
     entry.landing?.restore();
@@ -112,7 +114,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   function animatedUpdate(state,dt){
     // Remove last frame's extra limb rotations before the base mixer runs.
     for(const entry of actors.values())restore(entry);
-    const {outdoor,flying,boosting,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true}=context();
+    const {outdoor,flying,boosting,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,gestures,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true}=context();
     const now=clock?.();
     const elapsed=now!==undefined&&previousTime!==undefined?(now-previousTime)/1000:dt;
     previousTime=now;
@@ -613,6 +615,17 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         const {u,v}=terrainCoordinates([local.x,local.y,local.z]);
         return terrainElevation(u,v)-ground;
       },entry.plantWeight);
+    }
+    for(const [id,gesture] of gestures??[]){
+      const elapsed=((now??performance.now())-gesture.started)/1000;
+      if(elapsed>=avatarGestures[gesture.id].duration){
+        gestures.delete(id);
+        continue;
+      }
+      const entry=actors.get(id),character=this.loadedCharacters.get(id)?.character;
+      if(!entry||!character||entry.mesh!==character.getMesh()||entry.table)continue;
+      if(entry.gestures===undefined)entry.gestures=bindAvatarGestures(entry.mesh);
+      entry.gestures?.apply(gesture.id,elapsed,character);
     }
     for(const id of actors.keys())if(!state.characters.has(id))actors.delete(id);
     return result;

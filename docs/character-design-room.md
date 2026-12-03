@@ -333,3 +333,21 @@ review table, and when the visitor leaves. Eko's full display stands about
 0.90 m tall in the world. The Studio uses its own review framing. Verified
 assigned humanoid models retain their authored texture in the world,
 including on remote players.
+
+## Favorite gestures
+
+Hold **E** in the world, aim at an action, and release to play it. Arrow keys
+also move the selection. The center of the wheel and Escape cancel. Contextual
+doors and stations handle **E** before the wheel. The initial wheel has Saludar,
+Reverencia and Celebrar.
+
+In the Character Studio, **Gestos** previews the supported humanoid animations
+and lets visitors save a named gesture with an icon, add or remove a favorite,
+and delete an entry. Each signed-in actor has up to 24 entries and six
+favorites in that browser. A saved entry uses an existing animation, so the
+preview and the world agree. The typed action slot currently accepts gestures.
+
+Gesture playback layers onto the avatar rig without moving the character or
+changing the base pose. The world sends only the built-in animation ID to
+currently authorized participants in the same room, using the existing signed
+avatar presence endpoint. Private labels and favorites stay in the browser.
