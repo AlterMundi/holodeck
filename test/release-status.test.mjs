@@ -31,28 +31,32 @@ test('only the selected release advertises a current planned update',t=>{
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const oldVersion='a'.repeat(12),newVersion='b'.repeat(12);
-async function releasePage(t,{running=oldVersion,previous=null,accept=false}={}){
-  let status={version:running,update:{kind:'applying'},dnd:false};
+async function releasePage(t,{running=oldVersion,clientVersion=running,previous=null,attempt=null,accept=false}={}){
+  let status={version:running,clientVersion,update:{kind:'applying'},dnd:false};
   let applications=0;
-  const {window}=new JSDOM(html.replace('HOL0DECK_RELEASE_PLACEHOLDER',running),{
+  const {window}=new JSDOM(html.replace('HOL0DECK_RELEASE_PLACEHOLDER',running).replace('HOL0DECK_CLIENT_PLACEHOLDER',clientVersion),{
     url:'https://world.test/holodeck/',pretendToBeVisual:true,runScripts:'dangerously',
     beforeParse(window){
+      if(attempt)window.sessionStorage.setItem('holodeck:release-attempt',attempt);
       if(previous)window.sessionStorage.setItem('holodeck:entered-release',previous);
       window.fetch=async url=>({ok:true,json:async()=>url==='release-status'?status:{canControl:true}});
       window.addEventListener('holodeck:apply-release',event=>{
         applications++;
-        if(accept)event.preventDefault();
+        if(accept)event.detail.commit();
       });
     },
   });
   t.after(()=>window.close());
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
   await flush();
+  window.dispatchEvent(new window.Event('holodeck:entered'));
+  await flush();
   return {
     async select(next){status=next;window.dispatchEvent(new window.Event('pageshow'));await flush();},
     async notify(event){window.dispatchEvent(new window.Event(event));await flush();},
     message:()=>window.document.querySelector('#release-update').textContent,
     applications:()=>applications,
+    version:()=>window.document.querySelector('#release-version').textContent,
   };
 }
 
@@ -63,7 +67,8 @@ test('a planned reconnect does not say the page updated while Conversation owns 
   assert.equal(page.message(),'Reconectando con el mundo…');
   assert.equal(page.applications(),0);
   await page.notify('holodeck:reconnected');
-  assert.match(page.message(),/Volviste al mundo.*próxima recarga/);
+  assert.match(page.message(),/Hay una actualización lista/);
+  assert.equal(page.version(),oldVersion);
 });
 
 test('an eligible visit installs a planned release once after the world reconnects',async t=>{
@@ -82,4 +87,27 @@ test('entry on the selected release confirms the update without requesting anoth
   await page.notify('holodeck:entered');
   assert.equal(page.message(),'Holodeck ya está actualizado.');
   assert.equal(page.applications(),0);
+});
+
+test('a server-only release keeps the existing page and updates the visible version',async t=>{
+  const page=await releasePage(t,{accept:true});
+  await page.notify('holodeck:reconnecting');
+  await page.select({version:newVersion,clientVersion:oldVersion,update:null,dnd:false});
+  assert.equal(page.version(),oldVersion);
+  await page.notify('holodeck:reconnected');
+  assert.equal(page.version(),newVersion);
+  assert.equal(page.message(),'Holodeck ya está actualizado.');
+  assert.equal(page.applications(),0);
+});
+
+test('a new client can install after a missed notice, but DND and a previous attempt are respected',async t=>{
+  const page=await releasePage(t,{accept:true});
+  await page.select({version:newVersion,clientVersion:newVersion,update:null,dnd:true});
+  assert.equal(page.applications(),0);
+  await page.select({version:newVersion,clientVersion:newVersion,update:null,dnd:false});
+  assert.equal(page.applications(),1);
+  const failed=await releasePage(t,{attempt:newVersion,accept:true});
+  await failed.select({version:newVersion,clientVersion:newVersion,update:null,dnd:false});
+  assert.match(failed.message(),/actualización quedó pendiente/);
+  assert.equal(failed.applications(),0);
 });

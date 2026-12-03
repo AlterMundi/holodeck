@@ -104,3 +104,32 @@ test('actual MML handshake cannot use another actor token with its own valid Hom
   const ownA=await joinClient(cookies[0],tokens[0]);assert.ok(ownA.id,'A binding remains valid after foreign refusal');
  }finally{for(const client of clients)client.stop();runtime.close();listener.closeAllConnections();await new Promise(resolve=>listener.close(resolve));rmSync(dir,{recursive:true,force:true});}
 });
+
+test('an active visit can renew only its own valid room lease',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'holodeck-session-renew-'));
+ const store=new SessionBindings(dir,8),token='a'.repeat(40),created=Date.now()-20*60000;
+ const key=sessionKey(token);
+ store.save(new Map([[key,{actor:{id:'human:a'},created}]]));
+ const runtime=await createHolodeck({production:true,basePath:'/holodeck/',publicOrigin:'https://world.test',stateDir:dir,
+  identityResolver:async req=>{
+   const who=req.headers.cookie?.match(/(?:^|; )home=([ab])(?:;|$)/)?.[1];
+   return who?{id:'human:'+who,kind:'human',rights:['observe']}:null;
+  }});
+ const listener=runtime.app.listen(0,'127.0.0.1');await new Promise(resolve=>listener.once('listening',resolve));
+ t.after(async()=>{runtime.close();listener.closeAllConnections();await new Promise(resolve=>listener.close(resolve));rmSync(dir,{recursive:true,force:true});});
+ const url=`http://127.0.0.1:${listener.address().port}/holodeck/api/session/renew`;
+ const renew=(who,origin='https://world.test')=>fetch(url,{method:'POST',headers:{
+  Cookie:`home=${who}; holodeck_session=${token}`,Origin:origin
+ }});
+ assert.equal((await renew('b')).status,401);
+ assert.equal((await renew('a','https://other.test')).status,403);
+ assert.equal(store.load()[0].created,created);
+ const accepted=await renew('a');
+ assert.equal(accepted.status,204);
+ assert.match(accepted.headers.get('set-cookie'),new RegExp('^holodeck_session='+token+';'));
+ const saved=store.load()[0];
+ assert.equal(saved.key,key);
+ assert.ok(saved.created>created);
+ assert.equal((await renew('a')).headers.get('set-cookie'),null);
+ assert.deepEqual(store.load(),[saved]);
+});

@@ -1028,8 +1028,23 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const root=new URL('../',import.meta.url);
   const version=installedRelease(root);
   const packageBytes=installedPackageBytes(root);
-  const index=readFileSync(new URL('../public/index.html',import.meta.url),'utf8')
+  const indexSource=readFileSync(new URL('public/index.html',root),'utf8');
+  const clientFiles=['client.js','collection-review-worker.js','toroidal-terrain-worker.js'];
+  const packedClientFiles=new Map();
+  const clientDigest=createHash('sha256').update(indexSource);
+  for(const name of clientFiles){
+    const packed=new URL('runtime/'+name+'.br',root);
+    const built=new URL('build/'+name,root);
+    if(existsSync(packed)){
+      const bytes=readFileSync(packed);
+      packedClientFiles.set(name,bytes);
+      clientDigest.update(name).update(bytes);
+    }else if(existsSync(built))clientDigest.update(name).update(readFileSync(built));
+  }
+  const clientVersion=version?clientDigest.digest('hex').slice(0,12):null;
+  const index=indexSource
     .replace('<head>','<head><base href="'+basePath+'">')
+    .replace('HOL0DECK_CLIENT_PLACEHOLDER',clientVersion??'')
     .replace('HOL0DECK_RELEASE_PLACEHOLDER',version?.slice(0,12)??'Desarrollo');
   function cellFor(id){
     const existing=cellTransports.get(id);
@@ -1092,14 +1107,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.use(express.json({limit:'48kb',strict:true}));
   // Reject an HTML-to-bundle race while a release is being selected.
   app.get(route('client/client.js'),(req,res,next)=>{
+    if(req.query.client!==undefined&&req.query.client!==clientVersion)return res.sendStatus(409);
     if(req.query.release!==undefined&&req.query.release!==version?.slice(0,12))return res.sendStatus(409);
     next();
   });
-  for(const name of ['client.js','collection-review-worker.js']){
-    const packedScript=new URL('../runtime/'+name+'.br',import.meta.url);
-    if(existsSync(packedScript))
-      app.get(route('client/'+name),packedClientHandler(readFileSync(packedScript)));
-  }
+  for(const [name,bytes] of packedClientFiles)
+    app.get(route('client/'+name),packedClientHandler(bytes));
   for(const [path,art] of exteriorArt)
     app.get(route(path),(req,res)=>sendPackedArt(req,res,art,true));
   network.registerExpressRoutes(app);
@@ -1107,7 +1120,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const releaseHold=releaseControllerRef&&stateDir?
     new RoomStore(join(stateDir,'release-hold'),{maxBytes:128}):null;
   function currentReleaseStatus(){
-    const status={...releaseStatus(version,stateDir),packageBytes};
+    const status={...releaseStatus(version,stateDir),clientVersion,packageBytes};
     try{
       const hold=releaseHold?.load();
       if(hold!=null&&(Object.keys(hold).join(',')!=='dnd'||typeof hold.dnd!=='boolean'))
@@ -1171,7 +1184,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       if(session[budget].length>=(pointing?1:4))return res.status(429).json({message:'Esperá un momento antes de intentar otra acción.'});
       session[budget].push(now);
     }
-    const spaceRoute=['/space','/space/destinations','/space/jump','/space/character-pose-review','/space/character-presentation','/space/content-visits','/space/collection','/space/collection/archive','/space/collection/events','/space/avatar-pose','/space/collection/tabletop-presence','/space/collection/pointing','/space/matter-look','/space/scene','/space/garden','/space/garden-editor'].includes(req.path)||req.path.startsWith('/space/art/')||req.path.startsWith('/space/exteriors/')||req.path.startsWith('/space/destinations/icon/')||req.path.startsWith('/space/collection-model/')||
+    const spaceRoute=['/session/renew','/space','/space/destinations','/space/jump','/space/character-pose-review','/space/character-presentation','/space/content-visits','/space/collection','/space/collection/archive','/space/collection/events','/space/avatar-pose','/space/collection/tabletop-presence','/space/collection/pointing','/space/matter-look','/space/scene','/space/garden','/space/garden-editor'].includes(req.path)||req.path.startsWith('/space/art/')||req.path.startsWith('/space/exteriors/')||req.path.startsWith('/space/destinations/icon/')||req.path.startsWith('/space/collection-model/')||
       req.path==='/space/perillas'||req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path===assignedAvatar?.path.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||req.path==='/bridge-project'||
       (questbookHost&&/^\/questbook(?:\/(?:action|objective|create|receipt))?$/.test(req.path))||/^\/conversation-contexts(?:\/[a-f0-9-]{36}(?:\/(?:release|retry|discard))?)?$/.test(req.path);
     if(spaceRoute&&!actor.rights?.includes('observe'))
@@ -1256,6 +1269,21 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     // authorized request can follow the exact private Home edition.
     const model=avatars.usesPersonalAvatar(req.actor)?privateExplorer:route('assets/'+personalAvatarFile);
     res.vary('Cookie').set('Cache-Control','private, no-store').redirect(302,model);
+  });
+  app.post(route('api/session/renew'),(req,res)=>{
+    const session=req.holodeckSession;
+    const now=Date.now();
+    if(!sessionBindings||now-session.created<10*60*1000)return res.sendStatus(204);
+    const token=cookieToken(req);
+    const key=sessionKey(token);
+    if(!key||sessions.get(key)!==session)return res.sendStatus(401);
+    const next=new Map(sessions);
+    next.set(key,{...session,created:now});
+    try{sessionBindings.save(next);}catch{return res.sendStatus(503);}
+    // Keep all connected transports on the very same in-memory lease.
+    session.created=now;
+    res.cookie('holodeck_session',token,{httpOnly:true,secure:true,sameSite:'lax',path:basePath,maxAge:SESSION_MS});
+    res.sendStatus(204);
   });
   if(assignedAvatar)app.get(route(assignedAvatar.path),(_req,res)=>{
     res.vary('Cookie').set('Cache-Control','private, no-store')
