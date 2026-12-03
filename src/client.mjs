@@ -1283,8 +1283,49 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         .finally(()=>{if(weatherRequest===request)weatherRequest=null;});
     }
     const avatarPracticals=bindAvatarPracticals(renderer.mmlCompositionScene.group,options.coreCameraManager.collisionsManager);
-    const companion=new CompanionAvatar({scene:renderer.mmlCompositionScene.group,document,base,mosaic:activeSpace.companionModel==='mosaic',
-      eko:/^api\/space\/character-model\/[a-f0-9]{64}$/.test(activeSpace.ekoCompanion??'')?activeSpace.ekoCompanion:null});
+    const ekoEdition=path=>/^api\/space\/character-model\/[a-f0-9]{64}$/.test(path??'');
+    const companionScene=renderer.mmlCompositionScene.group;
+    const companion=new CompanionAvatar({scene:companionScene,document,base,mosaic:activeSpace.companionModel==='mosaic',
+      eko:ekoEdition(activeSpace.ekoCompanion)?activeSpace.ekoCompanion:null});
+    const peerCompanions=new Map();
+    const peerAnchor=new Vector3();
+    function updatePeerCompanions({position,presentationSeconds,colliders,connected,visible}){
+      const entries=activeSpace.peerCompanions;
+      const pairs=connected&&Array.isArray(entries)?entries.slice(0,2):[];
+      const active=new Set();
+      const states=visible&&position&&pairs.length?client.getCharacterStates():null;
+      for(const pair of pairs){
+        if(!pair||typeof pair.participant!=='string'||
+           !(pair.kind==='eko'?ekoEdition(pair.model):['mosaic','navegante'].includes(pair.kind)))continue;
+        active.add(pair.participant);
+        let item=peerCompanions.get(pair.participant);
+        const peer=states&&[...states.values()].find(actor=>!actor.isLocal&&actor.userId===pair.participant);
+        const pose=peer&&poses.peers.get(peer.connectionId);
+        if(!peer||pose==='table'||peerAnchor.copy(peer.position).distanceToSquared(position)>900){
+          item?.avatar.update({visible:false});
+          continue;
+        }
+        if(item?.connection!==peer.connectionId){
+          item?.avatar.dispose();
+          const avatar=new CompanionAvatar({scene:companionScene,document,base,
+            mosaic:pair.kind==='mosaic',eko:pair.kind==='eko'?pair.model:null});
+          item={avatar,connection:peer.connectionId,previous:peerAnchor.clone(),yaw:0};
+          peerCompanions.set(pair.participant,item);
+        }
+        const dx=peerAnchor.x-item.previous.x,dz=peerAnchor.z-item.previous.z;
+        if(dx*dx+dz*dz>.001)item.yaw=Math.atan2(dx,dz);
+        item.previous.copy(peerAnchor);
+        const flying=pose==='fly'||pose==='fly-fast';
+        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor:outsideRing(),colliders,
+          explicitFlight:flying,grounded:!flying,visible:pair.kind!=='eko'||
+            item.avatar.figure?.root.name==='Eko companion',seconds:presentationSeconds});
+      }
+      // Dropping the room or its selection drops all associated resources.
+      for(const [id,item] of peerCompanions)if(!active.has(id)){
+        item.avatar.dispose();
+        peerCompanions.delete(id);
+      }
+    }
     const flightWake=new FlightWake(renderer.mmlCompositionScene.group,{base});
     boostKick=flightWake;
     flightWake.sound=(kind,options)=>worldAudio.playBody(kind,options);
@@ -1719,6 +1760,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         crouch:!flightEnabled&&!tableFlight.active&&client.getCharacterManager().localController?.characterOnGround&&client.keyInputManager?.isKeyPressed('alt'),
         explicitFlight:flightEnabled,grounded:!flightEnabled&&client.getCharacterManager().localController?.characterOnGround===true,
         listening:voiceKey.listening,visible:!entering&&!moving&&drawWorld,seconds:presentationSeconds});
+      updatePeerCompanions({position,presentationSeconds,
+        colliders:options.coreCameraManager.collisionsManager,
+        connected:tableWorld?.isConnected()===true&&networkScope===activeSpace.id,
+        visible:!entering&&!moving&&drawWorld});
       if(!outsideRing())rain.update(null,null,0,false);
       avatarPracticals.update({
         player:renderer.characterManager.loadedCharacters.get(character?.connectionId)?.character.getMesh(),

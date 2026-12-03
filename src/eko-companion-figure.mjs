@@ -9,6 +9,9 @@ export function createEkoCompanionFigure(scene,animations){
   const root=new Group();
   root.name='Eko companion';
   root.add(scene);
+  // Preserve the reviewed full-size model for the Studio; in the world its
+  // crown sits at Sai's belt (0.90 m / the 1.586 m authored bounds).
+  scene.scale.setScalar(.57);
   const resources=new Set();
   scene.traverse(object=>{
     if(!object.isMesh)return;
