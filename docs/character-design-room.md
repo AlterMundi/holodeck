@@ -316,3 +316,11 @@ Brotli file named `studio-avatar-<sha256>.glb.br` in the protected state
 directory. The checksum identifies the decoded GLB. The receiver derives the
 pose editions from the same bytes sent to the Studio. Removing the optional
 setting removes that edition from the viewer on the next release.
+
+With `activateAssignedAvatar: true`, the receiver applies the selected human
+edition once per model digest. The same bounded wardrobe transaction records
+the previous selection. Later changes made in Appearance take precedence.
+On that assigned visitor's authenticated world view, the Eko edition is the
+local following companion. Shared participants and native projection rights
+still come from their existing authorities. The companion uses Eko's authored
+gait, run, flight and landing clips and respects reduced motion.

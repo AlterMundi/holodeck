@@ -294,3 +294,23 @@ test('the Character Studio keeps the shareable Explorer rig',async()=>{
   assert.equal(rigs.explorer.file,'assets/'+personalAvatarFile);
   assert.equal(rigs.explorer.clips,rigs.humanoid.clips);
 });
+
+test('activating an assigned edition preserves the former choice and applies only once',()=>{
+ const selected={id:'human:assigned-test',kind:'human'},other={id:'human:other-test',kind:'human'};
+ let saved;
+ const save=state=>{saved=state;};
+ const edition='a'.repeat(64);
+ const avatars=new HumanAvatarProfiles(null,null,null,save);
+ avatars.choose(selected,3);
+ avatars.choose(other,2);
+ avatars.activateAssignment(selected,edition);
+ assert.equal(avatars.preference(selected),null);
+ assert.equal(avatars.preference(other),2);
+ assert.equal(saved.activatedAssignment.previous,3);
+ avatars.choose(selected,1);
+ const reopened=new HumanAvatarProfiles(null,null,saved,save);
+ reopened.activateAssignment(selected,edition);
+ assert.equal(reopened.preference(selected),1);
+ assert.equal(reopened.preference(other),2);
+ assert.equal(saved.activatedAssignment.previous,3);
+});

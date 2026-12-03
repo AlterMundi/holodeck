@@ -7,6 +7,7 @@ import {tabletopPresenceScale} from './worktable-navigation.mjs';
 import {TabletopCompanionPerch} from './tabletop-companion-perch.mjs';
 import {COMPANION_BODY,avatarMedium,exteriorSample,immersion} from './avatar-medium.mjs';
 import {Follower,clamp,ease} from './avatar-motion-curves.mjs';
+import {loadEkoCompanionFigure} from './eko-companion-figure.mjs';
 import {loadCompanionFigure} from './companion-figure.mjs';
 import {CompanionRoomClearance} from './companion-room-clearance.mjs';
 import {companionLoadingMesh} from './low-poly-loading.mjs';
@@ -34,7 +35,7 @@ export function companionWaterPitch(water,speed,verticalSpeed){
 }
 
 export class CompanionAvatar{
-  constructor({scene,document,base,mosaic=false}){
+  constructor({scene,document,base,mosaic=false,eko=null}){
     Object.assign(this,{scene,document});
     this.relative=new Vector3();
     this.followAngle=new Quaternion();
@@ -82,7 +83,8 @@ export class CompanionAvatar{
     },dispose(){root.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}};
     this.hologram=new MatterHologram(root,{depthWrite:true});
     const standard=AVATARS[appearance];
-    const selected=mosaic?load(NAVEGANTE_VARIANTS.mosaic).catch(()=>load(standard)):load(standard);
+    const selected=eko?loadEkoCompanionFigure(new URL(eko,base)).catch(()=>load(standard)):
+      mosaic?load(NAVEGANTE_VARIANTS.mosaic).catch(()=>load(standard)):load(standard);
     void selected.then(figure=>{
       if(this.disposed){figure.dispose();return;}
       this.transfer.cancel();

@@ -61,6 +61,11 @@ export class HumanAvatarProfiles {
     this.savePreferences=savePreferences;
     this.personalOwnerRef=personalOwnerRef;
     this.standardAvatarFor=preferences?.standardAvatarFor??null;
+    this.activatedAssignment=preferences?.activatedAssignment??null;
+    if(this.activatedAssignment&&(!/^[a-f0-9]{64}$/.test(this.activatedAssignment.actor??'')||
+       !/^[a-f0-9]{64}$/.test(this.activatedAssignment.edition??'')||
+       this.activatedAssignment.previous!==null&&!validSlot(this.activatedAssignment.previous)))
+      throw Error('Invalid assigned avatar activation');
     if(state===null)state={schema:'holodeck.human-avatars/v1',assignments:[]};
     if(state.schema!=='holodeck.human-avatars/v1'||!Array.isArray(state.assignments)||
        state.assignments.length>profiles.length)throw Error('Invalid avatar assignments');
@@ -123,6 +128,18 @@ export class HumanAvatarProfiles {
     return actor.kind==='human'&&!this.usesPersonalAvatar(actor)?this.preferences.get(actorKey(actor))??null:null;
   }
 
+  activateAssignment(actor,edition){
+    const key=actorKey(actor);
+    if(this.activatedAssignment?.actor===key&&this.activatedAssignment.edition===edition)return;
+    const choices=new Map(this.preferences);
+    const activatedAssignment={actor:key,edition,previous:choices.get(key)??null};
+    choices.delete(key);
+    this.savePreferences({schema:preferenceSchema,choices:[...choices],
+      ...(this.standardAvatarFor?{standardAvatarFor:this.standardAvatarFor}:{}),activatedAssignment});
+    this.preferences=choices;
+    this.activatedAssignment=activatedAssignment;
+  }
+
   choose(actor,slot){
     if(actor.kind!=='human'||(slot!==null&&!validSlot(slot)))return false;
     const key=actorKey(actor);
@@ -135,7 +152,8 @@ export class HumanAvatarProfiles {
       choices.set(key,slot);
     }
     if(choices.size>preferenceLimit)choices.delete(choices.keys().next().value);
-    this.savePreferences?.({schema:preferenceSchema,choices:[...choices],...(standardAvatarFor?{standardAvatarFor}:{})});
+    this.savePreferences?.({schema:preferenceSchema,choices:[...choices],...(standardAvatarFor?{standardAvatarFor}:{}),
+      ...(this.activatedAssignment?{activatedAssignment:this.activatedAssignment}:{})});
     this.preferences=choices;
     this.standardAvatarFor=standardAvatarFor;
     return true;
