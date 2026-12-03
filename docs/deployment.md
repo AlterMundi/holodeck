@@ -56,7 +56,9 @@ version without reloading the tab. A selected browser change applies once
 per tab at an eligible point, after the world reconnects. Conversation,
 drafting, travel and other busy states defer it, and DND continues to apply.
 An interrupted first load can retry the selected browser revision once.
-The attempted revision survives navigation so a failed load cannot loop.
+The attempted revision survives navigation so a failed load cannot loop. A
+visible visit renews its room lease in place with current Home authorization.
+The bounded checkpoint retains only the same hashed session binding.
 Versioned art and scene updates keep their existing receiving contracts.
 
 Pass the prepared Home deployment request through

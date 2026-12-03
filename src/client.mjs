@@ -3026,8 +3026,19 @@ $('#workshop-dismiss').onclick=()=>{
   workshopWarning.hidden=true;
   workshopWarningDismissed=true;
 };
+let nextRoomRenewal=0;
+function renewRoomSession(){
+  if(closed||document.hidden||Date.now()<nextRoomRenewal)return;
+  nextRoomRenewal=Date.now()+5*60*1000;
+  void fetch(url('api/session/renew'),{method:'POST',cache:'no-store',signal:AbortSignal.timeout?.(5000)})
+    .then(response=>{if(response.status>=500)nextRoomRenewal=0;})
+    .catch(()=>{nextRoomRenewal=0;});
+}
+window.addEventListener('holodeck:entered',renewRoomSession,{once:true});
+document.addEventListener('visibilitychange',renewRoomSession);
+const roomRenewalTimer=setInterval(renewRoomSession,60000);
 const interval=setInterval(refreshWorkshop,1500);
-window.addEventListener('pagehide',()=>{closed=true;clearInterval(interval);sharedConversation?.dispose();pendingBook.dispose();beaconControls.clear();atelierTable.update(null);garden.dispose();contentVisitor.dispose();worldHistory.dispose();if(preview?.blob)URL.revokeObjectURL(preview.blob);if(signalPreview)URL.revokeObjectURL(signalPreview);worldAudio.dispose();client.dispose();});
+window.addEventListener('pagehide',()=>{closed=true;clearInterval(interval);clearInterval(roomRenewalTimer);document.removeEventListener('visibilitychange',renewRoomSession);sharedConversation?.dispose();pendingBook.dispose();beaconControls.clear();atelierTable.update(null);garden.dispose();contentVisitor.dispose();worldHistory.dispose();if(preview?.blob)URL.revokeObjectURL(preview.blob);if(signalPreview)URL.revokeObjectURL(signalPreview);worldAudio.dispose();client.dispose();});
 let lastReleaseInput=-Infinity;
 for(const type of ['keydown','keyup','pointerdown','pointerup','wheel']){
   window.addEventListener(type,event=>{
