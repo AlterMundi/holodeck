@@ -588,6 +588,7 @@ roomStyleChoice.onchange=()=>{
   if(style)void applyMatterStyle(style,{save:true});
 };
 let moving=false,requestingMove=false,needsSync=false,resyncing=false,awaitingScope=false,passageNotice=null;
+let recoveringConnection=false;
 let roomTopic,worktableTopic,directTopic,changingTopicMode;
 const topicDoors=new TopicProjectDoors(document,(room,signal)=>
   api('topic-projects?'+new URLSearchParams({room}),undefined,{signal}));
@@ -596,12 +597,12 @@ const setMoving=value=>{
   if(moving!==value){
     moving=value;
     document.body.classList.toggle('room-transition',value);
-    $('#room-passage-message').textContent=value?'Cambiando de lugar…':'';
+    $('#room-passage-message').textContent=value?(recoveringConnection?'Reconectando con el mundo…':'Cambiando de lugar…'):'';
     $('#room-passage-retry').hidden=true;
     $('#room-passage-retry').disabled=false;
     clearTimeout(passageNotice);
     if(value)passageNotice=setTimeout(()=>{
-      $('#room-passage-message').textContent='Este lugar está tardando en cargar.';
+      $('#room-passage-message').textContent=recoveringConnection?'La conexión sigue en curso.':'Este lugar está tardando en cargar.';
       $('#room-passage-retry').hidden=false;
     },12000);
     if(value){
@@ -612,6 +613,10 @@ const setMoving=value=>{
   if(!value){
     awaitingScope=false;
     try{matterHud?.endPassage();}catch(error){console.error('Could not close passage HUD',error);}
+    if(recoveringConnection){
+      recoveringConnection=false;
+      window.dispatchEvent(new Event('holodeck:reconnected'));
+    }
   }
 };
 const removeScene=()=>{
@@ -3023,6 +3028,27 @@ $('#workshop-dismiss').onclick=()=>{
 };
 const interval=setInterval(refreshWorkshop,1500);
 window.addEventListener('pagehide',()=>{closed=true;clearInterval(interval);sharedConversation?.dispose();pendingBook.dispose();beaconControls.clear();atelierTable.update(null);garden.dispose();contentVisitor.dispose();worldHistory.dispose();if(preview?.blob)URL.revokeObjectURL(preview.blob);if(signalPreview)URL.revokeObjectURL(signalPreview);worldAudio.dispose();client.dispose();});
+let lastReleaseInput=-Infinity;
+for(const type of ['keydown','keyup','pointerdown','pointerup','wheel']){
+  window.addEventListener(type,event=>{
+    if(event.isTrusted)lastReleaseInput=performance.now();
+  },{capture:true,passive:true});
+}
+window.addEventListener('holodeck:apply-release',event=>{
+  // An iframe can retain microphone and draft state even when the panel is closed.
+  if(document.hidden||entering||moving||needsSync||workspace.order.length||sharedConversation?.frame||
+    preparingConversation||nativeTurn||pending||preview||signalEditor.active||contentVisitor.frame||
+    matterHud?.active||$('#message').value||document.querySelector('dialog[open]')||
+    !outsideRing()||flightEnabled||cinemaMode||radialMovementMode!=='ground'||
+    performance.now()-lastReleaseInput<3000)return;
+  const pose=confirmedRingPose;
+  if(!pose||pose.run!==activeSpace.terrainRun||pose.actor!==activeSpace.actorRef)return;
+  const next=new URL(location.href);
+  next.hash=doorLocation(pose.anchor);
+  history.replaceState(history.state,'',next);
+  event.preventDefault();
+  location.reload();
+});
 void refreshWorkshop();
 resetDoor();
 syncIndoorDesign();
@@ -3033,6 +3059,10 @@ if(hot){
       networkScope=null;
       updateDoor.suspend?.();
       removeScene();
+      if(!entering&&!requestingMove&&!awaitingScope&&!recoveringConnection){
+        recoveringConnection=true;
+        window.dispatchEvent(new Event('holodeck:reconnecting'));
+      }
       setMoving(true);
       if(!requestingMove&&!awaitingScope){
         needsSync=true;sceneCache.clear();
