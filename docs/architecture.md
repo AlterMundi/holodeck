@@ -133,11 +133,14 @@ type. See [work projection replay research](research/2026-11-24-work-projection-
 
 In the toroidal world, West 1 reserves a 112 × 112 m site for Casa de
 CompAII's Residencia, including its stairs. Its authored position and
-collisions define the site. The central hall threshold leads to the existing
-house foyer and uses the same landing as the house's teleport destination.
-The three existing chamber links retain their room permissions. The house
-keeps its ID, layout, permissions and saved rooms. The parcel proxy is
-omitted from this terrain and the house appears once, under Houses.
+collisions define the site. Visitors walk into the public hall, which is also
+the house's teleport destination. The four chamber thresholds lead directly to
+Matter, Character Studio, Harmonic Lab and Perillas. Each room returns to its
+own threshold and keeps its existing access policy. Perillas continues to
+authorize the laboratory through Home. The historic foyer stays in the saved
+layout for recovery and is absent from the active doors and teleport list.
+The parcel proxy is omitted from this terrain and the house appears once,
+under Houses.
 
 The other seven parcels have flat 72 × 72 m building envelopes. Their IDs
 and owners carry forward. Casa Linterna's published exterior occupies
@@ -303,7 +306,7 @@ from the discussion control retains its existing confirmation behavior.
 
 ## Orchestration bridge
 
-The existing house foyer hosts physical A2UI project panels. The station
+The orientation desk in the Residencia hall hosts physical A2UI project panels. The station
 for our general Conversation opens the canonical conversation in place.
 Project panels use the current visitor's Conversation topic catalog and
 the Gateway's authorized project links and work status. A panel enters its
@@ -312,7 +315,7 @@ returns the visitor to the bridge. This changes neither the origin of
 project data nor the permissions of an authored room. The bridge currently
 shows repository links and operational status from Gateway.
 
-The current house entrance is the bridge anchor. The future ship exterior can
+The walkable hall is the bridge anchor in the current house. The future ship exterior can
 connect its open hatch to the same bridge. Project rooms and workshops can be
 reached as separate cabins through doors on the bridge. The bridge has the
 world-scale footprint; cabin dimensions and placement are independent of the

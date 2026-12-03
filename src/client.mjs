@@ -1,3 +1,4 @@
+import {RESIDENCE_BRIDGE,residenceBridgeDistance} from './residence-portals.mjs';
 import {PerillasStation} from './perillas-station.mjs';
 import {OrchestrationBridge} from './orchestration-bridge.mjs';
 import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
@@ -1332,7 +1333,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
-      enter:enterTopicRoom,conversation:()=>openConversation(true),report:say});
+      enter:topic=>enterTopicRoom(topic,activeSpace.id==='outside'),conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
@@ -1761,7 +1762,13 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       if(!conversation.hidden)fitConversationWindow();
       const worldToolsVisible=!entering&&!moving&&!needsSync&&drawWorld&&!opaqueVisit&&!toolModal;
       const navigationVisible=worldToolsVisible&&!quietTouch&&!settingsOpen;
-      bridge.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
+      if(activeSpace.residenceHome){
+        const inReach=position&&residenceBridgeDistance(position)<RESIDENCE_BRIDGE.reach;
+        const button=$('#house-home-open');
+        if(!inReach&&!button.hidden)houseHome.close();
+        button.hidden=!inReach;
+      }
+      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:scenery?.residence.loaded)?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
@@ -2123,7 +2130,7 @@ function projectVoiceControls({recording=false,speaking=false,speakerReady=false
   speaker.disabled=!speakerReady;
 }
 function updateNativeAvailability(){
-  $('#house-home-open').hidden=!activeSpace?.homeSurface;
+  $('#house-home-open').hidden=!activeSpace?.homeSurface||Boolean(activeSpace.residenceHome);
   const available=state?.native?.available===true;
   const shared=sharedSurface();
   syncRoomTopic();
@@ -2525,7 +2532,7 @@ async function setTopicMode(room){
   }
 }
 $('#topic-conversation-mode').onclick=()=>void setTopicMode(directTopic===undefined?activeSpace.topic:null);
-async function enterTopicRoom(topic){
+async function enterTopicRoom(topic,hall=false){
   if(!hot||moving||requestingMove||signalEditor?.active||
      contentVisitor.frame&&!contentVisitor.parked||!inside&&(nativeTurn||pending||preview||$('#message').value.trim()))
     throw Error('Retomá el trabajo abierto antes de cambiar de lugar.');
@@ -2537,7 +2544,7 @@ async function enterTopicRoom(topic){
   try{
     let next;
     try{
-      next=await api('topic-space',{from:from.id,topic});
+      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:{})});
     }catch(error){
       if(error.httpStatus&&error.httpStatus<500)
         throw Error('Esta sala ya no está disponible.');

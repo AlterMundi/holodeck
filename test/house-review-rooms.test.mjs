@@ -11,23 +11,21 @@ const matter={...foyer,id:'matter',title:'Materia',entry:false,guests:[guest]};
 const lab={...foyer,id:'lab',title:'Lab',entry:false,level:-1,guests:[labGuest]};
 const actor=id=>({kind:'human',id});
 
-test('the existing house entrance leads to three reciprocal doors without granting access across rooms',()=>{
+const chambers=new Set(['matter','lab',CHARACTER_STUDIO]);
+
+test('the Residencia chambers independently open from and return to the public world',()=>{
   const rooms=houseReviewRooms([foyer,matter,lab],house,'matter','lab');
-  const spaces=new InteriorSpaces({definitions:rooms,houses:{directory:()=>[{id:house,owner,
+  const spaces=new InteriorSpaces({definitions:rooms,exteriorPortals:chambers,houses:{directory:()=>[{id:house,owner,
     facade:{title:'Casa'},parcel:'parcel-west-1'}]}});
-  assert.equal(spaces.view(actor(guest)).entrances[0].id,ATELIER_FOYER);
-  assert.equal(spaces.move(actor(guest),{from:'outside',to:'matter'}),null);
-  const entry=spaces.move(actor(guest),{from:'outside',to:ATELIER_FOYER});
-  assert.deepEqual(entry.exits.map(({kind,to,slot})=>[kind,to,slot]),
-    [['door','matter',0],['door',CHARACTER_STUDIO,2]]);
-  assert.equal(spaces.move(actor(guest),{from:ATELIER_FOYER,to:'lab'}),null);
-  for(const to of ['matter',CHARACTER_STUDIO]){
-    assert.equal(spaces.move(actor(guest),{from:ATELIER_FOYER,to}).exits[0].to,ATELIER_FOYER);
-    assert.equal(spaces.move(actor(guest),{from:to,to:ATELIER_FOYER}).id,ATELIER_FOYER);
+  assert.deepEqual(spaces.view(actor(guest)).entrances,[]);
+  assert.equal(spaces.move(actor(guest),{from:'outside',to:ATELIER_FOYER}),null);
+  assert.equal(spaces.move(actor(guest),{from:'outside',to:'lab'}),null);
+  for(const [visitor,to] of [[guest,'matter'],[guest,CHARACTER_STUDIO],[labGuest,'lab']]){
+    const entry=spaces.move(actor(visitor),{from:'outside',to});
+    assert.deepEqual(entry.exits,[]);
+    assert.ok(entry.exitDoor);
+    assert.equal(spaces.move(actor(visitor),{from:to,to:'outside'}).id,'outside');
   }
-  const labEntry=spaces.move(actor(labGuest),{from:'outside',to:ATELIER_FOYER});
-  assert.deepEqual(labEntry.exits.map(({to,slot})=>[to,slot]),[['lab',1]]);
-  assert.equal(spaces.move(actor(labGuest),{from:ATELIER_FOYER,to:'lab'}).exits[0].to,ATELIER_FOYER);
   assert.equal(matter.entry,false);
   assert.equal(lab.level,-1);
 });
@@ -62,7 +60,7 @@ test('the torus keeps an independently owned house and its visitor permissions',
     links:[{kind:'door',to:entry.id}]};
   const rooms=houseReviewRooms([foyer,matter,lab,entry,gallery],house,matter.id,lab.id);
   assert.deepEqual(rooms.slice(-2),[entry,gallery]);
-  const spaces=new InteriorSpaces({definitions:rooms,houses:{directory:()=>[
+  const spaces=new InteriorSpaces({definitions:rooms,exteriorPortals:chambers,houses:{directory:()=>[
     {id:house,owner,facade:{title:'Casa'},parcel:'parcel-west-1'},
     {id:otherHouse,owner:otherOwner,facade:{title:'Casa Linterna'},parcel:'parcel-east-1'},
   ]}});
