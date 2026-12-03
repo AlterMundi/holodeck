@@ -447,6 +447,10 @@ The worktable and archive introduce no writes to the publication registry.
 Caddy's maintained service writer preserves `/holodeck/` on both HTTP and
 WebSocket requests. Its forward-auth checks the selected current service audience
 before proxying; incoming identity headers and Authorization are stripped.
+An exact `/holodeck` request redirects to `/holodeck/` at the same HTTPS origin
+before the managed service route. The canonical redirect preserves the query
+string and hands the request to the same forward-auth on the next hop. Keep
+the entrance rule outside the block replaced by the Home route writer.
 Holodeck separately resolves the existing browser session identity and rechecks
 current service access at world operations. It issues no alternative login.
 

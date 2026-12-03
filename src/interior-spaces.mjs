@@ -118,7 +118,7 @@ export class InteriorSpaces {
     if(!previous&&this.topicVisits.size>=MAX_ACTIVE)return null;
     this.topicVisits.set(actor.id,{topic,returnTo:previous?.returnTo??from,
       returnToBridge:previous?.returnToBridge??returnToBridge,until:now+TOPIC_LEASE_MS,
-      room:{id,title,topic,entry:true,level:0,links:[]}});
+      room:{id,title,topic,entry:true,level:0,links:[],...(selection.topicLobby?{topicLobby:true}:{})}});
     return this.view(actor);
   }
 
@@ -289,7 +289,8 @@ export class InteriorSpaces {
   view(actor,current=this.current(actor)) {
     const visit=this.topicVisit(actor);
     if(visit?.room.id===current)return {id:current,title:visit.room.title,level:0,topic:visit.topic,
-      objects:[ROOM_MARKER],exitDoor:FOYER_DOOR,returnTo:this.topicReturn(actor,visit),
+      objects:visit.room.topicLobby?[]:[ROOM_MARKER],exitDoor:FOYER_DOOR,returnTo:this.topicReturn(actor,visit),
+      ...(visit.room.topicLobby?{topicLobby:true}:{}),
       ...(visit.returnToBridge?{returnToBridge:true}:{}),exits:[]};
     const room=this.allows(actor,current)&&this.rooms.get(current);
     const houses = new Map(this.houses.directory().map(house=>[house.id,house]));
@@ -373,6 +374,6 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
         font-color="#f6e3c0" content="Residencia" collide="false"></m-label></m-group>`:
       room.entry||exteriorExit?`<m-group id="house-exit"><m-cube y="1.13" z="5.86" width="1.35" height="2.06" depth=".08" color="#c8a36d" collide="false"></m-cube><m-cube x=".45" y="1.05" z="5.79" width=".06" height=".14" depth=".08" color="#343e40" collide="false"></m-cube><m-label y="2.53" z="5.81" ry="180" width="1.55" height=".37" font-size="19" content="${exteriorExit?'Residencia':'Salida'}" collide="false"></m-label></m-group>`:''}
     ${characterTable||art&&!art.palette?'':`<m-label x="0" y="2.3" z="-5.87" width="4" height=".65" font-size="26" content="${attribute(room.title)}"${art?.palette?' color="#163b3f" font-color="#f6edda"':''} collide="false"></m-label>`}
-    ${characterTable||perillas||art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
+    ${characterTable||perillas||room.topicLobby||art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
   </m-group>`;
 }

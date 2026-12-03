@@ -824,6 +824,7 @@ function resetDoor(){
   if(!activeSpace)return;
   updateDoor=showSpaceLinks(activeSpace,{
     manageShortcut:false,
+    onTopicHome:()=>enterTopicHome(),
     allowWithConversation:concurrentRoomDoors,
     canLeave:async()=>{
       if(moving)return false;
@@ -1021,7 +1022,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     },()=>outsideRing()&&!flightEnabled&&(radialMovementMode==='swim'||radialMovementMode==='surface')&&
       !entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,
       ()=>outsideRing()&&flightEnabled&&!entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,outsideRing,
-      ()=>cinemaMode);
+      ()=>cinemaMode,center=>{
+        if(!outsideRing())return [0,1,0];
+        const {u,v}=terrainCoordinates([center.x,center.y,center.z]);
+        return terrainFrame(u,v).up;
+      });
     // The boost kick is screen-only: never in VR, never with reduced motion.
     let boostKick=null;
     const releaseFraming=bindAvatarFraming(options.coreCameraManager,worldInteractionCanvas,
@@ -1157,7 +1162,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           if(!response.ok)throw Error('Location unavailable');
           return response.json();
         },
-        go:destination=>void updateDoor.teleport?.(destination),
+        go:destination=>destination.id==='house:topics'?void enterTopicHome().catch(error=>say(error.message)):
+          void updateDoor.teleport?.(destination),
         onSelect:id=>{if(id&&navigator.userActivation?.isActive)worldAudio.playCue('teleport-select');},
         storage:{getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)},
         onOpen:()=>{
@@ -2553,7 +2559,18 @@ async function setTopicMode(room){
   }
 }
 $('#topic-conversation-mode').onclick=()=>void setTopicMode(directTopic===undefined?activeSpace.topic:null);
-async function enterTopicRoom(topic,hall=false){
+async function enterTopicHome(){
+  let after;
+  for(let page=0;page<32;page++){
+    const {rooms,next}=await ensureSharedConversation().readTopicRooms({after});
+    const general=rooms.find(room=>room.general);
+    if(general)return enterTopicRoom(general.room,false,true);
+    if(!next)break;
+    after=next;
+  }
+  throw Error('No pude encontrar la entrada a tu casa de topics.');
+}
+async function enterTopicRoom(topic,hall=false,home=false){
   if(!hot||moving||requestingMove||signalEditor?.active||
      contentVisitor.frame&&!contentVisitor.parked||!inside&&(nativeTurn||pending||preview||$('#message').value.trim()))
     throw Error('Retomá el trabajo abierto antes de cambiar de lugar.');
@@ -2565,14 +2582,14 @@ async function enterTopicRoom(topic,hall=false){
   try{
     let next;
     try{
-      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:{})});
+      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:{})});
     }catch(error){
       if(error.httpStatus&&error.httpStatus<500)
         throw Error('Esta sala ya no está disponible.');
       // A lost move receipt is recovered from location, never by resending.
       next=await readSpace();
     }
-    if(next?.actorRef!==from.actorRef||next.topic!==topic)
+    if(next?.actorRef!==from.actorRef||next.topic!==topic||home&&!next.topicLobby)
       throw Error('No pude confirmar la entrada a la sala.');
     requestingMove=false;needsSync=false;
     awaitingScope=true;

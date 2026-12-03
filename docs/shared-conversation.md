@@ -455,6 +455,17 @@ Discovery and selection use only reads. **Entrar a la sala** performs an
 explicit navigation through the existing MML rendering and presence flow.
 These actions neither route input nor start a model turn.
 
+**Teletransporte → Casas → Casa de topics** opens a generated entrance using
+the pair's existing general room. A receiving installation can also select
+one provisional exterior with `topicHome` (`actorRef`, `parcel`, `title`) on
+an unoccupied toroidal plot. That shell has a walk-up entrance for its pair and
+does not change the house ownership registry. The hall reserves its center for
+future Bridge stations. The existing spatial Bridge components display doors
+from the current authorized topic directory,
+with pagination and the existing topic admission check on each visit. Use the
+same house icon again to return from a topic. Holodeck keeps no second topic
+catalogue or saved house state for this entrance.
+
 Build the client before running `test/shared-conversation-host.test.mjs`.
 Set `HOLODECK_PLAYWRIGHT` to the installed Playwright Core module and
 `HOLODECK_CONVERSATION_SURFACE` to the compatible Gateway

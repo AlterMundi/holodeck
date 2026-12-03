@@ -39,18 +39,20 @@ export class OrchestrationBridge{
   update(space,interactive,position){
     const hall=space?.id==='outside';
     const distance=hall&&position?residenceBridgeDistance(position):Infinity;
-    const key=space?.orchestrationBridge&&(!hall||distance<16)?space.actorRef:null;
+    const lobby=space?.topicLobby===true;
+    const key=(lobby||space?.orchestrationBridge&&(!hall||distance<16))?`${space.actorRef}:${space.id}`:null;
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(key)this.mount(hall);
+      if(key)this.mount(hall,lobby);
     }
     const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:Math.hypot(position.x,position.z)<4.3);
     this.interactive=Boolean(interactive&&withinReach);
     if(this.access)this.access.inert=!this.interactive;
   }
 
-  mount(hall){
+  mount(hall,lobby){
+    this.lobby=lobby;
     this.life=new AbortController();
     this.access=this.document.createElement('div');
     this.document.body.append(this.access);
@@ -64,7 +66,7 @@ export class OrchestrationBridge{
       this.rig.rotateY(yaw*Math.PI/180);
     }
     // The Residencia supplies the hall's orientation desk with its furniture.
-    this.plinth=hall?null:new Mesh(new BoxGeometry(4.7,.19,.66),
+    this.plinth=hall||lobby?null:new Mesh(new BoxGeometry(4.7,.19,.66),
       new MeshStandardMaterial({color:0x1a3038,metalness:.45,roughness:.55}));
     if(this.plinth){
       this.plinth.position.set(0,.13,-.65);
@@ -92,6 +94,21 @@ export class OrchestrationBridge{
   model(id){
     const match=/^project(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
+    if(this.lobby&&index!==null){
+      const x=index<3?(index-1)*2.5:index===4?5.6:-5.6;
+      const z=index<3?-5.65:index===5?1.7:-2.65;
+      const door=station(this.document,x,1.92,z,1.56);
+      if(index>=3)door.object.rotation.y=index===4?-Math.PI/2:Math.PI/2;
+      const frame=new BoxGeometry(1.65,2.05,.09);
+      const material=new MeshStandardMaterial({color:index<3?0x315b60:0x25494e,metalness:.28,roughness:.65});
+      const leaf=new Mesh(frame,material);
+      leaf.position.set(0,-.88,-.07);
+      door.object.add(leaf);
+      door.targets.push(leaf);
+      const dispose=door.dispose;
+      door.dispose=()=>{dispose();frame.dispose();material.dispose();};
+      return door;
+    }
     const place=index!==null?[(index%3-1)*1.53,1.75-Math.floor(index/3)*.52,-.65,1.43]:
       id==='general'?[0,.70,-.65,1.70]:[id==='back'?-1.45:1.45,.70,-.65,.94];
     return station(this.document,...place);
@@ -108,6 +125,12 @@ export class OrchestrationBridge{
       const {rooms,next}=await this.readRooms({after:this.pages.at(-1)});
       if(signal.aborted)return;
       const topics=rooms.filter(room=>!room.general);
+      if(this.lobby){
+        this.cards=topics.map(({room,title})=>({room,title,summary:[]}));
+        this.next=next;
+        this.paint(this.cards.length?'Elegí una puerta':'Sin topics en esta página');
+        return;
+      }
       const cards=[];
       for(let i=0;i<topics.length;i+=4){
         const items=await Promise.all(topics.slice(i,i+4).map(async topic=>{
@@ -151,7 +174,7 @@ export class OrchestrationBridge{
     ];
     const revision=this.revision=(this.revision??0)+1;
     this.hud.receive({version:'1.0',updateComponents:{surfaceId:surface,
-      components:[{id:'root',component:'HudPanel',label:'Bridge de orquestación',children:actions.map(a=>a.id)},
+      components:[{id:'root',component:'HudPanel',label:this.lobby?'Puertas a tus topics':'Bridge de orquestación',children:actions.map(a=>a.id)},
         ...actions.map(({id,label})=>({id,component:'HudButton',label,
           action:{event:{name:id,context:{revision}}}}))]}});
     this.hud.update();

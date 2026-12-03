@@ -1,6 +1,6 @@
 // Keep the host's picking gestures and touch orbit. Mouse look can use raw
 // movement while locked so a sustained drag can pass the edge of the screen.
-export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,inspection,canLoop=()=>false,canPitch=()=>false,canFreeLook=()=>true,cinema=()=>false){
+export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,inspection,canLoop=()=>false,canPitch=()=>false,canFreeLook=()=>true,cinema=()=>false,verticalAt=()=>[0,1,0]){
   const document=canvas.ownerDocument;
   const abort=new AbortController(),capture={capture:true,signal:abort.signal};
   let rightHeld=false,locked=false,pan=null,tableDrag=null,loopPitch=null,loopPole=0;
@@ -28,9 +28,14 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       if(!Number.isFinite(pixels)||pixels===0)return;
       const distance=Math.max(-480,Math.min(480,pixels))*.0125;
       const {flyCameraLookAt:center,flyCameraPitch:pitch,flyCameraYaw:yaw}=camera;
-      const horizontal=distance*Math.sin(pitch);
-      center.set(center.x+horizontal*Math.sin(yaw),center.y+distance*Math.cos(pitch),
-        center.z+horizontal*Math.cos(yaw));
+      if(event.shiftKey){
+        const [x,y,z]=verticalAt(center);
+        center.set(center.x-distance*x,center.y-distance*y,center.z-distance*z);
+      }else{
+        const horizontal=distance*Math.sin(pitch);
+        center.set(center.x+horizontal*Math.sin(yaw),center.y+distance*Math.cos(pitch),
+          center.z+horizontal*Math.cos(yaw));
+      }
       event.preventDefault();
       return;
     }
