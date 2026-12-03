@@ -9,7 +9,7 @@ import {usePineBark} from './toroidal-pine-bark.mjs';
 import {toroidalAirColor} from './toroidal-air.mjs';
 import {toroidalRotation} from './toroidal-locomotion.mjs';
 import {
-  INNER_WOODLANDS, linternaGrassCover, TOROIDAL_TERRAIN, residenceCoordinates, residenceLocal, residencePlantClearance, terrainCoordinates, terrainElevation, terrainFrame, terrainPosition, terrainTrail,
+  INNER_WOODLANDS, linternaGrassCover, unmaskedExterior, TOROIDAL_TERRAIN, residenceCoordinates, residenceLocal, residencePlantClearance, terrainCoordinates, terrainElevation, terrainFrame, terrainPosition, terrainTrail,
   terrainWoodland, woodlandCoordinates,
 } from './toroidal-terrain.mjs';
 
@@ -476,7 +476,7 @@ function fernGeometry(){
   return geometry;
 }
 
-function undergrowthFor(trees){
+function undergrowthFor(trees,exteriorCover){
   const plants=[],transform=new Object3D();
   for(const {u,v,h,tint,point,yaw} of trees){
     if(tint<.25)continue;
@@ -491,7 +491,7 @@ function undergrowthFor(trees){
         radius*(alongRing[axis]*Math.cos(a)+aroundTube[axis]*Math.sin(a)));
       const at=terrainCoordinates(offset);
       const elevation=terrainElevation(at.u,at.v);
-      if(linternaGrassCover(at.u,at.v)<.99||residencePlantClearance(at.u,at.v,1.5)||Math.abs(elevation-h)>radius*.59||terrainTrail(at.u,at.v)>.012||
+      if(linternaGrassCover(at.u,at.v)*exteriorCover(at.u,at.v,.6)<.99||residencePlantClearance(at.u,at.v,1.5)||Math.abs(elevation-h)>radius*.59||terrainTrail(at.u,at.v)>.012||
          terrainWoodland(at.u,at.v,elevation)<.22)continue;
       const width=.85+pick(141+index)*.92;
       const ground=terrainPosition(at.u,at.v,elevation);
@@ -515,8 +515,9 @@ function undergrowthFor(trees){
 }
 
 export class ToroidalWoodland{
-  constructor(scene,colliders,useDaylight,daylight){
+  constructor(scene,colliders,useDaylight,daylight,exteriorCover=unmaskedExterior){
     this.colliders=colliders;
+    this.exteriorCover=exteriorCover;
     this.group=new Group();
     this.group.name='Rooted woodland';
     this.geometry=[
@@ -536,7 +537,8 @@ export class ToroidalWoodland{
     this.sun={value:new Vector3(0,1,0)};
     this.viewer={value:new Vector3()};
     this.skylineMaterial=skylineMaterial(daylight,this.sun,this.viewer);
-    const trees=[...plantedWoodlandTrees(),...innerWoodlandTrees()].map(tree=>{
+    const trees=[...plantedWoodlandTrees(),...innerWoodlandTrees()]
+      .filter(({u,v,height})=>exteriorCover(u,v,height*.32)>.99).map(tree=>{
       const u=Math.round(tree.u*1e6),v=Math.round(tree.v*1e6);
       const switchDistance=maxRange-skylineTransitionRange*sample(u,v,8467);
       return {...tree,spreading:!tree.araucaria&&tree.height>=7.8&&sample(u,v,3941)>.59,
@@ -617,7 +619,7 @@ export class ToroidalWoodland{
         else if(range>96**2&&chunk.collider)this.removeCollision(chunk);
       }
       if(range<(undergrowthRange+58)**2){
-        chunk.undergrowth??=undergrowthFor(chunk.trees);
+        chunk.undergrowth??=undergrowthFor(chunk.trees,this.exteriorCover);
         for(const plant of chunk.undergrowth){
           if(lightweight&&!plant.primary)continue;
           plant.distance=plant.point.distanceToSquared(position);

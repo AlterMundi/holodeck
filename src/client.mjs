@@ -1,3 +1,4 @@
+import {saiEkoLayout} from './sai-eko-house.mjs';
 import {FavoriteActions} from './favorite-actions.mjs';
 import {RESIDENCE_BRIDGE,residenceBridgeDistance} from './residence-portals.mjs';
 import {PerillasStation} from './perillas-station.mjs';
@@ -24,7 +25,7 @@ import {bindAvatarPracticals} from './avatar-practicals.mjs';
 import {bindToroidalHouseLight} from './toroidal-house-light.mjs';
 import {bindFoyerFloorFinish} from './foyer-floor-finish.mjs';
 import {ToroidalCave} from './toroidal-cave.mjs';
-import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
+import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
 import {bindToroidalMml} from './toroidal-mml.mjs';
@@ -1508,7 +1509,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     }
     let nextDressing=0, ring=null, cave=null, scenery=null, grass=null, atmosphere=null, releaseRadialMovement=null, releaseHeadroom=null, ringSun=null;
     let presentedHelp=verticalHelp.textContent;
-    let sceneryAfter=null,releaseTableFlight=null,releaseSearchKeys=null;
+    let maskedExterior,plantCover=exteriorPlantCover(),sceneryAfter=null,releaseTableFlight=null,releaseSearchKeys=null;
     const worldCanvas=worldPicker.canvas;
     worldCanvas.classList.add('world-interaction-canvas');
     const worldFocus=new AbortController();
@@ -1628,12 +1629,21 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
             const now=performance.now();
             sceneryAfter??=now+240;
             if(now>=sceneryAfter){
+              const exterior=activeSpace.exteriors?.find(item=>item.layout===saiEkoLayout);
+              if(exterior?.revision!==maskedExterior){
+                maskedExterior=exterior?.revision;
+                plantCover=exteriorPlantCover(exterior);
+                ring.setWoodlandShade(null);
+                scenery?.dispose();
+                grass?.dispose();
+                scenery=grass=null;
+              }
               if(!scenery){
-                scenery=new ToroidalScenery(renderer.mmlCompositionScene.group,base,renderer.mmlCompositionScene.mmlScene);
+                scenery=new ToroidalScenery(renderer.mmlCompositionScene.group,base,renderer.mmlCompositionScene.mmlScene,plantCover);
                 ring.setWoodlandShade(scenery.woodland.shadeTexture);
               }
               scenery.update(position,rendererBudget.lightweight,door,solar?.daylight,ring.hasDetailedTerrain,solar?.direction);
-              grass??=new ToroidalGrass(renderer.mmlCompositionScene.group);
+              grass??=new ToroidalGrass(renderer.mmlCompositionScene.group,{exteriorCover:plantCover});
               grass.update(position,rendererBudget.lightweight,solar?.daylight,presentationSeconds);
             }
           }

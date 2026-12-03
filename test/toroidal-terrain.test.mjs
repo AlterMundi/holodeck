@@ -1,9 +1,10 @@
+import {saiEkoLayout} from '../src/sai-eko-house.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Group,Matrix4,Vector3} from 'three';
 import {innerWoodlandTrees,ToroidalWoodland,woodlandTrees} from '../src/toroidal-woodland.mjs';
 import {
-  TOROIDAL_TERRAIN, TOROIDAL_HOUSE_PLOTS, TOROIDAL_PARCEL_Y, TOROIDAL_OVERLOOK, TERRAIN_EDGES, buildTerrainTile, selectTerrainTiles,
+  TOROIDAL_TERRAIN, TOROIDAL_HOUSE_PLOTS, TOROIDAL_PARCEL_Y, TOROIDAL_OVERLOOK, TERRAIN_EDGES, buildTerrainTile, exteriorPlantCover, selectTerrainTiles,
   terrainColor, terrainCoordinates, terrainElevation, terrainFrame, terrainMeadowMoisture, terrainPosition, terrainTile, terrainTrail, terrainWoodland, toroidalParcelPoint,
 } from '../src/toroidal-terrain.mjs';
 
@@ -311,4 +312,22 @@ test('a distant inner crown becomes the same rooted tree near the grove', () => 
   assert.ok(active.size>0);
   woodland.dispose();
   assert.equal(active.size,0);
+});
+
+test('the selected Sai and Eko exterior clears the house and apron but preserves the garden',()=>{
+  const lot=TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id==='parcel-east-2');
+  const origin=toroidalParcelPoint({x:lot.x,y:0,z:lot.z});
+  const uv=(x,z)=>terrainCoordinates([origin.x+x,origin.y,origin.z+z]);
+  const cover=exteriorPlantCover({origin,yaw:0,layout:saiEkoLayout});
+  const at=(x,z,padding)=>{const {u,v}=uv(x,z);return cover(u,v,padding);};
+  for(const [x,z] of [[0,0],[-9.9,-6.9],[9.9,6.95],[-1.9,10.9],[4.9,7.10]])
+    assert.equal(at(x,z),0);
+  assert.equal(at(8,11),1);
+  assert.equal(at(12,0),1);
+  assert.equal(at(12,0,2.5),0,'a branch can reach the building even if its tree is rooted outside');
+  const site=uv(0,0);
+  assert.equal(exteriorPlantCover()(site.u,site.v),1);
+  const rotated=exteriorPlantCover({origin,yaw:90,layout:saiEkoLayout});
+  assert.equal(rotated(uv(10.7,0).u,uv(10.7,0).v),0);
+  assert.equal(rotated(uv(0,12).u,uv(0,12).v),1);
 });
