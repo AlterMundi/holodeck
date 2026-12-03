@@ -72,3 +72,20 @@ test('teleport opens from the warmed catalog and reconciles in the background',a
   assert.equal(hud.loading,true,'a cached catalog from another place is not shown');
   release({space:'other',destinations:[]});await elsewhere;
 });
+
+test('opening right after a place change does not reuse the previous place read',async()=>{
+  let release;const reads=[];
+  const hud=new TeleportHud({send(){},read:()=>new Promise(r=>{reads.push(r);}),
+    go(){},focus(){},onOpen(){},onClose(){},onSelect(){},onViewData(){},storage:{getItem:()=>null,setItem(){}}});
+  void hud.prewarm();                       // started in the old room
+  await Promise.resolve();
+  const opening=hud.open({id:'new-room',actorRef:'a'});
+  await Promise.resolve();
+  reads[0]({space:'old-room',destinations:[{id:'terrain:arrival',title:'Plaza',to:'outside'}]});
+  await new Promise(r=>setTimeout(r,0));
+  assert.equal(reads.length,2,'a fresh read is issued for the new place');
+  reads[1]({space:'new-room',destinations:[{id:'terrain:garden',title:'Jardín',to:'outside'}]});
+  await opening;
+  assert.equal(hud.error,'');
+  assert.deepEqual(hud.entries.map(e=>e.id),['terrain:garden']);
+});

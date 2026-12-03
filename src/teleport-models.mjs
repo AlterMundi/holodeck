@@ -152,11 +152,14 @@ export class TeleportModels {
     const icons=(catalog?.destinations??[]).map(entry=>entry.icon).filter(Boolean).slice(0,64);
     await Promise.allSettled(icons.map(url=>this.iconRecord(url).ready));
     if(renderer&&camera&&!this.compiled){
+      // Compile the real instrument (a clone does not share skinned programs), only while
+      // it is detached; if Q attaches it meanwhile, leave it where the HUD put it.
+      if(this.instrument.parent)return true;
       const scene=new Scene();
       scene.add(this.instrument);
       for(const figure of this.figures.values())scene.add(figure.clone());
       try{await (renderer.compileAsync?renderer.compileAsync(scene,camera):renderer.compile(scene,camera));this.compiled=true;}catch{}
-      this.instrument.removeFromParent();
+      if(this.instrument.parent===scene)this.instrument.removeFromParent();
     }
     return true;
   }

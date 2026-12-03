@@ -104,7 +104,9 @@ export class TeleportHud {
       try{apply(cached);this.loading=false;this.update();}catch{}
     }
     try{
-      const result=await this.refresh();
+      let result=await this.refresh();
+      // A read started in the previous place answers for that place: ask again here.
+      if(epoch===this.epoch&&result.space!==space.id)result=await this.refresh();
       if(epoch!==this.epoch)return;
       apply(result);
     }catch{
