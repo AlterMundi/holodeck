@@ -1,3 +1,4 @@
+import {saiEkoTopicDoors} from './sai-eko-house.mjs';
 import {BoxGeometry,CanvasTexture,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Raycaster,SRGBColorSpace,Vector2} from 'three';
 import {residencePlacement} from './toroidal-residence.mjs';
 import {residenceBridgeDistance,RESIDENCE_BRIDGE} from './residence-portals.mjs';
@@ -44,15 +45,16 @@ export class OrchestrationBridge{
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(key)this.mount(hall,lobby);
+      if(key)this.mount(hall,lobby,space.pairedHall===true);
     }
-    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:Math.hypot(position.x,position.z)<4.3);
+    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:this.designedHall?true:Math.hypot(position.x,position.z)<4.3);
     this.interactive=Boolean(interactive&&withinReach);
     if(this.access)this.access.inert=!this.interactive;
   }
 
-  mount(hall,lobby){
+  mount(hall,lobby,designedHall){
     this.lobby=lobby;
+    this.designedHall=designedHall;
     this.life=new AbortController();
     this.access=this.document.createElement('div');
     this.document.body.append(this.access);
@@ -95,10 +97,12 @@ export class OrchestrationBridge{
     const match=/^project(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
     if(this.lobby&&index!==null){
-      const x=index<3?(index-1)*2.5:index===4?5.6:-5.6;
-      const z=index<3?-5.65:index===5?1.7:-2.65;
-      const door=station(this.document,x,1.92,z,1.56);
-      if(index>=3)door.object.rotation.y=index===4?-Math.PI/2:Math.PI/2;
+      const slot=this.designedHall?saiEkoTopicDoors[index]:null;
+      const x=slot?.x??(index<3?(index-1)*2.5:index===4?5.6:-5.6);
+      const z=slot?.z??(index<3?-5.65:index===5?1.7:-2.65);
+      const door=station(this.document,x,this.designedHall?2.14:1.92,z,1.56);
+      if(slot)door.object.rotation.y=slot.yaw*Math.PI/180;
+      else if(index>=3)door.object.rotation.y=index===4?-Math.PI/2:Math.PI/2;
       const frame=new BoxGeometry(1.65,2.05,.09);
       const material=new MeshStandardMaterial({color:index<3?0x315b60:0x25494e,metalness:.28,roughness:.65});
       const leaf=new Mesh(frame,material);
@@ -108,6 +112,10 @@ export class OrchestrationBridge{
       const dispose=door.dispose;
       door.dispose=()=>{dispose();frame.dispose();material.dispose();};
       return door;
+    }
+    if(this.designedHall){
+      const x=id==='general'?0:id==='back'?-1.55:1.55;
+      return station(this.document,x,1.4,-6.58,id==='general'?1.9:1.0);
     }
     const place=index!==null?[(index%3-1)*1.53,1.75-Math.floor(index/3)*.52,-.65,1.43]:
       id==='general'?[0,.70,-.65,1.70]:[id==='back'?-1.45:1.45,.70,-.65,.94];
@@ -193,7 +201,7 @@ export class OrchestrationBridge{
     if(!selected)return;
     this.pending=true;
     const life=this.life;
-    try{await this.enter(selected.room);}
+    try{await this.enter(selected.room,this.designedHall?Number(index):undefined);}
     catch(error){if(!life.signal.aborted)this.report(error.message);}
     finally{if(!life.signal.aborted)this.pending=false;}
   }

@@ -1,3 +1,4 @@
+import {saiEkoHall,saiEkoLayout,saiEkoEntry,saiEkoExit,saiEkoHallDocument,saiEkoTopicDoors} from './sai-eko-house.mjs';
 import {createPerillasReader} from './perillas-home.mjs';
 import {houseDacHandler} from './house-dac.mjs';
 import {hostedHouseHome} from './hosted-house-home.mjs';
@@ -231,8 +232,28 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const accessStore=stateDir&&new RoomStore(join(stateDir,'house-access'),{maxBytes:96*1024});
   const houseAccess=new HouseAccess({state:accessStore?.load(),houses,rooms:()=>spaces.rooms,
     persist:accessStore?value=>accessStore.save(value):null});
+  const homePlot=topicHome&&TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id===topicHome.parcel);
+  if(topicHome&&(!toroidal||!homePlot||homePlot.id==='parcel-west-1'||
+    topicHome.layout!==undefined&&topicHome.layout!==saiEkoLayout||
+    typeof topicHome.actorRef!=='string'||!topicHome.actorRef.startsWith('human:')||
+    typeof topicHome.title!=='string'||topicHome.title.length>60||!topicHome.title.trim()))
+    throw Error('Select a valid paired topic house on the current terrain');
+  const topicHomeAvailable=()=>Boolean(homePlot&&!houses.directory().some(house=>house.parcel===homePlot.id));
+  const designedHome=topicHome?.layout===saiEkoLayout;
+  const homeEntryId=designedHome?saiEkoHall:'topic-home';
+  const homeEntrance=homePlot&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+(designedHome?8.22:5.5),yaw:180});
+  const homeExit=designedHome&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+8.65,yaw:0});
+  const pairedHall=designedHome?{
+    room:{id:saiEkoHall,title:'Hall de entrada',house:null,entry:true,level:0,links:[],guests:[topicHome.actorRef]},
+    actorRef:topicHome.actorRef,available:topicHomeAvailable,entryLanding:saiEkoEntry,exitDoor:saiEkoExit,
+    exteriorDoor:homeExit,
+  }:undefined;
+  const starterExterior=homePlot&&{house:'topic-home',
+    revision:(designedHome?saiEkoLayout:'starter-v1')+':'+homePlot.id,title:topicHome.title,
+    origin:toroidalParcelPoint({x:homePlot.x,y:0,z:homePlot.z}),yaw:0,starter:true,
+    ...(designedHome?{layout:saiEkoLayout}:{})};
   const spaces=new InteriorSpaces({definitions,houses,state:spaceStore?.load(),
-    exteriorPortals,
+    exteriorPortals,pairedHall,
     upperLanding:toroidal&&artProfile===ATELIER_PROFILE?atelierLabReturn:undefined,
     persist:spaceStore ? state=>spaceStore.save(state) : null,
     houseGuestAccess:(actor,room)=>houseAccess.guestAllowed(actor,room),
@@ -241,15 +262,6 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const ownerArt=await loadOwnerRoomArt(ownerRoomArt,spaces.rooms,ownerReader);
   const exteriorReader=production?ownerRoomCache(pathToFileURL(join(stateDir,'owner-exteriors')+'/')):ownerArtRequest;
   const authoredExteriors=toroidal?await loadOwnerExteriors(ownerExteriors,houses,exteriorReader):new Map();
-  const homePlot=topicHome&&TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id===topicHome.parcel);
-  if(topicHome&&(!toroidal||!homePlot||homePlot.id==='parcel-west-1'||
-    typeof topicHome.actorRef!=='string'||!topicHome.actorRef.startsWith('human:')||
-    typeof topicHome.title!=='string'||topicHome.title.length>60||!topicHome.title.trim()))
-    throw Error('Select a valid paired topic house on the current terrain');
-  const topicHomeAvailable=()=>homePlot&&!houses.directory().some(house=>house.parcel===homePlot.id);
-  const homeEntrance=homePlot&&toroidalParcelPoint({x:homePlot.x,y:.15,z:homePlot.z+5.5,yaw:180});
-  const starterExterior=homePlot&&{house:'topic-home',revision:'starter-v1:'+homePlot.id,title:topicHome.title,
-    origin:toroidalParcelPoint({x:homePlot.x,y:0,z:homePlot.z}),yaw:0,starter:true};
   const canSeeExterior=(actor,house)=>actor.rights?.includes('observe')&&
     [...spaces.rooms.values()].some(room=>room.house===house&&room.entry&&spaces.allows(actor,room.id));
   const exteriorViews=actor=>[...[...authoredExteriors.values()].filter(value=>canSeeExterior(actor,value.house))
@@ -308,7 +320,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }),
     ...(toroidal?residenceEntrances(Object.fromEntries(Object.entries(portalRooms).filter(([,id])=>spaces.allows(actor,id))),
       id=>spaces.rooms.get(id)?.title??'Cámara'):[]),
-    ...(topicHomeAvailable()&&actor.id===topicHome.actorRef?[{id:'topic-home',title:topicHome.title,door:homeEntrance}]:[])];
+    ...(topicHomeAvailable()&&actor.id===topicHome.actorRef?[{id:homeEntryId,title:topicHome.title,door:homeEntrance}]:[])];
   const publicWorld=toroidal?TOROIDAL_TERRAIN.id:valley?VALLEY_LAYOUT:'island-workshop';
   for(const [path,revision] of Object.entries({...ANIMATION_ASSET_REVISIONS,...(valley?VALLEY_ASSET_REVISIONS:{}),...SAND3D_TRAIL_REVISIONS,...(toroidal?RESIDENCE_REVISIONS:{})})){
     const asset=readPackedArt(path,revision);
@@ -577,6 +589,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }
 
   function renderInterior(room,passages,exhibit){
+    if(pairedHall&&room.id===saiEkoHall)return saiEkoHallDocument(room.id,topicHome.title);
     const owned=ownerArtFor(room);
     if(owned){
       const models=[...owned.models.keys()].map((revision,index)=>
@@ -655,10 +668,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const outdoorSky=includeSky?(view.id===OUTSIDE?atelier?.outdoorSky:art?.outdoorSky):null;
     const space={...view,...(view.id===OUTSIDE?{entrances:exteriorEntrances(actor),...(toroidal?{title:'Holodeck',outdoorTerrain:TOROIDAL_TERRAIN.id,terrainRun:room.run,exteriors:exteriorViews(actor)}:
         valley?{title:'Valle de llegada',outdoorTerrain:true}:{})}:{objects:roomObjects(view),
-        ...(toroidal&&view.exteriorDoor?{exteriorDoor:portalReturns.get(view.id)??
+        ...(toroidal&&view.exteriorDoor&&!view.pairedHall?{exteriorDoor:portalReturns.get(view.id)??
           houseExteriorDoor(houseDirectory().find(house=>house.id===view.house))}:{}),
         ...(view.returnToBridge?{exteriorDoor:residenceHouseDoor()}:{}),
-        ...(view.topicLobby&&topicHomeAvailable()&&actor.id===topicHome.actorRef?{exteriorDoor:homeEntrance}:{}),
+        ...(view.topicLobby&&!view.pairedHall&&topicHomeAvailable()&&actor.id===topicHome.actorRef?{exteriorDoor:homeEntrance}:{}),
         ...(exteriorPortals.has(view.id)?{residenceExit:true}:{})}),
       ...(gardenRoom?(lightExercise?{playableInterior:true}:{gardenReceiptRecovery:true}):{}),
       ...(lightExercise&&gardenEditors.grant(actor,view.id)?{canDesignGarden:true}:{}),
@@ -715,9 +728,14 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const publicPlace=(id,title,arrival)=>destinations.push({id,title,to:OUTSIDE,arrival});
     const plaza=toroidal?TOROIDAL_SPAWN:{x:0,y:TERRACE_TOP+.001,z:6};
     publicPlace('terrain:arrival','Plaza de llegada',{...plaza,yaw:180});
-    if(topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
+    if(designedHome?spaces.allows(actor,saiEkoHall):topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
       destinations.push({id:'house:topics',house:'topics',houseTitle:topicHome.title,title:'Hall de entrada',
-        current:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
+        ...(designedHome?{to:saiEkoHall,arrival:saiEkoEntry}:{}),
+        current:designedHome?spaces.current(actor)===saiEkoHall:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
+    }
+    if(designedHome&&topicHomeAvailable()&&actor.id!==topicHome.actorRef){
+      destinations.push({id:'house:sai-eko-exterior',house:'topics',houseTitle:topicHome.title,
+        title:'Entrada exterior',to:OUTSIDE,arrival:homeExit,iconRole:'home'});
     }
     if(!toroidal&&!hideWorkshop){
       const names={overlook:'Mirador',gallery:'Isla de la galería',garden:'Isla del jardín'};
@@ -1744,9 +1762,11 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const {live:_live,cachedRevision,...move}=live?input:{};
     if(live&&cachedRevision!==undefined&&
        (typeof cachedRevision!=='string'||!/^[a-f0-9]{64}$/.test(cachedRevision)))return res.sendStatus(400);
+    const returning=live&&move?.to===saiEkoHall?spaces.topicVisit(req.actor):null;
     const moved=moveSpace(req.actor,live?move:input);
     if(!moved)return res.status(409).json({message:'No podés entrar por acá. Revisá las salidas de este lugar.'});
-    res.json(live?liveSpace(req.actor,cachedRevision):moved);
+    res.json(live?{...liveSpace(req.actor,cachedRevision),
+      ...(returning?.returnSlot!==undefined?{arrival:saiEkoTopicDoors[returning.returnSlot].arrival}:{})}:moved);
   });
   app.post(route('api/space/jump'),(req,res)=>{
     const input=req.body;
@@ -1901,8 +1921,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const input=req.body;
     const keys=Object.keys(input??{}).sort().join(',');
     const fromHall=keys==='from,hall,topic'&&input.hall===true&&hallBridge&&bridgeReader(req.actor);
-    const generatedHome=keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
-    if((keys!=='from,topic'&&!fromHall&&!generatedHome)||input.from!==spaces.current(req.actor))
+    const generatedHome=!designedHome&&keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
+    const designedDoor=designedHome&&keys==='from,slot,topic'&&input.from===saiEkoHall&&
+      Number.isInteger(input.slot)&&input.slot>=0&&input.slot<saiEkoTopicDoors.length;
+    if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);
     if(!selected)return;
@@ -1910,7 +1932,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if(generatedHome){selected.title='Hall de entrada';selected.topicLobby=true;}
     const {actor}=selected;
     if((fromHall&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
-    spaces.topicVisit(actor).checkedAt=Date.now();
+    const visit=spaces.topicVisit(actor);
+    visit.checkedAt=Date.now();
+    if(designedDoor)visit.returnSlot=input.slot;
     closeOutOfScope(actor);
     res.json(liveSpace(actor));
   }));

@@ -6,11 +6,12 @@ import test from 'node:test';
 import {createHolodeck} from '../src/server.mjs';
 import {RoomStore} from '../src/room-store.mjs';
 import {houseId} from '../src/houses.mjs';
+import {saiEkoHall,saiEkoLayout} from '../src/sai-eko-house.mjs';
 
 const browserModule=process.env.HOLODECK_PLAYWRIGHT;
 const childSource=process.env.HOLODECK_CONVERSATION_SURFACE;
 
-test('a paired visitor can see the starter house, enter its hall and open a topic door',
+test('the paired house has a public shell, a private hall and independently authorized topic doors',
  {skip:!browserModule||!childSource},async t=>{
   const {chromium}=await import(browserModule);
   const actorRef='human:topic-home-fixture',origin='https://conversation.test';
@@ -25,19 +26,24 @@ test('a paired visitor can see the starter house, enter its hall and open a topi
   new RoomStore(join(stateDir,'houses')).save({schema:'holodeck.houses/v1',receipts:[],houses:[
     {id:house,owner,parcel:'parcel-west-1',revision:1,facade:{title:'Casa',color:'#4a746f',width:3,depth:1.5,height:2.5}},
   ]});
+  let receiverReady=false;
   const runtime=await createHolodeck({
     stateDir,publicOrigin:'https://world.test',
     worldTerrain:'toroidal-terrain@1',
     interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[],links:[]}],
     matterCollection:{room:matter,projects:[{id:'fixture',resources:['a'.repeat(32)]}]},
-    topicHome:{actorRef,title:'Casa de prueba',parcel:'parcel-east-2'},
+    topicHome:{actorRef,title:'Casa de prueba',parcel:'parcel-east-2',layout:saiEkoLayout},
     conversationOrigins:[origin],
-    identityResolver:async()=>({id:actorRef,ref:actorRef,kind:'human',rights:['observe']}),
+    identityResolver:async req=>{
+      const id=req.headers.cookie?.includes('fixture-guest=1')?'human:other-house-fixture':actorRef;
+      return {id,ref:id,kind:'human',rights:['observe']};
+    },
     nativeFactory:()=>({availability:async()=>({available:true}),contexts:{},
       conversationSurface:async()=>({schema:'holodeck.conversation-surface/v1',actorRef,binding,beingRef,
         homeRef:'home:'+'c'.repeat(32),url:origin+'/interaction/'}),
       async topicRoom(actor,room){
         assert.equal(actor.ref,actorRef);
+        if(!receiverReady)throw Object.assign(Error('Unknown operation'),{code:'operation'});
         const selected=rooms.find(row=>row.room===room);
         if(!selected)throw Object.assign(Error('Unavailable'),{code:'topic-room-unavailable'});
         return {schema:'holodeck.topic-room/v1',actorRef,...selected};
@@ -74,7 +80,19 @@ test('a paired visitor can see the starter house, enter its hall and open a topi
   await page.waitForFunction(()=>window.holodeckDevelopment?.client.getLocalCharacterState()?.position);
   const readSpace=()=>page.evaluate(()=>fetch('api/space?live=1').then(r=>r.json()));
   const outside=await readSpace();
-  assert.ok(outside.entrances.some(row=>row.id==='topic-home'));
+  assert.ok(outside.entrances.some(row=>row.id===saiEkoHall));
+  const originURL='http://127.0.0.1:'+server.address().port;
+  const guest=await browser.newContext();
+  await guest.addCookies([{name:'fixture-guest',value:'1',url:originURL}]);
+  await guest.request.get(originURL+'/');
+  const guestView=await (await guest.request.get(originURL+'/api/space?live=1')).json();
+  assert.ok(guestView.exteriors.some(row=>row.house==='topic-home'&&row.starter));
+  assert.equal(guestView.entrances.some(row=>row.id===saiEkoHall),false);
+  const guestDestinations=await (await guest.request.get(originURL+'/api/space/destinations')).json();
+  assert.ok(guestDestinations.destinations.some(row=>row.id==='house:sai-eko-exterior'&&row.to==='outside'));
+  const denied=await guest.request.post(originURL+'/api/space',{data:{from:'outside',to:saiEkoHall,live:1}});
+  assert.equal(denied.status(),409);
+  await guest.close();
   assert.ok(outside.exteriors.some(row=>row.house==='topic-home'&&row.starter));
   const button=name=>page.getByRole('button',{name,exact:true}).and(page.locator('button:enabled')).last();
   await button('Herramientas').press('Enter');
@@ -85,7 +103,20 @@ test('a paired visitor can see the starter house, enter its hall and open a topi
   const door=button('Topic de prueba');
   await door.waitFor();
   assert.equal((await readSpace()).topicLobby,true);
+  assert.equal((await readSpace()).id,saiEkoHall);
+  assert.match((await readSpace()).scene.markup,/width="20"/);
+  await door.press('Enter');
+  assert.equal((await readSpace()).id,saiEkoHall);
+  receiverReady=true;
   await door.press('Enter');
   await page.waitForFunction(topic=>fetch('api/space?live=1').then(r=>r.json()).then(space=>space.topic===topic),rooms[1].room);
-  assert.equal((await readSpace()).title,rooms[1].title);
+  const visit=await readSpace();
+  assert.equal(visit.title,rooms[1].title);
+  const returned=await page.evaluate(async ({from,to})=>{
+    const result=await fetch('api/space',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({from,to,live:1})});
+    return result.json();
+  },{from:visit.id,to:saiEkoHall});
+  assert.equal(returned.id,saiEkoHall);
+  assert.equal(returned.arrival?.x,-8);
 });
