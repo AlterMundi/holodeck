@@ -56,6 +56,12 @@ The chat leaves space below for the A2UI toolbar.
 
 ## Toolbar voice and replayable world state
 
+Once the authenticated Conversation surface is known, C uses the same
+recorder while the world is loading or moving between rooms. Recording can
+begin during the transition. Sending a situated message still requires a
+confirmed place, and the Conversation draft remains available if it cannot
+capture that context yet.
+
 During a room transition the open Conversation stays above the loading view
 and keeps its mounted surface. A slow passage offers a manual retry while the
 committed destination can still finish loading. After a full page reload, the

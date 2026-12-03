@@ -20,7 +20,7 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
   canvas.addEventListener('wheel',event=>{
     if(cinema()&&camera.isFlyCameraOn()){
       event.stopImmediatePropagation();
-      if(blocked()||event.ctrlKey||event.metaKey)return;
+      if(blocked()||event.metaKey)return;
       // Translate the orbit center and camera together along the shot axis.
       // Collapsing the orbit radius makes a subsequent drag appear stuck.
       const units=event.deltaMode===1?16:event.deltaMode===2?canvas.clientHeight:1;
@@ -28,7 +28,7 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
       if(!Number.isFinite(pixels)||pixels===0)return;
       const distance=Math.max(-480,Math.min(480,pixels))*.0125;
       const {flyCameraLookAt:center,flyCameraPitch:pitch,flyCameraYaw:yaw}=camera;
-      if(event.shiftKey){
+      if(event.ctrlKey){
         const [x,y,z]=verticalAt(center);
         center.set(center.x-distance*x,center.y-distance*y,center.z-distance*z);
       }else{

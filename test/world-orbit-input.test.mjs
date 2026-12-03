@@ -29,14 +29,14 @@ test('cinema preserves left drag and routes right drag to character steering',()
   }finally{orbit();}
 });
 
-test('Shift and the Cine wheel lift and lower on the local vertical without changing framing',()=>{
+test('Control and the Cine wheel lift and lower on the local vertical without changing framing',()=>{
   const {camera,canvas,orbit,pointer}=fixture(true,()=>[.6,.8,0]);
   const {flyCameraLookAt:center}=camera;
   try{
     camera.flyCameraPitch=.35;
-    assert.equal(pointer(canvas,'wheel',{shiftKey:true,deltaY:-100,deltaMode:0}),false);
+    assert.equal(pointer(canvas,'wheel',{ctrlKey:true,deltaY:-100,deltaMode:0}),false);
     assert.deepEqual([center.x,center.y,center.z],[1.75,3,3]);
-    assert.equal(pointer(canvas,'wheel',{shiftKey:true,deltaY:100,deltaMode:0}),false);
+    assert.equal(pointer(canvas,'wheel',{ctrlKey:true,deltaY:100,deltaMode:0}),false);
     assert.deepEqual([center.x,center.y,center.z],[1,2,3]);
     assert.equal(camera.flyCameraDistance,3);
     assert.equal(camera.flyCameraPitch,.35);

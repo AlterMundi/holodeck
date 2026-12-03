@@ -929,7 +929,7 @@ document.addEventListener('keydown',event=>{
   if(event.code==='KeyC'&&conversationVoiceShortcut(event,{
     chatOwns:$('#conversation-panel').contains(document.activeElement)||$('#conversation-panel').contains(event.target),
     editorOwns:editorOwns(event),
-    worldAvailable:Boolean(sharedSurface()&&!moving&&!entering&&!mic.hidden&&!document.querySelector('dialog[open]')),
+    worldAvailable:Boolean(sharedSurface()&&!mic.hidden&&!document.querySelector('dialog[open]')),
   })){
     event.preventDefault();event.stopImmediatePropagation();
     voiceKeyOwnsPress=true;
@@ -2734,7 +2734,7 @@ async function captureConversationView(){
   return frame;
 }
 async function activateWorldMic(intent,signal){
-  if(!sharedSurface()||moving||entering)return;
+  if(!sharedSurface())return;
   const button=$('#tool-mic');
   button.disabled=true;
   try{

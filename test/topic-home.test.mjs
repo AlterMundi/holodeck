@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from 'node:test';
 import {createHolodeck} from '../src/server.mjs';
+import {RoomStore} from '../src/room-store.mjs';
+import {houseId} from '../src/houses.mjs';
 
 const browserModule=process.env.HOLODECK_PLAYWRIGHT;
 const childSource=process.env.HOLODECK_CONVERSATION_SURFACE;
@@ -15,8 +19,17 @@ test('a paired visitor can see the starter house, enter its hall and open a topi
     {room:'6'.repeat(64),title:'General',general:true,direct_available:true},
     {room:'7'.repeat(64),title:'Topic de prueba',general:false,direct_available:true},
   ];
+  const stateDir=await mkdtemp(join(tmpdir(),'holodeck-topic-house-'));
+  const owner='dm:being:v1:2wG9cFk2YwACrjlcc6JFGux_lcGN_thQ5lq4WdDefKU';
+  const house=houseId(owner),matter='matter-room';
+  new RoomStore(join(stateDir,'houses')).save({schema:'holodeck.houses/v1',receipts:[],houses:[
+    {id:house,owner,parcel:'parcel-west-1',revision:1,facade:{title:'Casa',color:'#4a746f',width:3,depth:1.5,height:2.5}},
+  ]});
   const runtime=await createHolodeck({
+    stateDir,publicOrigin:'https://world.test',
     worldTerrain:'toroidal-terrain@1',
+    interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[],links:[]}],
+    matterCollection:{room:matter,projects:[{id:'fixture',resources:['a'.repeat(32)]}]},
     topicHome:{actorRef,title:'Casa de prueba',parcel:'parcel-east-2'},
     conversationOrigins:[origin],
     identityResolver:async()=>({id:actorRef,ref:actorRef,kind:'human',rights:['observe']}),
@@ -32,8 +45,14 @@ test('a paired visitor can see the starter house, enter its hall and open a topi
     }),
   });
   const server=runtime.app.listen(0,'127.0.0.1');
+  server.prependListener('request',req=>{if(req.method==='POST')req.headers.origin='https://world.test';});
+  server.prependListener('upgrade',req=>{req.headers.origin='https://world.test';});
   await new Promise(resolve=>server.once('listening',resolve));
-  t.after(()=>{runtime.close();server.closeAllConnections();return new Promise(resolve=>server.close(resolve));});
+  t.after(async()=>{
+    runtime.close();server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+    await rm(stateDir,{recursive:true,force:true});
+  });
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||'/usr/bin/chromium',
     args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
   t.after(()=>browser.close());

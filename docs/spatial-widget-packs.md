@@ -22,12 +22,12 @@ workstation. The client invokes its model in the current location, using
 the local up direction and a nearby clear placement in front of the player.
 The same renderer draws the scenery and the model with a bounded inspection
 camera. WASD translates that camera, drag moves it around the object and
-wheel approaches or backs away. Shift + wheel lifts or lowers the view
+wheel approaches or backs away. Control + wheel lifts or lowers the view
 along the table's vertical axis, as in the fixed worktables. The camera
 respects known world colliders.
 
 Every navigable A2UI device mounts one `WorktableNavigation` per viewer.
-The shared mode acquires exclusive navigation, handles Shift + wheel and
+The shared mode acquires exclusive navigation, handles Control + wheel and
 Escape, and releases navigation on unmount. The mount supplies the anchor
 in the current scene, the camera's collision bounds, and the audience.
 In-table Explorer and Companion figures are decorative presence cues, sized

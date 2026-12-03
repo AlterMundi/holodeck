@@ -5,21 +5,21 @@ import {verticalWheelDistance} from '../src/avatar-camera.mjs';
 import {WorktableNavigation} from '../src/worktable-navigation.mjs';
 import {TeleportWorkspace} from '../src/teleport-workspace.mjs';
 
-test('the teleport camera uses the avatar Shift-wheel convention and bounds lift in the table frame',()=>{
+test('the teleport camera uses the avatar Control-wheel convention and bounds lift in the table frame',()=>{
   const scene=new Group(),board=new Group();
   const workspace=new TeleportWorkspace(()=>{},()=>({
     feet:new Vector3(2,3,4),up:new Vector3(1,0,0),forward:new Vector3(0,0,1),
   }));
   assert.equal(workspace.enter(board,scene),true);
   const before=workspace.camera.position.clone();
-  const distance=verticalWheelDistance({shiftKey:true,deltaX:-100,deltaY:0,deltaMode:0},600);
+  const distance=verticalWheelDistance({ctrlKey:true,deltaY:-100,deltaMode:0},600);
   workspace.lift(distance);
   assert.ok(workspace.camera.position.distanceTo(before.add(new Vector3(.24,0,0)))<1e-10);
   workspace.lift(100);
   assert.equal(workspace.localEye.y,3.25);
   workspace.lift(-100);
   assert.equal(workspace.localEye.y,.52);
-  assert.equal(verticalWheelDistance({shiftKey:false,deltaY:100,deltaMode:0},600),null);
+  assert.equal(verticalWheelDistance({shiftKey:true,deltaY:100,deltaMode:0},600),null);
 });
 
 test('the teleport draw borrows both bodies at table scale and restores visibility and pose even on error',()=>{
@@ -56,7 +56,7 @@ test('the teleport draw borrows both bodies at table scale and restores visibili
 });
 
 
-test('fixed and personal worktables use one exclusive navigation lifecycle, Shift wheel and Escape',()=>{
+test('fixed and personal worktables use one exclusive navigation lifecycle, Control wheel and Escape',()=>{
   const navigation=new WorktableNavigation(),fixed={},personal={};
   const calls=[];
   assert.doesNotThrow(()=>navigation.unmount(undefined));
@@ -69,7 +69,7 @@ test('fixed and personal worktables use one exclusive navigation lifecycle, Shif
     assert.equal(mount(surface,name),true);
     assert.equal(mount(other,'unexpected'),false);
     let consumed=false;
-    const wheel={shiftKey:true,deltaMode:1,deltaY:-2,preventDefault(){consumed=true;},stopImmediatePropagation(){}};
+    const wheel={ctrlKey:true,deltaMode:1,deltaY:-2,preventDefault(){consumed=true;},stopImmediatePropagation(){}};
     assert.equal(navigation.wheel(other,wheel,400),false);
     assert.equal(navigation.wheel(surface,wheel,400),true);
     assert.equal(consumed,true);
