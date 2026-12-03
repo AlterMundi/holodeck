@@ -339,7 +339,7 @@ including on remote players.
 Hold **E** in the world, aim at an action, and release to play it. Arrow keys
 also move the selection. The center of the wheel and Escape cancel. Contextual
 doors and stations handle **E** before the wheel. The initial wheel has Saludar,
-Reverencia and Celebrar.
+Reverencia, Celebrar, Bailecito, Chocá esos cinco and Beso al aire.
 
 In the Character Studio, **Gestos** previews the supported humanoid animations
 and lets visitors save a named gesture with an icon, add or remove a favorite,
@@ -351,3 +351,9 @@ Gesture playback layers onto the avatar rig without moving the character or
 changing the base pose. The world sends only the built-in animation ID to
 currently authorized participants in the same room, using the existing signed
 avatar presence endpoint. Private labels and favorites stay in the browser.
+
+The arm gestures use shoulder, elbow and hand geometry from the loaded rig.
+They aim out into a readable silhouette over the locomotion pose. The torso
+and arm changes restore the original pose between frames. Nearby participants
+who independently choose Bailecito within 420 ms in the same room start on a
+shared cue. The current high-five and air-kiss clips are solo gestures.

@@ -1,10 +1,11 @@
+import {danceLead,validDancePosition} from './dance-cues.mjs';
 import {knownGesture} from './avatar-gestures.mjs';
 export const avatarPoseBroadcast='holodeck.avatar-pose.v1';
 export const avatarPoseModes=new Set(['ground','crouch','fly','fly-fast','table']);
 export const poseConnection=id=>Number.isSafeInteger(id)&&id>=0;
 export const poseKeyMaterial=token=>avatarPoseBroadcast+'\n'+token;
-export const poseProofMessage=({space,connection,pose,gesture,revision})=>JSON.stringify(gesture===undefined?
-  [space,connection,pose,revision]:[space,connection,gesture,revision,'gesture']);
+export const poseProofMessage=({space,connection,pose,gesture,revision,position})=>JSON.stringify(gesture===undefined?
+  [space,connection,pose,revision]:[space,connection,gesture,revision,'gesture',...(position?[position]:[])]);
 
 const text=new TextEncoder();
 
@@ -43,8 +44,10 @@ export class AvatarPosePresence {
   receive({broadcastType,payload}){
     if(!this.world?.isConnected()||broadcastType!==avatarPoseBroadcast||payload?.space!==this.space)return;
     if(poseConnection(payload.connection)&&knownGesture(payload.gesture)){
+      if(payload.connection===this.world.getConnectionId()&&payload.revision!==this.gestureRevision)return;
       if(this.gestures.size<128||this.gestures.has(payload.connection))
-        this.gestures.set(payload.connection,{id:payload.gesture,started:performance.now()});
+        this.gestures.set(payload.connection,{id:payload.gesture,started:performance.now()+
+          (Number.isFinite(payload.delay)&&payload.delay>=0&&payload.delay<=danceLead?payload.delay:0)});
     }else if(Array.isArray(payload.poses)){
       if(payload.poses.length>128||!payload.poses.every(row=>Array.isArray(row)&&row.length===2&&
         poseConnection(row[0])&&avatarPoseModes.has(row[1])))return;
@@ -99,11 +102,14 @@ export class AvatarPosePresence {
       });
   }
 
-  playGesture(id){
+  playGesture(id,point){
     const world=this.world,connection=world?.getConnectionId();
     if(!knownGesture(id)||!world?.isConnected()||!poseConnection(connection))return false;
-    this.gestures.set(connection,{id,started:performance.now()});
-    const body={connection,gesture:id,revision:++this.revision,space:this.space};
+    const position=point&&[point.x,point.y,point.z];
+    const dance=id==='dance'&&validDancePosition(position);
+    this.gestures.set(connection,{id,started:performance.now()+(dance?danceLead:0)});
+    this.gestureRevision=++this.revision;
+    const body={connection,gesture:id,revision:this.gestureRevision,space:this.space,...(dance?{position}:{})};
     void this.key?.then(key=>key&&avatarPoseProof(key,body)).then(proof=>{
       if(!proof||this.world!==world||this.space!==body.space||world.getConnectionId()!==connection)return;
       return fetch(this.url,{method:'POST',redirect:'error',headers:{

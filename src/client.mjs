@@ -1161,7 +1161,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       setAngle:angle=>tableFlight.setReviewAngle(angle),currentActor:()=>activeSpace.actorRef});
     matterHud=new MatterWorktableHud({document,webgl:renderer.composer.renderer,
       favoriteActions:()=>new FavoriteActions(localStorage,activeSpace.actorRef).read(),
-      performFavoriteAction:action=>{if(action.type==='gesture'&&favoriteWheelAvailable())poses.playGesture(action.clip);},
+      performFavoriteAction:action=>{
+        if(action.type==='gesture'&&favoriteWheelAvailable())
+          poses.playGesture(action.clip,client.getLocalCharacterState()?.position);
+      },
       table:collectionShelves.worktable,collection:collectionShelves,
       worktableNavigation,fixedNavigation:tableFlight,frameDiagnostics,
       creatorContext:()=>({draft:preview,point:worldIndication?.selected,shared:worldIndication?.own()?.sequence}),

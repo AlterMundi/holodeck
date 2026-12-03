@@ -1,3 +1,4 @@
+import {danceCue,validDancePosition} from './dance-cues.mjs';
 import {saiEkoHall,saiEkoLayout,saiEkoEntry,saiEkoExit,saiEkoHallDocument,saiEkoTopicDoors} from './sai-eko-house.mjs';
 import {createPerillasReader} from './perillas-home.mjs';
 import {houseDacHandler} from './house-dac.mjs';
@@ -1480,7 +1481,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.post(route('api/space/avatar-pose'),(req,res)=>{
     const input=req.body;
     const keys=Object.keys(input??{}).sort().join(',');
-    const gesture=keys==='connection,gesture,revision,space'&&knownGesture(input.gesture);
+    const dance=keys==='connection,gesture,position,revision,space'&&input.gesture==='dance'&&validDancePosition(input.position);
+    const gesture=dance||keys==='connection,gesture,revision,space'&&knownGesture(input.gesture);
     const pose=keys==='connection,pose,revision,space'&&avatarPoseModes.has(input.pose);
     if((!gesture&&!pose)||!poseConnection(input.connection)||
        !Number.isSafeInteger(input.revision)||input.revision<1||
@@ -1499,8 +1501,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if(gesture){
       if(input.revision>(peer.gestureRevision??0)){
         peer.gestureRevision=input.revision;
-        for(const connection of posePeers(scope).keys())
-          if(connection!==input.connection)sendPose(scope,connection,{connection:input.connection,gesture:input.gesture});
+        const peers=posePeers(scope);
+        const now=Date.now();
+        peer.dance=dance?danceCue([...peers.values()].filter(entry=>canReadPose(entry,scope)).map(entry=>entry.dance),
+          req.actor.id,input.position,now):null;
+        for(const connection of peers.keys())
+          if(dance||connection!==input.connection)sendPose(scope,connection,{connection:input.connection,gesture:input.gesture,
+            ...(peer.dance?{delay:peer.dance.start-now,revision:input.revision}:{})});
       }
       return res.status(204).end();
     }
