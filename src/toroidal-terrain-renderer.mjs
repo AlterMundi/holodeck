@@ -1,3 +1,4 @@
+import {createShoreCaustics,shoreCaustics} from './shore-caustics.mjs';
 import {woodlandShadeShader} from './toroidal-woodland-shade.mjs';
 import {toroidalAirColor,toroidalCosmosColor} from './toroidal-air.mjs';
 import {caveExitCoverShader,createCaveExitCoverTexture} from './toroidal-cave-verge.mjs';
@@ -457,7 +458,7 @@ function artDirect(material, name, shading, environment, bank=null) {
   // The ring's own aerial perspective stands in for the scene fog.
   material.fog = false;
   const surfaceCompile = material.onBeforeCompile;
-  material.customProgramCacheKey = () => `holodeck-ring-${name}`;
+  material.customProgramCacheKey = () => `holodeck-ring-${name}${name==='terrain'&&environment.caustics?'-voronoi':''}`;
   material.onBeforeCompile = shader => {
     surfaceCompile(shader);
     const after = (source, chunk, code) => source.replace(`#include <${chunk}>`, match => `${match}\n${code}`);
@@ -500,7 +501,14 @@ function artDirect(material, name, shading, environment, bank=null) {
       fragment=after(fragment,'common','uniform bool holodeckWoodlandShade;'+woodlandShadeShader+spurTrack+caveExitCoverShader);
       fragment=after(fragment,'common','uniform sampler2D holodeckMeadowCover; uniform vec4 holodeckFacadeGround; uniform bool holodeckResidenceContact;');
     }
-    shader.fragmentShader=before(fragment,'opaque_fragment',shading.output+`
+    const caustics=name==='terrain'&&environment.caustics;
+    if(caustics){
+      shader.uniforms.holodeckCaustics=caustics.texture;
+      shader.uniforms.holodeckCausticsSeconds=caustics.seconds;
+      fragment=after(fragment,'common','uniform sampler2D holodeckCaustics;uniform float holodeckCausticsSeconds;');
+    }
+    shader.fragmentShader=before(fragment,'opaque_fragment',shading.output+
+      (caustics?shoreCaustics(TOROIDAL_TERRAIN.waterLevel):'')+`
       if (holodeckWaterViewDepth > .014) {
         float scatter = 1.0 - exp(-length(vViewPosition) * (.055 + .006*min(12.0,holodeckWaterViewDepth)));
         outgoingLight = mix(outgoingLight*vec3(.4,.78,.82),vec3(.025,.152,.211)*mix(.26,1.0,holodeckDaylight),scatter);
@@ -552,7 +560,7 @@ function viewerKey(viewer, profile) {
 }
 
 export class ToroidalTerrainRenderer {
-  constructor(scene, base, WorkerType = globalThis.Worker, {bankReflection=false}={}) {
+  constructor(scene, base, WorkerType = globalThis.Worker, {bankReflection=false,voronoiCaustics=false}={}) {
     this.group = new Group();
     this.group.name = 'Toroidal terrain';
     this.material = new MeshStandardMaterial({vertexColors:true,roughness:.96});
@@ -560,6 +568,7 @@ export class ToroidalTerrainRenderer {
       transparent:true,opacity:WATER_OPACITY,depthWrite:false,forceSinglePass:true});
     this.environment={water:{value:0},sun:{value:new Vector3(...SUN_LOCAL)},daylight:{value:1},
       cosmos:{value:null},hasCosmos:{value:false},celestialBasis:{value:new Matrix3()},approach:{value:1},eyeHeight:{value:0},sill:{value:new Vector3()},facadeGround:{value:new Vector4(0,0,0,0)},residenceContact:{value:false},meadowCover:{value:createMeadowCoverTexture()},caveExitCover:{value:createCaveExitCoverTexture()},woodlandShade:{value:null},hasWoodlandShade:{value:false},lightWater:{value:false}};
+    if(voronoiCaustics)this.environment.caustics={texture:{value:createShoreCaustics()},seconds:{value:0}};
     useToroidalRockDetail(this.material,{meadow:true});
     this.updateWaterTime=useToroidalWaterDetail(this.waterMaterial,this.environment.lightWater);
     artDirect(this.material,'terrain',terrainShading,this.environment);
@@ -693,6 +702,7 @@ export class ToroidalTerrainRenderer {
     const profile = lightweight ? 'light' : 'normal';
     const time=(performance.now()/1000)%3600;
     this.updateWaterTime(time);
+    if(this.environment.caustics)this.environment.caustics.seconds.value=time;
     if(this.bankReflection){
       const [x,y,z]=REFLECTION_BANK.center;
       const distance=Math.hypot(position.x-x,position.y-y,position.z-z);
@@ -804,6 +814,7 @@ export class ToroidalTerrainRenderer {
     this.group.clear();
     this.group.removeFromParent();
     this.material.dispose();
+    this.environment.caustics?.texture.value.dispose();
     this.environment.meadowCover.value.dispose();
     this.environment.meadowCover.value=null;
     this.environment.caveExitCover.value.dispose();

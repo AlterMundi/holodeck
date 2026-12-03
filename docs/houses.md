@@ -535,3 +535,16 @@ An admitted daimon can use that selection through the
 **Volver al mundo** closes the table in place. Reopening shows the saved
 workspace and starts a local view of the piece. Holodeck room access and the
 paired human's Atelier access both apply. See the [receiving selection](deployment.md#receiving-contracts).
+
+## Paired topic house
+
+The selected human can open **Mi casa** from the hall tools. The name,
+facade color and hall wall color are saved per house. **Permitir visitas**
+opens the hall to people already admitted to Holodeck. It starts closed.
+Visitors can leave through the same exterior door. The owner's topic doors
+and editor use the owner's own session. The aperture, footprint and collision
+come from the selected architectural edition.
+
+The Character Studio and appearance chooser use their existing per-actor
+access. Installing a new GLB edition still follows the avatar asset receiving
+path.
