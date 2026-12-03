@@ -6,19 +6,20 @@ import {SharedConversationHost} from '../src/shared-conversation-host.mjs';
 import {COMPAII_BEING} from '../src/avatar-registry.mjs';
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture({mode,avatarMicrophone,onTopicModeReset}={}){
- const sent=[],calls=[],frames=[],statuses=[],speech=[];let actor='human:fixture',position=1,unblock,now=0;const dom={};
+ const sent=[],calls=[],frames=[],statuses=[],speech=[],captures=[];let actor='human:fixture',position=1,unblock,now=0;const dom={};
  const binding='b'.repeat(64),file={file_id:randomUUID(),sha256:'c'.repeat(64),name:'holodeck-situation.json',mime:'application/json',size:2000};
  const window={location:{origin:'https://world.test'},crypto:{randomUUID},performance:{now:()=>now},addEventListener(){},removeEventListener(){}};
  const document={hidden:false,addEventListener:(name,handler)=>dom[name]=handler,removeEventListener:name=>delete dom[name],createElement:()=>({contentWindow:{postMessage:(d,o)=>sent.push({d,o})},remove(){this.removed=true;}})};
  const host=new SharedConversationHost({window,document,avatarMicrophone,onTopicModeReset,container:{append:f=>frames.push(f)},currentActor:()=>actor,
+  onContext:value=>captures.push(structuredClone(value)),
   api:async(path,body)=>{calls.push({path,body});if(path==='conversation-surface')return {schema:'holodeck.conversation-surface/v1',actorRef:actor,binding,url:'https://conversation.test/interaction/',machineSource:mode};
    if(path==='conversation-contexts')return body.mode
-     ?{id:body.id,binding,files:[],machine_source:file.file_id,work_admitted:false}
-     :{id:body.id,binding,files:[file],work_admitted:false};return {released:false};},
+     ?{id:body.id,binding,files:[],machine_source:file.file_id,work_admitted:false,observation:{scope:'world'}}
+     :{id:body.id,binding,files:[file],work_admitted:false,observation:{scope:'world'}};return {released:false};},
   capture:async()=>{const view={local:{position:{x:position}}};await new Promise(resolve=>unblock=resolve);return view;},onStatus:value=>statuses.push(value),onSpeechLevel:value=>speech.push(value)});
  const envelope=(type,rest={})=>({schema:'conversation.surface/v1',visit:host.visit,channel:randomUUID(),actor:'human:fixture',binding,type,...rest});
  const receive=d=>host.receive({source:host.frame.contentWindow,origin:host.origin,data:d});
- return {host,sent,calls,frames,statuses,speech,envelope,receive,advance:ms=>now+=ms,visible:value=>{document.hidden=!value;dom.visibilitychange?.();},move:x=>position=x,unblock:()=>unblock(),rebind:()=>actor='human:other'};
+ return {host,sent,calls,frames,statuses,speech,captures,envelope,receive,advance:ms=>now+=ms,visible:value=>{document.hidden=!value;dom.visibilitychange?.();},move:x=>position=x,unblock:()=>unblock(),rebind:()=>actor='human:other'};
 }
 test('actual frame origin actor visit binding and channel bound the handshake and all context work',async()=>{
  const f=fixture();await f.host.mount();assert.equal(f.frames.length,1);await f.host.mount();assert.equal(f.frames.length,1);
@@ -32,6 +33,12 @@ test('actual frame origin actor visit binding and channel bound the handshake an
  const captured=f.calls.find(x=>x.path==='conversation-contexts');assert.equal(captured.body.view.local.position.x,1,'walking during content preparation does not relabel the original');
  assert.equal('text' in captured.body,false);assert.equal(f.sent.at(-1).d.type,'prepared');assert.equal('files' in f.sent.at(-1).d,false);
  f.receive({...ready,type:'status',id:d.id,phase:'working',busy:true,text:'private body ignored'});assert.deepEqual(f.statuses,[{phase:'working',busy:true}]);
+ assert.equal('observation' in f.sent.at(-1).d,false);
+ assert.deepEqual(f.captures.slice(-3),[
+  {id:d.id,state:'preparing'},
+  {id:d.id,state:'prepared',observation:{scope:'world'}},
+  {id:d.id,state:'accepted',observation:{scope:'world'}},
+ ]);
  f.rebind();f.receive({...d,id:randomUUID()});assert.equal(f.host.records.size,1);f.host.dispose();assert.equal(f.frames[0].removed,true);
 });
 test('discard during a delayed view prevents source upload without touching human originals',async()=>{
@@ -62,6 +69,8 @@ test('prepared receipt preserves every attachment slot and stays on the negotiat
  assert.equal(prepared.length,2);
  assert.equal(prepared[0].d.machine_source,prepared[1].d.machine_source);
  assert.equal(prepared[0].d.file,undefined);
+ assert.equal(prepared[0].d.observation,undefined);
+ assert.deepEqual(f.captures.at(-1),{id:d.id,state:'prepared',observation:{scope:'world'}});
 
  const older=f.envelope('ready');
  f.receive(older);

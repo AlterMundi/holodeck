@@ -2013,7 +2013,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         ()=>currentActor(req,req.holodeckSession)));
     if(request.renderedView&&run===room.run)
       renderedViews.put({id:request.id,human:req.actor.id,space,run,frame:parsed});
-    res.json(result);
+    res.set('Cache-Control','private, no-store').json(result);
   }));
   app.get(route('api/conversation-contexts/:id'),asyncRoute(async(req,res)=>{
     if(requireContext(req,res))res.json(await native.contexts.recover(req.actor,req.params.id,req.query.binding));

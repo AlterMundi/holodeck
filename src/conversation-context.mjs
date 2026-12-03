@@ -81,7 +81,8 @@ export async function createConversationContexts({room,stateDir,transport,allowI
     return actor.ref;
   };
   function owned(actor,id){const record=records[id];if(!record||record.actorRef!==actorRef(actor))throw fail('not-found','No prepared source belongs to this participant');return record;}
-  const result=record=>({id:record.id,binding:record.frozen.binding,work_admitted:false,
+  const result=(record,includeObservation=false)=>({id:record.id,binding:record.frozen.binding,work_admitted:false,
+    ...(includeObservation?{observation:structuredClone(record.observation)}:{}),
     ...(record.mode===machineMode?{files:[],machine_source:record.machine.receipt}:{files:[structuredClone(record.file)]})});
   const readStatus=(source,id=source.id)=>{
     const payload={actorRef:source.actorRef,frozen:source.frozen,id,
@@ -149,7 +150,7 @@ export async function createConversationContexts({room,stateDir,transport,allowI
       const existing=records[request.id];
       if(existing&&(existing.actorRef!==ref||existing.requestHash!==requestHash))throw fail('id-reuse','Preserve the originally captured source');
       const pending=inflight.get(request.id);
-      if(pending){if(pending.actorRef!==ref||pending.requestHash!==requestHash)throw fail('id-reuse','This source identity is in use');return pending.work;}
+      if(pending){if(pending.actorRef!==ref||pending.requestHash!==requestHash)throw fail('id-reuse','This source identity is in use');return result(await pending.work,!retryRecord);}
       if(inflight.size>=8)throw fail('capacity','Source preparation is busy');
       if(request.view!==undefined&&(!request.view||typeof request.view!=='object'||
         Buffer.byteLength(encode(request.view))>4096))throw fail('input','Select a bounded client-reported view');
@@ -166,7 +167,7 @@ export async function createConversationContexts({room,stateDir,transport,allowI
           throw fail('forbidden','Tu daimon necesita acceso actual a esa sala para recibir su contexto');
         if(record){
           if(encode(record.frozen)!==encode(frozen)||record.observation.run!==room.run)throw fail('binding','Preserve the source from the earlier room or binding');
-          if(record.phase==='prepared')return result(record);
+          if(record.phase==='prepared')return record;
         }else{
           const canonical=await transport.lookup({actorRef:ref,id:request.id,textSha256:null});
           if(canonical.state!=='absent')throw fail('id-reuse','Recover the existing canonical original before preparing another source');
@@ -203,10 +204,10 @@ export async function createConversationContexts({room,stateDir,transport,allowI
           try{await persist(record.mode);}catch(error){if(!error.replaced)records[record.id]=record;throw error;}
           record=next;
         });
-        return result(record);
+        return record;
       })();
       inflight.set(request.id,{actorRef:ref,requestHash,work});
-      try{return await work;}catch(error){error.contextOnly=true;error.workAdmitted=false;delete error.knownNotSubmitted;throw error;}
+      try{return result(await work,!retryRecord);}catch(error){error.contextOnly=true;error.workAdmitted=false;delete error.knownNotSubmitted;throw error;}
       finally{inflight.delete(request.id);}
   }
   return {

@@ -1,3 +1,4 @@
+import {ConversationContextInspector} from './conversation-context-inspector.mjs';
 import {saiEkoLayout} from './sai-eko-house.mjs';
 import {FavoriteActions} from './favorite-actions.mjs';
 import {RESIDENCE_BRIDGE,residenceBridgeDistance} from './residence-portals.mjs';
@@ -2625,9 +2626,11 @@ $('#undo').onclick=async()=>{
   else if(change.type==='garden.place')await action('garden.remove',change.target,{},entity.revision,{undo:true});
   else if(change.type==='garden.update'&&change.previous)await action('garden.update',change.target,{x:change.previous.x,z:change.previous.z,color:change.previous.color},entity.revision,{undo:true});
 };
+let contextInspector;
 function ensureSharedConversation(){
+  contextInspector??=new ConversationContextInspector($('#conversation-context-inspector'));
   sharedConversation??=new SharedConversationHost({window,document,container:$('#shared-conversation'),api,
-    capture:captureInteractionContext,captureRender:captureConversationView,currentActor:()=>activeSpace?.actorRef??state?.actorRef,
+    capture:captureInteractionContext,captureRender:captureConversationView,onContext:value=>contextInspector.set(value),currentActor:()=>activeSpace?.actorRef??state?.actorRef,
     avatarMicrophone:true,onVoiceControls:projectVoiceControls,onToggle:()=>toggleConversationWindow(true),onDismiss:()=>{if(!$('#conversation-panel').hidden)openConversation(false);},
     onSpeechLevel:level=>companionAvatar?.setSpeechLevel(level),
     onTopicModeReset:()=>{
@@ -3164,7 +3167,7 @@ window.addEventListener('holodeck:entered',renewRoomSession,{once:true});
 document.addEventListener('visibilitychange',renewRoomSession);
 const roomRenewalTimer=setInterval(renewRoomSession,60000);
 const interval=setInterval(refreshWorkshop,1500);
-window.addEventListener('pagehide',()=>{closed=true;clearInterval(interval);clearInterval(roomRenewalTimer);document.removeEventListener('visibilitychange',renewRoomSession);sharedConversation?.dispose();pendingBook.dispose();beaconControls.clear();atelierTable.update(null);garden.dispose();contentVisitor.dispose();worldHistory.dispose();if(preview?.blob)URL.revokeObjectURL(preview.blob);if(signalPreview)URL.revokeObjectURL(signalPreview);worldAudio.dispose();client.dispose();});
+window.addEventListener('pagehide',()=>{closed=true;clearInterval(interval);clearInterval(roomRenewalTimer);document.removeEventListener('visibilitychange',renewRoomSession);sharedConversation?.dispose();contextInspector?.dispose();pendingBook.dispose();beaconControls.clear();atelierTable.update(null);garden.dispose();contentVisitor.dispose();worldHistory.dispose();if(preview?.blob)URL.revokeObjectURL(preview.blob);if(signalPreview)URL.revokeObjectURL(signalPreview);worldAudio.dispose();client.dispose();});
 let lastReleaseInput=-Infinity;
 for(const type of ['keydown','keyup','pointerdown','pointerup','wheel']){
   window.addEventListener(type,event=>{

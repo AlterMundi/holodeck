@@ -9,8 +9,8 @@ const microphoneLifetime=300;
 const machineMode='owner-journal/v1';
 const bounded=value=>{try{return JSON.stringify(value).length<=8192;}catch{return false;}};
 export class SharedConversationHost{
-  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls=()=>{},onStatus=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
-    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls,onStatus,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
+  constructor({window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls=()=>{},onStatus=()=>{},onContext=()=>{},onError=()=>{},onSpeechLevel,avatarMicrophone=false,onTopicModeReset=()=>{}}){
+    Object.assign(this,{window,document,container,api,capture,captureRender,currentActor,onDismiss,onToggle,onVoiceControls,onStatus,onContext,onError,onSpeechLevel,avatarMicrophone,onTopicModeReset});
     this.records=new Map();this.topicReady=[];this.visit=window.crypto.randomUUID();this.receive=this.receive.bind(this);
     window.addEventListener('message',this.receive);
     this.clearMicrophone=()=>{this.microphoneSample=null;};
@@ -221,6 +221,7 @@ export class SharedConversationHost{
         this.composerConnection?.abort();
         this.toolbarChannel=null;
         this.channel=d.channel;
+        this.contextCapture=null;this.onContext(null);
         this.toolbarRecording=false;this.toolbarFocus=null;this.lastAudioRecord=null;
         this.mode=d.features?.machineSource===true&&this.selected.machineSource===machineMode?machineMode:undefined;
       }
@@ -264,6 +265,9 @@ export class SharedConversationHost{
     else if(d.type==='status'&&this.records.has(d.id)&&typeof d.phase==='string'&&d.phase.length<=64&&typeof d.busy==='boolean'){
       this.onStatus({phase:d.phase,busy:d.busy});
       const record=this.records.get(d.id);
+      if(['accepted','queued','foreground','routed','working','completed','matrix_requested'].includes(d.phase))
+        this.updateContext(d.id,{state:'accepted'});
+      else if(d.phase==='problem'&&this.contextCapture?.state!=='accepted')this.updateContext(d.id,{state:'error'});
       if(record.toolbarMic&&['accepted','queued','foreground','routed','completed','matrix_requested'].includes(d.phase)){
         record.toolbarMic=false;
         const {speaker}=this.voiceControls();
@@ -273,6 +277,7 @@ export class SharedConversationHost{
       if(!d.busy)this.api(`conversation-contexts/${d.id}/release`,{}).then(value=>{if(value.released)this.records.delete(d.id);}).catch(()=>{});
     }else if(d.type==='discard'&&this.records.has(d.id)&&['capture-cancelled','preparation-failed'].includes(d.reason)){
       const record=this.records.get(d.id);record.discarded=true;record.reason=d.reason;
+      this.updateContext(d.id,{state:'cancelled',observation:null});
       this.api(`conversation-contexts/${d.id}/discard`,{binding:d.binding,reason:d.reason})
         .then(value=>{if(value.released)this.records.delete(d.id);}).catch(()=>{});
     }
@@ -367,6 +372,12 @@ export class SharedConversationHost{
     if(error)read.reject(error);
     else read.resolve(value);
   }
+  updateContext(id,change){
+    if(this.contextCapture?.id!==id)return;
+    if(this.contextCapture.state==='accepted'&&change.state==='prepared')change={observation:change.observation};
+    Object.assign(this.contextCapture,change);
+    this.onContext(this.contextCapture);
+  }
   async prepare(d){
     const inline=d.mode===machineMode;
     if(!UUID.test(d.id||'')||!UUID.test(d.request||'')||!['text','audio'].includes(d.modality)
@@ -381,6 +392,7 @@ export class SharedConversationHost{
       if(this.records.size>=128){this.send(d,'error',{request:d.request,id:d.id,message:'Hay intervenciones por confirmar. Conservá tu borrador.'});return;}
       // capture() copies world position synchronously before its first await.
       record={request:d.request,channel:d.channel,modality:d.modality,mode:d.mode};this.records.set(d.id,record);
+      this.contextCapture={id:d.id,state:'preparing'};this.onContext(this.contextCapture);
       let focus;
       if(d.modality==='audio'){
         record.toolbarMic=this.toolbarRecording===true;
@@ -398,6 +410,8 @@ export class SharedConversationHost{
           !UUID.test(result.machine_source||'')||result.files?.length!==0:
           result.files?.length!==1||result.machine_source!==undefined))throw Error('No pude conservar el contexto.');
         record.prepared=true;
+        if(!record.discarded&&!this.closed&&this.channel===d.channel&&this.currentActor()===d.actor)
+          this.updateContext(d.id,{state:'prepared',observation:result.observation});
         if(record.discarded)this.api(`conversation-contexts/${d.id}/discard`,{binding:d.binding,reason:record.reason}).then(value=>{if(value.released)this.records.delete(d.id);}).catch(()=>{});
         return inline?{machine_source:result.machine_source}:{file:result.files[0]};
       })();
@@ -406,7 +420,10 @@ export class SharedConversationHost{
       const source=await record.work;
       if(!record.discarded&&this.channel===d.channel&&this.currentActor()===d.actor)this.send(d,'prepared',{request:d.request,id:d.id,...source});
     }catch{
-      if(!record.discarded&&this.channel===d.channel)this.send(d,'error',{request:d.request,id:d.id,message:'No pude conservar el contexto de este lugar. Tu borrador sigue en la conversación.'});
+      if(!record.discarded&&!this.closed&&this.channel===d.channel&&this.currentActor()===d.actor){
+        this.updateContext(d.id,{state:'error',observation:null});
+        this.send(d,'error',{request:d.request,id:d.id,message:'No pude conservar el contexto de este lugar. Tu borrador sigue en la conversación.'});
+      }
     }
   }
   microphoneLevel(){
@@ -420,6 +437,7 @@ export class SharedConversationHost{
   dispose(){
     this.closeTopicItem();
     this.closed=true;
+    this.contextCapture=null;this.onContext(null);
     this.finishTopicMode(Error('La conversación se cerró.'));
     this.finishTopicRead(Error('La conversación se cerró.'));
     for(const ready of this.topicReady.splice(0))ready();

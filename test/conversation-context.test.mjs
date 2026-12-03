@@ -37,6 +37,8 @@ test('shared original gets one durable machine source and restart/retry never re
  const f=await fixture(t),context=await f.open(),input=request(),result=await context.prepare(actor,input);
  assert.equal(result.id,input.id);assert.equal(result.binding,binding);assert.equal(result.files.length,1);assert.equal(result.work_admitted,false);
  const persisted=JSON.parse(readFileSync(join(f.dir,'conversation-contexts.json'),'utf8'));const original=structuredClone(persisted.records[input.id].observation);
+ assert.deepEqual(result.observation,original);
+ assert.equal(createHash('sha256').update(JSON.stringify(result.observation)).digest('hex'),result.files[0].sha256);
  assert.equal(original.inputAssociation.serverCapture,'at-machine-context-preparation');
  assert.equal(original.inputAssociation.clientReportedCaptureTime,1234);assert.equal('text' in persisted.records[input.id],false);
  assert.equal(statSync(join(f.dir,'conversation-contexts.json')).mode&0o777,0o600);
@@ -50,9 +52,9 @@ test('owner-journal mode freezes across retries and leaves the legacy ledger rea
  await context.prepare(actor,legacy);
  const legacyPath=join(f.dir,'conversation-contexts.json'),prior=readFileSync(legacyPath);
  const mode='owner-journal/v1',id=randomUUID(),proof=randomUUID(),sourceSha256='e'.repeat(64);
- const input={...request(),id,mode};let prepared=0;
+ const input={...request(),id,mode};let prepared=0,observation;
  f.transport.prepareMachineContext=async value=>{
-  prepared++;assert.equal(value.id,id);assert.equal(value.observation.inputAssociation.humanInputId,id);
+  observation=structuredClone(value.observation);prepared++;assert.equal(value.id,id);assert.equal(value.observation.inputAssociation.humanInputId,id);
   return {schema:'holodeck.prepared-machine-context/v1',id,binding,entry_binding:initial.entry,
     observation_id:value.observation.id,receipt:proof,source_sha256:sourceSha256,retained_original:false,submitted_by_prepare:false};
  };
@@ -61,9 +63,9 @@ test('owner-journal mode freezes across retries and leaves the legacy ledger rea
   return {nativeAcceptance:'observed',phase:'completed',tracking:false,retainedOriginal:true};
  };
  const staged=await context.prepare(actor,input);
- assert.deepEqual(staged,{id,binding,machine_source:proof,files:[],work_admitted:false});
+ assert.deepEqual(staged,{id,binding,machine_source:proof,files:[],work_admitted:false,observation});
  assert.deepEqual(readFileSync(legacyPath),prior);
- const resumed=await f.open();assert.deepEqual(await resumed.retry(actor,id,binding),staged);
+ const resumed=await f.open();assert.deepEqual(await resumed.retry(actor,id,binding),{id,binding,machine_source:proof,files:[],work_admitted:false});
  assert.equal(prepared,1);assert.equal(f.uploads,1);
  await assert.rejects(resumed.prepare(actor,{...input,mode:undefined}),/originally/);
  assert.equal((await resumed.release(actor,id)).released,true);
