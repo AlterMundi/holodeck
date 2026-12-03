@@ -572,7 +572,7 @@ body[data-teleport-workspace] #help{display:none}
   <p role="status">Se interrumpió la conexión con el taller.</p>
   <div class="row"><button id="workshop-retry" type="button">Reintentar</button><button id="workshop-dismiss" type="button">Cerrar aviso</button></div>
 </section>
-<small id="release-version" aria-label="Versión de Holodeck">HOL0DECK_RELEASE_PLACEHOLDER</small>
+<small id="release-version" data-client-version="HOL0DECK_CLIENT_PLACEHOLDER" aria-label="Versión de Holodeck">HOL0DECK_RELEASE_PLACEHOLDER</small>
 <button id="pending-book-tool" type="button" aria-label="Pendientes" aria-haspopup="dialog" hidden><strong aria-hidden="true">?</strong><span data-count></span></button>
 <dialog id="pending-book" aria-labelledby="pending-book-title">
   <header><h2 id="pending-book-title">Pendientes</h2><button type="button" data-close autofocus>Cerrar</button></header>
@@ -677,7 +677,9 @@ body[data-teleport-workspace] #help{display:none}
 <script>
 window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
 {
-  const running=document.querySelector('#release-version').textContent;
+  const indicator=document.querySelector('#release-version');
+  const running=indicator.textContent;
+  const clientVersion=indicator.dataset.clientVersion;
   const flag=document.querySelector('#release-update');
   const hold=document.querySelector('#release-dnd');
   const releaseKey='holodeck:entered-release';
@@ -685,31 +687,64 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
   let previous;
   try{previous=sessionStorage.getItem(releaseKey);}catch{}
   let timer,reading=false,writing=false,status=null,actionError='',updated=false;
-  let reconnecting=false,recovered=false,plannedUntil=0,reloading=false;
+  let reconnecting=false,entered=false,reloading=false,worldVersion=running;
+  const attemptKey='holodeck:release-attempt';
+  const selectedClient=state=>validRelease(state?.clientVersion)?state.clientVersion:state?.version;
+  const currentClient=validRelease(clientVersion)?clientVersion:running;
+  function attempted(version){
+    try{return sessionStorage.getItem(attemptKey)===version;}catch{return true;}
+  }
+  function rememberAttempt(version){
+    try{sessionStorage.setItem(attemptKey,version);return true;}catch{return false;}
+  }
   window.addEventListener('holodeck:reconnecting',()=>{
-    reconnecting=true;recovered=false;renderRelease();
+    reconnecting=true;renderRelease();
   });
   window.addEventListener('holodeck:reconnected',()=>{
-    reconnecting=false;recovered=true;renderRelease();void readRelease();
+    reconnecting=false;void readRelease();
   });
   window.addEventListener('holodeck:entered',()=>{
+    entered=true;
     if(!validRelease(running))return;
-    try{sessionStorage.setItem(releaseKey,running);}catch{}
+    try{
+      sessionStorage.setItem(releaseKey,running);
+      if(attempted(currentClient))sessionStorage.removeItem(attemptKey);
+    }catch{}
     if(validRelease(previous)&&previous!==running){
       updated=true;
       renderRelease();
       setTimeout(()=>{updated=false;renderRelease();},8000);
     }
+    renderRelease();
   },{once:true});
-  function renderRelease(){
+  window.addEventListener('holodeck:bundle-failed',()=>void readRelease(true));
+  function renderRelease(startupRetry=false){
     if(!status)return;
     const {version,update,dnd}=status;
     const waiting=update?.kind==='request'&&dnd===true;
     const applying=update?.kind==='applying';
-    const newer=validRelease(running)&&validRelease(version)&&version!==running;
-    if(version===running&&(applying||update?.kind==='restart'))plannedUntil=Date.now()+120000;
-    if(newer&&recovered&&!reconnecting&&!reloading&&dnd===false&&Date.now()<plannedUntil){
-      reloading=!window.dispatchEvent(new Event('holodeck:apply-release',{cancelable:true}));
+    const target=selectedClient(status);
+    const newer=validRelease(currentClient)&&validRelease(target)&&currentClient!==target;
+    // Install only a selected browser revision, once per tab. A successful
+    // transport reconnect can use the running client while a visit is busy.
+    if(newer&&dnd===false&&!update&&!reconnecting&&!reloading&&!attempted(target)){
+      if(startupRetry&&!entered&&rememberAttempt(target)){
+        reloading=true;
+        location.reload();
+      }else if(entered){
+        const request=new CustomEvent('holodeck:apply-release',{cancelable:true,detail:{
+          commit(){if(!rememberAttempt(target))return false;reloading=true;return true;}
+        }});
+        window.dispatchEvent(request);
+      }
+    }
+    if(entered&&!reconnecting){
+      if(!newer&&validRelease(version)&&worldVersion!==version){
+        worldVersion=version;
+        indicator.textContent=version;
+        updated=true;
+        setTimeout(()=>{updated=false;renderRelease();},8000);
+      }
     }
     hold.setAttribute('aria-pressed',dnd===true);
     hold.textContent=dnd===true?'⚑ DND':'⚑ Disponible';
@@ -717,24 +752,27 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
     hold.disabled=writing||typeof dnd!=='boolean'||applying;
     const message=actionError||(reloading?'Abriendo la versión nueva de Holodeck…':
       reconnecting?'Reconectando con el mundo…':
-      newer?(recovered?'Volviste al mundo. La versión nueva se abrirá en la próxima recarga.':
-        'Hay una versión nueva. Recargá cuando puedas para usarla.'):
+      newer?(dnd===true?'Hay una actualización disponible.':
+        attempted(target)?'La actualización quedó pendiente. Podés reintentar cuando quieras.':
+        'Hay una actualización lista. Se aplicará cuando puedas seguir sin interrumpir la sesión.'):
       waiting&&!hold.hidden?'Tengo un cambio listo. Desactivá DND cuando pueda reiniciar.':
       applying?'Holodeck se está actualizando.':
       update?.kind==='restart'?'Holodeck se reiniciará en breve. Puede interrumpirse la conexión.':
       update?.kind==='live'?'Holodeck recibirá una actualización en breve.':
-      updated&&version===running?'Holodeck ya está actualizado.':'');
+      updated?'Holodeck ya está actualizado.':'');
     if(flag.textContent!==message)flag.textContent=message;
     flag.hidden=!message;
   }
-  async function readRelease(){
+  let bundleFailed=false;
+  async function readRelease(retryBundle=false){
+    bundleFailed ||= retryBundle;
     if(reading||writing||document.hidden)return;
     reading=true;
     try{
       const response=await fetch('release-status',{cache:'no-store',signal:AbortSignal.timeout?.(3500)});
       if(response.ok){
         const next=await response.json();
-        if(!writing){status=next;renderRelease();}
+        if(!writing){status=next;renderRelease(bundleFailed);}
       }
     }catch{
       // Keep the last announcement through a brief disconnect.
@@ -799,11 +837,12 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
 }
 </script>
 <script type="module">
-const version=document.querySelector('#release-version').textContent;
+const version=document.querySelector('#release-version').dataset.clientVersion;
 const client=new URL('./client/client.js',document.baseURI);
-if(/^[a-f0-9]{12}$/.test(version))client.searchParams.set('release',version);
+if(/^[a-f0-9]{12}$/.test(version))client.searchParams.set('client',version);
 import(client.href).catch(error=>{
   console.error('Holodeck entry failed',error);
   window.dispatchEvent(new Event('holodeck:entry-failed'));
+  window.dispatchEvent(new Event('holodeck:bundle-failed'));
 });
 </script></body></html>

@@ -1028,8 +1028,23 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const root=new URL('../',import.meta.url);
   const version=installedRelease(root);
   const packageBytes=installedPackageBytes(root);
-  const index=readFileSync(new URL('../public/index.html',import.meta.url),'utf8')
+  const indexSource=readFileSync(new URL('public/index.html',root),'utf8');
+  const clientFiles=['client.js','collection-review-worker.js','toroidal-terrain-worker.js'];
+  const packedClientFiles=new Map();
+  const clientDigest=createHash('sha256').update(indexSource);
+  for(const name of clientFiles){
+    const packed=new URL('runtime/'+name+'.br',root);
+    const built=new URL('build/'+name,root);
+    if(existsSync(packed)){
+      const bytes=readFileSync(packed);
+      packedClientFiles.set(name,bytes);
+      clientDigest.update(name).update(bytes);
+    }else if(existsSync(built))clientDigest.update(name).update(readFileSync(built));
+  }
+  const clientVersion=version?clientDigest.digest('hex').slice(0,12):null;
+  const index=indexSource
     .replace('<head>','<head><base href="'+basePath+'">')
+    .replace('HOL0DECK_CLIENT_PLACEHOLDER',clientVersion??'')
     .replace('HOL0DECK_RELEASE_PLACEHOLDER',version?.slice(0,12)??'Desarrollo');
   function cellFor(id){
     const existing=cellTransports.get(id);
@@ -1092,14 +1107,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.use(express.json({limit:'48kb',strict:true}));
   // Reject an HTML-to-bundle race while a release is being selected.
   app.get(route('client/client.js'),(req,res,next)=>{
+    if(req.query.client!==undefined&&req.query.client!==clientVersion)return res.sendStatus(409);
     if(req.query.release!==undefined&&req.query.release!==version?.slice(0,12))return res.sendStatus(409);
     next();
   });
-  for(const name of ['client.js','collection-review-worker.js']){
-    const packedScript=new URL('../runtime/'+name+'.br',import.meta.url);
-    if(existsSync(packedScript))
-      app.get(route('client/'+name),packedClientHandler(readFileSync(packedScript)));
-  }
+  for(const [name,bytes] of packedClientFiles)
+    app.get(route('client/'+name),packedClientHandler(bytes));
   for(const [path,art] of exteriorArt)
     app.get(route(path),(req,res)=>sendPackedArt(req,res,art,true));
   network.registerExpressRoutes(app);
@@ -1107,7 +1120,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const releaseHold=releaseControllerRef&&stateDir?
     new RoomStore(join(stateDir,'release-hold'),{maxBytes:128}):null;
   function currentReleaseStatus(){
-    const status={...releaseStatus(version,stateDir),packageBytes};
+    const status={...releaseStatus(version,stateDir),clientVersion,packageBytes};
     try{
       const hold=releaseHold?.load();
       if(hold!=null&&(Object.keys(hold).join(',')!=='dnd'||typeof hold.dnd!=='boolean'))

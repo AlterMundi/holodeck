@@ -3045,8 +3045,8 @@ window.addEventListener('holodeck:apply-release',event=>{
   if(!pose||pose.run!==activeSpace.terrainRun||pose.actor!==activeSpace.actorRef)return;
   const next=new URL(location.href);
   next.hash=doorLocation(pose.anchor);
+  if(!event.detail?.commit?.())return;
   history.replaceState(history.state,'',next);
-  event.preventDefault();
   location.reload();
 });
 void refreshWorkshop();

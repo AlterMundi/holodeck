@@ -49,6 +49,16 @@ Home receiver.
 
 ## Release indicator and planned updates
 
+The release status reports independent package and browser revisions. The
+browser revision fingerprints the served HTML, main client and generated
+workers. A server-only change can reconnect and show the confirmed package
+version without reloading the tab. A selected browser change applies once
+per tab at an eligible point, after the world reconnects. Conversation,
+drafting, travel and other busy states defer it, and DND continues to apply.
+An interrupted first load can retry the selected browser revision once.
+The attempted revision survives navigation so a failed load cannot loop.
+Versioned art and scene updates keep their existing receiving contracts.
+
 Pass the prepared Home deployment request through
 `deployment/release-with-notice.sh --request <request.json>` on the
 receiving host. The paired human selected by `releaseControllerRef` in
