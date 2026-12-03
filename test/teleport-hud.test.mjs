@@ -89,3 +89,26 @@ test('opening right after a place change does not reuse the previous place read'
   assert.equal(hud.error,'');
   assert.deepEqual(hud.entries.map(e=>e.id),['terrain:garden']);
 });
+
+test('an explicit access denial removes the warmed catalog now and on reopening',async()=>{
+  const catalog={space:'here',destinations:[{id:'terrain:arrival',title:'Plaza',to:'outside'}]};
+  let mode='ok';
+  const hud=new TeleportHud({send(){},read:async()=>{
+      if(mode==='denied')throw Object.assign(Error('Location unavailable'),{status:403});
+      if(mode==='network')throw Error('offline');
+      return catalog;},
+    go(){},focus(){},onOpen(){},onClose(){},onSelect(){},onViewData(){},storage:{getItem:()=>null,setItem(){}}});
+  await hud.prewarm();
+  mode='network';
+  await hud.open({id:'here',actorRef:'a'});
+  assert.equal(hud.entries.length,1,'a transient failure keeps the confirmed catalog');
+  hud.close();
+  mode='denied';
+  await hud.open({id:'here',actorRef:'a'});
+  assert.equal(hud.entries.length,0,'denied: the old names disappear');
+  assert.equal(hud.destination,'');
+  assert.equal(hud.cached,null);
+  hud.close();
+  await hud.open({id:'here',actorRef:'a'});
+  assert.equal(hud.entries.length,0,'and do not reappear on reopening');
+});

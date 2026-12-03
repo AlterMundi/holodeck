@@ -109,8 +109,12 @@ export class TeleportHud {
       if(epoch===this.epoch&&result.space!==space.id)result=await this.refresh();
       if(epoch!==this.epoch)return;
       apply(result);
-    }catch{
-      if(epoch===this.epoch&&!cached)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
+    }catch(error){
+      const denied=error?.status===401||error?.status===403;
+      if(epoch===this.epoch&&denied){
+        Object.assign(this,{entries:[],children:new Map(),destination:'',branch:'',branchTrail:[],page:0,level:0});
+        this.error='Ya no tenés acceso a estos destinos.';
+      }else if(epoch===this.epoch&&!cached)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
     }finally{
       if(epoch===this.epoch){this.loading=false;this.update();}
     }
@@ -118,7 +122,11 @@ export class TeleportHud {
 
   // Fetch and remember the destination catalog; shared by open and idle prewarm.
   async refresh(){
-    this.reading??=this.read().then(result=>{this.cached=result;return result;}).finally(()=>{this.reading=null;});
+    this.reading??=this.read().then(result=>{this.cached=result;return result;},error=>{
+      // An explicit denial ends access to the remembered catalog; transient failures keep it.
+      if(error?.status===401||error?.status===403)this.cached=null;
+      throw error;
+    }).finally(()=>{this.reading=null;});
     return this.reading;
   }
 
@@ -193,11 +201,6 @@ export class TeleportHud {
   update(){
     const {parent,destinations,slots,current}=this.options();
     this.slots=slots;
-    if(!this.loading&&this.entries?.length&&this.markedEpoch!==this.epoch){
-      // Measurement: destinations are on screen for this opening.
-      this.markedEpoch=this.epoch;
-      globalThis.performance?.mark?.('holodeck:teleport:ready');
-    }
     if(!current&&this.category==='terrain'&&slots.length){
       this.destination=slots[0].id;
       return this.update();
@@ -230,6 +233,11 @@ export class TeleportHud {
     }
     this.message('updateDataModel',{value});
     this.onViewData?.({...value,caption:this.caption});
+    if(!this.loading&&this.entries?.length&&this.markedEpoch!==this.epoch){
+      // Measurement: the surface has received this opening's destinations.
+      this.markedEpoch=this.epoch;
+      globalThis.performance?.mark?.('holodeck:teleport:ready');
+    }
   }
 
   selectDestination(id){

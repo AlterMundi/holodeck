@@ -1208,7 +1208,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         read:async()=>{
           const response=await fetch(new URL('api/space/destinations',base),{credentials:'same-origin',
             signal:AbortSignal.timeout(6000)});
-          if(!response.ok)throw Error('Location unavailable');
+          if(!response.ok)throw Object.assign(Error('Location unavailable'),{status:response.status});
           return response.json();
         },
         go:destination=>destination.id==='house:topics'&&!destination.to?void enterTopicHome().catch(error=>say(error.message)):
