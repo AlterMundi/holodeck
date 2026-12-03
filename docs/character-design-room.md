@@ -301,3 +301,18 @@ sessions, an annotated pose on each rig and readback of the exact same
 image or pose transforms after reopening. Animation quality review
 checks silhouette, contact and loop seam, then timings and transition
 continuity in the actual running game.
+
+## Receiver-selected character editions
+
+The Studio reads the receiver's assigned Sai edition and optional Eko edition
+through the authenticated world routes. These entries also appear at the
+physical review table. Sai uses the shared humanoid motion studies. Eko's
+volumetric model carries six authored clips, including an asymmetric skirt
+deformation for the run. The live humanoid preference and Studio selection
+are independent.
+
+Eko's receiver setting is `ekoStudioSha256`. Install the exact GLB as a bounded
+Brotli file named `studio-avatar-<sha256>.glb.br` in the protected state
+directory. The checksum identifies the decoded GLB. The receiver derives the
+pose editions from the same bytes sent to the Studio. Removing the optional
+setting removes that edition from the viewer on the next release.
