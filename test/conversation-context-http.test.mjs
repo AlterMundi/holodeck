@@ -8,7 +8,7 @@ import {createHolodeck} from '../src/server.mjs';
 import {createConversationContexts} from '../src/conversation-context.mjs';
 
 test('shared context HTTP uses current Home actor/origin and exposes only owned source references',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'holodeck-context-http-'));let uploads=0;
+ const dir=mkdtempSync(join(tmpdir(),'holodeck-context-http-'));let uploads=0,observation;
  const binding='b'.repeat(64),being='dm:being:v1:'+'a'.repeat(43),home='home:'+'c'.repeat(32);
  const frozen=actorRef=>({actorRef,beingRef:being,homeRef:home,binding,entry:[1,{},2,'fixture-native']});
  const runtime=await createHolodeck({production:true,basePath:'/holodeck/',publicOrigin:'https://world.test',stateDir:dir,conversationOrigins:['https://conversation.test'],
@@ -16,7 +16,7 @@ test('shared context HTTP uses current Home actor/origin and exposes only owned 
    return who?{id:'human:'+who,ref:'human:'+who,kind:'human',rights:['observe','edit']}:null;},
   nativeFactory:async({room,stateDir})=>{
    const transport={inspect:async actor=>frozen(actor),lookup:async()=>({state:'absent'}),
-    prepareContext:async req=>{uploads++;return {schema:'holodeck.prepared-conversation-context/v1',id:req.id,binding,entry_binding:req.frozen.entry,
+    prepareContext:async req=>{observation=structuredClone(req.observation);uploads++;return {schema:'holodeck.prepared-conversation-context/v1',id:req.id,binding,entry_binding:req.frozen.entry,
      observation_id:req.observation.id,file:{file_id:randomUUID(),sha256:'d'.repeat(64),name:'holodeck-situation.json',mime:'application/json',size:2000},work_admitted:false};},
     status:async()=>({phase:'working',retainedOriginal:true,tracking:true,nativeAcceptance:'observed'})};
    return {contexts:await createConversationContexts({room,stateDir:join(stateDir,'context'),transport}),
@@ -33,7 +33,7 @@ test('shared context HTTP uses current Home actor/origin and exposes only owned 
   const input={id:randomUUID(),binding,view:{capturedAt:1234}};
   assert.equal((await fetch(base+'api/conversation-contexts',{method:'POST',headers:{...headers,Origin:'https://foreign.test'},body:JSON.stringify(input)})).status,403);assert.equal(uploads,0);
   const bad=await fetch(base+'api/conversation-contexts',{method:'POST',headers,body:JSON.stringify({...input,binding:'e'.repeat(64)})});assert.equal(bad.status,409);const denied=await bad.json();assert.equal(denied.scope,'machine-context');assert.equal('knownNotSubmitted' in denied,false);
-  const response=await fetch(base+'api/conversation-contexts',{method:'POST',headers,body:JSON.stringify(input)});assert.equal(response.status,200);const prepared=await response.json();assert.equal(prepared.work_admitted,false);assert.equal(prepared.files.length,1);
+  const response=await fetch(base+'api/conversation-contexts',{method:'POST',headers,body:JSON.stringify(input)});assert.equal(response.status,200);const prepared=await response.json();assert.equal(prepared.work_admitted,false);assert.equal(prepared.files.length,1);assert.equal(response.headers.get('cache-control'),'private, no-store');assert.deepEqual(prepared.observation,observation);
   const recovered=await(await fetch(base+'api/conversation-contexts/'+input.id+'?binding='+binding,{headers})).json();assert.deepEqual(recovered.files,prepared.files);
   assert.doesNotMatch(JSON.stringify(recovered),/argv_prefix|native_world_interface|entry_binding|"text"|"observation"/);
   const other=await enter('b');const foreign=await fetch(base+'api/conversation-contexts/'+input.id+'?binding='+binding,{headers:{Cookie:other}});assert.equal(foreign.status,404);assert.equal('files' in await foreign.json(),false);

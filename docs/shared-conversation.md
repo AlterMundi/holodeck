@@ -54,6 +54,15 @@ the most recently opened surface takes the foreground. Closing it reveals the
 previous surface in place, including the same Conversation frame and draft.
 The chat leaves space below for the A2UI toolbar.
 
+## Context inspector
+
+The chat and compact composer show the Holodeck context inspector by default.
+Use its toggle to hide or reopen the latest intervention's detail. It displays
+the exact bounded observation sent to the context transport for text and voice,
+with a status for preparation and acceptance by Conversation. The inspector
+holds one snapshot in memory while the frame is connected. Conversation
+acceptance is distinct from native processing or model uptake.
+
 ## Toolbar voice and replayable world state
 
 Once the authenticated Conversation surface is known, C uses the same
