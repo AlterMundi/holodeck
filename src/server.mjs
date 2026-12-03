@@ -1,4 +1,4 @@
-import {danceCue,validDancePosition} from './dance-cues.mjs';
+import {gestureCue,sharedGesture,validDancePosition} from './dance-cues.mjs';
 import {saiEkoHall,saiEkoLayout,saiEkoEntry,saiEkoExit,saiEkoHallDocument,saiEkoTopicDoors} from './sai-eko-house.mjs';
 import {createPerillasReader} from './perillas-home.mjs';
 import {houseDacHandler} from './house-dac.mjs';
@@ -1481,8 +1481,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.post(route('api/space/avatar-pose'),(req,res)=>{
     const input=req.body;
     const keys=Object.keys(input??{}).sort().join(',');
-    const dance=keys==='connection,gesture,position,revision,space'&&input.gesture==='dance'&&validDancePosition(input.position);
-    const gesture=dance||keys==='connection,gesture,revision,space'&&knownGesture(input.gesture);
+    const shared=keys==='connection,gesture,position,revision,space'&&sharedGesture(input.gesture)&&validDancePosition(input.position);
+    const gesture=shared||keys==='connection,gesture,revision,space'&&knownGesture(input.gesture);
     const pose=keys==='connection,pose,revision,space'&&avatarPoseModes.has(input.pose);
     if((!gesture&&!pose)||!poseConnection(input.connection)||
        !Number.isSafeInteger(input.revision)||input.revision<1||
@@ -1498,16 +1498,25 @@ export async function createHolodeck({basePath='/',production=false,identityReso
        !/^[a-f0-9]{64}$/.test(proof??''))return res.sendStatus(409);
     const expected=createHmac('sha256',peer.poseKey).update(poseProofMessage(input)).digest();
     if(!timingSafeEqual(expected,Buffer.from(proof,'hex')))return res.sendStatus(409);
+    res.set('X-Holodeck-Server-Time',String(Date.now()));
     if(gesture){
       if(input.revision>(peer.gestureRevision??0)){
         peer.gestureRevision=input.revision;
         const peers=posePeers(scope);
         const now=Date.now();
-        peer.dance=dance?danceCue([...peers.values()].filter(entry=>canReadPose(entry,scope)).map(entry=>entry.dance),
-          req.actor.id,input.position,now):null;
-        for(const connection of peers.keys())
-          if(dance||connection!==input.connection)sendPose(scope,connection,{connection:input.connection,gesture:input.gesture,
-            ...(peer.dance?{delay:peer.dance.start-now,revision:input.revision}:{})});
+        peer.gestureCue=shared?gestureCue([...peers.values()].filter(entry=>canReadPose(entry,scope))
+          .map(entry=>entry.gestureCue),req.actor.id,input.position,now,input.gesture,input.connection):null;
+        const broadcast=(connection,gesture,revision,cue)=>{
+          for(const recipient of peers.keys())
+            if(cue||recipient!==connection)sendPose(scope,recipient,{connection,gesture,revision,
+              ...(cue?{start:cue.start,delay:cue.start-now,partner:cue.partner,side:cue.side}:{})});
+        };
+        const cue=peer.gestureCue;
+        broadcast(input.connection,input.gesture,input.revision,cue);
+        if(cue?.partner!==undefined){
+          const partner=peers.get(cue.partner);
+          broadcast(cue.partner,input.gesture,partner.gestureRevision,partner.gestureCue);
+        }
       }
       return res.status(204).end();
     }

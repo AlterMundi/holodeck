@@ -1,4 +1,4 @@
-import {danceLead,validDancePosition} from './dance-cues.mjs';
+import {danceLead,sharedGesture,validDancePosition} from './dance-cues.mjs';
 import {knownGesture} from './avatar-gestures.mjs';
 export const avatarPoseBroadcast='holodeck.avatar-pose.v1';
 export const avatarPoseModes=new Set(['ground','crouch','fly','fly-fast','table']);
@@ -34,7 +34,7 @@ export class AvatarPosePresence {
     this.peers=new Map();
     this.gestures=new Map();
     this.revision=0;
-    this.reset=()=>{this.peers.clear();this.gestures.clear();this.sent=null;if(!this.pending?.keepalive)this.pending?.abort();this.pending=null;};
+    this.reset=()=>{this.peers.clear();this.gestures.clear();this.cueStarts?.clear();this.sent=null;if(!this.pending?.keepalive)this.pending?.abort();this.pending=null;};
     this.onEvent=event=>{
       if(['connected','disconnected','reconnecting'].includes(event.type))this.reset();
       if(event.type==='user_left'){this.peers.delete(event.connectionId);this.gestures.delete(event.connectionId);}
@@ -45,9 +45,24 @@ export class AvatarPosePresence {
     if(!this.world?.isConnected()||broadcastType!==avatarPoseBroadcast||payload?.space!==this.space)return;
     if(poseConnection(payload.connection)&&knownGesture(payload.gesture)){
       if(payload.connection===this.world.getConnectionId()&&payload.revision!==this.gestureRevision)return;
-      if(this.gestures.size<128||this.gestures.has(payload.connection))
-        this.gestures.set(payload.connection,{id:payload.gesture,started:performance.now()+
-          (Number.isFinite(payload.delay)&&payload.delay>=0&&payload.delay<=danceLead?payload.delay:0)});
+      const existing=this.gestures.get(payload.connection);
+      if(existing?.revision>payload.revision)return;
+      if(this.gestures.size<128||existing){
+        const delay=Number.isFinite(payload.delay)&&payload.delay>=0&&payload.delay<=danceLead?payload.delay:0;
+        const timing=Number.isSafeInteger(payload.start)?payload.start:null;
+        if(timing&&timing!==existing?.timing){
+          this.cueStarts??=new Map();
+          if(!this.cueStarts.has(timing)){
+            const now=performance.now();
+            const measured=this.serverClock&&now-this.serverClock.at<300000?timing-this.serverClock.offset:null;
+            this.cueStarts.set(timing,measured!==null&&Math.abs(measured-(now+delay))<500?measured:now+delay);
+          }
+          if(this.cueStarts.size>32)this.cueStarts.delete(this.cueStarts.keys().next().value);
+        }
+        this.gestures.set(payload.connection,{id:payload.gesture,revision:payload.revision,timing,
+          started:timing?this.cueStarts.get(timing):performance.now()+delay,
+          partner:poseConnection(payload.partner)?payload.partner:null,side:payload.side});
+      }
     }else if(Array.isArray(payload.poses)){
       if(payload.poses.length>128||!payload.poses.every(row=>Array.isArray(row)&&row.length===2&&
         poseConnection(row[0])&&avatarPoseModes.has(row[1])))return;
@@ -57,6 +72,15 @@ export class AvatarPosePresence {
       if(payload.pose==='ground')this.peers.delete(payload.connection);
       else if(this.peers.size<128||this.peers.has(payload.connection))this.peers.set(payload.connection,payload.pose);
     }
+  }
+
+  observeClock(response,sent){
+    const epoch=Number(response.headers.get('X-Holodeck-Server-Time'));
+    if(!Number.isSafeInteger(epoch)||epoch<=0)return;
+    const now=performance.now(),rtt=now-sent;
+    const last=this.serverClock;
+    if(!last||now-last.at>300000||rtt<last.rtt)
+      this.serverClock={at:now,rtt,offset:epoch-(sent+now)/2};
   }
 
   update(world,space,pose,keepalive=false){
@@ -87,9 +111,13 @@ export class AvatarPosePresence {
     void this.key.then(key=>key&&avatarPoseProof(key,body)).then(proof=>{
       if(!proof){selected.done=true;return;}
       if(signal.signal.aborted)return;
+      const sent=performance.now();
       return fetch(this.url,{method:'POST',redirect:'error',
         headers:{'Content-Type':'application/json','X-Holodeck-Pose-Proof':proof},
-        body:JSON.stringify(body),signal:signal.signal,keepalive});
+        body:JSON.stringify(body),signal:signal.signal,keepalive}).then(response=>{
+        if(response.ok)this.observeClock(response,sent);
+        return response;
+      });
     }).then(response=>{
       if(response)selected.done=response.ok||[400,401,403,404,405].includes(response.status);
     })
@@ -106,10 +134,10 @@ export class AvatarPosePresence {
     const world=this.world,connection=world?.getConnectionId();
     if(!knownGesture(id)||!world?.isConnected()||!poseConnection(connection))return false;
     const position=point&&[point.x,point.y,point.z];
-    const dance=id==='dance'&&validDancePosition(position);
-    this.gestures.set(connection,{id,started:performance.now()+(dance?danceLead:0)});
+    const shared=sharedGesture(id)&&validDancePosition(position);
     this.gestureRevision=++this.revision;
-    const body={connection,gesture:id,revision:this.gestureRevision,space:this.space,...(dance?{position}:{})};
+    this.gestures.set(connection,{id,revision:this.gestureRevision,started:performance.now()+(shared?danceLead:0)});
+    const body={connection,gesture:id,revision:this.gestureRevision,space:this.space,...(shared?{position}:{})};
     void this.key?.then(key=>key&&avatarPoseProof(key,body)).then(proof=>{
       if(!proof||this.world!==world||this.space!==body.space||world.getConnectionId()!==connection)return;
       return fetch(this.url,{method:'POST',redirect:'error',headers:{
