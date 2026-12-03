@@ -15,7 +15,7 @@ test('a late-loading peer becomes translucent and restores its own material on e
   const release=bindMatterHologram(manager,{active:false},()=>players);
   const state={localCharacterId:3};
   manager.update(state);
-  assert.equal(character.scale.x,matterAvatarScale);
+  assert.equal(character.scale.x,.0475);
   class FadeMaterial extends MeshStandardMaterial{
     constructor({originalMaterial}){super();this.copy(originalMaterial);}
   }
@@ -318,7 +318,7 @@ test('first-person hides only the local mesh and restores it after leaving',()=>
   manager.update({localCharacterId:1});
   assert.equal(local.root.visible,false);
   assert.equal(peer.root.visible,true);
-  assert.equal(peer.character.scale.x,matterAvatarScale);
+  assert.equal(peer.character.scale.x,.0475);
   flight.inspectParts=null;
   flight.active=false;
   manager.update({localCharacterId:1});

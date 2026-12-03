@@ -1,7 +1,9 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {verticalWheelDistance} from './avatar-camera.mjs';
 
+// Movement and camera retain their established tabletop scale.
 export const matterAvatarScale=.19;
+export const tabletopPresenceScale=matterAvatarScale/4;
 
 // One active worktable owns navigation for this view. The mounting policy
 // supplies the anchor, collision limits, and how to place its participants.
@@ -66,7 +68,7 @@ export function withTabletopAvatars(table,participants,draw){
       saved.push({object,matrix:object.matrix.clone(),automatic:object.matrixAutoUpdate,visible:object.visible});
       position.set(x,y,z);
       rotation.setFromAxisAngle(up,yaw);
-      scale.copy(object.scale).multiplyScalar(matterAvatarScale);
+      scale.copy(object.scale).multiplyScalar(tabletopPresenceScale);
       stationary.compose(position,rotation,scale);
       object.matrix.copy(object.parent.matrixWorld).invert().multiply(table.matrixWorld).multiply(stationary);
       object.matrixAutoUpdate=false;

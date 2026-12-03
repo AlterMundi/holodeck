@@ -2,7 +2,7 @@ import {Mesh,PlaneGeometry,PointLight,SpotLight,Ray,ShaderMaterial,Vector3} from
 import {TOROIDAL_TERRAIN,terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
 
 import {bindExplorerThrusters} from './explorer-thrusters.mjs';
-import {matterAvatarScale} from './matter-flight.mjs';
+import {tabletopPresenceScale} from './worktable-navigation.mjs';
 
 const normal=new Vector3(0,0,1);
 const antennaTip=new Vector3(.037,.136,-.024); // Navegante's Receiver light, relative to its antenna joint.
@@ -71,7 +71,7 @@ export function bindAvatarPracticals(group,colliders){
     // Keep the lights in the same scene through room and graphics-tier transitions.
     const explorer=visible&&player?.animations?.some(clip=>clip.name==='hero_idle');
     const antenna=visible&&companion?.getObjectByName('antenna');
-    const scale=table?matterAvatarScale:1;
+    const scale=table?tabletopPresenceScale:1;
     const brightness=outdoor?1-.63*daylight:1;
     lanterns[0].intensity=explorer?3.9*brightness*scale**.90:0;
     lanterns[1].intensity=antenna?1.9*brightness*scale**.65:0;

@@ -3,6 +3,7 @@ import {AVATARS,NAVEGANTE_VARIANTS} from './avatar-registry.mjs';
 import {toroidalRotation} from './toroidal-locomotion.mjs';
 import {TOROIDAL_TERRAIN,terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
 import {MatterHologram,matterAvatarScale} from './matter-flight.mjs';
+import {tabletopPresenceScale} from './worktable-navigation.mjs';
 import {TabletopCompanionPerch} from './tabletop-companion-perch.mjs';
 import {COMPANION_BODY,avatarMedium,exteriorSample,immersion} from './avatar-medium.mjs';
 import {Follower,clamp,ease} from './avatar-motion-curves.mjs';
@@ -339,7 +340,7 @@ export class CompanionAvatar{
     else if(candidate===this.medium)this.mediumDwell=0;
     else if((this.mediumDwell+=dt)>=.08)Object.assign(this,{medium:candidate,mediumDwell:0});
 
-    root.scale.setScalar(scale);
+    root.scale.setScalar(small?tabletopPresenceScale:1);
     this.previous=scale;
     this.previousOutdoor=outdoor;
     // Facing the player while answering; a held attention point still wins.

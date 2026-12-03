@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Group,Vector3} from 'three';
 import {verticalWheelDistance} from '../src/avatar-camera.mjs';
-import {matterAvatarScale,WorktableNavigation} from '../src/worktable-navigation.mjs';
+import {WorktableNavigation} from '../src/worktable-navigation.mjs';
 import {TeleportWorkspace} from '../src/teleport-workspace.mjs';
 
 test('the teleport camera uses the avatar Shift-wheel convention and bounds lift in the table frame',()=>{
@@ -41,7 +41,7 @@ test('the teleport draw borrows both bodies at table scale and restores visibili
     world.updateMatrixWorld(true);
     for(const avatar of [explorer,companion]){
       assert.equal(avatar.visible,true);
-      assert.ok(Math.abs(avatar.getWorldScale(point).x-matterAvatarScale)<1e-10);
+      assert.ok(Math.abs(avatar.getWorldScale(point).x-.0475)<1e-10);
       const tablePosition=workspace.place.worldToLocal(avatar.getWorldPosition(point));
       assert.ok(Math.abs(tablePosition.y-.8)<1e-10);
       assert.ok(Math.abs(Math.hypot(tablePosition.x,tablePosition.z)-.76)<1e-10);

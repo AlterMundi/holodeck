@@ -82,11 +82,12 @@ test('only visible worktable parts take gaze through the companion hologram',()=
   companion.add(companionShell);
   occluder.position.z=.5;
   scene.add(worktable,companion);
-  const picker=new PublicWorldPicker({scene,canvas,companion:()=>companion,worktable:()=>worktable,
+  const picker=new PublicWorldPicker({scene,canvas,companion:()=>companion,worktable:()=>worktable,tabletop:()=>true,
     collection:()=>new Map([[part,{kind:'worktable-part',id:'test',mesh:part}]]),
     cameraState:()=>({fov:60,aspect:1,position:{x:0,y:0,z:3},rotation:{x:0,y:0,z:0,w:1}}),
   });
   assert.equal(picker.worktableHit(50,50)?.id,'test');
+  assert.equal(picker.pick(50,50)?.id,'test');
   scene.add(occluder);
   assert.equal(picker.worktableHit(50,50),null);
   scene.remove(occluder);
