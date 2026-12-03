@@ -50,7 +50,7 @@ export class AvatarPosePresence {
       if(this.gestures.size<128||existing){
         const delay=Number.isFinite(payload.delay)&&payload.delay>=0&&payload.delay<=danceLead?payload.delay:0;
         const timing=Number.isSafeInteger(payload.start)?payload.start:null;
-        if(timing&&timing!==existing?.timing){
+        if(timing){
           this.cueStarts??=new Map();
           if(!this.cueStarts.has(timing)){
             const now=performance.now();
@@ -60,7 +60,8 @@ export class AvatarPosePresence {
           if(this.cueStarts.size>32)this.cueStarts.delete(this.cueStarts.keys().next().value);
         }
         this.gestures.set(payload.connection,{id:payload.gesture,revision:payload.revision,timing,
-          started:timing?this.cueStarts.get(timing):performance.now()+delay,
+          started:timing===existing?.timing&&timing?existing.started:
+            timing?this.cueStarts.get(timing):performance.now()+delay,
           partner:poseConnection(payload.partner)?payload.partner:null,side:payload.side});
       }
     }else if(Array.isArray(payload.poses)){
