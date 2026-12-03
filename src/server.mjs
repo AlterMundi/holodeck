@@ -1064,6 +1064,11 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.use(route('api/space/collection/pointing'),express.json({limit:'2kb',strict:true}));
   app.post(route('api/conversation-contexts'),express.json({limit:'128kb',strict:true}));
   app.use(express.json({limit:'48kb',strict:true}));
+  // Reject an HTML-to-bundle race while a release is being selected.
+  app.get(route('client/client.js'),(req,res,next)=>{
+    if(req.query.release!==undefined&&req.query.release!==version?.slice(0,12))return res.sendStatus(409);
+    next();
+  });
   for(const name of ['client.js','collection-review-worker.js']){
     const packedScript=new URL('../runtime/'+name+'.br',import.meta.url);
     if(existsSync(packedScript))

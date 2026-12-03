@@ -342,6 +342,7 @@ body:has(#space-travel:not([open])+#door-guidance:not([hidden])) #visit-controls
   transition:opacity 180ms ease-out,visibility 0s linear 180ms;
 }
 .room-transition #room-passage{opacity:1;visibility:visible;pointer-events:auto;transition:none}
+body.room-transition #conversation-panel:not([hidden]){z-index:41;background:var(--panel);border-color:var(--line)}
 :where(.room-transition) #room-passage::before{
   animation:passage-current 14s ease-in-out infinite alternate;
 }
@@ -679,7 +680,20 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
   const running=document.querySelector('#release-version').textContent;
   const flag=document.querySelector('#release-update');
   const hold=document.querySelector('#release-dnd');
-  let timer,reading=false,writing=false,status=null,actionError='';
+  const releaseKey='holodeck:entered-release';
+  const validRelease=value=>typeof value==='string'&&/^[a-f0-9]{12}$/.test(value);
+  let previous;
+  try{previous=sessionStorage.getItem(releaseKey);}catch{}
+  let timer,reading=false,writing=false,status=null,actionError='',updated=false;
+  window.addEventListener('holodeck:entered',()=>{
+    if(!validRelease(running))return;
+    try{sessionStorage.setItem(releaseKey,running);}catch{}
+    if(validRelease(previous)&&previous!==running){
+      updated=true;
+      renderRelease();
+      setTimeout(()=>{updated=false;renderRelease();},8000);
+    }
+  },{once:true});
   function renderRelease(){
     if(!status)return;
     const {version,update,dnd}=status;
@@ -689,11 +703,12 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
     hold.textContent=dnd===true?'⚑ DND':'⚑ Disponible';
     hold.toggleAttribute('data-request',waiting);
     hold.disabled=writing||typeof dnd!=='boolean'||applying;
-    const message=actionError||(version&&version!==running?'Holodeck se actualizó. Si hace falta, volvé a entrar.':
+    const message=actionError||(validRelease(version)&&version!==running?'Hay una versión nueva. Recargá cuando puedas para usarla.':
       waiting&&!hold.hidden?'Tengo un cambio listo. Desactivá DND cuando pueda reiniciar.':
       applying?'Holodeck se está actualizando.':
       update?.kind==='restart'?'Holodeck se reiniciará en breve. Puede interrumpirse la conexión.':
-      update?.kind==='live'?'Holodeck recibirá una actualización en breve.':'');
+      update?.kind==='live'?'Holodeck recibirá una actualización en breve.':
+      updated&&version===running?'Holodeck ya está actualizado.':'');
     if(flag.textContent!==message)flag.textContent=message;
     flag.hidden=!message;
   }
@@ -769,7 +784,10 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
 }
 </script>
 <script type="module">
-import('./client/client.js').catch(error=>{
+const version=document.querySelector('#release-version').textContent;
+const client=new URL('./client/client.js',document.baseURI);
+if(/^[a-f0-9]{12}$/.test(version))client.searchParams.set('release',version);
+import(client.href).catch(error=>{
   console.error('Holodeck entry failed',error);
   window.dispatchEvent(new Event('holodeck:entry-failed'));
 });
