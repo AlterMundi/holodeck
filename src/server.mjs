@@ -733,7 +733,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         ...(designedHome?{to:saiEkoHall,arrival:saiEkoEntry}:{}),
         current:designedHome?spaces.current(actor)===saiEkoHall:spaces.topicVisit(actor)?.room.topicLobby===true,iconRole:'home'});
     }
-    if(designedHome&&topicHomeAvailable()){
+    if(designedHome&&topicHomeAvailable()&&actor.id!==topicHome.actorRef){
       destinations.push({id:'house:sai-eko-exterior',house:'topics',houseTitle:topicHome.title,
         title:'Entrada exterior',to:OUTSIDE,arrival:homeExit,iconRole:'home'});
     }

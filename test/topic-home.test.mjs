@@ -88,6 +88,8 @@ test('the paired house has a public shell, a private hall and independently auth
   const guestView=await (await guest.request.get(originURL+'/api/space?live=1')).json();
   assert.ok(guestView.exteriors.some(row=>row.house==='topic-home'&&row.starter));
   assert.equal(guestView.entrances.some(row=>row.id===saiEkoHall),false);
+  const guestDestinations=await (await guest.request.get(originURL+'/api/space/destinations')).json();
+  assert.ok(guestDestinations.destinations.some(row=>row.id==='house:sai-eko-exterior'&&row.to==='outside'));
   const denied=await guest.request.post(originURL+'/api/space',{data:{from:'outside',to:saiEkoHall,live:1}});
   assert.equal(denied.status(),409);
   await guest.close();
