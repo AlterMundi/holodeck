@@ -71,8 +71,13 @@ DND must use its previously selected publication procedure. Once DND is live,
 use this wrapper for every package cutover.
 
 The bottom-left code is the installed page release, abbreviated from its
-package SHA-256. An existing tab keeps that code until its page changes and
-indicates when a newer release is available. The notice does not force a reload.
+package SHA-256. The world can reconnect using the already loaded page. The
+release notice distinguishes that recovery from installing new browser code.
+After an observed planned restart, an idle visitor on the outdoor ground can
+load the selected release from their confirmed location once the new process
+and its world connection are ready. A tab with
+Conversation mounted, a draft, or another open workspace keeps its current page
+and shows that the new version will open on the next reload.
 A tab that enters the world with a different edition confirms that the update
 has already loaded. The browser requests the client bundle for the version in
 its page, so a release selected between those requests results in an explicit

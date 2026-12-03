@@ -685,6 +685,13 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
   let previous;
   try{previous=sessionStorage.getItem(releaseKey);}catch{}
   let timer,reading=false,writing=false,status=null,actionError='',updated=false;
+  let reconnecting=false,recovered=false,plannedUntil=0,reloading=false;
+  window.addEventListener('holodeck:reconnecting',()=>{
+    reconnecting=true;recovered=false;renderRelease();
+  });
+  window.addEventListener('holodeck:reconnected',()=>{
+    reconnecting=false;recovered=true;renderRelease();void readRelease();
+  });
   window.addEventListener('holodeck:entered',()=>{
     if(!validRelease(running))return;
     try{sessionStorage.setItem(releaseKey,running);}catch{}
@@ -699,11 +706,19 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
     const {version,update,dnd}=status;
     const waiting=update?.kind==='request'&&dnd===true;
     const applying=update?.kind==='applying';
+    const newer=validRelease(running)&&validRelease(version)&&version!==running;
+    if(version===running&&(applying||update?.kind==='restart'))plannedUntil=Date.now()+120000;
+    if(newer&&recovered&&!reconnecting&&!reloading&&dnd===false&&Date.now()<plannedUntil){
+      reloading=!window.dispatchEvent(new Event('holodeck:apply-release',{cancelable:true}));
+    }
     hold.setAttribute('aria-pressed',dnd===true);
     hold.textContent=dnd===true?'⚑ DND':'⚑ Disponible';
     hold.toggleAttribute('data-request',waiting);
     hold.disabled=writing||typeof dnd!=='boolean'||applying;
-    const message=actionError||(validRelease(version)&&version!==running?'Hay una versión nueva. Recargá cuando puedas para usarla.':
+    const message=actionError||(reloading?'Abriendo la versión nueva de Holodeck…':
+      reconnecting?'Reconectando con el mundo…':
+      newer?(recovered?'Volviste al mundo. La versión nueva se abrirá en la próxima recarga.':
+        'Hay una versión nueva. Recargá cuando puedas para usarla.'):
       waiting&&!hold.hidden?'Tengo un cambio listo. Desactivá DND cuando pueda reiniciar.':
       applying?'Holodeck se está actualizando.':
       update?.kind==='restart'?'Holodeck se reiniciará en breve. Puede interrumpirse la conexión.':
