@@ -30,6 +30,8 @@ for(const residence of [false,true])test(`Perillas opens from ${residence?'the R
     resolveHouseHome:async({owner,actor})=>{
       assert.equal(actor.id,guests[0]);
       return {owner,homeRef:'home:'+resource,surface:'publications',resource,request:async path=>{
+        // Home authorizes this viewer for the house but not for its publication surface.
+        if(path==='resources/'+resource)return Response.json({ref:resource});
         assert.equal(path,'daimon-app.json');
         homeReads++;
         return new Response(null,{status:403});

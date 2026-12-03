@@ -24,6 +24,7 @@ import {GardenEditors} from './garden-editors.mjs';
 import {readOwnedRoomArt} from './owned-room-art.mjs';
 import {Houses, HOUSE_SAVE_BYTES,exteriorDoor,houseId} from './houses.mjs';
 import {HouseAccess} from './house-access.mjs';
+import {HouseHomeAccess} from './house-home-access.mjs';
 import {readActivity,ActivityError} from './activity.mjs';
 import {nodeVisits} from './content-nodes.mjs';
 import express from 'express';
@@ -257,7 +258,11 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     revision:(designedHome?saiEkoLayout:'starter-v1')+':'+homePlot.id+':'+(houseAppearance?.read().revision??0),title:homeTitle(),
     origin:toroidalParcelPoint({x:homePlot.x,y:0,z:homePlot.z}),yaw:0,starter:true,
     ...(designedHome?{layout:saiEkoLayout,facadeColor:houseAppearance?.read().facade}:{})};
+  // Home's DAC decides who may enter a Home-bound house; guest lists only narrow it.
+  const houseHome=resolveHouseHome&&new HouseHomeAccess({resolveHome:resolveHouseHome,
+    houses:()=>houses.directory(),onRevoked:actor=>closeOutOfScope(actor)});
   const spaces=new InteriorSpaces({definitions,houses,state:spaceStore?.load(),
+    homeAccess:houseHome?(actor,house)=>houseHome.decision(actor,house):undefined,
     exteriorPortals,pairedHall,
     upperLanding:toroidal&&artProfile===ATELIER_PROFILE?atelierLabReturn:undefined,
     persist:spaceStore ? state=>spaceStore.save(state) : null,
@@ -303,7 +308,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const hall={id:ATELIER_FOYER,house:COMPAII_HOUSE,guests:residenceHallGuests(authored.get(ATELIER_FOYER),
       authored.get(matterCollection?.room),authored.get(ATELIER_ROOMS.lab))};
     const allowed=houseAccess.guestAllowed(actor,hall)??(hall.guests[0]==='*'||hall.guests.includes(actor.id));
-    return allowed&&(!interiorGuestAccess||interiorGuestAccess(actor,ATELIER_FOYER)===true);
+    const home=houseHome?.decision(actor,houseDirectory().find(house=>house.id===COMPAII_HOUSE));
+    return allowed&&home!==false&&(!interiorGuestAccess||interiorGuestAccess(actor,ATELIER_FOYER)===true);
   }
   const currentDacHouse=actor=>{
     if(!actor?.rights?.includes('observe')||room.commitUncertain||spaces.fenced)return null;
@@ -1218,6 +1224,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const token=cookieToken(req)||(!production?req.headers.authorization?.replace(/^Bearer /,''):null);
     const session=sessionFor(token),actor=await currentActor(req,session);
     if(!actor)return res.status(401).json({message:'Volvé a entrar al taller.'});
+    if(houseHome&&actor.rights?.includes('observe'))await houseHome.refresh({actor,cookie:req.headers.cookie});
     if(req.method==='POST'){
       const expectedOrigin=publicOrigin||`http://${req.headers.host}`;
       if((production||req.headers.origin)&&req.headers.origin!==expectedOrigin)return res.status(403).json({message:'Abrí esta acción desde el taller.'});

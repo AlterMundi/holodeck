@@ -1262,9 +1262,20 @@ correctly refuses it. Do not change authentication to accommodate an operator pr
 
 One home-origin deployment can select one registered installation in its
 private `receiving.json`: `houseHomeDac` with `owner`, `homeRef`,
-`resource`, `surface: "publications"` and a loopback HTTP `base` ending in
-a slash. The owner must match the house's authoritative directory entry.
-Use the shared origin of this Holodeck and Home web installation. The
+`resource`, `surface: "house-publications"` and a loopback HTTP `base`
+ending in a slash. The owner must match the house's authoritative directory
+entry. Use the shared origin of this Holodeck and Home web installation. The
 private Home receiver revalidates the browser session and applies its
 publication policy. The mount is absent without this selection and for
-houses of other owners. The existing visit permissions still apply.
+houses of other owners.
+
+Home web and the house are two projection surfaces of the same Home. One
+check decides what is available: entry to the selected owner's house derives
+from Home's DAC decision (the visitor's session can read the mounted Home
+resource). Room guest lists and the owner's house audience remain Holodeck
+filters that can only narrow that decision; a listed guest Home refuses
+cannot enter. The `house-publications` surface applies the owner's
+Holodeck filter (`hiddenOn: ["holodeck"]`) after Home's access decision, so
+it can hide a publication in the house but never show one Home withholds.
+Home must already serve `house-publications` before this selection is
+switched; an earlier Home answers 406 and the house panel stays unavailable.

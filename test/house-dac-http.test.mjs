@@ -81,6 +81,7 @@ test('the house mounts a DAC surface as its visitor and leaves publication acces
           ...(body?{body:JSON.stringify(body)}:{})});
         if(selection.actor.id!==guest||!allowed)return Response.json({ok:false,reason:'forbidden'},{status:403});
         const url=new URL(path,'https://home.test/');
+        if(url.pathname==='/resources/'+encodeURIComponent(resource))return Response.json({ref:resource,type:'home',revision,data:{}});
         if(url.pathname==='/daimon-app.json')return Response.json({dac:'0',id:'cards',
           projections:{surface:[{id:surface,catalogs:[spatialCatalog]}]},actions:[{name:'revision.test'}]});
         if(url.pathname==='/surfaces/'+surface){
@@ -114,12 +115,17 @@ test('the house mounts a DAC surface as its visitor and leaves publication acces
   const get=(path,headers=visitor)=>fetch(base+'api/space/home/'+path,{headers});
   const post=(path,body,headers=visitor)=>fetch(base+'api/space'+path,{headers,method:'POST',body:JSON.stringify(body)});
   assert.equal((await get('surface')).status,404);
-  assert.equal(homeAccesses.length,0);
+  // Before entering, Holodeck only asks Home whether this viewer is authorized.
+  const accessPath='resources/'+encodeURIComponent(resource);
+  assert.deepEqual(homeAccesses,[{actor:guest,path:accessPath}]);
   const enter=await post('',{from:'outside',to:room,live:1});
   assert.equal(enter.status,200);
   assert.equal((await enter.json()).homeSurface,true);
-  assert.equal((await post('',{from:'outside',to:room,live:1},denied)).status,200);
-  assert.equal((await get('surface',denied)).status,403);
+  // The other visitor is on the room's guest list, but Home does not authorize
+  // them: a Holodeck guest list only narrows Home's decision, so they cannot enter.
+  assert.equal((await post('',{from:'outside',to:room,live:1},denied)).status,409);
+  assert.equal((await get('surface',denied)).status,404);
+  assert.ok(homeAccesses.filter(({actor})=>actor===other).every(({path})=>path===accessPath));
   const loaded=await get('surface');
   assert.equal(loaded.status,200);
   assert.equal(loaded.headers.get('cache-control'),'private, no-store');
