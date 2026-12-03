@@ -56,7 +56,54 @@ test('the three new gestures fill spare wheel slots without discarding a saved f
     {id:'my-wave',type:'gesture',clip:'wave',label:'Hello',icon:'✦',favorite:true},
   ])]]);
   const actions=new FavoriteActions({getItem:key=>records.get(key),setItem:(key,value)=>records.set(key,value)},'human:fixture');
-  assert.deepEqual(actions.read().filter(item=>item.favorite).map(item=>item.id),['my-wave','dance','highfive','kiss']);
+  assert.deepEqual(actions.read().filter(item=>item.favorite).map(item=>item.id),['my-wave','dance','highfive','kiss','shoulders','point']);
   actions.remove('kiss');
   assert.equal(actions.read().some(item=>item.id==='kiss'),false);
+});
+
+test('high fives pair two fresh requests once, with solo fallback for distant or unmatched gestures',async()=>{
+  const {gestureCue}=await import('../src/dance-cues.mjs');
+  const first=gestureCue([],'first',[0,0,0],1000,'highfive',1);
+  assert.equal(first.partner,undefined);
+  const pair=gestureCue([first],'next',[0,0,.8],1100,'highfive',2);
+  assert.equal(first.partner,2);
+  assert.equal(pair.partner,1);
+  assert.equal(first.start,pair.start);
+  const third=gestureCue([first,pair],'third',[0,0,.8],1200,'highfive',3);
+  assert.equal(third.partner,undefined);
+  assert.notEqual(gestureCue([first],'next',[0,0,.8],1100,'kiss',2).start,first.start);
+});
+
+test('facing avatar rigs reach the same high-five contact beat without moving their roots',async()=>{
+  const {HighFiveContact,contactFrame}=await import('../src/high-five-contact.mjs');
+  async function load(file){
+    const {mesh:character}=humanAvatar(file);
+    const {mixer}=await stockLocomotion(character);
+    mixer.setTime(.8);
+    return {character,rig:bindAvatarGestures(character)};
+  }
+  const right=await load(explorer),left=await load(assigned??explorer);
+  const frame=contactFrame();
+  right.rig.contactFrame('right',right.character,frame);
+  left.character.position.copy(frame.facing).multiplyScalar(.82);
+  left.character.rotateY(Math.PI);
+  const start=left.character.position.clone();
+  const contact=new HighFiveContact();
+  const a=contact.resolve(right,left,'right'),b=contact.resolve(left,right,'left');
+  assert.ok(a&&b);
+  function palm(figure,side){
+    const point=bone=>figure.character.getObjectByName(bone+'_'+side).getWorldPosition(new Vector3());
+    return point('hand').lerp(point('middle_01'),.8);
+  }
+  for(const beat of [.78,.82,.86]){
+    right.rig.apply('highfive',beat,right.character,a);
+    left.rig.apply('highfive',beat,left.character,b);
+    assert.ok(palm(right,'r').distanceTo(palm(left,'l'))<=.06,'palm centers at contact beat');
+    right.rig.restore();
+    left.rig.restore();
+  }
+  assert.ok(left.character.position.equals(start));
+  assert.equal(right.character.position.lengthSq(),0);
+  left.character.rotateY(Math.PI/2);
+  assert.equal(contact.resolve(right,left,'right'),null);
 });

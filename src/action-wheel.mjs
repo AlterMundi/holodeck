@@ -33,6 +33,13 @@ export class ActionWheel {
     },options);
     for(const type of ['pointerdown','pointerup','click','wheel','contextmenu'])document.addEventListener(type,event=>{
       if(!this.active)return;
+      if(type==='wheel'&&event.deltaY){
+        const now=performance.now();
+        if(now-(this.scrolledAt??-Infinity)>250){
+          this.scrolledAt=now;
+          this.changePage(Math.sign(event.deltaY));
+        }
+      }
       consume(event);
     },options);
     document.defaultView.addEventListener('keyup',event=>{
@@ -49,13 +56,36 @@ export class ActionWheel {
   }
   open(){
     if(this.active||this.ownsPress)return false;
-    this.items=this.actions().filter(action=>action.favorite).slice(0,wheelCapacity);
+    const actions=this.actions();
+    const favorites=actions.filter(action=>action.favorite).slice(0,wheelCapacity);
+    const catalog=actions.filter(action=>!favorites.includes(action));
+    this.pages=[favorites];
+    for(let index=0;index<catalog.length;index+=wheelCapacity)
+      this.pages.push(catalog.slice(index,index+wheelCapacity));
     this.active=this.ownsPress=true;
+    this.scrolledAt=-Infinity;
+    this.items=[];
+    this.showPage(favorites.length||this.pages.length===1?0:1);
+    return true;
+  }
+  changePage(direction){
+    if(this.pages.length<2)return;
+    const index=(this.page+direction+this.pages.length)%this.pages.length;
+    this.clearPage();
+    this.showPage(index);
+  }
+  showPage(index){
+    this.page=index;
+    this.items=this.pages[index];
     this.ring.visible=this.items.length>0;
     this.selection=-1;
-    this.surface(center,'Rueda de acciones',this.items.length?'Soltá E para elegir':'Agregá gestos en el Taller',false);
-    this.items.forEach((item,index)=>this.surface(prefix+index,item.label,item.icon+' '+item.label,true));
-    return true;
+    const hint=this.pages.length>1?'Ruedita · más gestos':this.items.length?'Soltá E para elegir':'Agregá gestos en el Taller';
+    this.surface(center,index===0?'Favoritos':'Más gestos',hint,false);
+    this.items.forEach((item,slot)=>this.surface(prefix+slot,item.label,item.icon+' '+item.label,true));
+  }
+  clearPage(){
+    for(const id of [center,...this.items.map((_,index)=>prefix+index)])this.send('deleteSurface',{},id);
+    this.groups.clear();
   }
   surface(id,label,caption,button){
     this.send('createSurface',{catalogId:spatialHudCatalog.id},id);
@@ -79,6 +109,7 @@ export class ActionWheel {
   key(event){
     if(!this.active)return this.ownsPress&&event.code==='KeyE';
     if(event.key==='Escape')this.close();
+    if(!event.repeat&&['PageUp','PageDown'].includes(event.key))this.changePage(event.key==='PageUp'?-1:1);
     if(this.items.length&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(event.key)&&!event.repeat){
       const count=this.items.length;
       const reverse=event.key==='ArrowLeft'||event.key==='ArrowUp'||event.shiftKey;
@@ -102,8 +133,7 @@ export class ActionWheel {
     const action=this.items[this.selection];
     this.active=false;
     this.ring.visible=false;
-    for(const id of [center,...this.items.map((_,index)=>prefix+index)])this.send('deleteSurface',{},id);
-    this.groups.clear();
+    this.clearPage();
     if(commit&&action)this.execute(action);
   }
   cancel(){this.ownsPress=false;this.close();}

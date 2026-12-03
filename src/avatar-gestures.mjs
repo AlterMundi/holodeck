@@ -1,34 +1,17 @@
-import {Euler,Quaternion,Vector3} from 'three';
-import {keyed} from './avatar-motion-curves.mjs';
+import {Quaternion,Vector3} from 'three';
+import {smooth} from './avatar-motion-curves.mjs';
+import {designedGestures} from './designed-gestures.mjs';
 
-const rest=[0,0,0,0,0,0];
-// Upper-arm lift (left/right), forearm accent, nod, chest pitch and chest roll.
 export const avatarGestures={
-  wave:{label:'Saludar',icon:'✦',duration:1.65,keys:[
-    [0,rest],[.32,[0,1.22,.30,-.03,0,-.04]],[.56,[0,1.23,-.38,-.06,0,-.06]],
-    [.77,[0,1.21,.36,0,0,-.04]],[.98,[0,1.23,-.36,.02,0,-.04]],[1.2,[0,1.17,.20,0,0,0]],[1.65,rest],
-  ]},
-  bow:{label:'Reverencia',icon:'◆',duration:1.6,keys:[
-    [0,rest],[.54,[.14,.14,0,.22,.50,0]],[1,[.14,.14,0,.22,.50,0]],[1.6,rest],
-  ]},
-  cheer:{label:'Celebrar',icon:'✸',duration:1.5,keys:[
-    [0,rest],[.15,[.27,.27,0,.12,.13,0]],[.38,[2.06,2.09,.18,-.19,-.16,0]],
-    [.62,[1.23,1.34,0,-.04,.03,-.08]],[.87,[2.07,1.92,.10,-.14,-.11,.07]],[1.5,rest],
-  ]},
-  dance:{label:'Bailecito',icon:'♪',duration:2.8,keys:[
-    [0,rest],[.28,[.62,1.15,.15,.06,.04,-.19]],[.60,[1.12,.61,-.26,.07,.04,.22]],
-    [.94,[.58,1.19,.27,-.08,-.08,-.20]],[1.27,[1.04,.56,-.22,.08,.06,.21]],
-    [1.61,[.55,1.24,.19,-.04,-.08,-.20]],[1.94,[1.25,.59,-.25,.07,.03,.17]],
-    [2.27,[.99,.99,.07,.01,-.03,0]],[2.8,rest],
-  ]},
-  highfive:{label:'Chocá esos cinco',icon:'☀',duration:1.42,reach:.82,keys:[
-    [0,rest],[.26,[0,.69,.12,.07,.06,0]],[.59,[0,1.69,.10,-.04,-.02,-.07]],
-    [.80,[0,1.67,.08,-.03,.02,-.07]],[1.42,rest],
-  ]},
-  kiss:{label:'Beso al aire',icon:'♥',duration:1.75,reach:.55,keys:[
-    [0,rest],[.37,[0,.94,-.54,.15,.09,-.09]],[.65,[0,1.10,-.60,.20,.12,-.08]],
-    [.96,[0,1.60,.41,-.10,-.07,-.03]],[1.18,[0,1.37,.48,-.06,-.04,0]],[1.75,rest],
-  ]},
+  wave:designedGestures.wave,
+  bow:{label:'Reverencia',icon:'◆',duration:1.6},
+  cheer:designedGestures.cheer,
+  dance:designedGestures.dance,
+  highfive:designedGestures.highfive,
+  kiss:designedGestures.kiss,
+  shoulders:designedGestures.shoulders,
+  point:designedGestures.point,
+  magic:designedGestures.magic,
 };
 export const knownGesture=id=>typeof id==='string'&&Object.hasOwn(avatarGestures,id);
 
@@ -39,61 +22,104 @@ export function bindAvatarGestures(mesh){
   const [left,leftFore,leftHand,right,rightFore,rightHand,head,chest]=bones;
   const moved=[left,leftFore,right,rightFore,head,chest];
   const previous=moved.map(()=>new Quaternion());
-  const reference=new Quaternion(),world=new Quaternion(),parent=new Quaternion();
-  const target=new Quaternion(),delta=new Quaternion(),angles=new Euler(),pose=rest.slice();
-  const lateral=new Vector3(),up=new Vector3(),forward=new Vector3(),point=new Vector3();
-  const toward=new Vector3(),current=new Vector3();
-  let active=false;
+  const world=new Quaternion(),parent=new Quaternion(),delta=new Quaternion(),rotation=new Quaternion();
+  const up=new Vector3(),lateral=new Vector3(),forward=new Vector3();
+  const shoulder=new Vector3(),elbow=new Vector3(),wrist=new Vector3(),rest=new Vector3();
+  const contactShoulder=new Vector3(),contactElbow=new Vector3(),contactWrist=new Vector3();
+  const target=new Vector3(),from=new Vector3(),to=new Vector3(),bend=new Vector3(),pole=new Vector3();
 
-  // Align the actual segment, accounting for skeletal axes, animation already
-  // sampled this frame, and the opposite local bases of the two arms.
-  function aim(joint,next,side,out,vertical,reach,weight){
+  function turn(joint,source,direction){
     joint.getWorldQuaternion(world);
     joint.parent.getWorldQuaternion(parent).invert();
-    current.copy(next.position).normalize().applyQuaternion(world);
-    toward.copy(lateral).multiplyScalar(side*out).addScaledVector(up,vertical)
-      .addScaledVector(forward,reach).normalize();
-    delta.setFromUnitVectors(current,toward);
-    target.copy(parent).multiply(delta).multiply(world);
-    joint.quaternion.slerp(target,weight);
+    joint.quaternion.copy(parent.multiply(delta.setFromUnitVectors(source,direction)).multiply(world));
   }
 
-  function arm(upper,fore,hand,side,lift,accent,reach){
-    if(lift<=0)return;
-    const weight=Math.min(1,lift/.77)**1.4;
-    aim(upper,fore,side,Math.sin(lift),-Math.cos(lift),reach,weight);
-    aim(fore,hand,side,.22+accent*.32,1,reach*.52+.15,weight);
-  }
+  function arm(upper,fore,hand,side,first,last,weight,fade,contact,contactWeight){
+    if(!first&&!last&&!contact)return;
+    upper.getWorldPosition(shoulder);
+    fore.getWorldPosition(elbow).sub(shoulder);
+    hand.getWorldPosition(wrist).sub(shoulder);
+    const a=elbow.length(),b=rest.copy(wrist).sub(elbow).length(),reach=a+b;
+    if(Math.min(a,b)<1e-5)return;
 
-  function lean(joint,pitch,roll){
-    if(!pitch&&!roll)return;
-    joint.getWorldQuaternion(world).invert().multiply(reference);
-    target.copy(world).invert();
-    joint.quaternion.multiply(world.multiply(delta.setFromEuler(angles.set(pitch,0,roll))).multiply(target));
+    function relative(goal,point){
+      if(!goal){point.copy(wrist);return;}
+      point.copy(lateral).multiplyScalar(goal[0]*side)
+        .addScaledVector(up,goal[1]).addScaledVector(forward,goal[2]).multiplyScalar(reach);
+    }
+    relative(first,target);
+    relative(last,to);
+    target.lerp(to,weight);
+    if(contact)target.lerp(to.copy(contact).sub(shoulder),contactWeight);
+    const distance=target.length();
+    if(distance<1e-5)return;
+    target.multiplyScalar(1/distance);
+    const length=Math.max(Math.abs(a-b)+1e-5,Math.min(reach-1e-5,distance));
+    const along=(a*a-b*b+length*length)/(2*length);
+
+    rest.copy(wrist).normalize();
+    bend.copy(elbow).addScaledVector(rest,-elbow.dot(rest)).normalize();
+    pole.copy(lateral).multiplyScalar(.68*side).addScaledVector(up,-.85)
+      .addScaledVector(forward,-.28).normalize();
+    bend.lerp(pole,fade).addScaledVector(target,-bend.dot(target)).normalize();
+    to.copy(target).multiplyScalar(along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));
+    turn(upper,from.copy(elbow).normalize(),to.normalize());
+    fore.getWorldPosition(elbow);
+    hand.getWorldPosition(wrist).sub(elbow);
+    to.copy(shoulder).addScaledVector(target,length).sub(elbow).normalize();
+    turn(fore,wrist.normalize(),to);
   }
 
   return {
-    restore(){
-      if(!active)return;
-      moved.forEach((joint,index)=>joint.quaternion.copy(previous[index]));
-      active=false;
+    contactFrame(side,body,frame){
+      const arm=side==='left'?[left,leftFore,leftHand]:[right,rightFore,rightHand];
+      body.getWorldPosition(frame.base);
+      body.getWorldQuaternion(world);
+      frame.up.set(0,1,0).applyQuaternion(world);
+      left.getWorldPosition(contactShoulder).sub(right.getWorldPosition(contactElbow));
+      frame.facing.crossVectors(contactShoulder,frame.up).normalize();
+      arm[0].getWorldPosition(frame.shoulder);
+      arm[1].getWorldPosition(contactElbow);
+      arm[2].getWorldPosition(contactWrist);
+      frame.reach=frame.shoulder.distanceTo(contactElbow)+contactElbow.distanceTo(contactWrist);
     },
-    apply(id,elapsed,body){
+    restore(){
+      if(!this.active)return;
+      moved.forEach((joint,index)=>joint.quaternion.copy(previous[index]));
+      this.active=false;
+    },
+    apply(id,elapsed,body,contact=null){
       const motion=avatarGestures[id];
-      if(!motion||elapsed<0||elapsed>=motion.duration)return;
+      if(!motion||elapsed<=0||elapsed>=motion.duration)return;
       moved.forEach((joint,index)=>previous[index].copy(joint.quaternion));
-      body.getWorldQuaternion(reference).normalize();
-      keyed(motion.keys,elapsed,pose);
-      const [leftLift,rightLift,accent,nod,bodyPitch,bodyRoll]=pose;
-      lean(chest,bodyPitch,bodyRoll);
-      lean(head,nod,-bodyRoll*.38);
-      up.set(0,1,0).applyQuaternion(reference);
-      forward.set(0,0,1).applyQuaternion(reference);
-      left.getWorldPosition(lateral).sub(right.getWorldPosition(point));
+      this.active=true;
+      body.getWorldQuaternion(world);
+      up.set(0,1,0).applyQuaternion(world);
+      left.getWorldPosition(lateral).sub(right.getWorldPosition(to));
       lateral.addScaledVector(up,-up.dot(lateral)).normalize();
-      arm(left,leftFore,leftHand,1,leftLift,-accent,.18);
-      arm(right,rightFore,rightHand,-1,rightLift,accent,motion.reach??.18);
-      active=true;
+      forward.crossVectors(lateral,up).normalize();
+      const fade=smooth(Math.min(elapsed/.20,(motion.duration-elapsed)/.27));
+      if(id==='bow'){
+        const pitch=smooth(Math.min(elapsed/.54,(motion.duration-elapsed)/.6));
+        for(const [joint,amount] of [[head,.22],[chest,.5]]){
+          joint.getWorldQuaternion(world).invert();
+          from.copy(lateral).applyQuaternion(world);
+          joint.quaternion.multiply(rotation.setFromAxisAngle(from,pitch*amount));
+        }
+        return;
+      }
+      if(id==='dance'||id==='shoulders'){
+        chest.getWorldQuaternion(world).invert();
+        from.copy(forward).applyQuaternion(world);
+        const sway=Math.sin(elapsed*Math.PI/.6)*(id==='dance'?.105:.16)*fade;
+        chest.quaternion.multiply(rotation.setFromAxisAngle(from,sway));
+      }
+      const index=motion.keys.findIndex(([at])=>at>elapsed);
+      const first=motion.keys[index-1],last=motion.keys[index];
+      const weight=smooth((elapsed-first[0])/(last[0]-first[0]));
+      const contactWeight=contact?smooth((elapsed-.42)/.36)*smooth((1.12-elapsed)/.26):0;
+      arm(left,leftFore,leftHand,1,first[1],last[1],weight,fade,contact?.side==='left'?contact.point:null,contactWeight);
+      arm(right,rightFore,rightHand,-1,first[2],last[2],weight,fade,contact?.side==='right'?contact.point:null,contactWeight);
     },
   };
 }

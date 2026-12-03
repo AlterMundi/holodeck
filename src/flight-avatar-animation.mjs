@@ -1,4 +1,5 @@
 import {avatarGestures,bindAvatarGestures} from './avatar-gestures.mjs';
+import {HighFiveContact} from './high-five-contact.mjs';
 import {FootfallDetector} from './footfall.mjs';
 import {bindFootPlacement} from './foot-placement.mjs';
 import {terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
@@ -111,6 +112,14 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
     entry.heading.set(0,0,0);
     entry.airRig?.reset();
   }
+  const highFive=new HighFiveContact();
+  function gestureRig(manager,id){
+    const entry=actors.get(id),character=manager.loadedCharacters.get(id)?.character;
+    if(!entry||!character||entry.mesh!==character.getMesh()||entry.table)return null;
+    if(entry.gestures===undefined)entry.gestures=bindAvatarGestures(entry.mesh);
+    return entry.gestures?{rig:entry.gestures,character}:null;
+  }
+
   function animatedUpdate(state,dt){
     // Remove last frame's extra limb rotations before the base mixer runs.
     for(const entry of actors.values())restore(entry);
@@ -622,10 +631,13 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         gestures.delete(id);
         continue;
       }
-      const entry=actors.get(id),character=this.loadedCharacters.get(id)?.character;
-      if(!entry||!character||entry.mesh!==character.getMesh()||entry.table)continue;
-      if(entry.gestures===undefined)entry.gestures=bindAvatarGestures(entry.mesh);
-      entry.gestures?.apply(gesture.id,elapsed,character);
+      const own=gestureRig(this,id);
+      if(!own)continue;
+      const peer=gestures.get(gesture.partner);
+      const partner=peer?.id==='highfive'&&peer.partner===id&&peer.timing===gesture.timing?
+        gestureRig(this,gesture.partner):null;
+      const contact=partner&&gesture.side?highFive.resolve(own,partner,gesture.side):null;
+      own.rig.apply(gesture.id,elapsed,own.character,contact);
     }
     for(const id of actors.keys())if(!state.characters.has(id))actors.delete(id);
     return result;

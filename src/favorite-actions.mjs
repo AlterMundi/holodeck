@@ -4,7 +4,7 @@ export const favoriteIcons=['✦','◆','✸','♥','☀','♪'];
 export const wheelCapacity=6;
 const libraryCapacity=24;
 const gestureDefaults=Object.entries(avatarGestures).map(([id,{label,icon}])=>
-  ({id,type:'gesture',clip:id,label,icon,favorite:true}));
+  ({id,type:'gesture',clip:id,label,icon,favorite:Object.keys(avatarGestures).indexOf(id)<wheelCapacity}));
 const valid=action=>action?.type==='gesture'&&knownGesture(action.clip)&&
   typeof action.id==='string'&&/^[a-z0-9-]{1,36}$/.test(action.id)&&
   typeof action.label==='string'&&action.label.length>0&&action.label.length<=24&&
@@ -27,14 +27,18 @@ export class FavoriteActions {
           !previous.some(item=>item.id===action.id)).map(action=>({...action,favorite:remaining-- > 0}));
         return [...previous,...added].slice(0,libraryCapacity);
       }
-      if(actions?.version===2&&Array.isArray(actions.entries))
-        return actions.entries.filter(valid).slice(0,libraryCapacity);
+      if([2,3].includes(actions?.version)&&Array.isArray(actions.entries)){
+        const previous=actions.entries.filter(valid);
+        const newCatalog=actions.version===2?gestureDefaults.slice(wheelCapacity)
+          .filter(action=>!previous.some(item=>item.id===action.id)):[];
+        return [...previous,...newCatalog].slice(0,libraryCapacity);
+      }
     }catch{}
     return gestureDefaults.map(action=>({...action}));
   }
   save(actions){
     if(!this.key)throw Error('Entrá a Holodeck para guardar tus gestos.');
-    this.storage.setItem(this.key,JSON.stringify({version:2,entries:actions}));
+    this.storage.setItem(this.key,JSON.stringify({version:3,entries:actions}));
   }
   add(clip,label,icon,id){
     const actions=this.read();

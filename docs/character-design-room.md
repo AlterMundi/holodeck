@@ -357,3 +357,15 @@ They aim out into a readable silhouette over the locomotion pose. The torso
 and arm changes restore the original pose between frames. Nearby participants
 who independently choose Bailecito within 420 ms in the same room start on a
 shared cue. The current high-five and air-kiss clips are solo gestures.
+
+The wheel keeps six favorite slots. While holding E, scroll or press Page Up
+and Page Down to reach the rest of the gesture library. Existing saved labels
+and favorites are preserved. The studio can preview each gesture on its
+selected rig.
+
+Designed motions use shoulder-relative wrist goals solved over the avatar's
+live pose. Nearby participants can request the same dance or air kiss in a
+short window to share a cue. A high five also requires both participants to
+choose it and their rendered avatars to face each other within reach. It
+falls back to the solo greeting if those conditions change. Gestures never
+move the avatar's root or trigger another participant's selected action.
