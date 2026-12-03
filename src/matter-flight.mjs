@@ -1,6 +1,6 @@
 import {Box3, Line3, MeshStandardMaterial, Vector3} from 'three';
 
-import {matterAvatarScale} from './worktable-navigation.mjs';
+import {matterAvatarScale,tabletopPresenceScale} from './worktable-navigation.mjs';
 export {matterAvatarScale} from './worktable-navigation.mjs';
 export const matterEyeHeight=1.75*matterAvatarScale;
 const up={x:0,y:1,z:0};
@@ -251,7 +251,7 @@ export function bindMatterHologram(manager,flight,tabletopPlayers=()=>[]){
         if(!root)continue;
         entry={character,root,hologram:new MatterHologram(root),scale:character.scale.clone(),nextScan:now};
         saved.set(id,entry);
-        character.scale.multiplyScalar(matterAvatarScale);
+        character.scale.multiplyScalar(tabletopPresenceScale);
       }
       const inspecting=id===state.localCharacterId&&flight.inspectParts;
       if(inspecting){

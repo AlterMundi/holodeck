@@ -12,8 +12,8 @@ export function selectionLabel(id,state){
   ?`${node.play?'el juego':'el contenido'} «${node.title}»`:entityLabel(id);
 }
 export class PublicWorldPicker{
- constructor({document,canvas,scene,cameraState,proof,onPick,onUnavailable=()=>{},gallery=()=>null,collection=()=>null,worktable=()=>null,companion=()=>null,projectDoors=()=>null}){
-  Object.assign(this,{document,canvas,scene,cameraState,proof,onPick,onUnavailable,gallery,collection,worktable,companion,projectDoors});this.ray=new Raycaster();this.camera=new PerspectiveCamera();this.gesture=null;
+ constructor({document,canvas,scene,cameraState,proof,onPick,onUnavailable=()=>{},gallery=()=>null,collection=()=>null,worktable=()=>null,companion=()=>null,tabletop=()=>false,projectDoors=()=>null}){
+  Object.assign(this,{document,canvas,scene,cameraState,proof,onPick,onUnavailable,gallery,collection,worktable,companion,tabletop,projectDoors});this.ray=new Raycaster();this.camera=new PerspectiveCamera();this.gesture=null;
   this.down=e=>{
    this.pendingDoor=null;
    this.gesture=e.isPrimary!==false&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}:null;
@@ -72,6 +72,7 @@ export class PublicWorldPicker{
   return picked===unconfirmedTarget?null:picked;
  }
  resolvePick(x,y){
+  if(this.tabletop())return this.worktableHit(x,y);
   const companion=this.companion();
   let hit;
   if(companion){

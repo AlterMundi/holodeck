@@ -30,8 +30,13 @@ Every navigable A2UI device mounts one `WorktableNavigation` per viewer.
 The shared mode acquires exclusive navigation, handles Shift + wheel and
 Escape, and releases navigation on unmount. The mount supplies the anchor
 in the current scene, the camera's collision bounds, and the audience.
-It uses the shared tabletop avatar scale for Explorer and Companion. Fixed shared tables use the existing
-table flight and its presence where supported. For a personal device,
+In-table Explorer and Companion figures are decorative presence cues, sized
+like pointers. Draw them at the shared `tabletopPresenceScale` of 0.0475 of
+their full height, one quarter of the previous miniature height. Use this
+scale for their visual effects too. Keep camera, travel and collision at the
+existing navigation scale. A tabletop pointer selects the work or its controls
+through the decorative companion figure. Fixed shared tables use the existing
+table flight and presence where supported. For a personal device,
 the rendered figures are borrowed for the local view, so opening or
 moving around it does not move the networked avatar. Esc releases the
 input and restores the world camera and full-size presentation. The

@@ -1274,7 +1274,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       collection:()=>inside&&!moving&&remoteScene&&activeSpace.collectionShelves?collectionShelves.pickTargets():null,
       projectDoors:()=>inside&&!moving&&activeSpace.topic&&!document.querySelector('dialog[open]')?topicDoors.targets():null,
       worktable:()=>collectionShelves?.worktable.model?.group,
-      companion:()=>companion.object,
+      companion:()=>companion.object,tabletop:()=>tableFlight.active,
       onPick:(record,event)=>{
         if(record.kind==='topic-project-door'){
           if(!moving&&record.room===activeSpace.topic&&!document.querySelector('dialog[open]'))openTopicProject(record);
