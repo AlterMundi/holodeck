@@ -111,10 +111,7 @@ export class TeleportHud {
       apply(result);
     }catch(error){
       const denied=error?.status===401||error?.status===403;
-      if(epoch===this.epoch&&denied){
-        Object.assign(this,{entries:[],children:new Map(),destination:'',branch:'',branchTrail:[],page:0,level:0});
-        this.error='Ya no tenés acceso a estos destinos.';
-      }else if(epoch===this.epoch&&!cached)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
+      if(epoch===this.epoch&&!denied&&!cached)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
     }finally{
       if(epoch===this.epoch){this.loading=false;this.update();}
     }
@@ -124,7 +121,13 @@ export class TeleportHud {
   async refresh(){
     this.reading??=this.read().then(result=>{this.cached=result;return result;},error=>{
       // An explicit denial ends access to the remembered catalog; transient failures keep it.
-      if(error?.status===401||error?.status===403)this.cached=null;
+      if(error?.status===401||error?.status===403){
+        this.cached=null;
+        Object.assign(this,{entries:[],children:new Map(),destination:'',branch:'',branchTrail:[],page:0,level:0,
+          loading:false,error:'Ya no tenés acceso a estos destinos.'});
+        // An idle warm-up can hit this path after the active opening has finished.
+        if(this.group)this.update();
+      }
       throw error;
     }).finally(()=>{this.reading=null;});
     return this.reading;

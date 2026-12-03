@@ -112,3 +112,24 @@ test('an explicit access denial removes the warmed catalog now and on reopening'
   await hud.open({id:'here',actorRef:'a'});
   assert.equal(hud.entries.length,0,'and do not reappear on reopening');
 });
+
+test('access denied by idle prewarm clears a catalog already visible in the open HUD',async()=>{
+  let denied=false,lastModel;
+  const hud=new TeleportHud({
+    read:async()=>{
+      if(denied)throw Object.assign(Error('Unauthorized'),{status:401});
+      return {space:'here',destinations:[{id:'terrain:arrival',title:'Plaza',to:'outside'}]};
+    },
+    send(type,{value}){if(type==='updateDataModel')lastModel=value;},
+    onOpen(){hud.group={};},go(){},focus(){},onClose(){},onSelect(){},
+    storage:{getItem:()=>null,setItem(){}},
+  });
+  await hud.open({id:'here',actorRef:'a'});
+  assert.equal(hud.destination,'terrain:arrival');
+  denied=true;
+  await hud.prewarm();
+  assert.equal(hud.cached,null);
+  assert.deepEqual(hud.entries,[]);
+  assert.equal(hud.destination,'');
+  assert.equal(lastModel.noTravel,true);
+});
