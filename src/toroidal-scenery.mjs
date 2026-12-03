@@ -356,7 +356,7 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
 }
 
 export class ToroidalScenery {
-  constructor(scene,base,colliders,exteriorCover=unmaskedExterior) {
+  constructor(scene,base,colliders,exteriorCover=unmaskedExterior,showResidence=true) {
     this.groundCover=(u,v)=>linternaGrassCover(u,v)*exteriorCover(u,v);
     this.group=new Group();
     this.group.name='Toroidal ground cover';
@@ -397,7 +397,7 @@ export class ToroidalScenery {
     this.meadow=new ToroidalMeadowBanks(scene,floorDaylight,this.daylight,
       (first,last)=>this.stoneCover(first,last),this.groundCover);
     this.overlook=new ToroidalOverlook(scene,colliders);
-    this.residence=new ToroidalResidence(scene,base,colliders);
+    this.residence=showResidence?new ToroidalResidence(scene,base,colliders):null;
     this.ribbonGrass.name='Trail-side tufts';
     this.blooms.name='Trail-edge wildflowers';
     this.stones.name='Weathered stone';
@@ -456,7 +456,7 @@ export class ToroidalScenery {
   update(position,lightweight,door,daylight=1,groundCoverReady=true,sunDirection) {
     this.daylight.value=daylight;
     this.overlook.update(position);
-    this.residence.update(position);
+    this.residence?.update(position);
     // Authored landmarks and their colliders are independent of ground cover.
     if(!groundCoverReady)return;
     this.woodland.update(position,lightweight,sunDirection);
@@ -599,7 +599,7 @@ export class ToroidalScenery {
     this.fieldCells.clear();
     this.scatterCells.clear();
     this.overlook.dispose();
-    this.residence.dispose();
+    this.residence?.dispose();
     for(const mesh of this.meshes){
       mesh.geometry.dispose();
       mesh.material.dispose();

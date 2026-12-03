@@ -11,7 +11,9 @@ import {COMPAII_HOUSE} from '../src/interior-art.mjs';
 import {RoomStore} from '../src/room-store.mjs';
 import {createHolodeck} from '../src/server.mjs';
 
-for(const residence of [false,true])test(`Perillas opens from ${residence?'the Residencia':'the legacy foyer'} with Home authorization`,async t=>{
+for(const [residence,retired] of [[false,false],[true,false],[true,true]])test(
+  retired?'retiring the Residencia removes its visits and keeps generated topic rooms':
+    `Perillas opens from ${residence?'the Residencia':'the legacy foyer'} with Home authorization`,async t=>{
   const stateDir=mkdtempSync(join(tmpdir(),'perillas-'));
   const resource='a'.repeat(32),origin='https://world.test';
   new RoomStore(join(stateDir,'houses')).save({schema:'holodeck.houses/v1',receipts:[],houses:[{
@@ -24,8 +26,8 @@ for(const residence of [false,true])test(`Perillas opens from ${residence?'the R
   const roomDefinition=(id,entry,links=[])=>({id,house:COMPAII_HOUSE,title:id,entry,level:0,guests,
     links:links.map(to=>({kind:'door',to}))});
   if(residence)new RoomStore(join(stateDir,'spaces')).save({schema:'holodeck.spaces/v1',
-    positions:[{actor:guests[0],space:ATELIER_FOYER,at:Date.now()}]});
-  const runtime=await createHolodeck({stateDir,publicOrigin:origin,perillasArtifact:resource,
+    positions:[{actor:guests[0],space:retired?PERILLAS_ROOM:ATELIER_FOYER,at:Date.now()}]});
+  const runtime=await createHolodeck({stateDir,publicOrigin:origin,perillasArtifact:resource,retireResidence:retired,
     releaseControllerRef:guests[0],
     resolveHouseHome:async({owner,actor})=>{
       assert.equal(actor.id,guests[0]);
@@ -69,6 +71,24 @@ for(const residence of [false,true])test(`Perillas opens from ${residence?'the R
   const launch=()=>fetch(base+'api/space/perillas',{headers});
   const move=(from,to)=>fetch(base+'api/space',{headers,method:'POST',body:JSON.stringify({from,to,live:1})});
   assert.equal((await launch()).status,404);
+  if(retired){
+    const outside=await fetch(base+'api/space?live=1',{headers}).then(response=>response.json());
+    assert.equal(outside.id,'outside');
+    assert.equal(outside.residenceRetired,true);
+    assert.equal(outside.avatarPosePresence,true);
+    assert.deepEqual(outside.entrances,[]);
+    assert.equal((await fetch(base+'api/places/'+COMPAII_HOUSE,{headers})).status,404);
+    assert.equal((await fetch(base+'assets/residencia/residencia.glb',{headers})).status,404);
+    assert.equal((await fetch(base+'api/space/scene?room='+PERILLAS_ROOM,{headers})).status,404);
+    const {destinations}=await fetch(base+'api/space/destinations',{headers}).then(response=>response.json());
+    assert.ok(destinations.some(item=>item.id==='terrain:arrival'));
+    assert.ok(destinations.every(item=>item.house!==COMPAII_HOUSE));
+    assert.equal((await move('outside',PERILLAS_ROOM)).status,409);
+    const visit=await fetch(base+'api/topic-space',{headers,method:'POST',body:JSON.stringify({from:'outside',topic})});
+    assert.equal(visit.status,200);
+    assert.equal((await visit.json()).topic,topic);
+    return;
+  }
   let reached;
   if(residence){
     const outside=await fetch(base+'api/space?live=1',{headers}).then(response=>response.json());

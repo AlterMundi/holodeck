@@ -1665,7 +1665,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
                 scenery=grass=null;
               }
               if(!scenery){
-                scenery=new ToroidalScenery(renderer.mmlCompositionScene.group,base,renderer.mmlCompositionScene.mmlScene,plantCover);
+                scenery=new ToroidalScenery(renderer.mmlCompositionScene.group,base,renderer.mmlCompositionScene.mmlScene,plantCover,!activeSpace.residenceRetired);
                 ring.setWoodlandShade(scenery.woodland.shadeTexture);
               }
               scenery.update(position,rendererBudget.lightweight,door,solar?.daylight,ring.hasDetailedTerrain,solar?.direction);
