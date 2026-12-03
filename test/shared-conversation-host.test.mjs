@@ -668,7 +668,7 @@ test('the authenticated room reader renders an empty MML room without a house or
 test('toolbar microphone projects a failed opening and lets the next press record',async()=>{
  const {host}=fixture();
  await host.mount();
- host.channel=randomUUID();
+ host.toolbarChannel=host.channel=randomUUID();
  const projected=[];let presses=0;
  host.onVoiceControls=state=>projected.push(state);
  const mic={dataset:{capturePhase:'idle'},disabled:false,pressed:false,
@@ -696,7 +696,7 @@ test('toolbar microphone projects a failed opening and lets the next press recor
 test('toolbar send delegates once to the canonical voice control and never submits text',async()=>{
  const {host}=fixture();
  await host.mount();
- host.channel=randomUUID();
+ host.toolbarChannel=host.channel=randomUUID();
  const projected=[];
  host.onVoiceControls=state=>projected.push(state);
  const mic={dataset:{capturePhase:'recording'},getAttribute:()=>null};
@@ -725,7 +725,7 @@ test('toolbar send delegates once to the canonical voice control and never submi
 test('releasing push-to-talk before permission calls the canonical stop without discarding a draft',async()=>{
  const {host}=fixture();
  await host.mount();
- host.channel=randomUUID();
+ host.toolbarChannel=host.channel=randomUUID();
  const mic={dataset:{capturePhase:'permission'},getAttribute:()=>null};
  const stop={textContent:'Detener',hidden:true,disabled:false,click(){
    stopped++;
@@ -747,6 +747,7 @@ test('the compact mic keeps the part selected before the composer takes focus',a
  await f.host.mount();
  const ready=f.envelope('ready');
  f.receive(ready);
+ f.host.toolbarChannel=ready.channel;
  let part={id:'part-before-mic'};
  f.host.capture=async focus=>({spaceId:'workshop',worktableSelection:focus?.view.selection??part});
  const focus={actor:'human:fixture',space:'workshop',view:{selection:{...part}}};
@@ -762,5 +763,28 @@ test('the compact mic keeps the part selected before the composer takes focus',a
  const captures=f.calls.filter(call=>call.path==='conversation-contexts');
  assert.deepEqual(captures.map(call=>call.body.view.worktableSelection),[null,{id:'part-before-mic'}]);
  assert.equal(f.sent.filter(item=>item.d.type==='prepared').length,2);
+ f.host.dispose();
+});
+
+test('the cold toolbar waits for the same-origin composer to receive connect',async()=>{
+ const f=fixture();await f.host.mount();
+ const ready=f.envelope('ready');
+ let delivery,presses=0;
+ const mic={dataset:{capturePhase:'idle'},getAttribute:()=>null,click(){
+   presses++;mic.dataset.capturePhase='recording';
+ }};
+ const composer={addEventListener(type,listener){assert.equal(type,'message');delivery=listener;}};
+ f.host.composerDocument=()=>({defaultView:composer});
+ f.host.voiceControls=()=>({page:{defaultView:composer},mic});
+ f.receive(ready);
+ const starting=f.host.pressToolbarMic();
+ await tick();
+ const connect=f.sent.find(item=>item.d.type==='connect').d;
+ assert.equal(presses,0);
+ delivery({source:{},origin:f.host.origin,data:connect});
+ assert.equal(presses,0);
+ delivery({source:f.host.window,origin:f.host.origin,data:connect});
+ await starting;
+ assert.equal(presses,1);
  f.host.dispose();
 });

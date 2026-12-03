@@ -117,7 +117,7 @@ export class SharedConversationHost{
     if(signal?.aborted)return;
     if(intent==='send'){
       const {page,mic,send}=this.voiceControls();
-      if(!this.channel||this.currentActor()!==this.selected?.actorRef||!this.audioSendControl(mic,send))return;
+      if(this.toolbarChannel!==this.channel||!this.channel||this.currentActor()!==this.selected?.actorRef||!this.audioSendControl(mic,send))return;
       page.defaultView.PcmSpeech?.unlock();
       send.click();
       this.syncVoiceControls();
@@ -125,7 +125,7 @@ export class SharedConversationHost{
     }
     const start=()=>{
       const {page,mic}=this.voiceControls();
-      if(!this.channel||!mic||this.currentActor()!==this.selected?.actorRef)return false;
+      if(this.toolbarChannel!==this.channel||!this.channel||!mic||this.currentActor()!==this.selected?.actorRef)return false;
       // Starting never submits an existing capture. A send needs its own toolbar action.
       if(mic.getAttribute('aria-pressed')==='true'||
         ['permission','recording','editing','ready','finalizing','sending'].includes(mic.dataset.capturePhase)||
@@ -173,6 +173,24 @@ export class SharedConversationHost{
     this.syncVoiceControls();
   }
 
+  waitForComposerConnection(d){
+    const composer=this.composerDocument()?.defaultView;
+    if(!composer||this.toolbarChannel===d.channel)return;
+    this.composerConnection?.abort();
+    const listener=new AbortController();
+    this.composerConnection=listener;
+    // ready comes from the child before it receives the asynchronous connect
+    // message. A synchronous click here would enter the recorder too early.
+    composer.addEventListener('message',event=>{
+      const value=event.data;
+      if(event.source!==this.window||event.origin!==this.origin||value?.type!=='connect'||
+        value.visit!==this.visit||value.channel!==d.channel||this.channel!==d.channel)return;
+      listener.abort();
+      this.toolbarChannel=d.channel;
+      this.syncVoiceControls();
+    },{signal:listener.signal});
+  }
+
   toggleToolbarSpeaker(){
     const {speaker}=this.voiceControls();
     if(speaker&&!speaker.disabled&&this.currentActor()===this.selected?.actorRef)speaker.click();
@@ -200,6 +218,8 @@ export class SharedConversationHost{
         this.closeTopicItem();
         this.finishTopicMode(Object.assign(Error('La conversación volvió al modo general.'),{reset:true}));
         if(this.channel)this.onTopicModeReset();
+        this.composerConnection?.abort();
+        this.toolbarChannel=null;
         this.channel=d.channel;
         this.toolbarRecording=false;this.toolbarFocus=null;this.lastAudioRecord=null;
         this.mode=d.features?.machineSource===true&&this.selected.machineSource===machineMode?machineMode:undefined;
@@ -209,6 +229,7 @@ export class SharedConversationHost{
       this.supportsResult=d.features?.topicResult===true;
       this.supportsQuestion=d.features?.topicQuestion===true;
       const features={...(this.supportsTopics?{topicRooms:true}:{}),...(this.supportsDirect?{topicDirect:true}:{}),...(this.supportsResult?{topicResult:true}:{}),...(this.supportsQuestion?{topicQuestion:true}:{})};
+      this.waitForComposerConnection(d);
       this.send(d,'connect',{features:{...features,...(this.onSpeechLevel?{avatarPlayback:true}:{}),...(this.microphoneBound?{avatarMicrophone:true}:{}),...(this.mode?{machineSource:this.mode}:{}),...(this.dismissBound?{dismiss:true}:{})}});this.syncVoiceControls();
       for(const ready of this.topicReady.splice(0))ready();
       return;
@@ -404,6 +425,7 @@ export class SharedConversationHost{
     for(const ready of this.topicReady.splice(0))ready();
     this.localDismiss?.abort();
     this.voiceObserver?.disconnect();
+    this.composerConnection?.abort();
     this.cancelToolbarVoice?.();
     this.clearMicrophone();
     if(this.avatarMicrophone)this.document.removeEventListener('visibilitychange',this.clearMicrophone);

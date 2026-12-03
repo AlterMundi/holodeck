@@ -805,3 +805,7 @@ Only the correlated audio preparation consumes that focus. The host checks
 that the actor and room still match. The same Conversation composer reserves,
 records and submits the original, and the existing room owner still resolves
 the exact authorized part before it can enter the retained situation.
+
+On a cold open, the toolbar waits for the same-origin composer to receive the
+current channel's connect message before activating its microphone. A ready
+announcement can arrive before the child has processed connect.
