@@ -1,3 +1,4 @@
+import {saiEkoExterior,saiEkoLayout} from './sai-eko-house.mjs';
 import {Box3,BoxGeometry,Group,Mesh,MeshStandardMaterial} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {disposeModel} from './gallery-models.mjs';
@@ -7,8 +8,21 @@ import {fetchExact} from './toroidal-residence.mjs';
 const viewDistance=900;
 const empty=[];
 
-function starterShell(){
+function starterShell(layout){
   const shell=new Group();
+  if(layout===saiEkoLayout){
+    const materials=new Map();
+    for(const {color,size,position,rotation,collide} of saiEkoExterior){
+      if(!materials.has(color))materials.set(color,new MeshStandardMaterial({color}));
+      const mesh=new Mesh(new BoxGeometry(...size),materials.get(color));
+      mesh.position.set(...position);
+      mesh.rotation.z=rotation*Math.PI/180;
+      mesh.castShadow=mesh.receiveShadow=true;
+      mesh.userData.decorative=!collide;
+      shell.add(mesh);
+    }
+    return shell;
+  }
   const material={wall:new MeshStandardMaterial({color:0xb1b79c}),
     roof:new MeshStandardMaterial({color:0x365858}),step:new MeshStandardMaterial({color:0x726c5c})};
   const box=(kind,size,position)=>{
@@ -37,7 +51,7 @@ class HouseExterior {
     this.root.position.set(origin.x,origin.y,origin.z);
     this.root.rotation.y=yaw*Math.PI/180;
     this.root.visible=false;
-    this.placeholder=description.starter?starterShell():houseLoadingMesh(description.facade);
+    this.placeholder=description.starter?starterShell(description.layout):houseLoadingMesh(description.facade);
     this.root.add(this.placeholder);
     this.models=new Map();
     this.pending=new Map();
@@ -85,6 +99,7 @@ class HouseExterior {
       if(close!==Boolean(this.colliding)){
         this.root.updateWorldMatrix(true,true);
         for(const mesh of this.placeholder.children){
+          if(mesh.userData.decorative)continue;
           if(close)this.colliders.addCollider(mesh);
           else this.colliders.removeCollider(mesh);
         }
@@ -115,7 +130,9 @@ class HouseExterior {
   dispose(){
     for(const operation of this.pending.values())operation.abort();
     if(this.colliding){
-      if(this.description.starter)for(const mesh of this.placeholder.children)this.colliders.removeCollider(mesh);
+      if(this.description.starter)for(const mesh of this.placeholder.children){
+        if(!mesh.userData.decorative)this.colliders.removeCollider(mesh);
+      }
       else this.colliders.removeCollider(this.collision);
     }
     this.root.removeFromParent();

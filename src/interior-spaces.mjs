@@ -33,7 +33,7 @@ const label = value => typeof value === 'string' && value.trim().length > 0 &&
   value.length <= 60 && !/[\u0000-\u001f\u007f]/.test(value);
 
 export class InteriorSpaces {
-  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, upperLanding, exteriorPortals = new Set()}) {
+  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, upperLanding, pairedHall, exteriorPortals = new Set()}) {
     this.exteriorPortals = exteriorPortals;
     if (!Array.isArray(definitions) || definitions.length > MAX_SPACES)
       throw Error('Select bounded authored interior rooms');
@@ -82,6 +82,10 @@ export class InteriorSpaces {
         queue.push(...this.rooms.get(id).links.map(edge=>edge.to));
       }
       if(reached.size!==rooms.length)throw Error('Every interior room needs a route to the entrance');
+    }
+    if(pairedHall){
+      this.pairedHall=pairedHall;
+      this.rooms.set(pairedHall.room.id,pairedHall.room);
     }
     const positions=state?.positions ?? [];
     if ((state!=null&&(!exact(state,'positions,schema')||state.schema!=='holodeck.spaces/v1')) ||
@@ -146,6 +150,8 @@ export class InteriorSpaces {
 
   allows(actor, id) {
     if (id===OUTSIDE) return true;
+    if(id===this.pairedHall?.room.id)
+      return actor?.id===this.pairedHall.actorRef&&actor.rights?.includes('observe')&&this.pairedHall.available();
     const room=this.rooms.get(id);
     if (!room&&TOPIC_ROOM.test(id))return this.topicVisit(actor)?.room.id===id;
     if (!room || !allowedActor(actor?.id)) return false;
@@ -292,10 +298,15 @@ export class InteriorSpaces {
       objects:visit.room.topicLobby?[]:[ROOM_MARKER],exitDoor:FOYER_DOOR,returnTo:this.topicReturn(actor,visit),
       ...(visit.room.topicLobby?{topicLobby:true}:{}),
       ...(visit.returnToBridge?{returnToBridge:true}:{}),exits:[]};
+    if(current===this.pairedHall?.room.id&&this.allows(actor,current)){
+      const {room,entryLanding,exitDoor,exteriorDoor}=this.pairedHall;
+      return {id:room.id,title:room.title,level:0,objects:[],exits:[],topicLobby:true,pairedHall:true,
+        entryLanding,exitDoor,exteriorDoor};
+    }
     const room=this.allows(actor,current)&&this.rooms.get(current);
     const houses = new Map(this.houses.directory().map(house=>[house.id,house]));
     if (!room) return {id:OUTSIDE,entrances:[...this.rooms.values()]
-      .filter(r=>r.entry&&this.allows(actor,r.id)).map(({id,house})=>{
+      .filter(r=>r!==this.pairedHall?.room&&r.entry&&this.allows(actor,r.id)).map(({id,house})=>{
         const selected=houses.get(house);
         return {id,title:selected.facade.title,door:exteriorDoor(selected)};
       })};

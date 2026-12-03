@@ -809,3 +809,19 @@ the exact authorized part before it can enter the retained situation.
 On a cold open, the toolbar waits for the same-origin composer to receive the
 current channel's connect message before activating its microphone. A ready
 announcement can arrive before the child has processed connect.
+
+### Sai and Eko house
+
+The receiving layout `sai-eko-v1` selects the full-size paired house on the
+configured toroidal plot. Its 20 × 14 m shell follows the design elevations,
+with a level entry and an empty 256.69 m² hall. Visitors see the public exterior
+and can teleport to its approach. The selected human can also enter the hall
+on foot or select it from **Teletransporte → Casas**. The exterior does not
+publish the house's topic names or give guests access to the hall.
+
+The hall works independently of the Conversation reader. When the reader
+serves the authorized topic directory, the current Bridge projection uses six
+side doors per page and the existing direct topic read to authorize a visit.
+A verified door visit returns to that door's hall landing. Future station
+positions remain reserved on the design plan; there are no workstations in
+this edition of the hall.

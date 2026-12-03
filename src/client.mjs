@@ -1188,7 +1188,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           if(!response.ok)throw Error('Location unavailable');
           return response.json();
         },
-        go:destination=>destination.id==='house:topics'?void enterTopicHome().catch(error=>say(error.message)):
+        go:destination=>destination.id==='house:topics'&&!destination.to?void enterTopicHome().catch(error=>say(error.message)):
           void updateDoor.teleport?.(destination),
         onSelect:id=>{if(id&&navigator.userActivation?.isActive)worldAudio.playCue('teleport-select');},
         storage:{getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)},
@@ -1423,7 +1423,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
-      enter:topic=>enterTopicRoom(topic,activeSpace.id==='outside'),conversation:()=>openConversation(true),report:say});
+      enter:(topic,slot)=>enterTopicRoom(topic,activeSpace.id==='outside',false,slot),conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
@@ -2643,7 +2643,7 @@ async function enterTopicHome(){
   }
   throw Error('No pude encontrar la entrada a tu casa de topics.');
 }
-async function enterTopicRoom(topic,hall=false,home=false){
+async function enterTopicRoom(topic,hall=false,home=false,slot){
   if(!hot||moving||requestingMove||signalEditor?.active||
      contentVisitor.frame&&!contentVisitor.parked||!inside&&(nativeTurn||pending||preview||$('#message').value.trim()))
     throw Error('Retomá el trabajo abierto antes de cambiar de lugar.');
@@ -2655,7 +2655,7 @@ async function enterTopicRoom(topic,hall=false,home=false){
   try{
     let next;
     try{
-      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:{})});
+      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:Number.isInteger(slot)?{slot}:{})});
     }catch(error){
       if(error.httpStatus&&error.httpStatus<500)
         throw Error('Esta sala ya no está disponible.');
