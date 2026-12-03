@@ -280,6 +280,7 @@ export class MatterWorktableHud{
       this.send(type,content,id);
     },
       prepare:()=>this.teleportModels.prepare(),travelMotion:()=>this.teleportModels.playTravel(),
+      onWarm:catalog=>this.teleportModels.warm(catalog,this.webgl,this.camera),
       focus:name=>this.hud.focusAccessibleControl(this.teleport.physical&&name==='close'?teleportViewId:teleportHudId,
         this.teleport.physical&&name==='close'?'exit':name),
       onViewData:state=>{

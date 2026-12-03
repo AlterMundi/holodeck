@@ -55,3 +55,21 @@ test('the authored miniature is only a fallback when the icon cannot be produced
   assert.ok(authored);
   void meshNames;
 });
+
+test('warming never takes the instrument away from an open HUD',async()=>{
+  const {models}=setup({respond:()=>new Response(glb())});
+  models.parts={};
+  let compiling,finish;const renderer={compileAsync:scene=>new Promise(r=>{compiling=scene;finish=r;})};
+  const warming=models.warm({destinations:[]},renderer,{});
+  await settle();
+  assert.equal(models.instrument.parent,compiling,'detached instrument is compiled for real');
+  const hud=new Group();hud.add(models.instrument);   // Q attaches it mid-compile
+  finish();await warming;
+  assert.equal(models.instrument.parent,hud,'the HUD keeps the instrument after warming');
+  assert.equal(models.compiled,true);
+  const again=new TeleportModels({entries:[]},{base:'http://holodeck.test/',reduced:()=>false,invalidate(){}});
+  again.parts={};again.figures=new Map();const open=new Group();open.add(again.instrument);
+  let called=false;await again.warm({destinations:[]},{compileAsync:async()=>{called=true;}},{});
+  assert.equal(again.instrument.parent,open,'an attached instrument is left alone');
+  assert.equal(called,false);
+});

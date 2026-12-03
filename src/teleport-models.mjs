@@ -1,4 +1,4 @@
-import {Box3,Group,Matrix4,Mesh,MeshBasicMaterial,SphereGeometry,Vector3} from 'three';
+import {Box3,Group,Matrix4,Mesh,MeshBasicMaterial,SphereGeometry,Vector3,Scene} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {teleportModelId} from './teleport-hud.mjs';
@@ -143,6 +143,25 @@ export class TeleportModels {
     if(record.scene)this.placeFigure(state,record.scene.clone(),now);
     else if(record.failed)this.placeFigure(state,this.authoredFigure(entry),now);
     else state.waiting=record;
+  }
+
+  // Idle warm-up: decode destination icons and compile the instrument's shaders
+  // once, so the first Q opens without parsing or program compilation.
+  async warm(catalog,renderer,camera){
+    if(!await this.prepare())return false;
+    const icons=(catalog?.destinations??[]).map(entry=>entry.icon).filter(Boolean).slice(0,64);
+    await Promise.allSettled(icons.map(url=>this.iconRecord(url).ready));
+    if(renderer&&camera&&!this.compiled){
+      // Compile the real instrument (a clone does not share skinned programs), only while
+      // it is detached; if Q attaches it meanwhile, leave it where the HUD put it.
+      if(this.instrument.parent)return true;
+      const scene=new Scene();
+      scene.add(this.instrument);
+      for(const figure of this.figures.values())scene.add(figure.clone());
+      try{await (renderer.compileAsync?renderer.compileAsync(scene,camera):renderer.compile(scene,camera));this.compiled=true;}catch{}
+      if(this.instrument.parent===scene)this.instrument.removeFromParent();
+    }
+    return true;
   }
 
   async prepare(){

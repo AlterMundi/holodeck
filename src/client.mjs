@@ -735,6 +735,20 @@ function onNear(destination){
     if(!controller.signal.aborted&&activeSpace.id===startedIn&&scene?.id===destination)sceneCache.remember(scene);
   }).catch(()=>{}).finally(()=>{if(prefetchRequest===controller)prefetchRequest=null;});
 }
+function warmTeleport(delay=1500){
+  // Keep Q like opening an app: assets, shaders and this place's catalog are ready before the key.
+  // Frequent place syncs must not keep postponing a pending warm-up.
+  if(warmTeleport.timer)return;
+  warmTeleport.timer=setTimeout(()=>{
+    warmTeleport.timer=null;
+    const run=()=>{
+      if(!matterHud)return;
+      if(moving||entering){warmTeleport(1000);return;}
+      void matterHud.teleport.prewarm();
+    };
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1500});else run();
+  },delay);
+}
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
   const changed=next.id!==activeSpace.id;
@@ -780,6 +794,7 @@ function applySpace(next,anchor){
   }
   updateNativeAvailability();
   syncIndoorDesign();
+  warmTeleport();
   if(!inside)refresh().catch(()=>{});
 }
 function syncCurrent(){
@@ -888,6 +903,7 @@ function resetDoor(){
 }
 function toggleTeleport(){
   if(matterHud?.teleport.group||matterHud?.teleport.preparing){matterHud.teleport.close();return true;}
+  globalThis.performance?.mark?.('holodeck:teleport:open');
   if(!matterHud||entering||moving||needsSync||matterHud.active||beaconControls.opened||
      signalEditor.active||contentVisitor?.index?.opened||worldHistory?.opened||
      document.querySelector('dialog[open],#creator:not([hidden]),#content-visit:not([hidden]):not(.is-walking)'))return false;
@@ -1192,7 +1208,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         read:async()=>{
           const response=await fetch(new URL('api/space/destinations',base),{credentials:'same-origin',
             signal:AbortSignal.timeout(6000)});
-          if(!response.ok)throw Error('Location unavailable');
+          if(!response.ok)throw Object.assign(Error('Location unavailable'),{status:response.status});
           return response.json();
         },
         go:destination=>destination.id==='house:topics'&&!destination.to?void enterTopicHome().catch(error=>say(error.message)):
@@ -1269,6 +1285,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       },
       onError:()=>say('No pude mostrar estos controles. Volvé a abrirlos.',{transient:true}),
     });
+    warmTeleport(0);
     const sky=new OutdoorSky(renderer.mmlCompositionScene.group.parent,base);
     const actionLabel=new WorldActionLabel({scene:renderer.mmlCompositionScene.group,document,colliders:options.coreCameraManager.collisionsManager});
     const light=new DirectionalLight(0xffefd6,1.8);
