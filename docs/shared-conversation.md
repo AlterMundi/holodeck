@@ -56,6 +56,13 @@ The chat leaves space below for the A2UI toolbar.
 
 ## Toolbar voice and replayable world state
 
+During a room transition the open Conversation stays above the loading view
+and keeps its mounted surface. A slow passage offers a manual retry while the
+committed destination can still finish loading. After a full page reload, the
+same signed-in actor's open Conversation reopens in its previous compact or
+full mode. The map reopens when the new location supports it. Conversation
+still owns its drafts and recovered audio.
+
 Mic starts the ordinary paired Conversation recorder and reveals the
 composer. Pause and Continue preserve one original and the editable live
 transcript. Stop finalizes it. When the canonical composer accepts a voice

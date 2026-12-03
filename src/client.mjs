@@ -487,6 +487,12 @@ let fitConversationWindow=()=>{};
 const conversationFirst=matchMedia('(max-width:740px), (max-width:1180px) and (max-height:540px)');
 const compactWorkspace=matchMedia('(max-width:1199px), (max-height:559px)');
 const workspace=new WorkspacePanels(()=>compactWorkspace.matches);
+const workspaceKey='holodeck:open-workspace';
+const restorablePanels=['conversation','map'];
+const initialWorkspace=(()=>{
+  try{return loadIntent(sessionStorage,workspaceKey,1024);}catch{return null;}
+})();
+let workspaceReady=false;
 let fitConversationWorkspace=()=>{};
 let conversationCharacterPose=null;
 const spaceGesture=bindFlightSpaceGesture({
@@ -580,7 +586,7 @@ roomStyleChoice.onchange=()=>{
   const style=matterStyleScope?.catalog.looks.find(({id})=>id===roomStyleChoice.value);
   if(style)void applyMatterStyle(style,{save:true});
 };
-let moving=false,requestingMove=false,needsSync=false,resyncing=false,moveDeadline=null,passageNotice=null;
+let moving=false,requestingMove=false,needsSync=false,resyncing=false,awaitingScope=false,passageNotice=null;
 let roomTopic,worktableTopic,directTopic,changingTopicMode;
 const topicDoors=new TopicProjectDoors(document,(room,signal)=>
   api('topic-projects?'+new URLSearchParams({room}),undefined,{signal}));
@@ -603,7 +609,7 @@ const setMoving=value=>{
     }
   }
   if(!value){
-    clearTimeout(moveDeadline);moveDeadline=null;
+    awaitingScope=false;
     try{matterHud?.endPassage();}catch(error){console.error('Could not close passage HUD',error);}
   }
 };
@@ -757,7 +763,11 @@ function applySpace(next,anchor){
     history.replaceState(history.state,'',destination);
   }
   resetDoor();
-  if(!mountScene()){sceneCache.clear();location.reload();}
+  if(!mountScene()){
+    sceneCache.clear();
+    needsSync=true;
+    syncCurrent();
+  }
   updateNativeAvailability();
   syncIndoorDesign();
   if(!inside)refresh().catch(()=>{});
@@ -785,7 +795,7 @@ function syncCurrent(){
 function canFinishMove(){
   if(requestingMove||needsSync||networkScope!==activeSpace.id||!client.getLocalCharacterState())return false;
   // The receiving scope is confirmed. A slow model can finish on this page.
-  clearTimeout(moveDeadline);moveDeadline=null;
+  awaitingScope=false;
   if(inside?!entryRoomReady(remoteScene,roomModel):!outdoorReady())return false;
   if(arrival){
     const {x,y,z,yaw,facing,resumeExterior}=arrival;
@@ -853,12 +863,17 @@ function resetDoor(){
       onMoved:(next,anchor)=>{
         requestingMove=false;needsSync=false;
         confirmedRingPose=null;
+        awaitingScope=true;
         applySpace(next,anchor);
-        // Recovery reads the location already committed, without sending the move again.
-        moveDeadline=setTimeout(()=>location.reload(),8000);
       }
     }:{})
   });
+  const map=document.getElementById('space-travel');
+  map.open=workspace.opened('map')&&!map.hidden;
+  if(map.hidden&&workspace.opened('map')){
+    workspace.set('map',false);
+    syncWorkspace();
+  }
 }
 function toggleTeleport(){
   if(matterHud?.teleport.group||matterHud?.teleport.preparing){matterHud.teleport.close();return true;}
@@ -2087,7 +2102,8 @@ async function recoveryAction(selection,action){
   }catch(error){if(current())noteRecovery(kind,error);}
   finally{recoveryBusy=false;renderRecovery();await refresh().catch(()=>{});}
 }
-const sharedSurface=()=>inside?activeSpace?.sharedConversation===true:state?.native?.sharedConversation===true;
+const sharedSurface=()=>activeSpace?.sharedConversation===true||
+  (!inside&&state?.native?.sharedConversation===true);
 const roomObjects=()=>inside?(activeSpace?.objects??[]).filter(object=>
   (object.kind==='fixture'||object.kind==='workstation')&&Number.isSafeInteger(object.revision)):[];
 function roomSubject(objects=roomObjects()){
@@ -2496,6 +2512,11 @@ function ensureSharedConversation(){
 function syncWorkspace(){
   const panel=document.getElementById('conversation-panel');
   const visible=workspace.visible('conversation');
+  if(workspaceReady&&activeSpace.actorRef){
+    try{saveIntent(sessionStorage,workspaceKey,{actor:activeSpace.actorRef,
+      panels:workspace.order.filter(panel=>restorablePanels.includes(panel)),
+      composer:panel.hasAttribute('data-composer-only')},1024);}catch{}
+  }
   document.getElementById('space-travel').toggleAttribute('data-workspace-suspended',workspace.opened('map')&&!workspace.visible('map'));
   document.body.toggleAttribute('data-compact-workspace',compactWorkspace.matches);
   if(panel.hidden===!visible)return;
@@ -2554,8 +2575,8 @@ async function enterTopicRoom(topic,hall=false){
     if(next?.actorRef!==from.actorRef||next.topic!==topic)
       throw Error('No pude confirmar la entrada a la sala.');
     requestingMove=false;needsSync=false;
+    awaitingScope=true;
     applySpace(next,arrivalDoor(from,next));
-    moveDeadline=setTimeout(()=>location.reload(),8000);
   }catch(error){
     requestingMove=false;
     setMoving(false);
@@ -2996,7 +3017,7 @@ if(hot){
       updateDoor.suspend?.();
       removeScene();
       setMoving(true);
-      if(!requestingMove&&!moveDeadline){
+      if(!requestingMove&&!awaitingScope){
         needsSync=true;sceneCache.clear();
         prefetchRequest?.abort();prefetchRequest=null;prefetched.clear();
         contentVisitor.suspendRoom();
@@ -3012,4 +3033,16 @@ if(hot){
     }
   });
 }
+if(hot&&initialWorkspace?.actor===activeSpace.actorRef&&Array.isArray(initialWorkspace.panels)){
+  for(const panel of initialWorkspace.panels.slice(0,2)){
+    if(panel==='conversation'&&sharedSurface())
+      openConversation(true,{composerOnly:initialWorkspace.composer===true});
+    if(panel==='map'&&!mapPanel.hidden){
+      workspace.set('map',true);
+      mapPanel.open=true;
+    }
+  }
+}
+workspaceReady=true;
+syncWorkspace();
 }

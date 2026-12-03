@@ -73,8 +73,11 @@ use this wrapper for every package cutover.
 The bottom-left code is the installed page release, abbreviated from its
 package SHA-256. An existing tab keeps that code until its page changes and
 indicates when a newer release is available. The notice does not force a reload.
-A tab opened before this feature was installed needs to open the updated page
-once to receive announcements.
+A tab that enters the world with a different edition confirms that the update
+has already loaded. The browser requests the client bundle for the version in
+its page, so a release selected between those requests results in an explicit
+entry retry. A tab opened before this feature was installed needs to open the
+updated page once to receive announcements.
 
 ## Holodeck package and history size
 
