@@ -19,13 +19,22 @@ export class FavoriteActions {
     if(this.key)try{
       const raw=this.storage.getItem(this.key);
       const actions=raw?.length<=8192?JSON.parse(raw):null;
-      if(Array.isArray(actions))return actions.filter(valid).slice(0,libraryCapacity);
+      // The first release saved an array and knew only these three IDs.
+      if(Array.isArray(actions)){
+        const previous=actions.filter(valid).slice(0,libraryCapacity);
+        let remaining=wheelCapacity-previous.filter(item=>item.favorite).length;
+        const added=gestureDefaults.filter(action=>!['wave','bow','cheer'].includes(action.id)&&
+          !previous.some(item=>item.id===action.id)).map(action=>({...action,favorite:remaining-- > 0}));
+        return [...previous,...added].slice(0,libraryCapacity);
+      }
+      if(actions?.version===2&&Array.isArray(actions.entries))
+        return actions.entries.filter(valid).slice(0,libraryCapacity);
     }catch{}
     return gestureDefaults.map(action=>({...action}));
   }
   save(actions){
     if(!this.key)throw Error('Entrá a Holodeck para guardar tus gestos.');
-    this.storage.setItem(this.key,JSON.stringify(actions));
+    this.storage.setItem(this.key,JSON.stringify({version:2,entries:actions}));
   }
   add(clip,label,icon,id){
     const actions=this.read();
