@@ -163,6 +163,11 @@ export class TeleportHud {
   update(){
     const {parent,destinations,slots,current}=this.options();
     this.slots=slots;
+    if(!this.loading&&this.entries?.length&&this.markedEpoch!==this.epoch){
+      // Measurement: destinations are on screen for this opening.
+      this.markedEpoch=this.epoch;
+      globalThis.performance?.mark?.('holodeck:teleport:ready');
+    }
     if(!current&&this.category==='terrain'&&slots.length){
       this.destination=slots[0].id;
       return this.update();

@@ -888,6 +888,7 @@ function resetDoor(){
 }
 function toggleTeleport(){
   if(matterHud?.teleport.group||matterHud?.teleport.preparing){matterHud.teleport.close();return true;}
+  globalThis.performance?.mark?.('holodeck:teleport:open');
   if(!matterHud||entering||moving||needsSync||matterHud.active||beaconControls.opened||
      signalEditor.active||contentVisitor?.index?.opened||worldHistory?.opened||
      document.querySelector('dialog[open],#creator:not([hidden]),#content-visit:not([hidden]):not(.is-walking)'))return false;
