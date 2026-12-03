@@ -445,6 +445,7 @@ function benchControls(){
 }
 
 function startWorld(activeSpace){
+const $=selector=>document.querySelector(selector);
 const worldView=new WorldViewCapture(document);
 const beaconControls=benchControls();
 const atelierTable=new AtelierTable(document,url('api/space/atelier/'));
@@ -1898,7 +1899,6 @@ window.holodeckDevelopment={client,appliedGeometry:()=>geometryProbe?.snapshot()
  teleportView:()=>matterHud?.teleportMode==='workspace'?{mode:'workspace',position:matterHud.teleportWorkspace.camera.position.toArray(),
    inWorld:matterHud.teleportWorkspace.place.parent===matterHud.teleportScene,anchor:matterHud.teleportWorkspace.place.position.toArray()}:
    {mode:matterHud?.teleportMode??null}};
-const $=selector=>document.querySelector(selector);
 notifyFullscreenError=message=>{
   if($('#conversation-panel').hidden&&matterHud?.compactTouch()!=='landscape')return false;
   say(message,{transient:true});
