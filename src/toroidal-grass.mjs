@@ -5,7 +5,7 @@ import {
 import {CAVE} from './toroidal-cave.mjs';
 import {
   linternaGrassCover, overlookCoordinates, residencePlantClearance, TOROIDAL_TERRAIN, terrainColor, terrainCoordinates,
-  terrainElevation, terrainFrame, terrainMeadowMoisture, terrainPosition, terrainTrail, terrainWoodland,
+  terrainElevation, terrainFrame, terrainMeadowMoisture, terrainPosition, terrainTrail, terrainWoodland, unmaskedExterior,
 } from './toroidal-terrain.mjs';
 
 // A dense, wind-driven carpet of grass tufts around the explorer and a few
@@ -71,7 +71,7 @@ function random(column,row,index,salt){
 }
 
 // Places where authored ground, paving or buildings own the surface.
-export function grassCover(u,v,h){
+export function grassCover(u,v,h,exteriorCover=unmaskedExterior){
   if(h<T.waterLevel+.35)return 0;
   if(u>overlookStart.u&&u<overlookEnd.u&&v>overlookStart.v&&v<overlookEnd.v)return 0;
   if(u>CAVE.from-.0004&&u<CAVE.to+.0004&&Math.abs(v-CAVE.latitude)<.0034)return 0;
@@ -81,7 +81,7 @@ export function grassCover(u,v,h){
   const outside=Math.max(Math.abs(x)-9.5,-5-z,z-28);
   if(outside<0)return 0;
   if(residencePlantClearance(u,v,2.2))return 0;
-  const lot=linternaGrassCover(u,v);
+  const lot=linternaGrassCover(u,v)*exteriorCover(u,v);
   if(lot===0)return 0;
   const trail=terrainTrail(u,v);
   if(trail>.55)return 0;
@@ -325,7 +325,8 @@ const fireflyFragment=`
 `;
 
 export class ToroidalGrass {
-  constructor(scene,{density=globalThis.matchMedia?.('(pointer: coarse)').matches?.55:1}={}){
+  constructor(scene,{exteriorCover=unmaskedExterior,density=globalThis.matchMedia?.('(pointer: coarse)').matches?.55:1}={}){
+    this.exteriorCover=exteriorCover;
     this.density=density;
     this.group=new Group();
     this.group.name='holodeck-grass-carpet';
@@ -384,7 +385,7 @@ export class ToroidalGrass {
       const pick=salt=>random(column,row,i,salt);
       const u=(column+pick(11))/COLUMNS,v=(row+pick(23))/ROWS;
       const h=terrainElevation(u,v);
-      const cover=grassCover(u,v,h);
+      const cover=grassCover(u,v,h,this.exteriorCover);
       if(cover<=0||pick(31)>cover*1.15)continue;
       // Steep faces read as rock in the ground colour; keep them bare.
       const du=.6/(TAU*T.majorRadius*latitudeScale),dv=.6/(TAU*T.tubeRadius);
@@ -470,7 +471,7 @@ export class ToroidalGrass {
       const pick=salt=>random(column+7919,row+104729,i,salt);
       const u=(column+pick(11))/FAR_COLUMNS,v=(row+pick(23))/FAR_ROWS;
       const h=terrainElevation(u,v);
-      const cover=grassCover(u,v,h);
+      const cover=grassCover(u,v,h,this.exteriorCover);
       if(cover<=0||pick(31)>cover*1.15)continue;
       const du=1.2/(TAU*T.majorRadius*latitudeScale),dv=1.2/(TAU*T.tubeRadius);
       const slope=Math.hypot(terrainElevation(u+du,v)-h,terrainElevation(u,v+dv)-h)/1.2;
@@ -678,7 +679,7 @@ export class ToroidalGrass {
     const pu=(column+.15+.7*pick(1))/SWARM_COLUMNS,pv=(row+.15+.7*pick(2))/SWARM_ROWS;
     let site=null;
     const h=terrainElevation(pu,pv);
-    if(h>=T.waterLevel-.2&&(h<=T.waterLevel+.4||grassCover(pu,pv,h)>0)){
+    if(h>=T.waterLevel-.2&&(h<=T.waterLevel+.4||grassCover(pu,pv,h,this.exteriorCover)>0)){
       const metresU=TAU*(T.majorRadius+(T.tubeRadius+h)*Math.cos(TAU*pv)),metresV=TAU*(T.tubeRadius+h);
       let around=0;
       for(let k=0;k<6;k++){

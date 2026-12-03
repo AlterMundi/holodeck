@@ -13,7 +13,7 @@ import {CAVE} from './toroidal-cave.mjs';
 import {caveExitCellCapacity,caveExitCover,intersectsCaveExitCover} from './toroidal-cave-verge.mjs';
 import {toroidalRotation} from './toroidal-locomotion.mjs';
 import {
-  linternaGrassCover, overlookCoordinates, residencePlantClearance, TOROIDAL_TERRAIN, terrainCoordinates,
+  linternaGrassCover, unmaskedExterior, overlookCoordinates, residencePlantClearance, TOROIDAL_TERRAIN, terrainCoordinates,
   terrainElevation, terrainMeadowMoisture, terrainPosition, terrainTile, terrainTrail, terrainWoodland,
 } from './toroidal-terrain.mjs';
 
@@ -55,7 +55,7 @@ function random(cell,index,salt) {
   return ((n^(n>>>16))>>>0)/4294967296;
 }
 
-function sceneryForCell(cell) {
+function sceneryForCell(cell,groundCover) {
   const instances=[];
   for(let i=0;i<CANDIDATES;i++){
     const pick=salt=>random(cell,i,salt);
@@ -69,7 +69,7 @@ function sceneryForCell(cell) {
     if(distanceFromHouse<5.4)continue;
     if(u>CAVE.from-.00025&&u<CAVE.to+.00025&&Math.abs(v-CAVE.latitude)<.0029)continue;
     if(residencePlantClearance(u,v,2.6))continue;
-    const cover=linternaGrassCover(u,v);
+    const cover=groundCover(u,v);
     if(cover<=.01)continue;
     const moisture=terrainMeadowMoisture(u,v,h);
     const stony=h>37||h<TOROIDAL_TERRAIN.waterLevel+2.5||pick(7)<.16+(1-moisture)*.17;
@@ -124,7 +124,7 @@ function fieldTile(column,row){
   return {key:column+':'+row,column,row,columns,rows};
 }
 
-function meadowCell(cell,index,door,atCaveExit){
+function meadowCell(cell,index,door,atCaveExit,groundCover){
   const pick=salt=>random(cell,index,salt);
   const u=(cell.column+pick(103))/cell.columns;
   const v=(cell.row+pick(181))/cell.rows;
@@ -138,7 +138,7 @@ function meadowCell(cell,index,door,atCaveExit){
   if(turf===0&&u>CAVE.from-.00029&&u<CAVE.to+.00029&&Math.abs(v-CAVE.latitude)<.0031)return null;
   if(u>overlookStart.u&&u<overlookEnd.u&&v>overlookStart.v&&v<overlookEnd.v)return null;
   if(residencePlantClearance(u,v,1.8)||terrainTrail(u,v)>.12)return null;
-  const cover=linternaGrassCover(u,v);
+  const cover=groundCover(u,v);
   if(cover<=.01)return null;
   const h=terrainElevation(u,v);
   if(h<TOROIDAL_TERRAIN.waterLevel+1.4||h>FIELD_MAX_ELEVATION)return null;
@@ -279,13 +279,13 @@ const TAU=2*Math.PI;
 const center=approachCoordinates(0,23);
 const approach=terrainPosition(center.u,center.v,terrainElevation(center.u,center.v));
 
-export function approachCover(lightweight,{x:doorX,z:doorZ=15.5,facing=-1}={}) {
+export function approachCover(lightweight,{x:doorX,z:doorZ=15.5,facing=-1}={},groundCover=linternaGrassCover) {
   const plants=[];
   const place=(x,z,styling,atFacade=false)=>{
     const {u,v}=approachCoordinates(x,z);
     // Keep the facade and the aisle connecting its door to the route clear.
     if((Math.abs(z-doorZ)<1.9&&x*facing>0)||(!atFacade&&terrainTrail(u,v)>.22))return;
-    const cover=linternaGrassCover(u,v);
+    const cover=groundCover(u,v);
     if(cover>.01)plants.push({u,v,h:terrainElevation(u,v),...styling,size:styling.size*cover});
   };
   for(let station=0;station<20;station++)for(const side of [-1,1]){
@@ -356,7 +356,8 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
 }
 
 export class ToroidalScenery {
-  constructor(scene,base,colliders) {
+  constructor(scene,base,colliders,exteriorCover=unmaskedExterior) {
+    this.groundCover=(u,v)=>linternaGrassCover(u,v)*exteriorCover(u,v);
     this.group=new Group();
     this.group.name='Toroidal ground cover';
     this.stones=new InstancedMesh(weatheredStone(),new MeshStandardMaterial({roughness:.94}),INSTANCE_LIMIT);
@@ -388,13 +389,13 @@ export class ToroidalScenery {
     this.daylight={value:1};
     this.detail=base?new Sand3DTrail(scene,base,approach,useSceneryDaylight,this.daylight):null;
     this.scatterCells=new Map();
-    this.woodland=new ToroidalWoodland(scene,colliders,useSceneryDaylight,this.daylight);
+    this.woodland=new ToroidalWoodland(scene,colliders,useSceneryDaylight,this.daylight,exteriorCover);
     const floorDaylight=(material,daylight,height)=>{
       useSceneryDaylight(material,daylight,height);
       useVegetationShade(material,this.woodland.shadeTexture);
     };
     this.meadow=new ToroidalMeadowBanks(scene,floorDaylight,this.daylight,
-      (first,last)=>this.stoneCover(first,last));
+      (first,last)=>this.stoneCover(first,last),this.groundCover);
     this.overlook=new ToroidalOverlook(scene,colliders);
     this.residence=new ToroidalResidence(scene,base,colliders);
     this.ribbonGrass.name='Trail-side tufts';
@@ -430,7 +431,7 @@ export class ToroidalScenery {
     const cell=terrainTile(LEVEL,column,row);
     let points=this.scatterCells.get(cell.key);
     if(!points){
-      points=sceneryForCell(cell);
+      points=sceneryForCell(cell,this.groundCover);
       if(this.scatterCells.size===96)this.scatterCells.delete(this.scatterCells.keys().next().value);
       this.scatterCells.set(cell.key,points);
     }
@@ -497,7 +498,7 @@ export class ToroidalScenery {
       const ribbonKey=lightweight+':'+doorKey;
       if(this.ribbonKey!==ribbonKey){
         this.ribbonKey=ribbonKey;
-        this.ribbon=approachCover(lightweight,door);
+        this.ribbon=approachCover(lightweight,door,this.groundCover);
       }
       for(const item of this.ribbon)this.place(item,true);
     }
@@ -534,7 +535,7 @@ export class ToroidalScenery {
         for(let slot=0;slot<phase+extra;slot++){
           // Both profiles keep the same outlet sample indices, including the tall tufts.
           const i=slot<phase ? slot : FIELD_DENSITY+slot-phase;
-          const plant=meadowCell(tile,i,door,atCaveExit);
+          const plant=meadowCell(tile,i,door,atCaveExit,this.groundCover);
           if(!plant)continue;
           const scale=stoneScale(plant.u,plant.v);
           if(scale<=.01)continue;

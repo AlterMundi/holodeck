@@ -40,6 +40,14 @@ export const saiEkoExterior=[
   ]),
 ];
 
+// Project every exterior piece onto the lot plane, including decorative trim
+// and the entrance apron. The terrain scatter consumes the same geometry.
+export const saiEkoFootprints=saiEkoExterior.map(({size:[width,height,depth],position:[x,,z],rotation})=>{
+  const radians=rotation*Math.PI/180;
+  const halfWidth=(Math.abs(width*Math.cos(radians))+Math.abs(height*Math.sin(radians)))/2;
+  return [x-halfWidth,x+halfWidth,z-depth/2,z+depth/2];
+});
+
 export function saiEkoHallDocument(id,title){
   const trim=saiEkoTopicDoors.flatMap(({x,z})=>[
     box(sage,[.085,2.65,1.8],[x,1.325,z],0,false),

@@ -825,3 +825,8 @@ side doors per page and the existing direct topic read to authorize a visit.
 A verified door visit returns to that door's hall landing. Future station
 positions remain reserved on the design plan; there are no workstations in
 this edition of the hall.
+
+The exterior's terrain mask follows the same footprint as the shell,
+entry apron and exterior trim. Meadow, flowers, shrubs and woodland use
+that mask only while the exterior is selected. The surrounding lot keeps
+its generated vegetation.

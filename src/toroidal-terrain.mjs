@@ -1,3 +1,4 @@
+import {saiEkoFootprints,saiEkoLayout} from './sai-eko-house.mjs';
 // Versioned shared coordinates. u circles the ring and v circles its tube;
 // both use turns. Positions and radial heights are in metres.
 const TAU = 2 * Math.PI;
@@ -180,6 +181,29 @@ export function linternaGrassCover(u,v){
   for(const [left,right,back,front] of linternaHardSurfaces)
     gap=Math.min(gap,Math.hypot(Math.max(left-x,0,x-right),Math.max(back-z,0,z-front)));
   return fade(Math.max(0,Math.min(1,(gap-.26)/.9)));
+}
+
+export const unmaskedExterior=()=>1;
+
+// Only a selected exterior contributes a mask. Sample the actual parcel
+// plane, using the same origin and yaw as the building renderer.
+export function exteriorPlantCover(exterior){
+  if(exterior?.layout!==saiEkoLayout)return unmaskedExterior;
+  const {origin,yaw}=exterior,{u:homeU,v:homeV}=terrainCoordinates([origin.x,origin.y,origin.z]);
+  const theta=yaw*Math.PI/180,cos=Math.cos(theta),sin=Math.sin(theta);
+  return (u,v,padding=0)=>{
+    if(wrappedDistance(u,homeU)>.009||wrappedDistance(v,homeV)>.018)return 1;
+    const {center,up}=terrainFrame(u,v);
+    const distance=origin.y/up[1];
+    const dx=center[0]+up[0]*distance-origin.x,dz=center[2]+up[2]*distance-origin.z;
+    const x=cos*dx-sin*dz,z=sin*dx+cos*dz;
+    let clearance=Infinity;
+    for(const [left,right,back,front] of saiEkoFootprints){
+      clearance=Math.min(clearance,Math.hypot(Math.max(left-x,0,x-right),Math.max(back-z,0,z-front)));
+      if(clearance<=padding+.16)return 0;
+    }
+    return fade(Math.min(1,(clearance-padding-.16)/.84));
+  };
 }
 
 function housingGrade(u,v,elevation){

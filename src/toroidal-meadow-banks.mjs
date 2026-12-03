@@ -35,17 +35,17 @@ function random(bed,index,salt) {
 }
 
 const boundary=[[0,0],...Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)])];
-function clearGround(x,z) {
+function clearGround(x,z,groundCover) {
   // Include the whole swept canopy in the test and keep away from the
   // authored parcel building, even when this visitor has no door access.
   if(Math.abs(x)<6.25)return false;
   return boundary.every(([dx,dz])=>{
     const {u,v}=approachCoordinates(x+.82*dx,z+.82*dz);
-    return terrainTrail(u,v)<=.10&&linternaGrassCover(u,v)>.99;
+    return terrainTrail(u,v)<=.10&&groundCover(u,v)>.99;
   });
 }
 
-export function meadowBankPlants(lightweight) {
+export function meadowBankPlants(lightweight,groundCover=linternaGrassCover) {
   return beds.map(({x,z,across,along,heading,count},bed)=>{
     const plants=[];
     const s=Math.sin(heading),c=Math.cos(heading);
@@ -61,7 +61,7 @@ export function meadowBankPlants(lightweight) {
       const a=(Math.cos(center)*radius+Math.cos(angle)*spread*.33)*across;
       const b=(Math.sin(center)*radius+Math.sin(angle)*spread*.33)*along;
       const point={x:x+a*c+b*s,z:z+b*c-a*s};
-      if(!clearGround(point.x,point.z))continue;
+      if(!clearGround(point.x,point.z,groundCover))continue;
       const {u,v}=approachCoordinates(point.x,point.z);
       const h=terrainElevation(u,v);
       if(h<TOROIDAL_TERRAIN.waterLevel+3)continue;
@@ -74,7 +74,7 @@ export function meadowBankPlants(lightweight) {
   });
 }
 
-export function shortMeadowPlants(x,z,lightweight,stoneScale=()=>1){
+export function shortMeadowPlants(x,z,lightweight,stoneScale=()=>1,groundCover=linternaGrassCover){
   const plants=[];
   const tile=Math.imul(x,73856093)^Math.imul(z,19349663);
   for(let row=0;row<COVER_STEPS;row++){
@@ -86,7 +86,7 @@ export function shortMeadowPlants(x,z,lightweight,stoneScale=()=>1){
       const pz=z+COVER_TILE*((row+.08+.84*pick(123))/COVER_STEPS-.5);
       if((px>-7.4&&pz<26)||pick(93)<Math.max(0,(px+10)/4))continue;
       const {u,v}=approachCoordinates(px,pz);
-      const contact=stoneScale(u,v)*linternaGrassCover(u,v);
+      const contact=stoneScale(u,v)*groundCover(u,v);
       if(contact<.01)continue;
       const h=terrainElevation(u,v);
       const aboveWater=h-TOROIDAL_TERRAIN.waterLevel;
@@ -197,7 +197,7 @@ function plantMesh(flowers,lightweight) {
 }
 
 export class ToroidalMeadowBanks {
-  constructor(scene,applyDaylight,daylight,stoneCover) {
+  constructor(scene,applyDaylight,daylight,stoneCover,groundCover=linternaGrassCover) {
     this.group=new Group();
     this.group.name='Toroidal meadow banks';
     this.group.visible=false;
@@ -218,6 +218,7 @@ export class ToroidalMeadowBanks {
     this.applyDaylight=applyDaylight;
     this.daylight=daylight;
     this.stoneCover=stoneCover;
+    this.groundCover=groundCover;
   }
 
   build({lightweight,group,geometries,materials}) {
@@ -244,7 +245,7 @@ export class ToroidalMeadowBanks {
     }
     materials.push(material);
     geometries.push(plantMesh(false,lightweight),plantMesh(true,lightweight));
-    meadowBankPlants(lightweight).forEach((plants,bed)=>{
+    meadowBankPlants(lightweight,this.groundCover).forEach((plants,bed)=>{
       const {x,z}=beds[bed],{u,v}=approachCoordinates(x,z);
       origin.fromArray(terrainPosition(u,v,terrainElevation(u,v)));
       for(const flowers of [false,true]){
@@ -319,7 +320,7 @@ export class ToroidalMeadowBanks {
       const {x,z,position:origin}=tile;
       const half=COVER_TILE*.5;
       const stoneScale=this.stoneCover(approachCoordinates(x-half,z-half),approachCoordinates(x+half,z+half));
-      const plants=shortMeadowPlants(x,z,profile.lightweight,stoneScale);
+      const plants=shortMeadowPlants(x,z,profile.lightweight,stoneScale,this.groundCover);
       profile.cover.set(tile,null);
       if(!plants.length)continue;
       const batch=new InstancedMesh(profile.coverGeometry,profile.coverMaterial,plants.length);
