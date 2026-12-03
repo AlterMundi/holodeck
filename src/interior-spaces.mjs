@@ -6,6 +6,10 @@ import {attribute} from './workshop-projection.mjs';
 
 export const FOYER_DOOR = Object.freeze({x:0,y:.11,z:4.9});
 export const OUTSIDE = 'outside';
+export const matterResidenceExit=Object.freeze({
+  door:{x:-3,y:.11,z:-4.81,yaw:180},
+  landing:{x:-3,y:.11,z:-3.91,yaw:0,doorway:true},
+});
 export const SPACE_SAVE_BYTES = 16 * 1024;
 const MAX_SPACES = 24;
 const MAX_ACTIVE = 32;
@@ -67,6 +71,8 @@ export class InteriorSpaces {
     for (const house of new Set([...this.rooms.values()].map(room=>room.house))) {
       const rooms=[...this.rooms.values()].filter(room=>room.house===house);
       const doors=rooms.filter(room=>room.entry);
+      const portals=rooms.filter(room=>this.exteriorPortals.has(room.id));
+      if(doors.length===0&&portals.length===rooms.length)continue;
       if(doors.length!==1)throw Error('Choose exactly one exterior entrance per interior');
       const reached=new Set(), queue=[doors[0].id];
       while(queue.length){
@@ -101,7 +107,7 @@ export class InteriorSpaces {
     }
   }
 
-  enterTopic(actor, from, selection) {
+  enterTopic(actor, from, selection, returnToBridge=false) {
     const {id,title,topic}=selection;
     if(this.fenced||!allowedActor(actor?.id)||!TOPIC_ROOM.test(id)||!TOPIC_REF.test(topic)
       ||typeof title!=='string'||!title.trim()||this.rooms.has(id)||this.current(actor)!==from)return null;
@@ -110,7 +116,8 @@ export class InteriorSpaces {
       if(visit.until<=now)this.topicVisits.delete(owner);
     const previous=this.topicVisit(actor);
     if(!previous&&this.topicVisits.size>=MAX_ACTIVE)return null;
-    this.topicVisits.set(actor.id,{topic,returnTo:previous?.returnTo??from,until:now+TOPIC_LEASE_MS,
+    this.topicVisits.set(actor.id,{topic,returnTo:previous?.returnTo??from,
+      returnToBridge:previous?.returnToBridge??returnToBridge,until:now+TOPIC_LEASE_MS,
       room:{id,title,topic,entry:true,level:0,links:[]}});
     return this.view(actor);
   }
@@ -176,7 +183,8 @@ export class InteriorSpaces {
       const neighbors=visit?.room.id===id?[this.topicReturn(actor,visit)]:room?[
         ...adjacent.exits.map(exit=>exit.to),
         ...(adjacent.exitDoor||adjacent.emergencyExit?[OUTSIDE]:[]),
-      ]:adjacent.entrances.filter(entry=>this.rooms.get(entry.id).house===target.house&&mayEnter(entry.id)).map(entry=>entry.id);
+      ]: [...this.rooms.values()].filter(room=>room.house===target.house&&
+        (room.entry||this.exteriorPortals.has(room.id))&&this.allows(actor,room.id)&&mayEnter(room.id)).map(room=>room.id);
       for(const next of neighbors){
         if(seen.has(next))continue;
         seen.add(next);queue.push([...path,next]);
@@ -260,7 +268,7 @@ export class InteriorSpaces {
     const queue = [start];
     for (const id of queue) {
       const room = this.rooms.get(id);
-      if (room.entry) return true;
+      if (room.entry||this.exteriorPortals.has(id)) return true;
       for (const link of room.links) {
         if (seen.has(link.to) || !this.allows(actor,link.to)) continue;
         seen.add(link.to);
@@ -281,7 +289,8 @@ export class InteriorSpaces {
   view(actor,current=this.current(actor)) {
     const visit=this.topicVisit(actor);
     if(visit?.room.id===current)return {id:current,title:visit.room.title,level:0,topic:visit.topic,
-      objects:[ROOM_MARKER],exitDoor:FOYER_DOOR,returnTo:this.topicReturn(actor,visit),exits:[]};
+      objects:[ROOM_MARKER],exitDoor:FOYER_DOOR,returnTo:this.topicReturn(actor,visit),
+      ...(visit.returnToBridge?{returnToBridge:true}:{}),exits:[]};
     const room=this.allows(actor,current)&&this.rooms.get(current);
     const houses = new Map(this.houses.directory().map(house=>[house.id,house]));
     if (!room) return {id:OUTSIDE,entrances:[...this.rooms.values()]
@@ -291,13 +300,13 @@ export class InteriorSpaces {
       })};
     return {id:current,title:room.title,level:room.level,house:room.house,objects:[ROOM_MARKER],
       exteriorDoor:exteriorDoor(houses.get(room.house)),
-      ...(room.entry?{exitDoor:FOYER_DOOR}:!this.canReachEntrance(actor,current)?{emergencyExit:true}:{}),
+      ...(room.entry||this.exteriorPortals.has(room.id)?{exitDoor:FOYER_DOOR}:!this.canReachEntrance(actor,current)?{emergencyExit:true}:{}),
       exits:this.passages(actor,room)};
   }
 }
 
 // Each server-authorized room has its own local collision and render document.
-export function interiorDocument(room,passages=[],exhibit=null,art=null,passageAsset=()=>null,houseDoor=false) {
+export function interiorDocument(room,passages=[],exhibit=null,art=null,passageAsset=()=>null,houseDoor=false,exteriorExit=false) {
   const {id,position:{x,y,z},radius,height}=ROOM_MARKER;
   const showWalls=!(art?.replacesShell||art?.replacesWalls);
   const ceiling=art?.ceiling??3.3;
@@ -357,7 +366,12 @@ export function interiorDocument(room,passages=[],exhibit=null,art=null,passageA
         portalAsset:fitting?.src,returnLeaf:fitting?.door?fitting:null,
         houseDoor,existingDoor:houseDoor&&art?.authoredDoor&&p.slot===0});
     }).join('')}
-    ${room.entry?'<m-group id="house-exit"><m-cube y="1.13" z="5.86" width="1.35" height="2.06" depth=".08" color="#c8a36d" collide="false"></m-cube><m-cube x=".45" y="1.05" z="5.79" width=".06" height=".14" depth=".08" color="#343e40" collide="false"></m-cube><m-label y="2.53" z="5.81" ry="180" width="1.55" height=".37" font-size="19" content="Salida" collide="false"></m-label></m-group>':''}
+    ${exteriorExit&&art?.authoredFoyerSign?`<m-group id="house-exit" x="-3" z="-5.86">
+      <m-cube y="1.55" z=".08" width="1.57" height="3.04" depth=".12" color="#503727" collide="false"></m-cube>
+      <m-cube x=".50" y="1.20" z=".16" width=".08" height=".19" depth=".06" color="#b48c4f" collide="false"></m-cube>
+      <m-label y="3.51" z=".16" width="2.16" height=".29" font-size="18" color="#213838"
+        font-color="#f6e3c0" content="Residencia" collide="false"></m-label></m-group>`:
+      room.entry||exteriorExit?`<m-group id="house-exit"><m-cube y="1.13" z="5.86" width="1.35" height="2.06" depth=".08" color="#c8a36d" collide="false"></m-cube><m-cube x=".45" y="1.05" z="5.79" width=".06" height=".14" depth=".08" color="#343e40" collide="false"></m-cube><m-label y="2.53" z="5.81" ry="180" width="1.55" height=".37" font-size="19" content="${exteriorExit?'Residencia':'Salida'}" collide="false"></m-label></m-group>`:''}
     ${characterTable||art&&!art.palette?'':`<m-label x="0" y="2.3" z="-5.87" width="4" height=".65" font-size="26" content="${attribute(room.title)}"${art?.palette?' color="#163b3f" font-color="#f6edda"':''} collide="false"></m-label>`}
     ${characterTable||perillas||art?.replacesShell||art?.hideMarker?'':`<m-cylinder id="${id}" x="${x}" y="${y}" z="${z}" radius="${radius}" height="${height}" color="#af956a"></m-cylinder>`}
   </m-group>`;

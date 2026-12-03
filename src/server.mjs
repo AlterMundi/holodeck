@@ -10,10 +10,10 @@ import {indoorGardenTemplates} from './indoor-garden-recipe.mjs';
 import {COMPAII_HOUSE,interiorArt} from './interior-art.mjs';
 import {ATELIER_EXPANSION_WRITES,ATELIER_PROFILE,ATELIER_ROOMS,atelierLabReturn,matchesAtelierLayout,packedExteriorArt,selectAtelier} from './compaii-atelier.mjs';
 import {RoomExhibits,EXHIBIT_ARCHIVE_SAVE_BYTES,EXHIBIT_SAVE_BYTES} from './room-exhibits.mjs';
-import {ATELIER_FOYER,CHARACTER_STUDIO,characterWorktable,houseReviewRooms,PERILLAS_ROOM,withPerillasRoom} from './house-review-rooms.mjs';
-import {residenceEntrances,residenceHouseDoor} from './residence-portals.mjs';
+import {ATELIER_FOYER,CHARACTER_STUDIO,characterWorktable,houseReviewRooms,PERILLAS_ROOM,residenceHallGuests,withPerillasRoom} from './house-review-rooms.mjs';
+import {residenceEntrances,residenceHouseDoor,residencePortalReturn,RESIDENCE_PORTALS} from './residence-portals.mjs';
 import {createCharacterPoseReview,resolveReviewPose} from './character-pose-review.mjs';
-import {InteriorSpaces, OUTSIDE, SPACE_SAVE_BYTES, interiorDocument} from './interior-spaces.mjs';
+import {InteriorSpaces, OUTSIDE, SPACE_SAVE_BYTES, interiorDocument,matterResidenceExit} from './interior-spaces.mjs';
 import {InteriorLayouts,LAYOUT_SAVE_BYTES} from './interior-layouts.mjs';
 import {RoomDesigns,DESIGN_SAVE_BYTES} from './room-designs.mjs';
 import {IndoorGardens,INDOOR_GARDEN_BYTES} from './indoor-gardens.mjs';
@@ -187,8 +187,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const baseLayout=(replacement)=>{
     const authored=authoredLayout();
     const combined=replacement?[...authored.filter(room=>room.house!==replacement.house),...replacement.rooms]:authored;
-    const projected=toroidal?houseReviewRooms(combined,COMPAII_HOUSE,matterCollection?.room,ATELIER_ROOMS.lab):combined;
-    return readPerillas?withPerillasRoom(projected,COMPAII_HOUSE):projected;
+    if(toroidal)return houseReviewRooms(combined,COMPAII_HOUSE,matterCollection?.room,ATELIER_ROOMS.lab,Boolean(readPerillas));
+    return readPerillas?withPerillasRoom(combined,COMPAII_HOUSE):combined;
   };
   if(ownerArtRequest!==undefined&&(production||typeof ownerArtRequest!=='function'))
     throw Error('Select the installed Home asset reader');
@@ -196,15 +196,21 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const tourReader=production?ownerRoomCache(pathToFileURL(join(stateDir,'owner-room-tours')+'/')):ownerArtRequest;
   const tours=await loadOwnerRoomTours(ownerRoomTours,baseLayout(),tourReader);
   const layoutDefinitions=replacement=>tours.project(baseLayout(replacement));
-  // The Residencia's chamber thresholds open the rooms off the foyer directly from the world.
-  const definedRooms=new Set(layoutDefinitions().map(room=>room.id));
+  // The Residencia's exterior is walkable and each chamber has its own threshold.
+  const definitions=layoutDefinitions();
+  const chamberIds=new Set(definitions.filter(room=>room.house===COMPAII_HOUSE&&!room.entry).map(room=>room.id));
   const portalRooms=toroidal?Object.fromEntries([['matter',matterCollection?.room],['character',CHARACTER_STUDIO],
-    ['lab',ATELIER_ROOMS.lab]].filter(([,id])=>id&&definedRooms.has(id)&&id!==ATELIER_FOYER)):{};
+    ['lab',ATELIER_ROOMS.lab],['perillas',PERILLAS_ROOM]].filter(([,id])=>chamberIds.has(id))):{};
+  const portalReturns=new Map(RESIDENCE_PORTALS.filter(portal=>portalRooms[portal.role])
+    .map(portal=>[portalRooms[portal.role],residencePortalReturn(portal)]));
+  const exteriorPortals=new Set(portalReturns.keys());
+  const hallBridge=exteriorPortals.size>0;
+  const bridgeScope=hallBridge?OUTSIDE:ATELIER_FOYER;
   const accessStore=stateDir&&new RoomStore(join(stateDir,'house-access'),{maxBytes:96*1024});
   const houseAccess=new HouseAccess({state:accessStore?.load(),houses,rooms:()=>spaces.rooms,
     persist:accessStore?value=>accessStore.save(value):null});
-  const spaces=new InteriorSpaces({definitions:layoutDefinitions(),houses,state:spaceStore?.load(),
-    exteriorPortals:new Set(Object.values(portalRooms)),
+  const spaces=new InteriorSpaces({definitions,houses,state:spaceStore?.load(),
+    exteriorPortals,
     upperLanding:toroidal&&artProfile===ATELIER_PROFILE?atelierLabReturn:undefined,
     persist:spaceStore ? state=>spaceStore.save(state) : null,
     houseGuestAccess:(actor,room)=>houseAccess.guestAllowed(actor,room),
@@ -244,10 +250,20 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     exteriorDoor(house);
   const houseDirectory=()=>room.houses.directory();
   const houseDacStreams=new Map();
+  function allowedResidenceHall(actor){
+    const authored=authoredRooms();
+    const hall={id:ATELIER_FOYER,house:COMPAII_HOUSE,guests:residenceHallGuests(authored.get(ATELIER_FOYER),
+      authored.get(matterCollection?.room),authored.get(ATELIER_ROOMS.lab))};
+    const allowed=houseAccess.guestAllowed(actor,hall)??(hall.guests[0]==='*'||hall.guests.includes(actor.id));
+    return allowed&&(!interiorGuestAccess||interiorGuestAccess(actor,ATELIER_FOYER)===true);
+  }
   const currentDacHouse=actor=>{
     if(!actor?.rights?.includes('observe')||room.commitUncertain||spaces.fenced)return null;
-    const space=spaces.room(spaces.current(actor));
-    const house=space&&spaces.allows(actor,space.id)?houseDirectory().find(house=>house.id===space.house):null;
+    const location=spaces.current(actor);
+    const space=spaces.room(location);
+    const houseId=hallBridge&&location===OUTSIDE&&allowedResidenceHall(actor)?COMPAII_HOUSE:
+      space&&spaces.allows(actor,space.id)?space.house:null;
+    const house=houseId&&houseDirectory().find(house=>house.id===houseId);
     return house&&(!resolveHouseHome?.supportsOwner||resolveHouseHome.supportsOwner(house.owner))?house:null;
   };
 
@@ -542,7 +558,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     };
     const houseDoor=spaces.rooms.has(CHARACTER_STUDIO)&&
       (room.id===ATELIER_FOYER||passages.some(p=>p.to===ATELIER_FOYER));
-    return interiorDocument(room,passages,exhibit,art&&{...art,src,gallerySigns},passageAsset,houseDoor);
+    return interiorDocument(room,passages,exhibit,art&&{...art,src,gallerySigns},passageAsset,houseDoor,exteriorPortals.has(room.id));
   }
   function interiorScopeKey(actor,selected){
     if(!selected)return null;
@@ -575,12 +591,17 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     return [...seen.values()];
   }
-  const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&inScope(actor,ATELIER_FOYER);
+  const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&
+    inScope(actor,bridgeScope)&&(!hallBridge||allowedResidenceHall(actor));
   function describeSpace(actor,includeSky=false){
     if(spaces.fenced)throw new RoomError('space-uncertain','Room placement needs recovery');
     const view=spaces.view(actor),selectedRoom=spaces.room(view.id),
       exhibit=exhibits.scoped(actor,view.id),art=artForRoom(selectedRoom,view.exits ?? []);
     const owned=ownerArtFor(selectedRoom);
+    if(exteriorPortals.has(view.id)&&art?.authoredFoyerSign){
+      view.exitDoor=matterResidenceExit.door;
+      view.entryLanding=matterResidenceExit.landing;
+    }
     if(owned){
       view.ownerSceneRevision=owned.revision;
       if(owned.exterior){
@@ -594,7 +615,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const outdoorSky=includeSky?(view.id===OUTSIDE?atelier?.outdoorSky:art?.outdoorSky):null;
     const space={...view,...(view.id===OUTSIDE?{entrances:exteriorEntrances(actor),...(toroidal?{title:'Holodeck',outdoorTerrain:TOROIDAL_TERRAIN.id,terrainRun:room.run,exteriors:exteriorViews(actor)}:
         valley?{title:'Valle de llegada',outdoorTerrain:true}:{})}:{objects:roomObjects(view),
-        ...(toroidal&&view.exteriorDoor?{exteriorDoor:houseExteriorDoor(houseDirectory().find(house=>house.id===view.house))}:{})}),
+        ...(toroidal&&view.exteriorDoor?{exteriorDoor:portalReturns.get(view.id)??
+          houseExteriorDoor(houseDirectory().find(house=>house.id===view.house))}:{}),
+        ...(view.returnToBridge?{exteriorDoor:residenceHouseDoor()}:{}),
+        ...(exteriorPortals.has(view.id)?{residenceExit:true}:{})}),
       ...(gardenRoom?(lightExercise?{playableInterior:true}:{gardenReceiptRecovery:true}):{}),
       ...(lightExercise&&gardenEditors.grant(actor,view.id)?{canDesignGarden:true}:{}),
       ...(activity?{activity}:{}),
@@ -603,9 +627,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(art?.keyLight?{keyLight:art.keyLight}:{}),
       ...(collection?.room===view.id&&art?.shelves?{collectionShelves:true}:{}),
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
-    if(view.id===ATELIER_FOYER&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
+    if(view.id===bridgeScope&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
     if(readPerillas&&view.id===PERILLAS_ROOM)space.perillasStation=true;
-    if(resolveHouseHome&&currentDacHouse(actor))space.homeSurface=true;
+    if(resolveHouseHome&&currentDacHouse(actor)){
+      space.homeSurface=true;
+      if(view.id===OUTSIDE)space.residenceHome=true;
+    }
     const cell=cellTransports.get(space.id);
     const atelierAnchor=atelierAuthority?.browserAnchor(actor,space);
     if(atelierAnchor){
@@ -817,7 +844,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const candidate=layoutAuthority(actor).preview(actor,input);
     if(!candidate)return null;
     if(tours.art.size){
-      try{new InteriorSpaces({definitions:layoutDefinitions(candidate),houses});}
+      try{new InteriorSpaces({definitions:layoutDefinitions(candidate),houses,exteriorPortals});}
       catch{return null;}
     }
     for(const definition of candidate.rooms){
@@ -1702,7 +1729,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.get(route('api/bridge-project'),asyncRoute(async(req,res)=>{
     res.set('Cache-Control','private, no-store');
     if(!bridgeReader(req.actor))return res.sendStatus(404);
-    const selected=await topicSelection(req,res,req.query.room,ATELIER_FOYER,true);
+    const selected=await topicSelection(req,res,req.query.room,bridgeScope,true);
     if(!selected)return;
     if(!bridgeReader(selected.actor))return res.sendStatus(404);
     const {projects,work}=selected;
@@ -1775,12 +1802,14 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }));
   app.post(route('api/topic-space'),asyncRoute(async(req,res)=>{
     const input=req.body;
-    if(!input||Object.keys(input).sort().join(',')!=='from,topic'||input.from!==spaces.current(req.actor))
+    const keys=Object.keys(input??{}).sort().join(',');
+    const fromHall=keys==='from,hall,topic'&&input.hall===true&&hallBridge&&bridgeReader(req.actor);
+    if((keys!=='from,topic'&&!fromHall)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);
     if(!selected)return;
     const {actor}=selected;
-    if(!spaces.enterTopic(actor,input.from,selected))return res.sendStatus(409);
+    if((fromHall&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
     spaces.topicVisit(actor).checkedAt=Date.now();
     closeOutOfScope(actor);
     res.json(liveSpace(actor));

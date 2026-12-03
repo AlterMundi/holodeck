@@ -15,7 +15,12 @@ export function withPerillasRoom(rooms,house){
       links:[door(foyer.id)]}];
 }
 
-export function houseReviewRooms(rooms, house, matterId, labId) {
+export function residenceHallGuests(foyer,matter,lab){
+  const guests=[...new Set([foyer,matter,lab].flatMap(room=>room?.guests??[]))];
+  return guests.includes('*')?['*']:guests;
+}
+
+export function houseReviewRooms(rooms, house, matterId, labId, perillas) {
   const otherHouses = rooms.filter(room => room.house && room.house !== house);
   const find = id => rooms.find(room => room.id === id && room.house === house);
   const foyer = find(ATELIER_FOYER);
@@ -25,15 +30,16 @@ export function houseReviewRooms(rooms, house, matterId, labId) {
   // Other toroidal receivers can still select the original single-room edition.
   if (!foyer || !lab || matter===foyer || matter===lab) return [{...matter, entry:true, links:[]}, ...otherHouses];
 
-  const door = to => ({kind:'door', to});
-  const roomsOffFoyer = [
+  const chambers = [
     {...matter, title:'Materializador de Materia'},
     {...lab, title:'Harmonic Lab'},
     {...matter, id:CHARACTER_STUDIO, title:'Taller de personajes'},
-  ].map(room => ({...room, entry:false, level:foyer.level, links:[door(foyer.id)]}));
-  const guests = [...new Set([foyer, matter, lab].flatMap(room => room.guests))];
-  if (guests.length > 16) throw Error('The house foyer exceeds the supported guest capacity');
-  return [{...foyer, title:'Bridge de orquestación', entry:true, guests, links:roomsOffFoyer.map(room => door(room.id))}, ...roomsOffFoyer, ...otherHouses];
+  ];
+  if(perillas){
+    if(find(PERILLAS_ROOM))throw Error('The Perillas chamber already exists');
+    chambers.push({id:PERILLAS_ROOM,house,title:'Perillas',guests:residenceHallGuests(foyer,matter,lab)});
+  }
+  return [...chambers.map(room=>({...room,entry:false,level:foyer.level,links:[]})),...otherHouses];
 }
 
 export const characterWorktable=Object.freeze({

@@ -3,10 +3,11 @@
 // Blender (metres, glTF Y up, entrance +Z). The palace stands on the planar
 // grade in toroidal-terrain.mjs, so the walking solver carries its floors and
 // stairs and the collision shell only bounds walls, columns, portal and roof.
-import {Group, Matrix4, Quaternion, Vector3} from 'three';
+import {BoxGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {residenceFrame} from './toroidal-terrain.mjs';
+import {residenceFrame,TOROIDAL_RESIDENCE} from './toroidal-terrain.mjs';
+import {RESIDENCE_BRIDGE} from './residence-portals.mjs';
 import {disposeModel} from './gallery-models.mjs';
 import {residenceLoadingMesh} from './low-poly-loading.mjs';
 import {residenceAssets} from './toroidal-residence-assets.mjs';
@@ -31,6 +32,28 @@ export async function fetchExact(base,{path,bytes,sha256},signal){
     byte=>byte.toString(16).padStart(2,'0')).join('');
   if(digest!==sha256)throw Error('Residence model changed');
   return buffer;
+}
+
+function hallFurniture(){
+  const group=new Group();
+  group.name='Residence hall furniture';
+  group.position.y=TOROIDAL_RESIDENCE.floor+.03;
+  const wood=new MeshStandardMaterial({color:0x573c35,roughness:.62});
+  const trim=new MeshStandardMaterial({color:0x9b7847,roughness:.48,metalness:.48});
+  const add=(name,material,x,y,z,width,height,depth)=>{
+    const mesh=new Mesh(new BoxGeometry(width,height,depth),material);
+    mesh.name=name;
+    mesh.position.set(x,y,z);
+    mesh.castShadow=mesh.receiveShadow=true;
+    group.add(mesh);
+  };
+  const {x,z}=RESIDENCE_BRIDGE;
+  add('Orientation desk',wood,x-.65,.28,z,.57,.56,4.54);
+  add('Orientation desk top',trim,x-.65,.59,z,.67,.09,4.70);
+  add('Hall bench',wood,2.8,.47,z,.65,.16,2.7);
+  add('Hall bench back',wood,3.09,.74,z,.14,.48,2.7);
+  for(const end of [-1,1])add('Hall bench foot',trim,2.8,.205,z+end*1.08,.5,.41,.15);
+  return group;
 }
 
 export class ToroidalResidence {
@@ -74,7 +97,7 @@ export class ToroidalResidence {
       const shell=collision.scene.getObjectByProperty('isMesh',true);
       if(!shell)throw Error('Residence collision shell missing');
       visual.scene.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
-      this.root.add(visual.scene);
+      this.root.add(visual.scene,hallFurniture());
       shell.removeFromParent();
       shell.visible=false;
       shell.name='Residence walls, columns and roof collision';

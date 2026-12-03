@@ -244,7 +244,10 @@ the complete Collection is connected.
 The protected receiving configuration may select `interiorSpaces`. It defaults
 to an empty list. Each definition has `id`, `house`, `title`, `level`,
 `entry`, `guests`, and `links`. The signed owner comes from the durable house.
-Each house selects one exterior entrance. Links are reciprocal and confined to
+An authored house layout selects one exterior entrance. The Residencia
+projects its retained layout onto the public hall, with independent exterior
+thresholds for the active chambers and the Home publication control beside
+the hall's orientation desk. Links are reciprocal and confined to
 that house. `door` joins one floor, `stair` joins adjacent floors and `portal`
 may join distant levels. There are at most 24 selected room cells and six links
 per room. Each cell is rendered when first reached and uses local coordinates.

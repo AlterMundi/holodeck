@@ -1,4 +1,7 @@
 import {BoxGeometry,CanvasTexture,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Raycaster,SRGBColorSpace,Vector2} from 'three';
+import {residencePlacement} from './toroidal-residence.mjs';
+import {residenceBridgeDistance,RESIDENCE_BRIDGE} from './residence-portals.mjs';
+import {TOROIDAL_RESIDENCE} from './toroidal-terrain.mjs';
 import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
 
 const surface='orchestration-bridge';
@@ -34,27 +37,39 @@ export class OrchestrationBridge{
   }
 
   update(space,interactive,position){
-    const key=space?.orchestrationBridge?space.actorRef:null;
+    const hall=space?.id==='outside';
+    const distance=hall&&position?residenceBridgeDistance(position):Infinity;
+    const key=space?.orchestrationBridge&&(!hall||distance<16)?space.actorRef:null;
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(key)this.mount();
+      if(key)this.mount(hall);
     }
-    this.interactive=Boolean(interactive&&position&&Math.hypot(position.x,position.z)<4.3);
+    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:Math.hypot(position.x,position.z)<4.3);
+    this.interactive=Boolean(interactive&&withinReach);
     if(this.access)this.access.inert=!this.interactive;
   }
 
-  mount(){
+  mount(hall){
     this.life=new AbortController();
     this.access=this.document.createElement('div');
     this.document.body.append(this.access);
     this.rig=new Group();
     this.rig.name='orchestration-bridge';
-    // A low plinth leaves the original walkways and exits clear.
-    this.plinth=new Mesh(new BoxGeometry(4.7,.19,.66),
+    if(hall){
+      const {origin,quaternion}=residencePlacement();
+      const {x,z,yaw}=RESIDENCE_BRIDGE;
+      this.rig.position.set(x,TOROIDAL_RESIDENCE.floor+.03,z).applyQuaternion(quaternion).add(origin);
+      this.rig.quaternion.copy(quaternion);
+      this.rig.rotateY(yaw*Math.PI/180);
+    }
+    // The Residencia supplies the hall's orientation desk with its furniture.
+    this.plinth=hall?null:new Mesh(new BoxGeometry(4.7,.19,.66),
       new MeshStandardMaterial({color:0x1a3038,metalness:.45,roughness:.55}));
-    this.plinth.position.set(0,.13,-.65);
-    this.rig.add(this.plinth);
+    if(this.plinth){
+      this.plinth.position.set(0,.13,-.65);
+      this.rig.add(this.plinth);
+    }
     this.scene.add(this.rig);
     this.hud=createSpatialHud({parent:this.rig,document:this.document,accessibilityRoot:this.access,
       createButtonModel:({componentId})=>this.model(componentId),
@@ -165,8 +180,8 @@ export class OrchestrationBridge{
     this.life.abort();
     this.release();
     this.hud.dispose();
-    this.plinth.geometry.dispose();
-    this.plinth.material.dispose();
+    this.plinth?.geometry.dispose();
+    this.plinth?.material.dispose();
     this.rig.removeFromParent();
     this.access.remove();
     this.life=null;
