@@ -1,5 +1,30 @@
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+
+export function assignedAvatarEdition(selection,stateDir){
+  if(selection==null)return null;
+  const {actorRef,sha256,label}=selection;
+  if(!stateDir||typeof actorRef!=='string'||!/^human:[a-zA-Z0-9:_-]{1,112}$/.test(actorRef)||
+     typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256)||
+     typeof label!=='string'||!label.trim()||label.length>40)
+    throw Error('Select a bounded assigned human avatar');
+  const file=join(stateDir,`assigned-avatar-${sha256}.glb`);
+  try{
+    const stat=statSync(file);
+    if(!stat.isFile()||stat.size<20||stat.size>6*1024**2)throw Error('Invalid model size');
+    const bytes=readFileSync(file);
+    if(bytes.length!==stat.size||bytes.toString('ascii',0,4)!=='glTF'||
+       bytes.readUInt32LE(4)!==2||bytes.readUInt32LE(8)!==bytes.length||
+       createHash('sha256').update(bytes).digest('hex')!==sha256)
+      throw Error('The model differs from the qualified edition');
+    return {actorRef,label,bytes,path:`api/appearance/assigned-${sha256}.glb`};
+  }catch{
+    console.error('The assigned human avatar edition is unavailable');
+    return null;
+  }
+}
+
 
 const rigs=[
   'avatar-1-bodyA-skin01',
