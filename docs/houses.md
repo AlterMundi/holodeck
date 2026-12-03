@@ -548,3 +548,13 @@ come from the selected architectural edition.
 The Character Studio and appearance chooser use their existing per-actor
 access. Installing a new GLB edition still follows the avatar asset receiving
 path.
+
+
+## Retired Residencia on CompAII’s receiver
+
+The toroidal Holodeck at CompAII’s Home excludes the retired Residencia from
+the scene, visits, Teleport, and the house directory. Its footprint stays
+reserved. Other houses, the world map, avatars, and generated topic rooms use
+their current entry points. Authored rooms and their saved state remain
+available for rollback to the archived receiver release. The source tag
+`archive/compaii-residence-2026-12-03` records its exact package digest.

@@ -33,11 +33,12 @@ const label = value => typeof value === 'string' && value.trim().length > 0 &&
   value.length <= 60 && !/[\u0000-\u001f\u007f]/.test(value);
 
 export class InteriorSpaces {
-  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, upperLanding, pairedHall, exteriorPortals = new Set()}) {
+  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, upperLanding, pairedHall, exteriorPortals = new Set(), unpublishedHouse = null}) {
     this.exteriorPortals = exteriorPortals;
     if (!Array.isArray(definitions) || definitions.length > MAX_SPACES)
       throw Error('Select bounded authored interior rooms');
     this.houses = houses;
+    this.unpublishedHouse = unpublishedHouse;
     this.persist = persist;
     this.clock = clock;
     this.guestAccess = guestAccess;
@@ -155,7 +156,7 @@ export class InteriorSpaces {
         (actor.id===this.pairedHall.actorRef||this.pairedHall.openToVisitors?.()));
     const room=this.rooms.get(id);
     if (!room&&TOPIC_ROOM.test(id))return this.topicVisit(actor)?.room.id===id;
-    if (!room || !allowedActor(actor?.id)) return false;
+    if (!room || room.house===this.unpublishedHouse || !allowedActor(actor?.id)) return false;
     const house=this.houses.directory().find(h=>h.id===room.house);
     if (!house) return false;
     if (house.owner===actor.id && actor.kind==='daimon') return true;
