@@ -48,8 +48,8 @@ export function teleportModelId(id,landmark){
 }
 
 export class TeleportHud {
-  constructor({send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage}){
-    Object.assign(this,{send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage,epoch:0});
+  constructor({send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage,onWarm}){
+    Object.assign(this,{send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage,onWarm,epoch:0});
   }
 
   message(type,content){this.send(type,content,teleportHudId);}
@@ -77,11 +77,10 @@ export class TeleportHud {
     this.onOpen();
     this.update();
     this.focus('close');
-    try{
-      const result=await this.read();
-      if(epoch!==this.epoch)return;
+    const apply=result=>{
       if(result.space!==space.id)throw Error('Location changed');
       this.entries=result.destinations;
+      this.children=new Map();
       const residence=this.entries.find(entry=>entry.landmark==='residence');
       if(residence&&this.favorites.delete('terrain:residence')){
         this.favorites.add(residence.id);
@@ -97,11 +96,40 @@ export class TeleportHud {
         const linked=(entry.links??[]).map(id=>byId.get(id)).filter(Boolean);
         if(linked.length)this.children.set(entry.id,linked);
       }
+    };
+    // Open from the last confirmed catalog for this place, like an app launcher,
+    // and reconcile with the server in the background. Travel stays server-confirmed.
+    const cached=this.cached?.space===space.id?this.cached:null;
+    if(cached){
+      try{apply(cached);this.loading=false;this.update();}catch{}
+    }
+    try{
+      const result=await this.refresh();
+      if(epoch!==this.epoch)return;
+      apply(result);
     }catch{
-      if(epoch===this.epoch)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
+      if(epoch===this.epoch&&!cached)this.error='No pude cargar los destinos. Volvé a abrir el menú para reintentar.';
     }finally{
       if(epoch===this.epoch){this.loading=false;this.update();}
     }
+  }
+
+  // Fetch and remember the destination catalog; shared by open and idle prewarm.
+  async refresh(){
+    this.reading??=this.read().then(result=>{this.cached=result;return result;}).finally(()=>{this.reading=null;});
+    return this.reading;
+  }
+
+  // Warm assets and the catalog while the visitor is idle so Q opens immediately.
+  async prewarm(){
+    if(this.warm)return this.warm;
+    this.warm=(async()=>{
+      try{await this.prepare?.();}catch{}
+      try{await this.refresh();}catch{}
+      try{await this.onWarm?.(this.cached);}catch{}
+      globalThis.performance?.mark?.('holodeck:teleport:warm');
+    })().finally(()=>{this.warm=null;});
+    return this.warm;
   }
 
   close(){

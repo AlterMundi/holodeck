@@ -52,3 +52,23 @@ test('the teleport graph opens branches, returns one level and travels only on c
   act('go',{selected:state.destination});
   assert.deepEqual(trips,[table]);
 });
+
+test('teleport opens from the warmed catalog and reconciles in the background',async()=>{
+  const sent=[];let reads=0,release;
+  const catalog={space:'here',destinations:[{id:'terrain:arrival',title:'Plaza',to:'outside'}]};
+  const hud=new TeleportHud({send:(type,content)=>sent.push(type),read:()=>{reads++;return reads===1?Promise.resolve(catalog):new Promise(r=>{release=r;});},
+    go(){},focus(){},onOpen(){},onClose(){},onSelect(){},onViewData(){},storage:{getItem:()=>null,setItem(){}}});
+  await hud.prewarm();
+  assert.equal(reads,1);
+  const opening=hud.open({id:'here',actorRef:'a'});
+  await Promise.resolve();
+  assert.equal(hud.loading,false,'cached destinations are shown without waiting for the server');
+  assert.equal(hud.entries.length,1);
+  release({space:'here',destinations:[...catalog.destinations,{id:'terrain:garden',title:'Jardín',to:'outside'}]});
+  await opening;
+  assert.equal(hud.entries.length,2,'the fresh catalog replaces the cached one');
+  hud.close();
+  const elsewhere=hud.open({id:'other',actorRef:'a'});
+  assert.equal(hud.loading,true,'a cached catalog from another place is not shown');
+  release({space:'other',destinations:[]});await elsewhere;
+});
