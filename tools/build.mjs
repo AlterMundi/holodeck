@@ -161,7 +161,12 @@ const avatarRendering={
       return await this.loadFromBuffer(processedBuffer, fileUrl);`,`      const modelUrl = new URL(fileUrl, document.baseURI).href;
       const publicExplorer = new URL(holodeckPersonalAvatars[0], document.baseURI).href;
       const privateExplorer = new URL(holodeckPersonalAvatars[1], document.baseURI).href;
-      if (modelUrl === publicExplorer || modelUrl === privateExplorer) {
+      const source = new URL(modelUrl);
+      const appearance = new URL("api/appearance/", document.baseURI);
+      const assigned = source.origin === appearance.origin && !source.search && !source.hash &&
+        source.pathname.startsWith(appearance.pathname) &&
+        /^assigned-[a-f0-9]{64}\\.glb$/.test(source.pathname.slice(appearance.pathname.length));
+      if (modelUrl === publicExplorer || modelUrl === privateExplorer || assigned) {
         let direct;
         try {
           direct = await this.modelLoader.load(modelUrl, undefined, abortController);

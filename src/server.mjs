@@ -612,6 +612,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     return {...space,live:1,avatarPosePresence:true,actorRef:actor.id,
       ...(activateAssignedAvatar===true&&studioEditions.rigs.eko&&ownsAssignedAvatar(actor)?
         {companionModel:'eko',ekoCompanion:ekoStudio.path}:mosaicAsset?{companionModel:'mosaic'}:{}),
+      peerCompanions:[
+        ...(activateAssignedAvatar===true&&studioEditions.rigs.eko&&assignedAvatar&&!ownsAssignedAvatar(actor)?
+          [{participant:assignedAvatar.actorRef,kind:'eko',model:ekoStudio.path}]:[]),
+        ...(releaseControllerRef&&actor.id!==releaseControllerRef?
+          [{participant:releaseControllerRef,kind:mosaicAsset?'mosaic':'navegante'}]:[]),
+      ],
       ...(roomLooks?{matterStyles:{...roomLooks.describe(revision=>route('api/space/art/'+revision)),
         ...(roomLookPreferences.has(lookReaderKey(actor))?{preferred:roomLookPreferences.get(lookReaderKey(actor))}:{})}}:{}),
       ...(splat?{matterFloorSplat:{src:route('api/space/art/'+splat.revision),target:splat.target,radius:splat.radius}}:{}),
