@@ -65,11 +65,11 @@ import {WorldDocument} from './world-document.mjs';
 import {SessionBindings,SESSION_MS,sessionKey} from './session-bindings.mjs';
 import {installedPackageBytes,installedRelease,releaseStatus} from './release-status.mjs';
 import {NAVEGANTE_VARIANTS} from './avatar-registry.mjs';
-import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvatarRoute,personalAvatarEdition} from './human-avatars.mjs';
+import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvatarRoute,personalAvatarEdition,assignedAvatarEdition} from './human-avatars.mjs';
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null}={}){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -145,8 +145,19 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   catch{avatars=new HumanAvatarProfiles(null,null,avatarChoices,saveAvatarChoices,releaseControllerRef);console.error('Holodeck avatar assignments could not be restored');}
   avatars.retain(sessions.values());
   const privateExplorer=personalAvatarEdition(privatePersonalAvatar,releaseControllerRef&&identityResolver);
-  const avatarProfile=actor=>({meshFileUrl:route(privateExplorer&&avatars.usesPersonalAvatar(actor)
-    ?personalAvatarRoute:'assets/'+avatars.model(actor))});
+  const assignedAvatar=assignedAvatarEdition(assignedHumanAvatar,stateDir);
+  const ownsAssignedAvatar=actor=>actor.kind==='human'&&actor.id===assignedAvatar?.actorRef;
+  const avatarProfile=actor=>{
+    const choice=avatars.preference(actor);
+    const path=privateExplorer&&avatars.usesPersonalAvatar(actor)?personalAvatarRoute:
+      ownsAssignedAvatar(actor)&&choice===null?assignedAvatar.path:'assets/'+avatars.model(actor);
+    return {meshFileUrl:route(path)};
+  };
+  function appearance(actor){
+    return {choice:avatars.preference(actor),
+      ...(avatars.ownsPersonalAvatar(actor)?{personalDefault:true}:{}),
+      ...(ownsAssignedAvatar(actor)?{defaultLabel:assignedAvatar.label}:{})};
+  }
   const wardrobeAssets=humanWardrobeAssets();
   const sessionFor=token=>sessions.get(sessionKey(token));
   const localBoot=randomBytes(4).toString('hex');
@@ -1161,7 +1172,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       session[budget].push(now);
     }
     const spaceRoute=['/space','/space/destinations','/space/jump','/space/character-pose-review','/space/character-presentation','/space/content-visits','/space/collection','/space/collection/archive','/space/collection/events','/space/avatar-pose','/space/collection/tabletop-presence','/space/collection/pointing','/space/matter-look','/space/scene','/space/garden','/space/garden-editor'].includes(req.path)||req.path.startsWith('/space/art/')||req.path.startsWith('/space/exteriors/')||req.path.startsWith('/space/destinations/icon/')||req.path.startsWith('/space/collection-model/')||
-      req.path==='/space/perillas'||req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||req.path==='/bridge-project'||
+      req.path==='/space/perillas'||req.path.startsWith('/space/home/')||req.path.startsWith('/space/atelier/')||req.path==='/release-dnd'||req.path==='/appearance'||req.path===personalAvatarRoute.slice(3)||req.path===mosaicRoute.slice(3)||req.path===assignedAvatar?.path.slice(3)||req.path==='/conversation-surface'||req.path==='/topic-space'||req.path==='/topic-projects'||req.path==='/bridge-project'||
       (questbookHost&&/^\/questbook(?:\/(?:action|objective|create|receipt))?$/.test(req.path))||/^\/conversation-contexts(?:\/[a-f0-9-]{36}(?:\/(?:release|retry|discard))?)?$/.test(req.path);
     if(spaceRoute&&!actor.rights?.includes('observe'))
       return res.status(403).json({message:'Tu acceso a este lugar cambió.'});
@@ -1246,9 +1257,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const model=avatars.usesPersonalAvatar(req.actor)?privateExplorer:route('assets/'+personalAvatarFile);
     res.vary('Cookie').set('Cache-Control','private, no-store').redirect(302,model);
   });
+  if(assignedAvatar)app.get(route(assignedAvatar.path),(_req,res)=>{
+    res.vary('Cookie').set('Cache-Control','private, no-store')
+      .type('model/gltf-binary').send(assignedAvatar.bytes);
+  });
   app.get(route('api/appearance'),(req,res)=>{
     if(req.actor.kind!=='human')return res.sendStatus(403);
-    res.json({choice:avatars.preference(req.actor),...(avatars.ownsPersonalAvatar(req.actor)?{personalDefault:true}:{})});
+    res.json(appearance(req.actor));
   });
   app.post(route('api/appearance'),(req,res)=>{
     const actor=req.actor;
@@ -1264,9 +1279,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     const profile=avatarProfile(actor);
     for(const session of sessions.values()){
-      if(session.actor.id===actor.id&&session.connection!==null)
+      if(session.actor.id===actor.id&&session.connection!==null){
         network.userNetworkingServer.updateUserCharacterDescription(session.connection,profile);
         network.userNetworkingServer.updateUserColors(session.connection,avatars.loadingColors(actor));
+      }
     }
     for(const cell of cellTransports.values()){
       for(const [connection,peer] of cell.connections){
@@ -1276,7 +1292,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         }
       }
     }
-    res.json({choice:avatars.preference(actor),...(avatars.ownsPersonalAvatar(actor)?{personalDefault:true}:{})});
+    res.json(appearance(actor));
   });
   app.get(route('api/space/exteriors/:house/:kind/:revision'),(req,res)=>{
     const exterior=authoredExteriors.get(req.params.house);
@@ -2003,7 +2019,7 @@ export async function main(){
   validateWorldPorts({...receiving});
   const nativeRoomAuthority=receiving&&Object.hasOwn(receiving,'authoritySocket')?createNativeRoomAuthority(receiving.authoritySocket):null;
   const nativeReviewAuthority=nativeRoomAuthority?createNativeReviewAuthority(receiving.authoritySocket):null;
-  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact,topicHome:receiving?.topicHome});
+  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,assignedHumanAvatar:receiving?.assignedHumanAvatar,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact,topicHome:receiving?.topicHome});
   const port=Number(process.env.PORT||18940);
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Select a valid loopback port');
   if(process.env.HOST&&process.env.HOST!=='127.0.0.1')throw Error('Use the existing loopback gateway');

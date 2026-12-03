@@ -135,9 +135,9 @@ async function readAppearance(body){
   appearanceChoice.disabled=appearanceSave.disabled=true;
   appearanceStatus.textContent=body?'Guardando…':'Cargando…';
   try{
-    const {choice,personalDefault}=await requestAppearance(body);
+    const {choice,personalDefault,defaultLabel}=await requestAppearance(body);
     if(generation!==appearanceGeneration)return;
-    appearanceChoice.options[0].textContent=personalDefault?'Explorador':'Automática';
+    appearanceChoice.options[0].textContent=defaultLabel??(personalDefault?'Explorador':'Automática');
     appearanceChoice.value=choice??'';
     appearanceStatus.textContent=body?'Guardada.':'';
     appearanceChoice.disabled=appearanceSave.disabled=false;

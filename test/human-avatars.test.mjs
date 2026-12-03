@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
-import {mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -150,6 +151,49 @@ test('only the current paired world session receives the exact private Home avat
   assert.equal((await asset(owner.replace('fixture=owner','fixture=peer'))).status,401);
   ownerHasAccess=false;
   assert.equal((await asset(owner)).status,403);
+});
+
+test('an assigned avatar extends only its owner’s selector and is available to signed-in observers',async t=>{
+  const stateDir=mkdtempSync(join(tmpdir(),'holodeck-assigned-avatar-'));
+  const bytes=readFileSync(new URL('../public/assets/avatar-1-bodyA-skin01.glb',import.meta.url));
+  const sha256=createHash('sha256').update(bytes).digest('hex');
+  writeFileSync(join(stateDir,`assigned-avatar-${sha256}.glb`),bytes);
+  const runtime=await createHolodeck({production:true,basePath:'/holodeck/',stateDir,
+    assignedHumanAvatar:{actorRef:'human:owner',sha256,label:'Captain'},publicOrigin:'https://world.test',
+    identityResolver:async req=>{
+      const id=/fixture=(owner|peer)/.exec(req.headers.cookie??'')?.[1];
+      return id?{id:'human:'+id,kind:'human',rights:['observe']}:null;
+    }});
+  const server=runtime.app.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(async()=>{
+    runtime.close();server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+    rmSync(stateDir,{recursive:true,force:true});
+  });
+  const base=`http://127.0.0.1:${server.address().port}/holodeck/`;
+  const login=async id=>{
+    const fixture='fixture='+id;
+    const response=await fetch(base,{headers:{Cookie:fixture}});
+    return fixture+'; '+response.headers.get('set-cookie').split(';')[0];
+  };
+  const owner=await login('owner'),peer=await login('peer');
+  const appearance=base+'api/appearance';
+  const asset=`${appearance}/assigned-${sha256}.glb`;
+  const read=async cookie=>(await fetch(appearance,{headers:{Cookie:cookie}})).json();
+  const choose=async choice=>(await fetch(appearance,{method:'POST',headers:{
+    Cookie:owner,Origin:'https://world.test','Content-Type':'application/json'
+  },body:JSON.stringify({choice})})).json();
+  assert.deepEqual(await read(owner),{choice:null,defaultLabel:'Captain'});
+  assert.deepEqual(await read(peer),{choice:null});
+  assert.equal((await fetch(asset)).status,401);
+  const observed=await fetch(asset,{headers:{Cookie:peer}});
+  assert.equal(observed.headers.get('content-type'),'model/gltf-binary');
+  assert.equal(observed.headers.get('cache-control'),'private, no-store');
+  assert.deepEqual(Buffer.from(await observed.arrayBuffer()),bytes);
+  assert.deepEqual(await choose(2),{choice:2,defaultLabel:'Captain'});
+  assert.deepEqual(await read(owner),{choice:2,defaultLabel:'Captain'});
+  assert.deepEqual(await choose(null),{choice:null,defaultLabel:'Captain'});
 });
 
 const rigs=['avatar-1-bodyA-skin01','avatar-2-bodyB-skin03','avatar-3-bodyA-skin05','avatar-4-bodyB-skin07'];

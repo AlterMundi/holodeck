@@ -630,6 +630,15 @@ the source repository, runtime archive or world state filesystem. Unselect
 the edition in the receiver configuration and apply the ordinary release
 operation to return the paired default to the bundled model.
 
+The optional `assignedHumanAvatar` receiver selection names one
+`actorRef`, a bounded selector `label` and the exact `sha256` of a GLB in the
+service state directory at `assigned-avatar-<sha256>.glb`. Qualify the model
+against the shared humanoid rig and keep it within 6 MiB. Only the selected
+actor gets the named default in Appearance. A saved wardrobe choice retains
+priority. The model is served to authenticated world observers so peers can
+render it. To withdraw the edition, remove the selection and apply the
+ordinary release operation before retiring its bytes.
+
 Explicit human avatar choices use the existing authenticated API and MML
 character-description projection. They live in a separate 8 KiB per-file
 checkpoint under `human-avatar-choices`, with the same atomic current,
