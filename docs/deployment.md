@@ -533,6 +533,13 @@ source tree. The package includes the selected immutable model, placement
 record, kit manifest and the Three.js Basis transcoder. The runtime checks
 the three selected art digests before selecting the ship.
 
+On a receiver that retired the CompAII residence, archive its obsolete Home
+DAC mount before applying the release if the mount still points to the
+retired house. Match its owner against that house and read the installed Home
+manifest before making the change. Retain the exact deleted configuration
+field with the rollback package. Existing mounts for other houses use their
+selected Home.
+
 For CompAII's receiver with the Residencia already retired, set
 `HOLODECK_OMIT_ARCHIVED_RESIDENCE=1` when building the package to keep it
 within the existing archive limit. This omits only the retired exterior and
