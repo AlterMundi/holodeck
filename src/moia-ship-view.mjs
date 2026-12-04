@@ -1,4 +1,4 @@
-import {Mesh,Matrix4} from 'three';
+import {BoxGeometry,Mesh} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -14,7 +14,6 @@ async function getAsset(base,name,signal){
 export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
-    this.obstacles=[];
   }
 
   update(selected,position){
@@ -45,23 +44,24 @@ export class MoiaShipView {
     this.lod=lod;
     if(outside)this.room.position.set(origin.x,origin.y,origin.z);
     this.scene.add(this.room);
-    if(outside&&lod===0)this.addHullCollision();
+    if(outside&&lod===0)this.addRampCollision(profile);
   }
 
-  addHullCollision(){
-    this.room.updateMatrixWorld(true);
-    const matrix=new Matrix4();
-    for(const batch of [...this.room.children]){
-      const mesh=new Mesh(batch.geometry,batch.material);
-      batch.getMatrixAt(0,matrix);
-      mesh.matrixAutoUpdate=false;
-      mesh.matrix.multiplyMatrices(batch.matrix,matrix);
-      mesh.visible=false;
-      this.room.add(mesh);
-      mesh.updateWorldMatrix(true,false);
-      this.colliders.addCollider(mesh);
-      this.obstacles.push(mesh);
-    }
+  addRampCollision(profile){
+    const {rampRangeZ:[start,end],rampHalfWidth,sourceApproach}=profile.scenes.exterior.walk;
+    const [,,sourceZ]=sourceApproach;
+    const hatch=profile.portals.find(portal=>portal.from==='exterior').plane.at;
+    const slope=(hatch[1]-sourceApproach[1])/(hatch[2]-sourceZ);
+    const middle=(start+end)/2;
+    const depth=(end-start)*Math.hypot(1,slope);
+    const ramp=new Mesh(new BoxGeometry(rampHalfWidth*2,.08,depth));
+    ramp.position.set(0,sourceApproach[1]+(middle-sourceZ)*slope-.04,middle);
+    ramp.rotation.x=-Math.atan(slope);
+    ramp.visible=false;
+    this.room.add(ramp);
+    ramp.updateWorldMatrix(true,false);
+    this.colliders.addCollider(ramp);
+    this.rampCollision=ramp;
   }
 
   async load(path){
@@ -103,8 +103,11 @@ export class MoiaShipView {
 
   clearRoom(){
     if(!this.room)return;
-    for(const mesh of this.obstacles)this.colliders.removeCollider(mesh);
-    this.obstacles.length=0;
+    if(this.rampCollision){
+      this.colliders.removeCollider(this.rampCollision);
+      this.rampCollision.geometry.dispose();
+      this.rampCollision=null;
+    }
     for(const batch of this.room.children)if(batch.isInstancedMesh)batch.dispose();
     this.room.removeFromParent();
     this.room=null;
