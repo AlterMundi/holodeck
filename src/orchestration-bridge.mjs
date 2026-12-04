@@ -45,14 +45,15 @@ export class OrchestrationBridge{
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(key)this.mount(hall,lobby,space.pairedHall===true);
+      if(key)this.mount(hall,lobby,space.pairedHall===true,space.moiaShip?.stations);
     }
-    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:this.designedHall?true:Math.hypot(position.x,position.z)<4.3);
+    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:(this.designedHall||this.shipStations)?true:Math.hypot(position.x,position.z)<4.3);
     this.interactive=Boolean(interactive&&withinReach);
     if(this.access)this.access.inert=!this.interactive;
   }
 
-  mount(hall,lobby,designedHall){
+  mount(hall,lobby,designedHall,shipStations){
+    this.shipStations=shipStations;
     this.lobby=lobby;
     this.designedHall=designedHall;
     this.life=new AbortController();
@@ -68,7 +69,7 @@ export class OrchestrationBridge{
       this.rig.rotateY(yaw*Math.PI/180);
     }
     // The Residencia supplies the hall's orientation desk with its furniture.
-    this.plinth=hall||lobby?null:new Mesh(new BoxGeometry(4.7,.19,.66),
+    this.plinth=hall||lobby||shipStations?null:new Mesh(new BoxGeometry(4.7,.19,.66),
       new MeshStandardMaterial({color:0x1a3038,metalness:.45,roughness:.55}));
     if(this.plinth){
       this.plinth.position.set(0,.13,-.65);
@@ -113,6 +114,18 @@ export class OrchestrationBridge{
       door.dispose=()=>{dispose();frame.dispose();material.dispose();};
       return door;
     }
+    if(this.shipStations){
+      if(index!==null){
+        const {x,y,z,yaw}=this.shipStations[index];
+        const display=station(this.document,x,y,z,1.18);
+        display.object.rotation.y=yaw*Math.PI/180;
+        return display;
+      }
+      const position=id==='general'?[0,2.02,6.33,2.4]:[id==='back'?-1.5:1.5,1.55,6.28,1.2];
+      const display=station(this.document,...position);
+      display.object.rotation.y=Math.PI;
+      return display;
+    }
     if(this.designedHall){
       const x=id==='general'?0:id==='back'?-1.55:1.55;
       return station(this.document,x,1.4,-6.58,id==='general'?1.9:1.0);
@@ -144,7 +157,8 @@ export class OrchestrationBridge{
         const items=await Promise.all(topics.slice(i,i+4).map(async topic=>{
           try{
             const {repositories,work}=await this.readProject(topic.room,signal);
-            if(!repositories.length)return null;
+            if(!repositories.length)return this.shipStations?
+              [{room:topic.room,title:topic.title,summary:[workLabels[work?.execution]??workLabels.unknown]}]:null;
             const projects=new Map();
             for(const {project,label} of repositories){
               const group=projects.get(project);

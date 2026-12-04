@@ -516,6 +516,35 @@ as other space actions. Atelier rechecks the paired-human workspace grant and
 owns both the selected point and the confirmed mesh revision. The workspace has
 one storage and revision lineage across the two surfaces.
 
+## Moia Trek on the toroidal receiver
+
+Select the ship with the private `receiving.moiaShip` object. Its `actorRef`
+is the already authorized paired human's Holodeck actor ID. Its `parcel` is a
+free toroidal parcel other than the retired palace footprint. Check both
+published houses and the configured topic home. Only the authenticated
+selected visitor with the ordinary world observation right receives the ship
+destination, room graph or private kit bytes.
+
+Pass the independently verified Moia Trek 1.1.0-integration.1 handoff
+directory as the fourth argument to `deployment/build-package.mjs` after the
+stage and optional owner-room cache. Use an empty third argument if there
+is no room cache. Keep the source handoff and its credits outside the public
+source tree. The package includes the selected immutable model, placement
+record, kit manifest and the Three.js Basis transcoder. The runtime checks
+the three selected art digests before selecting the ship.
+
+For CompAII's receiver with the Residencia already retired, set
+`HOLODECK_OMIT_ARCHIVED_RESIDENCE=1` when building the package to keep it
+within the existing archive limit. This omits only the retired exterior and
+collision files from the candidate. Reuse the previous complete deployment
+for rollback. The source art and other worlds keep their existing release
+paths. Set no omission flag on a receiver that still mounts the Residencia.
+
+Use `?lugar=moia-trek` on the ordinary Holodeck URL to land by the hatch.
+The existing navigation also lists Moia Trek in Teleport. Walk up to each
+door to use the ordinary passage action. Bridge projects use the scoped
+Gateway topic selection and return to the bridge from the selected cabin.
+
 ## Reproducible package
 
 Install the lockfile-selected Proyección package in the build checkout.
