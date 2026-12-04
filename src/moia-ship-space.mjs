@@ -1,0 +1,102 @@
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {TOROIDAL_HOUSE_PLOTS,toroidalParcelPoint} from './toroidal-terrain.mjs';
+
+const titles={ante:'Antesala',bridge:'Puente',cabina:'Cabina'};
+const id=name=>'moia-'+name;
+const roomNames=new Map(Object.keys(titles).map(name=>[id(name),name]));
+const house='house-'+createHash('sha256').update('holodeck:moia-trek').digest('hex');
+const revision='1.1.0-integration.1';
+const files={
+  'ship.glb':['model/gltf-binary',1567748,'806a0db066b1379706a1e6a716973977083b4fa4c456b2e700e760c100b1ceb2'],
+  'kit.json':['application/json',64038,'f515903387609e786ea5962b21b4564300a6a570ad35800529e0d24f89099993'],
+  'placement.json':['application/json',8512,'86212c04a9bb9ae81fca3bebad2bb14cd13ad010a1258ee75e616266b6ac28e9'],
+};
+const basis={
+  'basis_transcoder.js':['application/javascript',100_000],
+  'basis_transcoder.wasm':['application/wasm',1_000_000],
+};
+const heading=([x,,z])=>(Math.atan2(x,z)*180/Math.PI+360)%360;
+const point=([x,y,z],yaw)=>({x,y,z,yaw});
+
+async function readAssets(directory){
+  const entries=await Promise.all(Object.entries({...files,...basis}).map(async ([name,[type,size,digest]])=>{
+    const bytes=await readFile(new URL(name,directory));
+    if(digest?(bytes.length!==size||createHash('sha256').update(bytes).digest('hex')!==digest):
+      (!bytes.length||bytes.length>size))throw Error('Moia Trek asset differs from its selected edition: '+name);
+    return [name,{type,bytes}];
+  }));
+  return new Map(entries);
+}
+
+function obstacle(x,y,z,width,height,depth){
+  return `<m-cube x="${x}" y="${y}" z="${z}" width="${width}" height="${height}" depth="${depth}" opacity="0" cast-shadows="false"></m-cube>`;
+}
+
+function collision(kit,profile,name){
+  const floor=kit.fixtures[profile.scenes[name].fixture].placements.filter(part=>part.asset==='floor_linear');
+  const [xs,zs]=[0,2].map(axis=>floor.map(part=>part.position[axis]));
+  const limits=[xs,zs].map(values=>[Math.min(...values)-1.2,Math.max(...values)+1.2]);
+  const [[west,east],[south,north]]=limits;
+  const width=east-west,depth=north-south,x=(west+east)/2,z=(south+north)/2;
+  const wall=.16, height=3.2, half=wall/2;
+  const boundaries=[
+    obstacle(west-half,height/2,z,wall,height,depth+2*wall),
+    obstacle(east+half,height/2,z,wall,height,depth+2*wall),
+    obstacle(x,height/2,south-half,width,height,wall),
+    obstacle(x,height/2,north+half,width,height,wall),
+  ];
+  return obstacle(x,-.09,z,width,.18,depth)+boundaries.join('');
+}
+
+export async function createMoiaShip({selection,toroidal,occupied,route,directory}){
+  if(!selection)return null;
+  const {actorRef,parcel}=selection;
+  const plot=TOROIDAL_HOUSE_PLOTS.find(value=>value.id===parcel);
+  if(Object.keys(selection).sort().join(',')!=='actorRef,parcel'||!/^human:[A-Za-z0-9:_-]{1,130}$/.test(actorRef)||
+    !toroidal||!plot||parcel==='parcel-west-1'||occupied(parcel))
+    throw Error('Select a free parcel and the existing Moia Trek visitor');
+  const assets=await readAssets(directory);
+  const kit=JSON.parse(assets.get('kit.json').bytes);
+  const profile=JSON.parse(assets.get('placement.json').bytes);
+  const rooms=[...roomNames].map(([room,name])=>({
+    id:room,house,title:titles[name],level:0,entry:name==='ante',guests:[actorRef],
+    links:profile.portals.filter(portal=>portal.from!=='exterior'&&[portal.from,portal.destination].includes(name))
+      .map(portal=>({kind:'door',to:id(portal.from===name?portal.destination:portal.from)})),
+  }));
+  const path=route('api/space/moia-trek/'+revision+'/');
+  const origin=toroidalParcelPoint({x:plot.x,y:.09,z:plot.z});
+  const hatch=profile.portals.find(portal=>portal.from==='exterior');
+  const outside=(coords,yaw)=>toroidalParcelPoint(point([plot.x+coords[0],.09+coords[1],plot.z+coords[2]],yaw));
+  const allows=actor=>actor?.id===actorRef&&actor.rights?.includes('observe')===true&&!occupied(parcel);
+  const returnDoor=point(hatch.return.plane,heading(hatch.return.forward));
+  const stations=kit.fixtures.bridge.placements.filter(part=>part.asset==='station_physical').map(({position:[x,y,z]})=>
+    ({x,y:y+kit.hardware.station_physical.anchors.anchor_surface[1]+.24,z,yaw:x<0?90:-90}));
+  const markup=new Map([...roomNames].map(([room,name])=>[room,`<m-group id="${room}">${collision(kit,profile,name)}</m-group>`]));
+  const exteriorDoor=outside(hatch.return.feet,180);
+  return {
+    house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),
+    entrance:{id:id('ante'),title:'Moia Trek',door:outside(hatch.plane.at,heading(hatch.plane.forward))},
+    arrival:outside(profile.scenes.exterior.walk.sourceApproach,0),
+    markup,
+    asset(version,file){return version===revision&&assets.get(file);},
+    descriptor(room){return {path,scene:roomNames.get(room)??(room==='outside'?'exterior':'cabina'),...(room==='outside'?{origin}:room===id('bridge')?{stations}:{})};},
+    topicExit:point(profile.portals.find(edge=>edge.destination==='cabina').return.plane,180),
+    topicReturn:point(profile.scenes.bridge.cabinApproachFeet,-90),
+    topicArrival:point(profile.scenes.cabina.entryFeet,0),
+    layoutView(room){
+      const name=roomNames.get(room);
+      if(name==='ante')return {exitDoor:returnDoor,entryLanding:{...point(hatch.arriveFeet,0),doorway:true},exteriorDoor};
+      return {};
+    },
+    passage(from,to){
+      const name=roomNames.get(from),destination=roomNames.get(to);
+      const portal=profile.portals.find(edge=>
+        edge.from===name&&edge.destination===destination||edge.from===destination&&edge.destination===name);
+      if(portal.from===name)return {door:point(portal.plane.at,heading(portal.plane.forward)),
+        landing:point(portal.return.feet,portal.return.yawRad*180/Math.PI)};
+      return {door:point(portal.return.plane,heading(portal.return.forward)),
+        landing:point(portal.arriveFeet,portal.arriveYawRad*180/Math.PI)};
+    },
+  };
+}

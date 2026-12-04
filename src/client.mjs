@@ -1,3 +1,4 @@
+import {MoiaShipView} from './moia-ship-view.mjs';
 import {ConversationContextInspector} from './conversation-context-inspector.mjs';
 import {saiEkoLayout} from './sai-eko-house.mjs';
 import {FavoriteActions} from './favorite-actions.mjs';
@@ -526,6 +527,7 @@ document.addEventListener('focusin',event=>{
   if(event.target?.closest?.('iframe,#conversation-panel,button,input,select,summary,textarea,[contenteditable]'))resetFlightTap();
 });
 
+let moiaReady=()=>true;
 let outdoorReady=()=>Boolean(geometryProbe?.snapshot());
 let outdoorArrivalReady=()=>outdoorReady();
 let confirmedRingPose=null;
@@ -822,7 +824,7 @@ function canFinishMove(){
   if(requestingMove||needsSync||networkScope!==activeSpace.id||!client.getLocalCharacterState())return false;
   // The receiving scope is confirmed. A slow model can finish on this page.
   awaitingScope=false;
-  if(inside?!entryRoomReady(remoteScene,roomModel):!outdoorReady())return false;
+  if(inside?(!entryRoomReady(remoteScene,roomModel)||!moiaReady()):!outdoorReady())return false;
   if(arrival){
     const {x,y,z,yaw,facing,resumeExterior}=arrival;
     const heading=yaw??facing*90;
@@ -1305,6 +1307,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     interiorKey.shadow.normalBias=.02;
     renderer.mmlCompositionScene.group.add(light,light.target,interiorKey,interiorKey.target);
     const houseExteriors=bindToroidalHouseExteriors(renderer.mmlCompositionScene.group,base,renderer.mmlCompositionScene.mmlScene);
+    const ship=new MoiaShipView({scene:renderer.mmlCompositionScene.group,renderer:renderer.composer.renderer,
+      colliders:renderer.mmlCompositionScene.mmlScene,base,
+      onError:()=>say('No pude cargar la nave. Podés volver a abrir el enlace para reintentar.')});
+    moiaReady=()=>ship.ready(activeSpace.moiaShip);
     const houseLight=bindToroidalHouseLight(renderer.composer,renderer.mmlCompositionScene.group,document);
     let selectedKey=null,inspectionRoom=null,inspectionMix=0;
     let previousPresentationFrame=performance.now();
@@ -1632,6 +1638,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       // advanced the player between two rendered frames.
       const presentationSeconds=Math.min(.1,presentationElapsed/1000);
       const character=client.getLocalCharacterState(),position=character?.position;
+      ship.update(needsSync?null:activeSpace.moiaShip,position);
       if(position&&!moving&&activeSpace.avatarPosePresence){
         const low=!entering&&!tableFlight.active&&client.getCharacterManager().localController?.characterOnGround&&
           client.keyInputManager?.isKeyPressed('alt');
@@ -1968,7 +1975,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       else if(inside)keepRoomArt();
       if(hot&&moving&&canFinishMove())setMoving(false);
       if(entering&&drawWorld&&position&&!moving&&!needsSync&&(!hot||networkScope===activeSpace.id)&&
-         (inside?entryRoomReady(remoteScene,roomModel):outdoorArrivalReady()))worldEntered();
+         (inside?entryRoomReady(remoteScene,roomModel)&&moiaReady():outdoorArrivalReady()))worldEntered();
       const now=performance.now();
       if(coldExterior&&position&&!inside&&!moving&&!needsSync&&networkScope===activeSpace.id&&now>=nextDressing){
         nextDressing=now+350;
@@ -1979,7 +1986,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       frameDiagnostics.end();
     };
-    renderer.dispose=()=>{weatherRequest?.abort();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{weatherRequest?.abort();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();ship.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;
@@ -2097,6 +2104,12 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
   }
 });
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
+if(new URL(location.href).searchParams.get('lugar')==='moia-trek'){
+  window.addEventListener('holodeck:entered',()=>{
+    if(activeSpace.moiaShip?.scene!=='exterior')return;
+    void updateDoor.teleport?.({id:'moia-trek',to:'outside'});
+  },{once:true});
+}
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
   const response=await fetch(url(`api/${path}`),{method:body===undefined?'GET':'POST',credentials:'same-origin',

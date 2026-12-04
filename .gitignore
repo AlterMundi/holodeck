@@ -4,3 +4,4 @@ build/
 *.log
 __pycache__/
 *.py[cod]
+runtime/moia-trek/

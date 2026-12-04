@@ -33,8 +33,9 @@ const label = value => typeof value === 'string' && value.trim().length > 0 &&
   value.length <= 60 && !/[\u0000-\u001f\u007f]/.test(value);
 
 export class InteriorSpaces {
-  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, homeAccess, upperLanding, pairedHall, exteriorPortals = new Set(), unpublishedHouse = null}) {
+  constructor({definitions = [], houses, state, persist, clock = Date.now, guestAccess, houseGuestAccess, homeAccess, upperLanding, pairedHall, exteriorPortals = new Set(), unpublishedHouse = null, registeredPlace = null}) {
     this.exteriorPortals = exteriorPortals;
+    this.registeredPlace = registeredPlace;
     if (!Array.isArray(definitions) || definitions.length > MAX_SPACES)
       throw Error('Select bounded authored interior rooms');
     this.houses = houses;
@@ -158,6 +159,7 @@ export class InteriorSpaces {
     const room=this.rooms.get(id);
     if (!room&&TOPIC_ROOM.test(id))return this.topicVisit(actor)?.room.id===id;
     if (!room || room.house===this.unpublishedHouse || !allowedActor(actor?.id)) return false;
+    if(room.house===this.registeredPlace?.house)return this.registeredPlace.allows(actor);
     const house=this.houses.directory().find(h=>h.id===room.house);
     if (!house) return false;
     if (house.owner===actor.id && actor.kind==='daimon') return true;
@@ -294,7 +296,9 @@ export class InteriorSpaces {
     return room.links.flatMap((link,index)=>{
       if(!this.allows(actor,link.to))return [];
       const destination=this.rooms.get(link.to);
-      return [{...passageAt(room,link,index,destination,this.upperLanding?.(room,link,index)),title:destination.title}];
+      const placement=room.house===this.registeredPlace?.house?
+        this.registeredPlace.passage(room.id,link.to):null;
+      return [{...passageAt(room,link,index,destination,this.upperLanding?.(room,link,index)),...placement,title:destination.title}];
     });
   }
 
@@ -313,9 +317,14 @@ export class InteriorSpaces {
     const houses = new Map(this.houses.directory().map(house=>[house.id,house]));
     if (!room) return {id:OUTSIDE,entrances:[...this.rooms.values()]
       .filter(r=>r!==this.pairedHall?.room&&r.entry&&this.allows(actor,r.id)).map(({id,house})=>{
+        if(house===this.registeredPlace?.house)return this.registeredPlace.entrance;
         const selected=houses.get(house);
         return {id,title:selected.facade.title,door:exteriorDoor(selected)};
       })};
+    if(room.house===this.registeredPlace?.house)return {
+      id:current,title:room.title,level:room.level,house:room.house,objects:[],
+      ...this.registeredPlace.layoutView(current),exits:this.passages(actor,room),
+    };
     return {id:current,title:room.title,level:room.level,house:room.house,objects:[ROOM_MARKER],
       exteriorDoor:exteriorDoor(houses.get(room.house)),
       ...(room.entry||this.exteriorPortals.has(room.id)?{exitDoor:FOYER_DOOR}:!this.canReachEntrance(actor,current)?{emergencyExit:true}:{}),

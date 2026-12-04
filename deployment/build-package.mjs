@@ -18,6 +18,8 @@ const root=resolve(new URL('..',import.meta.url).pathname);
 const stage=process.argv[2]&&resolve(process.argv[2]);
 if(!stage || !stage.startsWith(root+'/.state/'))throw Error('Stage must be task-owned .state subdirectory');
 const ownerCache=process.argv[3]&&resolve(process.argv[3]);
+const shipSource=process.argv[4]&&resolve(process.argv[4]);
+const omitArchivedResidence=process.env.HOLODECK_OMIT_ARCHIVED_RESIDENCE==='1';
 process.chdir(root);
 await import('../tools/build.mjs');
 await rm(stage,{recursive:true,force:true});await mkdir(join(stage,'src'),{recursive:true});
@@ -63,6 +65,16 @@ if(ownerCache){
     else await writeFile(join(target,name),data);
   }
 }
+if(shipSource){
+  const target=join(stage,'runtime/moia-trek');
+  await mkdir(target,{recursive:true});
+  for(const [source,name] of [
+    ['assets/moia-kit.glb','ship.glb'],['assets/kit.json','kit.json'],['placement.json','placement.json'],
+  ])await copyFile(join(shipSource,source),join(target,name));
+  for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])
+    await copyFile(join(root,'node_modules/three/examples/jsm/libs/basis',name),join(target,name));
+  await copyFile(join(shipSource,'NOTICE.md'),join(target,'NOTICE.md'));
+}
 // Preserve the qualified bytes and their existing URLs with one disk representation.
 const deeplyPackedArt=new Set([
   'assets/'+personalAvatarFile,
@@ -76,7 +88,14 @@ const deeplyPackedArt=new Set([
 ]);
 for(const [path,revision] of Object.entries({...ATELIER_ASSET_REVISIONS,...VALLEY_ASSET_REVISIONS,...ANIMATION_ASSET_REVISIONS,...OWNED_PACKED_ART_REVISIONS,...MATTER_ART_REVISIONS,...SAND3D_TRAIL_REVISIONS,...RESIDENCE_REVISIONS})){
   if(!path.endsWith('.glb'))continue;
-  const original=join(stage,'public',path),bytes=await readFile(original);
+  const original=join(stage,'public',path);
+  // The selected receiver already rejects the retired palace's asset route.
+  // Its complete prior package remains available for rollback.
+  if(omitArchivedResidence&&Object.hasOwn(RESIDENCE_REVISIONS,path)){
+    await rm(original);
+    continue;
+  }
+  const bytes=await readFile(original);
   if(bytes.length>MAX_ART_BYTES||digest(bytes)!==revision)throw Error('Unqualified art export: '+path);
   // Keep the authored foyer bytes exact and make room for revised motion.
   const compact=path in SAND3D_TRAIL_REVISIONS||deeplyPackedArt.has(path);
