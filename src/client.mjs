@@ -308,6 +308,14 @@ bindVideoSettings({document,window,lightweight:rendererBudget.lightweight,onFull
   window.dispatchEvent(new Event('holodeck:graphics-changed'));
 }});
 
+function moiaResumeAnchor(ship, hash){
+  if(!ship?.resume)return null;
+  const [x,y,z]=hash.slice(1).split(',').slice(0,3).map(Number);
+  const [[west,east],[south,north]]=ship.bounds;
+  if(x>west+.12&&x<east-.12&&z>south+.12&&z<north-.12&&y>=-.5&&y<3.2)return null;
+  return ship.resume;
+}
+
 function entryRoomReady(root,model=root?.querySelector('m-model#room-art[src]')){
   return root?.isConnected===true&&(!model||model.modelGraphics?.hasLoadedModel()===true)&&
     Array.from(root.querySelectorAll('m-model[data-owner-room-art]')).every(part=>part.modelGraphics?.hasLoadedModel()===true);
@@ -3206,7 +3214,7 @@ void refreshWorkshop();
 resetDoor();
 syncIndoorDesign();
 if(hot){
-  if(inside){applySpace(activeSpace,null);setMoving(true);}
+  if(inside){applySpace(activeSpace,moiaResumeAnchor(activeSpace.moiaShip,location.hash));setMoving(true);}
   client.getWorldConnection().addEventListener(event=>{
     if(event.type==='disconnected'){
       networkScope=null;
