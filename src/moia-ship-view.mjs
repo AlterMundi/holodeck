@@ -6,7 +6,7 @@ import {disposeModel} from './gallery-models.mjs';
 import {shipPlacements,shipRoom} from './moia-ship-layout.mjs';
 
 async function getAsset(base,name,signal){
-  const response=await fetch(new URL(name,base),{signal,redirect:'error'});
+  const response=await fetch(new URL(name,base),{signal,redirect:'error',priority:'high'});
   if(!response.ok)throw Error('Moia Trek artwork unavailable');
   return name.endsWith('.glb')?response.arrayBuffer():response.json();
 }
@@ -66,15 +66,24 @@ export class MoiaShipView {
 
   async load(path){
     const controller=this.loading=new AbortController();
-    const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(16000)]);
+    const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]);
     const base=new URL(path,this.base);
-    const ktx=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2).detectSupport(this.renderer);
+    let ktx,onAbort;
     try{
       const [kit,profile,bytes]=await Promise.all(['kit.json','placement.json','ship.glb'].map(
         name=>getAsset(base,name,signal)));
+      signal.throwIfAborted();
+      ktx=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2).detectSupport(this.renderer);
       const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
-      const {scene:model}=await loader.parseAsync(bytes,'');
-      if(signal.aborted){disposeModel(model);signal.throwIfAborted();}
+      const cancelled=new Promise((_,reject)=>{
+        onAbort=()=>reject(signal.reason);
+        signal.addEventListener('abort',onAbort,{once:true});
+      });
+      const decoded=loader.parseAsync(bytes,'').then(({scene:model})=>{
+        if(signal.aborted){disposeModel(model);signal.throwIfAborted();}
+        return model;
+      });
+      const model=await Promise.race([decoded,cancelled]);
       this.library={kit,profile,model};
     }catch{
       if(!controller.signal.aborted){
@@ -82,7 +91,8 @@ export class MoiaShipView {
         this.onError();
       }
     }finally{
-      ktx.dispose();
+      if(onAbort)signal.removeEventListener('abort',onAbort);
+      ktx?.dispose();
       if(this.loading===controller)this.loading=null;
     }
   }
