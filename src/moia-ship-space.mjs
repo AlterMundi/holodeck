@@ -33,11 +33,15 @@ function obstacle(x,y,z,width,height,depth){
   return `<m-cube x="${x}" y="${y}" z="${z}" width="${width}" height="${height}" depth="${depth}" opacity="0" cast-shadows="false"></m-cube>`;
 }
 
-function collision(kit,profile,name){
+function floorBounds(kit,profile,name){
   const floor=kit.fixtures[profile.scenes[name].fixture].placements.filter(part=>part.asset==='floor_linear');
-  const [xs,zs]=[0,2].map(axis=>floor.map(part=>part.position[axis]));
-  const limits=[xs,zs].map(values=>[Math.min(...values)-1.2,Math.max(...values)+1.2]);
-  const [[west,east],[south,north]]=limits;
+  return [0,2].map(axis=>{
+    const values=floor.map(part=>part.position[axis]);
+    return [Math.min(...values)-1.2,Math.max(...values)+1.2];
+  });
+}
+
+function collision([[west,east],[south,north]]){
   const width=east-west,depth=north-south,x=(west+east)/2,z=(south+north)/2;
   const wall=.16, height=3.2, half=wall/2;
   const boundaries=[
@@ -72,7 +76,8 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
   const returnDoor=point(hatch.return.plane,heading(hatch.return.forward));
   const stations=kit.fixtures.bridge.placements.filter(part=>part.asset==='station_physical').map(({position:[x,y,z]})=>
     ({x,y:y+kit.hardware.station_physical.anchors.anchor_surface[1]+.24,z,yaw:x<0?90:-90}));
-  const markup=new Map([...roomNames].map(([room,name])=>[room,`<m-group id="${room}">${collision(kit,profile,name)}</m-group>`]));
+  const bounds=Object.fromEntries(Object.keys(titles).map(name=>[name,floorBounds(kit,profile,name)]));
+  const markup=new Map([...roomNames].map(([room,name])=>[room,`<m-group id="${room}">${collision(bounds[name])}</m-group>`]));
   const exteriorDoor=outside(hatch.return.feet,180);
   return {
     house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),
@@ -80,7 +85,13 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     arrival:outside(profile.scenes.exterior.walk.sourceApproach,0),
     markup,
     asset(version,file){return version===revision&&assets.get(file);},
-    descriptor(room){return {path,scene:roomNames.get(room)??(room==='outside'?'exterior':'cabina'),...(room==='outside'?{origin}:room===id('bridge')?{stations}:{})};},
+    descriptor(room){
+      if(room==='outside')return {path,scene:'exterior',origin};
+      const scene=roomNames.get(room)??'cabina';
+      return {path,scene,bounds:bounds[scene],
+        resume:{...point(profile.scenes[scene].entryFeet,0),doorway:true},
+        ...(room===id('bridge')?{stations}:{})};
+    },
     topicExit:point(profile.portals.find(edge=>edge.destination==='cabina').return.plane,180),
     topicReturn:point(profile.scenes.bridge.cabinApproachFeet,-90),
     topicArrival:point(profile.scenes.cabina.entryFeet,0),
