@@ -529,7 +529,9 @@ Pass the independently verified Moia Trek 1.1.0-integration.1 handoff
 directory as the fourth argument to `deployment/build-package.mjs` after the
 stage and optional owner-room cache. Use an empty third argument if there
 is no room cache. Keep the source handoff and its credits outside the public
-source tree.
+source tree. The package includes the selected immutable model, placement
+record, kit manifest and the Three.js Basis transcoder. The runtime checks
+the three selected art digests before selecting the ship.
 
 On a receiver that retired the CompAII residence, archive its obsolete Home
 DAC mount before applying the release if the mount still points to the
@@ -537,9 +539,6 @@ retired house. Match its owner against that house and read the installed Home
 manifest before making the change. Retain the exact deleted configuration
 field with the rollback package. Existing mounts for other houses use their
 selected Home.
- The package includes the selected immutable model, placement
-record, kit manifest and the Three.js Basis transcoder. The runtime checks
-the three selected art digests before selecting the ship.
 
 For CompAII's receiver with the Residencia already retired, set
 `HOLODECK_OMIT_ARCHIVED_RESIDENCE=1` when building the package to keep it
