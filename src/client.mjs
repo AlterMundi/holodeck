@@ -834,8 +834,14 @@ function canFinishMove(){
   awaitingScope=false;
   if(inside?(!entryRoomReady(remoteScene,roomModel)||!moiaReady()):!outdoorReady())return false;
   if(arrival){
-    const {x,y,z,yaw,facing,resumeExterior}=arrival;
-    const heading=yaw??facing*90;
+    const {x,y,z,yaw,facing,resumeExterior,lookAt}=arrival;
+    let heading=yaw??facing*90;
+    if(outsideRing()&&lookAt){
+      const {u,v}=terrainCoordinates([x,y,z]);
+      const {alongRing,aroundTube}=terrainFrame(u,v);
+      const offset=new Vector3(lookAt.x-x,lookAt.y-y,lookAt.z-z);
+      heading=Math.atan2(offset.dot(new Vector3(...alongRing)),offset.dot(new Vector3(...aroundTube)))*180/Math.PI;
+    }
     client.updateConfig({spawnConfiguration:{spawnPosition:{x,y,z},spawnYRotation:-heading,
       ...(outsideRing()?{respawnTrigger:{minY:-2500}}:{})}});
     client.respawn();
@@ -845,6 +851,8 @@ function canFinishMove(){
       const camera=client.getCameraManager();
       camera.setOrbitAngle(3*Math.PI/2-heading*Math.PI/180);
       camera.theta=camera.targetTheta;
+      if(lookAt)camera.phi=camera.targetPhi=Math.max(camera.minPolarAngle,
+        Math.min(camera.maxPolarAngle,Math.PI/2-.12));
     }
     arrival=null;
     return false;
@@ -1659,7 +1667,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         ring??=new ToroidalTerrainRenderer(renderer.mmlCompositionScene.group,base,undefined,{bankReflection,voronoiCaustics});
         const door=houseEntrances(activeSpace)[0]?.door;
         ring.setEntrance(door);
-        ring.setResidenceContact(scenery?.residence.root.visible === true);
+        ring.setResidenceContact(scenery?.residence?.root.visible === true);
         if(position){
           ring.update(position,rendererBudget.lightweight);
           cave??=new ToroidalCave(renderer.mmlCompositionScene.group,renderer.mmlCompositionScene.mmlScene);
@@ -1914,7 +1922,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         if(!inReach&&!button.hidden)houseHome.close();
         button.hidden=!inReach;
       }
-      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:scenery?.residence.loaded)?activeSpace:null,
+      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:scenery?.residence?.loaded)?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);

@@ -78,11 +78,14 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     ({x,y:y+kit.hardware.station_physical.anchors.anchor_surface[1]+.24,z,yaw:x<0?90:-90}));
   const bounds=Object.fromEntries(Object.keys(titles).map(name=>[name,floorBounds(kit,profile,name)]));
   const markup=new Map([...roomNames].map(([room,name])=>[room,`<m-group id="${room}">${collision(bounds[name])}</m-group>`]));
-  const exteriorDoor=outside(hatch.return.feet,180);
+  const entrance=outside(hatch.plane.at,heading(hatch.plane.forward));
+  const [ramp]=profile.walkWaypoints.exterior;
+  const approach=ramp.map((value,axis)=>value+.2*(hatch.plane.at[axis]-value));
+  const exteriorDoor={...outside(hatch.return.feet,180),lookAt:outside(ramp,180)};
   return {
     house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),
-    entrance:{id:id('ante'),title:'Moia Trek',door:outside(hatch.plane.at,heading(hatch.plane.forward))},
-    arrival:outside(profile.scenes.exterior.walk.sourceApproach,0),
+    entrance:{id:id('ante'),title:'Moia Trek',door:entrance},
+    arrival:{...outside(approach,0),lookAt:entrance},
     markup,
     asset(version,file){return version===revision&&assets.get(file);},
     descriptor(room){
