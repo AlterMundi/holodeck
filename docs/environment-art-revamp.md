@@ -1038,3 +1038,14 @@ SwiftShader. Physical desktop GPU and signed-in participant checks
 remain open, as does the comparison of full Blender transmission.
 Production remains on the baseline.
 [Optical glazing candidate #116](https://github.com/AlterMundi/holodeck/pull/116)
+
+A separate slow sweep at the grazing archive view captured 120 lossless
+moving frames plus eight stationary frames per build on the same Pi 5
+Livianos buffer. In a fixed pane crop, the 99th percentile of absolute
+second temporal differences in display-derived linear luminance fell
+from 0.0080 to 0.0044. The stationary sequence was identical. The maximum
+increased from 0.693 to 0.726 at a single sampled pixel. This screen
+combines reflection transitions with background parallax and neither
+isolates flicker nor substitutes for a viewer's motion judgment.
+A matched Normal temporal run remains pending.
+
