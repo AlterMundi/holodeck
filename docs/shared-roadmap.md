@@ -133,7 +133,12 @@ walkthrough preview in loopback. The first outdoor player pose matched the
 landing point, faced the ship and walked forward in the same exterior scope.
 An ineligible fixture visitor started at the plaza and received neither the
 ship nor the launch point. The positive launch used one presence connection
-and no startup jump request. These are software-rendered fixture results.
+and no startup jump request. In four cold, counterbalanced SwiftShader runs
+of the walkthrough fixture, the previous client reached the usable ship
+arrival at 15.29 s and 16.47 s. The direct client reached it at 3.77 s and
+3.79 s. The former issued one startup jump per run and the latter issued
+none. Those timings measure the software-rendered loopback fixture rather
+than the physical or deployed experience.
 
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
