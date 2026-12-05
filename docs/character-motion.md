@@ -1,5 +1,20 @@
 # Authored character motion
 
+## Current motion feedback
+
+Nicolás reports rapid joint and position corrections in the live companion,
+including occasional visible skips while following a walking avatar. Compare
+the same gait in the Character Studio and the live exterior. In the exterior,
+measure world-space displacement, step contacts and follow corrections on the
+same route at steady and uneven cadence. Keep this in
+[Holodeck #21](https://github.com/AlterMundi/holodeck/issues/21).
+
+Nicolás requested a bespoke human avatar with the same rig and animation
+quality bar as Navegante. Await his design references before changing his
+current avatar. Existing body materials still need to compose correctly with
+scene water, independently of avatar design.
+
+
 Scope: the local presentation of the human avatars and the CompAII robot.
 Physics, network authority, the pose protocol, renderer and HUD stay as they are.
 
