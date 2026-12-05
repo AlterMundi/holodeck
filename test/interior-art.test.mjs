@@ -133,7 +133,8 @@ test('workshop art follows the exact house, current room grant and asset revisio
     assert.equal((await read(model+'wrong')).status,404);
     const response=await read(model);
     assert.equal(response.status,200);
-    assert.match(response.headers.get('Cache-Control'),/no-store/);
+    // Kept by the browser only with revalidation: every reuse rechecks the room grant.
+    assert.equal(response.headers.get('Cache-Control'),'private, no-cache');
     assert.equal(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex')+'.glb',art.revision);
     grant=false;
     assert.equal((await read(model)).status,404);

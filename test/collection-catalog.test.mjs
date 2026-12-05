@@ -274,7 +274,7 @@ test('collection projects stay grouped and editions follow each visitor and thei
     assert.equal((await visitor.art(path)).status,404);
     const response=await author.art(path);
     assert.equal(response.status,200);
-    assert.equal(response.headers.get('cache-control'),'no-store');
+    assert.equal(response.headers.get('cache-control'),'private, no-cache');
     const bytes=Buffer.from(await response.arrayBuffer());
     assert.equal(createHash('sha256').update(bytes).digest('hex'),path.split('/').at(-1).split('.')[0]);
   }

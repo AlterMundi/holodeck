@@ -18,6 +18,9 @@ import {residenceEntrances,residenceHouseDoor,residencePortalReturn,RESIDENCE_PO
 import {createCharacterPoseReview,resolveReviewPose} from './character-pose-review.mjs';
 import {InteriorSpaces, OUTSIDE, SPACE_SAVE_BYTES, interiorDocument,matterResidenceExit} from './interior-spaces.mjs';
 import {createMoiaShip} from './moia-ship-space.mjs';
+import {IMMUTABLE,REVALIDATE,assetManifest,cachePolicy,contentHash,publicAssetHandler,publicAssetIndex} from './asset-cache.mjs';
+import {ASSET_WORKER_REVALIDATED,assetWorkerSource} from './asset-worker.mjs';
+import {brotliDecompressSync} from 'node:zlib';
 import {InteriorLayouts,LAYOUT_SAVE_BYTES} from './interior-layouts.mjs';
 import {RoomDesigns,DESIGN_SAVE_BYTES} from './room-designs.mjs';
 import {IndoorGardens,INDOOR_GARDEN_BYTES} from './indoor-gardens.mjs';
@@ -1106,6 +1109,21 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }else if(existsSync(built))clientDigest.update(name).update(readFileSync(built));
   }
   const clientVersion=version?clientDigest.digest('hex').slice(0,12):null;
+  // Content hashes for the asset worker; see asset-cache.mjs.
+  const publicAssets=publicAssetIndex(new URL('../public/assets',import.meta.url).pathname,route('assets/'));
+  for(const path of [...publicAssets.keys()])
+    if((retiredHouse&&path.startsWith(route('assets/residencia')))||wardrobeAssets.has(path.slice(route('assets/').length)))
+      publicAssets.delete(path);
+  const manifest=assetManifest({release:version,publicAssets,clientFiles:[
+    ...clientFiles.flatMap(name=>{
+      const packed=packedClientFiles.get(name),built=new URL('build/'+name,root);
+      const bytes=packed?brotliDecompressSync(packed):existsSync(built)?readFileSync(built):null;
+      return bytes?[[route('client/'+name),contentHash(bytes)]]:[];
+    }),
+    ...[...exteriorArt].map(([path,art])=>[route(path),art.identityTag.slice(1,-1)]),
+    ...[...wardrobeAssets].map(([name,bytes])=>[route('assets/'+name),contentHash(bytes)]),
+  ]});
+  const workerSource=assetWorkerSource({basePath});
   const index=indexSource
     .replace('<head>','<head><base href="'+basePath+'">')
     .replace('HOL0DECK_CLIENT_PLACEHOLDER',clientVersion??'')
@@ -1158,7 +1176,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
         ...(toroidal?{respawnTrigger:{minY:-2500}}:{})},hud:{respawnButton:false}}
   });
   app.disable('x-powered-by');
-  app.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
+  app.use(cachePolicy({revalidated:ASSET_WORKER_REVALIDATED.map(route)}));
   if(retiredHouse)app.use(route('assets/residencia'),(_req,res)=>res.sendStatus(404));
   for(const [name,bytes] of wardrobeAssets)
     app.get(route('assets/'+name),(_req,res)=>res.type('model/gltf-binary').send(bytes));
@@ -1174,12 +1192,15 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.get(route('client/client.js'),(req,res,next)=>{
     if(req.query.client!==undefined&&req.query.client!==clientVersion)return res.sendStatus(409);
     if(req.query.release!==undefined&&req.query.release!==version?.slice(0,12))return res.sendStatus(409);
+    // The page names the exact bundle digest, so this URL never changes content.
+    if(clientVersion&&req.query.client===clientVersion)res.set('Cache-Control',IMMUTABLE);
     next();
   });
   for(const [name,bytes] of packedClientFiles)
     app.get(route('client/'+name),packedClientHandler(bytes));
   for(const [path,art] of exteriorArt)
     app.get(route(path),(req,res)=>sendPackedArt(req,res,art,true));
+  app.use(publicAssetHandler(publicAssets));
   network.registerExpressRoutes(app);
   if(basePath!=='/')app.get(basePath.slice(0,-1),(_req,res)=>res.redirect(308,basePath));
   const releaseHold=releaseControllerRef&&stateDir?
@@ -1193,6 +1214,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       return {...status,dnd:hold?.dnd??false};
     }catch{return {...status,dnd:null};}
   }
+  app.get(route('asset-manifest.json'),(_req,res)=>res.json(manifest));
+  app.get(route('asset-worker.js'),(_req,res)=>res.type('text/javascript').send(workerSource));
   app.get(route('release-status'),(_req,res)=>res.json(currentReleaseStatus()));
   app.get(route('health'),(_req,res)=>res.status(projectionHealthy&&!room.commitUncertain&&!spaces.fenced?200:503).json({ok:projectionHealthy&&!room.commitUncertain&&!spaces.fenced}));
   app.ws(activeNetworkPath,(ws)=>{
@@ -1319,7 +1342,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }
   app.get(route('api/space/character-rigs'),(_req,res)=>res.json(studioEditions.rigs));
   if(ekoStudio&&studioEditions.rigs.eko)app.get(route(ekoStudio.path),(_req,res)=>{
-    res.vary('Cookie').set('Cache-Control','private, no-store').type('model/gltf-binary').send(ekoStudio.bytes);
+    res.vary('Cookie').set('Cache-Control',REVALIDATE).type('model/gltf-binary').send(ekoStudio.bytes);
   });
   app.get(route('api/space/character-pose-review'),(req,res)=>reviewResponse(req,res,'character-review.notes',{pose:{
     rig:req.query.rig,clip:req.query.clip,edition:req.query.edition,
@@ -1350,7 +1373,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     authority:atelierAuthority,scope:atelierSpace,authorize:currentActor,cameraAsset:atelierCameraAsset,
   })));
   if(mosaicAsset)app.get(route(mosaicRoute),(_req,res)=>
-    res.set('Cache-Control','private, no-store').type('model/gltf-binary').send(mosaicAsset));
+    res.set('Cache-Control',REVALIDATE).type('model/gltf-binary').send(mosaicAsset));
   if(privateExplorer)app.get(route(personalAvatarRoute),(req,res)=>{
     // The same MML description reaches peers. Only the owner's freshly
     // authorized request can follow the exact private Home edition.
@@ -1373,7 +1396,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     res.sendStatus(204);
   });
   if(assignedAvatar)app.get(route(assignedAvatar.path),(_req,res)=>{
-    res.vary('Cookie').set('Cache-Control','private, no-store')
+    res.vary('Cookie').set('Cache-Control',REVALIDATE)
       .type('model/gltf-binary').send(assignedAvatar.bytes);
   });
   app.get(route('api/appearance'),(req,res)=>{
@@ -1412,7 +1435,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.get(route('api/space/moia-trek/:revision/:file'),(req,res)=>{
     const asset=ship?.allows(req.actor)&&ship.asset(req.params.revision,req.params.file);
     if(!asset)return res.sendStatus(404);
-    res.set('Cache-Control','private, no-store').type(asset.type).send(asset.bytes);
+    res.set('Cache-Control',REVALIDATE).type(asset.type).send(asset.bytes);
   });
   app.get(route('api/space/exteriors/:house/:kind/:revision'),(req,res)=>{
     const exterior=authoredExteriors.get(req.params.house);
@@ -1421,7 +1444,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       spaces.current(req.actor)!==OUTSIDE||!canSeeExterior(req.actor,exterior.house))return res.sendStatus(404);
     const asset=exterior.assets[kind];
     if(req.params.revision!==asset.sha256+'.glb')return res.sendStatus(404);
-    res.set('Cache-Control','private, no-store').type('model/gltf-binary').send(asset.bytes);
+    res.set('Cache-Control',REVALIDATE).type('model/gltf-binary').send(asset.bytes);
   });
   app.get(route('api/space/art/:revision'),(req,res)=>{
     const id=spaces.current(req.actor);
@@ -1429,7 +1452,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if(!selected||!inScope(req.actor,id))return res.sendStatus(404);
     const passages=spaces.passages(req.actor,selected);
     const owned=ownerArtFor(selected)?.models.get(req.params.revision);
-    if(owned){res.set('Cache-Control','private, no-store');return res.type('model/gltf-binary').send(owned.bytes);}
+    if(owned){res.set('Cache-Control',REVALIDATE);return res.type('model/gltf-binary').send(owned.bytes);}
     const main=artForRoom(selected,passages);
     if(main?.floorSplat?.revision===req.params.revision)
       return res.type('application/octet-stream').send(main.floorSplat.bytes);

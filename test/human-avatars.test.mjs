@@ -189,7 +189,7 @@ test('an assigned avatar extends only its owner’s selector and is available to
   assert.equal((await fetch(asset)).status,401);
   const observed=await fetch(asset,{headers:{Cookie:peer}});
   assert.equal(observed.headers.get('content-type'),'model/gltf-binary');
-  assert.equal(observed.headers.get('cache-control'),'private, no-store');
+  assert.equal(observed.headers.get('cache-control'),'private, no-cache');
   assert.deepEqual(Buffer.from(await observed.arrayBuffer()),bytes);
   assert.deepEqual(await choose(2),{choice:2,defaultLabel:'Captain'});
   assert.deepEqual(await read(owner),{choice:2,defaultLabel:'Captain'});

@@ -552,6 +552,37 @@ The existing navigation also lists Moia Trek in Teleport. Walk up to each
 door to use the ordinary passage action. Bridge projects use the scoped
 Gateway topic selection and return to the bridge from the selected cabin.
 
+## Browser caching and the asset worker
+
+Pages, API state, release status and live connections are sent with
+`no-store`. Artwork, models, the client bundle and its workers are sent with
+`private, no-cache` and a content ETag, so a browser keeps its copy and the
+receiver answers 304 after its ordinary access checks. The page loads the
+client bundle with its exact digest in the URL; that URL is immutable.
+
+`asset-worker.js` is a service worker scoped to the Holodeck base path. It
+reads `asset-manifest.json`, which lists the content hash of every world
+asset served alike to all admitted visitors. A stored copy with the current
+hash is used without a request, so a release downloads only changed files.
+Viewer-specific or gated bytes (the Moia Trek parts, house and room art,
+personal avatars) are absent from the manifest. The worker reuses its copy of
+those only after a 304 from the receiver, and deletes it on 401, 403, 404 or
+410. It sends its copy's tag in `x-holodeck-etag` because browsers mark a
+script-supplied `If-None-Match` request uncacheable. Copies replaced by a
+release are removed when the manifest changes; gated copies unused for 30
+days are removed. Removing the manifest route makes the worker delete its
+cache and unregister itself.
+
+Ajustes shows the space used on the device and offers **Guardar el mundo en
+este dispositivo**, which asks the browser for persistent storage. After the
+visitor's first action the world suggests it once.
+
+The receiver derives two parts from the verified Moia Trek kit at startup:
+`exterior.glb` holds only the hull and `interior.glb` the furniture and
+fittings. The exterior part is requested as soon as the ship is selected and
+the interior part within 60 m of the ship or inside it. A translucent volume
+marks the ship until the hull is decoded.
+
 ## Reproducible package
 
 Install the lockfile-selected Proyección package in the build checkout.
@@ -593,7 +624,7 @@ their original SHA-256. Startup checks the bounded decoded bytes against the
 same pinned digest. The existing asset URLs negotiate Brotli or identity.
 Exterior byte ranges use the identity representation, and encoding-specific
 validators are sent with `Vary: Accept-Encoding`. Both exterior and room art
-retain the existing `no-store` policy. The room route applies the current
+revalidate with these content validators (see Browser caching). The room route applies the current
 actor, room, passage and revision checks before serving either representation.
 Development and rollback packages may use the original uncompressed exports.
 
