@@ -867,7 +867,7 @@ independently signed-in human visitors remain open. Production remains
 `70413fc15977` with `1c60a80a78bc` retained.
 [House encounter #12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7441107473)
 
-The packaged day/night fixture also followed the exact URL after an
+A separate packaged 23:30 ART run followed the exact URL after an
 exterior return. A reload and a separate same-context navigation to
 that bookmark both restored the porch position within a millimeter.
 The observed camera changed from 84.4° off the outward +Z direction
