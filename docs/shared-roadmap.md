@@ -23,6 +23,30 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+### Toroidal sky atlas loading
+
+The candidate decodes the existing 4096×2048 WebP with ImageBitmap while
+the exterior initializes. The sky shader, sRGB sampling, texture wrapping
+and mipmaps use the original settings. The ordinary image loader handles
+missing or failed bitmap support. A missing image leaves the procedural
+sky active. Renderer teardown aborts the fetch and closes late bitmaps,
+while a mounted texture keeps its source available for context restoration.
+
+Chromium/SwiftShader produced identical framebuffer bytes in two daylight
+and two night views. The bitmap-rejection fallback, absent API, 404, late
+disposal and WebGL restore cases passed. The isolated texture submission
+took 70–91 ms with the candidate and 280–297 ms with the existing loader
+in two runs each. A browser visit loaded zero atlases in the Moia antechamber
+and one after returning outside.
+
+One cold full-world comparison in each graphics mode measured the atlas
+request at about 1.2 s with early decoding, compared with 3.4/5.0 s for the
+existing loader. The atlas upload completed at 9.9/13.6 s for the candidate
+and 10.3/15.1 s for the existing loader. Late bitmap decoding took
+12.7/23.8 s to complete those uploads under the same software fixture.
+Keep these small samples separate from hardware timing and browser-family
+acceptance. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.

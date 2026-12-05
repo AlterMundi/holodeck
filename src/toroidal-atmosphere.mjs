@@ -1,4 +1,4 @@
-import {BackSide, Color, HemisphereLight, Matrix3, Mesh, RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4} from 'three';
+import {BackSide, Color, HemisphereLight, Matrix3, Mesh, RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, Vector4} from 'three';
 import {toroidalAirColor,toroidalCosmosColor} from './toroidal-air.mjs';
 import {TOROIDAL_TERRAIN,terrainCoordinates,terrainWaterDepth} from './toroidal-terrain.mjs';
 
@@ -202,13 +202,51 @@ export class ToroidalAtmosphere {
     this.sky.frustumCulled = false;
     this.previousSky = null;
     this.fog = null;
-    if(base)this.cosmos=new TextureLoader().load(new URL('assets/quintana-celestial-atlas.webp',base).href,texture=>{
-      if(this.disposed){texture.dispose();return;}
-      texture.colorSpace=SRGBColorSpace;
-      texture.wrapS=RepeatWrapping;
-      material.uniforms.cosmos.value=texture;
-      material.uniforms.showCosmos.value=true;
-    });
+    if(base)void this.loadCosmos(new URL('assets/quintana-celestial-atlas.webp',base));
+  }
+
+  async loadCosmos(url) {
+    if(typeof createImageBitmap==='function'){
+      const load=this.cosmosLoad=new AbortController();
+      let image;
+      try{
+        const response=await fetch(url,{signal:load.signal});
+        if(!response.ok)return;
+        const bytes=await response.blob();
+        load.signal.throwIfAborted();
+        image=await createImageBitmap(bytes,{
+          imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'default',
+        });
+      }catch{
+        if(load.signal.aborted)return;
+        // Older browser decoders can still use the regular image path.
+      }finally{
+        this.cosmosLoad=null;
+      }
+      if(image){
+        const texture=new Texture(image);
+        // WebGL does not flip ImageBitmap sources during upload.
+        texture.flipY=false;
+        texture.needsUpdate=true;
+        this.setCosmos(texture);
+        return;
+      }
+    }
+    new TextureLoader().load(url.href,texture=>this.setCosmos(texture),undefined,()=>{});
+  }
+
+  setCosmos(texture) {
+    if(this.disposed){
+      texture.dispose();
+      texture.image?.close?.();
+      return;
+    }
+    texture.colorSpace=SRGBColorSpace;
+    texture.wrapS=RepeatWrapping;
+    this.cosmos=texture;
+    const uniforms=this.sky.material.uniforms;
+    uniforms.cosmos.value=texture;
+    uniforms.showCosmos.value=true;
   }
 
   get panorama() {
@@ -277,9 +315,12 @@ export class ToroidalAtmosphere {
 
   dispose() {
     this.disposed=true;
+    this.cosmosLoad?.abort();
     this.sky.material.uniforms.showCosmos.value=false;
     this.sky.material.uniforms.cosmos.value=null;
     this.cosmos?.dispose();
+    this.cosmos?.image?.close?.();
+    this.cosmos=null;
     this.sky.removeFromParent();
     this.fill.removeFromParent();
     this.sky.geometry.dispose();

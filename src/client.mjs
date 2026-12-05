@@ -1100,6 +1100,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const dressingProgress=outsideRing()?new LoadingProgressManager():options.loadingProgressManager;
     const renderer=new ThreeJSWorldRenderer({...options,loadingProgressManager:dressingProgress,
       config:{...options.config,spawnSun:false}});
+    // Begin the atlas load while the initial outdoor scene is being set up.
+    // ToroidalAtmosphere joins the scene only when the first exterior pose is ready.
+    let atmosphere=outsideRing()?new ToroidalAtmosphere(renderer.mmlCompositionScene.group.parent,base):null;
     // MML still selects the deprecated soft-map enum. Three r182 needs the
     // current PCF enum for comparison sampling and per-light shadow radii.
     renderer.composer.renderer.shadowMap.type=PCFShadowMap;
@@ -1588,7 +1591,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         return configure({...configuration,workshop:{...configuration.workshop,url:arrivalAddress}},token);
       };
     }
-    let nextDressing=0, ring=null, cave=null, scenery=null, grass=null, atmosphere=null, releaseRadialMovement=null, releaseHeadroom=null, ringSun=null;
+    let nextDressing=0, ring=null, cave=null, scenery=null, grass=null, releaseRadialMovement=null, releaseHeadroom=null, ringSun=null;
     let presentedHelp=verticalHelp.textContent;
     let maskedExterior,plantCover=exteriorPlantCover(),sceneryAfter=null,releaseTableFlight=null,releaseSearchKeys=null;
     const worldCanvas=worldPicker.canvas;
@@ -1833,7 +1836,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         rain.update(eye,atmosphere.sky.material.uniforms.waterDepth.value<.03?currentWeather:null,
           performance.now(),companion.motion.matches);
         ring?.setView(eye,toroidalViewDepth(eye),atmosphere.panorama,atmosphere.celestialBasis);
-      }else if(atmosphere){
+      }else if(atmosphere&&(!outsideRing()||atmosphere.sky.parent)){
         atmosphere.dispose();
         atmosphere=null;
       }
