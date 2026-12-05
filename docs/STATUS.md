@@ -4657,7 +4657,31 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `dd3b60790378` from `fb92c26` with
+The protected world serves `7719f04d692e` from `080d572` with
+`dd3b60790378` retained for rollback.
+[The compact minimap](https://github.com/AlterMundi/holodeck/pull/147) fits
+between the release strip and dock. The A2UI layout can replace its map
+leaf while the outdoor terrain raster retains its owner and texture.
+Rotation restores the focused action after the replacement has rendered.
+Escape returns focus to the minimap launcher. The existing compact-HUD
+policy keeps temporary notices out of the chart.
+
+On Raspberry Pi 5 at 667 × 375, the panel's bottom edge moved from
+282 to 218 CSS pixels, leaving the dock clear.
+After rotation to 375 × 667, the sampled center of the baseline map
+had no terrain pixels. The exact candidate retained the raster, circular
+mode and keyboard focus through both rotations in Normal and Livianos.
+Touch was dispatched by Chromium. Two distinct fixture visitors entered
+the same game run and retained independent map formats. Physical
+touchscreen and independently signed-in live feedback remain open.
+
+All 103 installed members, both client encodings, health and the
+protected HTTPS sign-in matched. The receiving configuration, running
+world and edition were verified.
+
+### Preceding settings HUD release
+
+The protected world previously served `dd3b60790378` from `fb92c26` with
 `016531a5f419` retained for rollback.
 [Settings and Appearance](https://github.com/AlterMundi/holodeck/pull/145)
 fit between the release indicator and tool dock. Graphics and sliders
