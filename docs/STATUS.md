@@ -4657,7 +4657,28 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `82a67f81c44e` from `bc6690a` with
+The protected world serves `88fd679e7984` from `ee89b01` with
+`82a67f81c44e` retained for rollback.
+[Spatial topic explorer #119](https://github.com/AlterMundi/holodeck/pull/119)
+uses the existing Topics launcher, shared optical HUD, accessible choice
+and actions, and an HTML fallback that keeps the selected topic.
+All 103 installed archive members and both compressed and decoded client
+responses matched. Receiving configuration, world run and edition were
+preserved. The protected HTTPS entry redirects anonymous visitors to the
+existing sign-in.
+
+The exact package passed desktop Chromium with SwiftShader and a
+physical Raspberry Pi 5 with ANGLE Broadcom V3D. The loopback fixture used
+two isolated synthetic identities. In a 390 px dark touch-emulated view,
+an unconfirmed topic move sent once and kept the world location. At
+320 px the HTML fallback kept the selection and Escape restored launcher
+focus. The light desktop view entered the authorized topic with one
+request. Existing private-hall and topic-door tests also passed.
+Signed-in production participants and a physical phone remain unverified.
+
+### Preceding spatial entry release
+
+The protected world previously served `82a67f81c44e` from `bc6690a` with
 `98f9f8336b45` retained for rollback.
 [Spatial entry #117](https://github.com/AlterMundi/holodeck/pull/117)
 uses the shared A2UI treatment for the delayed connection and recoverable
