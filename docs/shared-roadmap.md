@@ -49,6 +49,33 @@ texture upload versus 235 ms with the existing loader. The atlas completed
 at 12.36 s versus 10.38 s in that pair. Keep these small samples separate
 from hardware timing and browser-family acceptance. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+Physical browser qualification used an isolated Chrome 154 profile on the
+Raspberry Pi 5. XWayland with ANGLE/OpenGL ES 3.1 exposed the Broadcom V3D
+renderer with performance caveats rejected. The tested Wayland/Vulkan
+configuration exposed no WebGL 2 context. The fixture closed its browser,
+profile and loopback forwards after each bounded run.
+
+The physical light-profile pair completed cold and warm. The CPU time in
+the atlas upload call went from 372 to 60 ms cold and from 368 to 66 ms
+with a cached body. The observed frame callback after submission occurred
+at 35.28 s cold and 29.81 s warm for the candidate, compared with 29.96 s
+cold and 42.72 s warm for the existing loader. Both warm visits revalidated
+the atlas without another body transfer. The HTML, server, worker and assets
+were held fixed while the fixture selected either client bundle. A single
+pair in each cache state does not establish an end-to-end speedup. A
+separate Normal run reversed the candidate and baseline order. In Normal,
+the CPU time in the upload call went from 785 to 418 ms cold and from
+366 to 246 ms warm. Its post-upload frame callback moved from 38.63 to
+41.52 s cold and from 50.08 to 38.19 s warm.
+
+The standalone sky scene on the same V3D device produced identical
+framebuffer bytes in two day and two night poses. The isolated submission
+plus graphics completion interval was 382 ms for the existing path and
+62 ms for the candidate in one pair. The draft remains open while the
+cold-path trade-off is investigated. The next comparison holds the artwork
+and upload path fixed and varies when fetching and decoding begin. These
+are synthetic visits with physical GPU rendering.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
