@@ -4657,7 +4657,23 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `620a7724ef97` from `cde286f` with
+The protected world serves `4e077fceef6c` from `0cfc959` with
+`620a7724ef97` retained for rollback.
+[Upright vertical thrust #131](https://github.com/AlterMundi/holodeck/pull/131)
+keeps the pilot's ascent pose during dedicated vertical input. In Chromium
+on Pi 5 with Livianos, the prior package tilted the pilot up to 90° during
+20 m of vertical ascent. With the selected package the pilot and a
+separate fixture observer stayed upright during ascent, hover and descent.
+The pilot still extended during forward flight and the observer saw it.
+The focused tests cover vertical boost, reduced motion and the entire
+camera-steered loop. All 103 installed members, both client encodings
+and health matched. Receiving configuration, world run, edition and
+protected sign-in were preserved. Independent signed-in acceptance remains
+open. The Pi 5 Normal repeat was deferred by its temperature limit.
+
+### Preceding shared flight release
+
+The protected world previously served `620a7724ef97` from `cde286f` with
 `de50084dd361` retained for rollback.
 [Shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
 uses the existing flight cue and observed travel to lean a remote avatar
