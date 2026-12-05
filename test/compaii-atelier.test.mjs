@@ -493,7 +493,7 @@ test('packaged profile keeps exact gallery and lab bytes behind current room rig
   assert.doesNotMatch(JSON.stringify(capture(1)),/localhost|harmonic_lab|csrf/i);
   const bytes=await authorized.read(roomArt(chamber));
   assert.equal(bytes.status,200);
-  assert.match(bytes.headers.get('Cache-Control'),/no-store/);
+  assert.equal(bytes.headers.get('Cache-Control'),'private, no-cache');
   assert.equal((await visitor.read(roomArt(chamber))).status,404);
   assert.equal((await visitor.read('/holodeck/assets/compaii-atelier/beacon.glb')).status,404);
   towerAccess=false;

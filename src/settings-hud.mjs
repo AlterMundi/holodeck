@@ -18,7 +18,7 @@ const panel = (label, children) => [
   button('close', 'Cerrar'),
 ];
 const video = [
-  ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'fullscreen', 'diagnostics', 'shortcut', 'status']),
+  ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'fullscreen', 'diagnostics', 'shortcut', 'storage', 'storageStatus', 'status']),
   button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
   choice('quality', 'Gráficos'),
   {id: 'sensitivity', component: 'HudRange', label: 'Sensibilidad (%)', min: 30, max: 240, step: 5,
@@ -26,6 +26,8 @@ const video = [
   button('fullscreen', path('fullscreenLabel'), {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive')}),
   button('diagnostics','Rendimiento'),
   text('shortcut', 'Ctrl + Alt + F', {visible: path('showShortcut')}),
+  button('storage', path('storageLabel'), {disabled: path('storageDisabled'), pressed: path('storageActive'), visible: path('storageVisible')}),
+  text('storageStatus', path('storageStatus'), {style: 'status', visible: path('hasStorageStatus')}),
   text('status', path('status'), {style: 'status', visible: path('hasStatus')}),
 ];
 const appearance = [
@@ -73,6 +75,8 @@ export class SettingsHud {
     this.fullscreen = find('video-fullscreen');
     this.sound = find('sound');
     this.videoStatus = find('video-status');
+    this.storage = find('world-storage');
+    this.storageStatus = find('world-storage-status');
   }
 
   open(id) {
@@ -114,6 +118,9 @@ export class SettingsHud {
       fullscreenLabel: this.fullscreen.textContent, fullscreenActive: this.fullscreen.getAttribute('aria-pressed') === 'true',
       fullscreenDisabled: this.fullscreen.disabled, showShortcut: !this.fullscreen.disabled,
       status: this.videoStatus.textContent, hasStatus: Boolean(this.videoStatus.textContent),
+      storageVisible: Boolean(this.storage && !this.storage.hidden), storageLabel: this.storage?.textContent ?? '',
+      storageDisabled: !this.storage || this.storage.disabled, storageActive: this.storage?.getAttribute('aria-pressed') === 'true',
+      storageStatus: this.storageStatus?.textContent ?? '', hasStorageStatus: Boolean(this.storageStatus?.textContent),
     } : {
       themeVisible: Boolean(this.theme), theme: this.theme?.value ?? 'dark',
       themeOptions: this.theme ? options(this.theme) : [], themeDisabled: !this.theme || this.theme.disabled,
@@ -145,6 +152,7 @@ export class SettingsHud {
       if (name === 'sensitivity' && Number.isFinite(value) && value >= 30 && value <= 240 && value % 5 === 0)
         change(this.sensitivity, value, 'input');
       if (name === 'fullscreen') this.fullscreen.click();
+      if (name === 'storage' && this.storage && !this.storage.disabled) this.storage.click();
     } else {
       if (name === 'theme' && this.theme) change(this.theme, value, 'change');
       if (name === 'room' && !this.roomPanel.hidden) change(this.room, value, 'change');

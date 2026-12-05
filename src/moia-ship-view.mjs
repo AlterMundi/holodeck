@@ -1,9 +1,15 @@
-import {BoxGeometry,Mesh} from 'three';
+import {BoxGeometry,Mesh,MeshBasicMaterial} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {disposeModel} from './gallery-models.mjs';
-import {shipPlacements,shipRoom} from './moia-ship-layout.mjs';
+import {shipPartFor,shipPlacements,shipRoom} from './moia-ship-layout.mjs';
+
+// Distances from the ship origin on the exterior ground.
+const VISIBLE_M=140, FAR_LOD_M=75, INTERIOR_PREFETCH_M=60;
+// Approximate hull volume between the fins and the hatch, shown only while the
+// hull part is still arriving so the place is never empty.
+const PROXY={width:12.4,height:4.4,depth:19.6};
 
 async function getAsset(base,name,signal){
   const response=await fetch(new URL(name,base),{signal,redirect:'error',priority:'high'});
@@ -11,9 +17,11 @@ async function getAsset(base,name,signal){
   return name.endsWith('.glb')?response.arrayBuffer():response.json();
 }
 
+const mark=name=>globalThis.performance?.mark?.('holodeck:moia:'+name);
 export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
+    this.parts=new Map();
   }
 
   update(selected,position){
@@ -25,19 +33,26 @@ export class MoiaShipView {
     const outside=selected.scene==='exterior';
     const origin=selected.origin;
     const distance=outside&&position?Math.hypot(position.x-origin.x,position.y-origin.y,position.z-origin.z):0;
-    if(outside&&(!position||distance>140)){
+    const file=shipPartFor(selected.scene);
+    // The hull is small and kept by the asset cache, so request it as soon as
+    // the ship is selected. Furniture follows when the visitor approaches.
+    this.request(selected.path,file);
+    if(outside&&position&&distance<INTERIOR_PREFETCH_M)this.request(selected.path,shipPartFor('ante'));
+    if(outside&&(!position||distance>VISIBLE_M)){
       this.clearRoom();
+      this.hideProxy();
       return;
     }
-    if(!this.library&&!this.loading&&!this.failed){
-      void this.load(selected.path);
+    const model=this.parts.get(file)?.model;
+    if(!model||!this.catalog){
+      if(outside&&!this.failed)this.showProxy(origin);
       return;
     }
-    if(!this.library)return;
-    const lod=outside&&distance>75?1:0;
+    this.hideProxy();
+    const lod=outside&&distance>FAR_LOD_M?1:0;
     if(selected.scene===this.roomName&&lod===this.lod)return;
     this.clearRoom();
-    const {kit,profile,model}=this.library;
+    const {kit,profile}=this.catalog;
     this.room=shipRoom(model,shipPlacements(kit,profile,selected.scene),lod);
     this.room.name='Moia Trek: '+selected.scene;
     this.roomName=selected.scene;
@@ -45,6 +60,7 @@ export class MoiaShipView {
     if(outside)this.room.position.set(origin.x,origin.y,origin.z);
     this.scene.add(this.room);
     if(outside&&lod===0)this.addRampCollision(profile);
+    mark('shown:'+selected.scene);
   }
 
   addRampCollision(profile){
@@ -64,17 +80,32 @@ export class MoiaShipView {
     this.rampCollision=ramp;
   }
 
-  async load(path){
-    const controller=this.loading=new AbortController();
+  request(path,file){
+    if(this.failed||this.parts.has(file))return;
+    const entry={};
+    this.parts.set(file,entry);
+    void this.load(path,file,entry);
+  }
+
+  loadCatalog(base,signal){
+    this.catalogLoading??=Promise.all(['kit.json','placement.json'].map(name=>getAsset(base,name,signal)))
+      .then(([kit,profile])=>{this.catalog={kit,profile};});
+    return this.catalogLoading;
+  }
+
+  async load(path,file,entry){
+    const controller=this.controller??=new AbortController();
     const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]);
     const base=new URL(path,this.base);
-    let ktx,onAbort;
+    let onAbort;
+    mark('requested:'+file);
     try{
-      const [kit,profile,bytes]=await Promise.all(['kit.json','placement.json','ship.glb'].map(
-        name=>getAsset(base,name,signal)));
+      const [,bytes]=await Promise.all([this.loadCatalog(base,signal),getAsset(base,file,signal)]);
       signal.throwIfAborted();
-      ktx=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2).detectSupport(this.renderer);
-      const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
+      mark('received:'+file);
+      // One transcoder serves both parts; its worker and WebAssembly stay warm.
+      this.ktx??=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2).detectSupport(this.renderer);
+      const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(this.ktx);
       const cancelled=new Promise((_,reject)=>{
         onAbort=()=>reject(signal.reason);
         signal.addEventListener('abort',onAbort,{once:true});
@@ -83,22 +114,38 @@ export class MoiaShipView {
         if(signal.aborted){disposeModel(model);signal.throwIfAborted();}
         return model;
       });
-      const model=await Promise.race([decoded,cancelled]);
-      this.library={kit,profile,model};
+      entry.model=await Promise.race([decoded,cancelled]);
+      mark('decoded:'+file);
     }catch{
       if(!controller.signal.aborted){
         this.failed=true;
+        this.hideProxy();
         this.onError();
       }
     }finally{
       if(onAbort)signal.removeEventListener('abort',onAbort);
-      ktx?.dispose();
-      if(this.loading===controller)this.loading=null;
     }
   }
 
   ready(selected){
     return !selected||selected.scene==='exterior'||this.roomName===selected.scene||this.failed;
+  }
+
+  showProxy(origin){
+    if(this.proxy)return;
+    const proxy=this.proxy=new Mesh(new BoxGeometry(PROXY.width,PROXY.height,PROXY.depth),
+      new MeshBasicMaterial({color:0xbfe6ea,transparent:true,opacity:.16,depthWrite:false}));
+    proxy.name='Moia Trek: llegando';
+    proxy.position.set(origin.x,origin.y+PROXY.height/2,origin.z);
+    this.scene.add(proxy);
+  }
+
+  hideProxy(){
+    if(!this.proxy)return;
+    this.proxy.removeFromParent();
+    this.proxy.geometry.dispose();
+    this.proxy.material.dispose();
+    this.proxy=null;
   }
 
   clearRoom(){
@@ -115,11 +162,16 @@ export class MoiaShipView {
   }
 
   dispose(){
-    this.loading?.abort();
-    this.loading=null;
+    this.controller?.abort();
+    this.controller=null;
     this.clearRoom();
-    if(this.library)disposeModel(this.library.model);
-    this.library=null;
+    this.hideProxy();
+    for(const {model} of this.parts.values())if(model)disposeModel(model);
+    this.parts.clear();
+    this.catalog=null;
+    this.catalogLoading=null;
+    this.ktx?.dispose();
+    this.ktx=null;
     this.failed=false;
   }
 }

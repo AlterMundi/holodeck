@@ -51,6 +51,7 @@ import {BackgroundFocus} from './background-focus.mjs';
 import {CinematicGrade} from './cinematic-grade.mjs';
 import {ToroidalGrass} from './toroidal-grass.mjs';
 import {showSettingsDialog} from './settings-hud.mjs';
+import {bindWorldStorage} from './world-storage.mjs';
 import {WorldActionLabel} from './world-action-label.mjs';
 import {bindOrbitalMatterGlazing,useLightweightMatterGlazing} from './matter-glazing.mjs';
 import {bindMatterStyle,loadMatterStyleImages} from './matter-style.mjs';
@@ -307,6 +308,10 @@ bindVideoSettings({document,window,lightweight:rendererBudget.lightweight,onFull
   history.replaceState(history.state,'',page);
   window.dispatchEvent(new Event('holodeck:graphics-changed'));
 }});
+// Keep world artwork across visits and releases; see asset-worker.mjs.
+if(navigator.serviceWorker&&window.isSecureContext)
+  navigator.serviceWorker.register(url('asset-worker.js'),{scope:url('').pathname}).catch(()=>{});
+const worldStorage=bindWorldStorage({document,navigator});
 
 function moiaResumeAnchor(ship, hash){
   if(!ship?.resume)return null;
@@ -2109,6 +2114,13 @@ function say(text,options){
   else if(!$('#creator').hidden){$('#preview-hint').textContent=text;worldNotice.clear();}
   else worldNotice.show(text,options);
 }
+// One suggestion, after the visitor's first action, to keep the world on this device.
+for(const type of ['pointerdown','keydown'])window.addEventListener(type,async function suggestStorage(){
+  for(const name of ['pointerdown','keydown'])window.removeEventListener(name,suggestStorage,true);
+  await worldStorage.refresh();
+  let local=null;try{local=window.localStorage;}catch{}
+  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.');
+},true);
 const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),async(name,signal)=>{
   if(name!=='saveAppearance'||!activeSpace.pairedHall)return;
   const id=activeSpace.id;

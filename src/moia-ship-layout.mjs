@@ -1,6 +1,12 @@
 import {Group, InstancedMesh, Matrix4, Quaternion, Vector3} from 'three';
 
 const UP = new Vector3(0, 1, 0);
+
+// The server derives these two parts from the verified resident kit. The
+// exterior scene places only the hull; every interior scene places only
+// furniture, floors and fittings.
+export const SHIP_PARTS = Object.freeze({exterior: 'exterior.glb', interior: 'interior.glb'});
+export const shipPartFor = scene => scene === 'exterior' ? SHIP_PARTS.exterior : SHIP_PARTS.interior;
 const UNIT_SCALE = new Vector3(1, 1, 1);
 
 function placementMatrix({position, yawRad}) {

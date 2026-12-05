@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {TOROIDAL_HOUSE_PLOTS,toroidalParcelPoint} from './toroidal-terrain.mjs';
+import {splitShip} from './moia-ship-parts.mjs';
 
 const titles={ante:'Antesala',bridge:'Puente',cabina:'Cabina'};
 const id=name=>'moia-'+name;
@@ -61,6 +62,8 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     !toroidal||!plot||parcel==='parcel-west-1'||occupied(parcel))
     throw Error('Select a free parcel and the existing Moia Trek visitor');
   const assets=await readAssets(directory);
+  for(const [name,bytes] of Object.entries(await splitShip(assets.get('ship.glb').bytes)))
+    assets.set(name,{type:'model/gltf-binary',bytes});
   const kit=JSON.parse(assets.get('kit.json').bytes);
   const profile=JSON.parse(assets.get('placement.json').bytes);
   const rooms=[...roomNames].map(([room,name])=>({
