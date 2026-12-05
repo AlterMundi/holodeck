@@ -69,6 +69,13 @@ const avatarRendering={
     this.side = this.config.originalMaterial.side;`,`    this.transparent = this.config.originalMaterial.transparent;
     this.side = this.config.originalMaterial.side;`],
         ['      this.materials.forEach((material) => material.update());',''],
+        // Holodeck already supplies the loading palette with presence. Keep
+        // the optional color sampler lazy so loading a rig never draws it in
+        // a separate WebGL context before its first draw in the world.
+        [`      if (this.config.isLocal) {
+        this.getColors();
+      }
+`, ''],
         [`    this.usernameTooltip = new CharacterTooltip(
       this.config.isLocal ? {
         secondsToFadeOut: 10
