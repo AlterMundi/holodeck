@@ -4657,7 +4657,28 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected torus serves `98f9f8336b45` from `934ab50` with
+The protected world serves `82a67f81c44e` from `bc6690a` with
+`98f9f8336b45` retained for rollback.
+[Spatial entry #117](https://github.com/AlterMundi/holodeck/pull/117)
+uses the shared A2UI treatment for the delayed connection and recoverable
+entry panel. All 103 installed members, including the manifest, matched
+the exact archive. Receiving configuration, world run and edition matched.
+The protected HTTPS entry still uses shared sign-in.
+
+The exact package passed loopback Chromium on desktop and Pi 5 Broadcom
+V3D. At 320 × 480 with fractional DPR 1.25, losing the entry context moved
+focus to the HTML Retry action. Restoring the context moved focus back
+to the spatial action. A short viewport used the HTML controls. At DPR 2,
+one touch selected lightweight graphics and the entry stayed usable.
+Keyboard Retry navigated once, the area outside the glass accepted pointer
+input, and successful entry released the temporary overlay. Earlier HTML,
+hard WebGL failure and a blocked client exercised the DOM fallback.
+These were controlled fixture visits. Direct phone and signed-in visitor
+acceptance remain open.
+
+### Preceding exterior camera release
+
+The protected torus previously served `98f9f8336b45` from `934ab50` with
 `50afaf1a3c45` retained for immediate rollback. All 103 archive members
 matched the installed bytes, including the manifest. Both compressed and
 decoded client responses matched. The receiving configuration, world

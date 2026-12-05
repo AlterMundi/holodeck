@@ -31,10 +31,11 @@ playtest. [Receiving release and rollback](STATUS.md#selected-receiving-release)
 
 The delayed connection and startup recovery card use the same spatial
 buttons, palette and glass as the world tools in the
-[entry candidate #117](https://github.com/AlterMundi/holodeck/pull/117).
-Exact package loopback verifies the torus admission, pointer clipping,
-keyboard retry, WebGL loss and hard failure, plus the earlier page with
-the new bundle. [Entry and fallback contract](a2ui-migration.md)
+[published entry update #117](https://github.com/AlterMundi/holodeck/pull/117).
+Exact-package Chromium and Raspberry Pi verify the torus admission,
+pointer clipping, keyboard retry, WebGL loss and hard failure, plus the
+earlier page with the new bundle. Release `82a67f81c44e` retains
+`98f9f8336b45` for rollback. [Entry and fallback contract](a2ui-migration.md)
 
 ## Intended experience
 
