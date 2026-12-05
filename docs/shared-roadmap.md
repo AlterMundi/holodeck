@@ -23,7 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [pine crown update](STATUS.md#selected-receiving-release) serves in
+The [Settings and Appearance update](STATUS.md#selected-receiving-release)
+serves in `dd3b60790378` with `016531a5f419` retained for rollback.
+Both physical graphics profiles, short-view choices, rotation and isolated
+visitor settings were exercised. Wider shared HUD and live participant
+acceptance stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+The [pine crown update](https://github.com/AlterMundi/holodeck/pull/143) first served in
 `016531a5f419` with `76679319441a` retained for rollback.
 The adjacent pine meshes share more silhouette area and the same rooted
 tree crossed both ways between the near and middle tiers. Both Pi 5 profiles

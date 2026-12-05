@@ -4657,7 +4657,31 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `016531a5f419` from `ae566a9` with
+The protected world serves `dd3b60790378` from `fb92c26` with
+`016531a5f419` retained for rollback.
+[Settings and Appearance](https://github.com/AlterMundi/holodeck/pull/145)
+fit between the release indicator and tool dock. Graphics and sliders
+keep their full width. In the compact panel, opening a choice preserves
+the panel bounds. Closing restores focus to the opening tool.
+
+A physical Raspberry Pi 5 rendered the exact package in Normal and
+Livianos. At 667 × 375 in Livianos, the panel grew from 197 to 270 CSS
+pixels wide while leaving both the status strip and tool dock visible.
+Chromium dispatched touch to the spatial graphics choice and sound,
+keyboard input to the turn-sensitivity slider and Escape to close.
+Rotation to a 375 × 667 viewport kept the changed setting. Two distinct
+fixture visitors entered the same run and kept separate sensitivity
+values. Normal also exercised the light interface theme. Software
+Chromium verified the fullscreen shortcut with a fine pointer. Physical
+touchscreen and independently signed-in live feedback remain open.
+
+All 103 installed members, both client encodings, health and the protected
+HTTPS sign-in matched. The receiving configuration, running world and
+edition were verified.
+
+### Preceding pine crown release
+
+The protected world previously served `016531a5f419` from `ae566a9` with
 `76679319441a` retained for rollback.
 [The pine crown update](https://github.com/AlterMundi/holodeck/pull/143)
 uses a shared azimuth and relative crown height to shape limbs across
