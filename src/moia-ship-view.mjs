@@ -6,7 +6,7 @@ import {disposeModel} from './gallery-models.mjs';
 import {shipPartFor,shipPlacements,shipRoom} from './moia-ship-layout.mjs';
 
 // Distances from the ship origin on the exterior ground.
-const VISIBLE_M=140, FAR_LOD_M=75, INTERIOR_PREFETCH_M=60;
+const HULL_PREFETCH_M=200, VISIBLE_M=140, FAR_LOD_M=75, INTERIOR_PREFETCH_M=60;
 // Approximate hull volume between the fins and the hatch, shown only while the
 // hull part is still arriving so the place is never empty.
 const PROXY={width:12.4,height:4.4,depth:19.6};
@@ -24,7 +24,7 @@ export class MoiaShipView {
     this.parts=new Map();
   }
 
-  update(selected,position){
+  update(selected,position,arrival){
     if(this.path!==selected?.path){
       this.dispose();
       this.path=selected?.path;
@@ -32,17 +32,18 @@ export class MoiaShipView {
     if(!selected)return;
     const outside=selected.scene==='exterior';
     const origin=selected.origin;
-    const distance=outside&&position?Math.hypot(position.x-origin.x,position.y-origin.y,position.z-origin.z):0;
+    const viewer=position??arrival;
+    const distance=outside&&viewer?Math.hypot(viewer.x-origin.x,viewer.y-origin.y,viewer.z-origin.z):Infinity;
     const file=shipPartFor(selected.scene);
-    // The hull is small and kept by the asset cache, so request it as soon as
-    // the ship is selected. Furniture follows when the visitor approaches.
-    this.request(selected.path,file);
-    if(outside&&position&&distance<INTERIOR_PREFETCH_M)this.request(selected.path,shipPartFor('ante'));
+    // A confirmed arrival can prefetch the hull. Only the live pose can
+    // show it, install its collision or prefetch the interior.
+    if(!outside||distance<=HULL_PREFETCH_M)this.request(selected.path,file);
     if(outside&&(!position||distance>VISIBLE_M)){
       this.clearRoom();
       this.hideProxy();
       return;
     }
+    if(outside&&distance<INTERIOR_PREFETCH_M)this.request(selected.path,shipPartFor('ante'));
     const model=this.parts.get(file)?.model;
     if(!model||!this.catalog){
       if(outside&&!this.failed)this.showProxy(origin);
