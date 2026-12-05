@@ -1769,7 +1769,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         roomStyle.hidden=false;
         void applyMatterStyle(preferred);
       }
-      drawWorld=!waitingForRoomFrame&&!contentVisitor?.isOpeningOverWorld();
+      // Wait for the first exterior pose so the hidden draw does not compile
+      // the terrain and water before their exterior lighting is in place.
+      const awaitingExteriorPose=entering&&outsideRing()&&!position;
+      drawWorld=!awaitingExteriorPose&&!waitingForRoomFrame&&!contentVisitor?.isOpeningOverWorld();
       if(backgroundFocus)frameBudget.setPixelLimit(outsideRing()&&!rendererBudget.lightweight?backgroundFocus.pixelLimit:undefined);
       frameBudget.sample(drawWorld&&!document.hidden&&!!position&&!moving&&!needsSync&&(!hot||networkScope===activeSpace.id));
       light.visible=!inside||!activeSpace.indoorLighting;
