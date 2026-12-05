@@ -18,16 +18,17 @@ const panel = (label, children) => [
   button('close', 'Cerrar'),
 ];
 const video = [
-  ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'exposure', 'fullscreen', 'diagnostics', 'shortcut', 'storage', 'storageStatus', 'status']),
-  button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
+  ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'toggles', 'shortcut', 'diagnostics', 'storage', 'storageStatus', 'status']),
+  row('toggles', ['sound', 'fullscreen']),
+  button('sound', 'Sonido', {disabled: path('soundDisabled'), pressed: path('soundActive')}),
   choice('quality', 'Gráficos'),
-  {id: 'sensitivity', component: 'HudRange', label: 'Giro %', min: 30, max: 240, step: 5,
+  {id: 'sensitivity', component: 'HudRange', label: 'Giro (%)', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
-  {id: 'exposure', component: 'HudRange', label: 'Cielo %', min: 25, max: 400, step: 25,
+  {id: 'exposure', component: 'HudRange', label: 'Cielo (%)', min: 25, max: 400, step: 25,
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
-  button('fullscreen', path('fullscreenLabel'), {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive')}),
+  button('fullscreen', 'Pantalla completa', {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive'), weight: 1.65}),
   button('diagnostics','Rendimiento'),
-  text('shortcut', 'Ctrl + Alt + F', {visible: path('showShortcut')}),
+  text('shortcut', 'Pantalla completa · Ctrl + Alt + F', {style: 'status', visible: path('showShortcut')}),
   button('storage', path('storageLabel'), {disabled: path('storageDisabled'), pressed: path('storageActive'), visible: path('storageVisible')}),
   text('storageStatus', path('storageStatus'), {style: 'status', visible: path('hasStorageStatus')}),
   text('status', path('status'), {style: 'status', visible: path('hasStatus')}),
@@ -114,13 +115,15 @@ export class SettingsHud {
       return;
     }
     const value = {scope: this.scope, ...(current === 'video' ? {
-      soundLabel:this.sound.textContent,soundDisabled:this.sound.disabled,soundActive:this.sound.getAttribute('aria-pressed')==='true',
+      soundDisabled: this.sound.disabled, soundActive: this.sound.getAttribute('aria-pressed') === 'true',
       quality: this.quality.value, qualityOptions: options(this.quality),
       qualityDisabled: this.quality.disabled,
       sensitivity: this.sensitivity.valueAsNumber,
       exposure: this.exposure.valueAsNumber,
-      fullscreenLabel: this.fullscreen.textContent, fullscreenActive: this.fullscreen.getAttribute('aria-pressed') === 'true',
-      fullscreenDisabled: this.fullscreen.disabled, showShortcut: !this.fullscreen.disabled,
+      fullscreenActive: this.fullscreen.getAttribute('aria-pressed') === 'true',
+      fullscreenDisabled: this.fullscreen.disabled,
+      showShortcut: !this.fullscreen.disabled &&
+        this.fullscreen.ownerDocument.defaultView.matchMedia('(any-pointer: fine)').matches,
       status: this.videoStatus.textContent, hasStatus: Boolean(this.videoStatus.textContent),
       storageVisible: Boolean(this.storage && !this.storage.hidden), storageLabel: this.storage?.textContent ?? '',
       storageDisabled: !this.storage || this.storage.disabled, storageActive: this.storage?.getAttribute('aria-pressed') === 'true',

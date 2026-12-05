@@ -276,7 +276,8 @@ export class MatterWorktableHud{
     this.diagnostics=new DiagnosticsHud({monitor:frameDiagnostics,send:(type,content,id)=>this.send(type,content,id),
       focus:name=>this.hud.focusAccessibleControl(diagnosticsId,name)});
     this.settings=new SettingsHud({document,send:(type,content,id)=>this.send(type,content,id),
-      focusControl:name=>this.hud.focusAccessibleControl(settingsId,name),focusLauncher:()=>this.focusWorld(),
+      focusControl:name=>this.hud.focusAccessibleControl(settingsId,name),
+      focusLauncher:name=>{if(!this.focusTool(name))this.focusWorld();},
       onSurfaceChange:()=>this.syncSettingsInput(),onSound:toggleSound,onDiagnostics:()=>this.diagnostics.open()});
     this.teleport=new TeleportHud({...teleport,send:(type,content,id)=>{
       if(type==='deleteSurface')this.teleportModels.detach();
@@ -1115,7 +1116,8 @@ export class MatterWorktableHud{
     const compactText=(key==='toolPlacement'&&this.toolLayout?.compact)||
       (key==='doorPlacement'&&this.door.compact);
     const characterControls=key==='workPlacement'&&this.active&&this.table!==this.collectionTable;
-    const fontSize=key==='pendingBookPlacement'?20:characterControls&&this.compactCharacterTable?13:
+    const compactSettings=key==='settingsPlacement'&&scale<145;
+    const fontSize=key==='pendingBookPlacement'?20:compactSettings||characterControls&&this.compactCharacterTable?13:
       characterControls&&viewport.width<=420?13:compactText?12:viewport.placementVariant==='portrait'?14:15;
     const signature=[viewport.width,viewport.height,x,y,scale,pixelRatio,fontSize,dock?.depth,
       bounds?.left,bounds?.right,bounds?.top,bounds?.bottom].join(':');
@@ -1303,6 +1305,7 @@ export class MatterWorktableHud{
       const {scale,width:panelWidth}=this.recovery.placement;
       this.place(this.recovery.group,'recoveryPlacement',viewport,left+18+panelWidth*scale/2,recoveryTop,scale);
     }
+    let dockTop=height-bottom;
     if(this.toolGroup){
       const {left,right,bottom}=this.toolInsets();
       const dockClearance=this.usesCockpitDocks(viewport)?21:0;
@@ -1321,6 +1324,7 @@ export class MatterWorktableHud{
       const barCenter=dockSpan?(dockSpan.start+dockSpan.end)/2:
         beside?width-right-dockWidth/2:(width+left-right)/2;
       this.place(this.toolGroup,'toolPlacement',viewport,barCenter,barTop,dockScale);
+      dockTop=barTop-(this.hud.getSurfaceBounds(toolbeltId)?.top??0)*dockScale;
       const preferredScale=lane?conversationMovementScale:width<380?145:166;
       let movementScale=this.movementVertical?Math.min(preferredScale,Math.max(95,(barTop-48)/1.23)):preferredScale;
       let movementTop=Math.max(34,barTop-(this.movementVertical?1.23:.64)*movementScale-14);
@@ -1445,12 +1449,28 @@ export class MatterWorktableHud{
       this.place(this.collection.group,'collectionPlacement',viewport,left+scale*(collectionHudWidth+.06)/2,top,scale);
     }
     if(this.settings.group){
-      const {left,right,bottom}=this.toolInsets();
-      const top=height<500?54:width<700?128:92;
-      const reserved=(this.toolLayout?.height??0)*toolScale+bottom+15;
-      const scale=Math.min(178,(width-left-right)/2.25,Math.max(70,height-top-reserved)/2.0);
-      this.place(this.settings.group,'settingsPlacement',viewport,(width+left-right)/2,top,scale);
-    }
+      const releaseHud=this.document.getElementById('release-hud')?.getBoundingClientRect();
+      const settingsTop=releaseHud?Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top):top;
+      const insets={left,right,top:settingsTop,bottom:height-dockTop};
+      const available=height-insets.top-insets.bottom;
+      const pageSize=available<250?2:available<470?3:5;
+      if(this.settingsPageSize!==pageSize||this.settingsPlacedGroup!==this.settings.group){
+        this.settingsPageSize=pageSize;
+        this.settingsPlacedGroup=this.settings.group;
+        this.hud.setChoicePresentation(settingsId,pageSize<5?'overlay':'inline');
+        this.hud.setChoicePageSize(settingsId,pageSize);
+        this.hud.update();
+      }
+      const bounds=this.hud.getSurfaceBounds(settingsId);
+      if(bounds){
+        const view={...viewport,insets};
+        const x=(width+left-right)/2;
+        const centerY=settingsTop+available/2;
+        const {scale}=placeHudWindow(view,bounds,{x,y:centerY,scale:178});
+        this.place(this.settings.group,'settingsPlacement',view,
+          x,centerY+(bounds.top+bounds.bottom)*scale/2,scale);
+      }
+    }else this.settingsPlacedGroup=null;
     if(this.teleportViewGroup){
       const physical=this.teleport.physical;
       const scale=Math.min(205,(width-22)/2.84,physical?(height-24)*.27:Infinity);
