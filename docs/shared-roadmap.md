@@ -23,8 +23,14 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [stable cinematic shading release](STATUS.md#selected-receiving-release)
-serves in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
+The [passage status and recovery lane](STATUS.md#selected-receiving-release)
+serves in `7160f636b5e2` with `5dfc343f3eaf` retained for rollback. It keeps the
+original astral art and the mounted chat readable alongside a slow
+passage. Native and browser recovery use the original committed move.
+The wider visual route and participant acceptance stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
+first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
 physical Matter study isolated moving ambient-occlusion samples in Normal
 and stabilized the archive at rest. The full visual route and participant
 acceptance stay open in [world art #3](https://github.com/AlterMundi/holodeck/issues/3).
