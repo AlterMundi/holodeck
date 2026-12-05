@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {Group,Texture} from 'three';
 import {WorldMapHud,terrainPeekId} from '../src/world-map-hud.mjs';
 
 function fixture(){
@@ -91,6 +92,40 @@ test('rotating an open room map keeps its current destination and action scope',
   assert.ok(updates[4].components[0].width<updates[3].components[0].width);
   for(const update of updates.slice(3))assert.deepEqual(update.components.filter(item=>item.action)
     .map(item=>item.id).sort(),['close','exit','format','navigation','next','previous']);
+});
+
+test('the outdoor raster follows a replaced map leaf without recreating its texture',()=>{
+  const {hud}=fixture();
+  const surface=new Group();
+  const first=new Group();
+  first.name='map';
+  surface.add(first);
+  hud.texture=new Texture();
+  const texture=hud.texture;
+  let textureDisposals=0;
+  texture.addEventListener('dispose',()=>textureDisposals++);
+
+  hud.drawTerrain(surface,'mesh',false,true);
+  const raster=hud.mesh;
+  const replacement=new Group();
+  replacement.name='map';
+  replacement.position.set(.3,-.2,0);
+  replacement.scale.setScalar(.8);
+  first.removeFromParent();
+  surface.add(replacement);
+  hud.drawTerrain(surface,'mesh',false,true);
+
+  assert.equal(hud.mesh,raster);
+  assert.equal(raster.parent,surface);
+  assert.equal(raster.material.map,texture);
+  assert.equal(raster.position.x,replacement.position.x);
+  assert.equal(raster.position.y,replacement.position.y);
+  assert.ok(raster.scale.equals(replacement.scale));
+  hud.releaseTerrain('mesh');
+  assert.equal(textureDisposals,0);
+  assert.equal(raster.parent,null);
+  hud.dispose();
+  assert.equal(textureDisposals,1);
 });
 
 test('bearing dismissal is bound to the selection, room and presentation epoch',()=>{

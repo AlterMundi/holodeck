@@ -9,7 +9,7 @@ interaction.
 
 | Surface | Current shared-view implementation | Remaining work |
 | --- | --- | --- |
-| Travel, map, toolbar, tools and notifications | Spatial A2UI including the teleport catalog, the minimap, doors, world status and passage status | Audit when the legacy HTML controls can still appear, including on context loss |
+| Travel, map, toolbar, tools and notifications | Spatial A2UI including the teleport catalog, the minimap, doors, world status and passage status. The compact minimap fits between the status strip and dock, and the outdoor raster keeps its lifetime across layout changes. | Audit when the legacy HTML controls can still appear, including on context loss |
 | Matters, exhibits and Lab operations | Spatial A2UI worktable, collection, exhibit navigation and Beacon controls | Audit remaining legacy status and fallback controls; preserve viewers and media adapters |
 | Entry and initial connection | The delayed connection and initial recovery card use spatial A2UI from [#117](https://github.com/AlterMundi/holodeck/pull/117). | Preserve the HTML bootstrap for hard WebGL or client-load failures. The ordinary world admission and MML load sequence keep their existing ownership. |
 | Settings and Appearance | Spatial A2UI derives the visual and keyboard controls from the same surface. Panel size uses the rendered bounds and the space between the release indicator and dock. Compact lists open inside the panel. | Preserve the HTML dialog when the spatial renderer is unavailable and keep persistence with the existing browser settings adapters. |
