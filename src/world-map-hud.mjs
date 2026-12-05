@@ -28,12 +28,10 @@ const landscapeComponents=[
   {...components[0],width:1.54,children:['body']},
   {...row('body',['map','controls']),gap:.04},
   {id:'controls',component:'HudColumn',weight:.70,gap:.018,
-    children:['heading','format','navigation','pagination','exit']},
-  ...components.slice(1).map(component=>{
-    if(component.id==='map')return {...component,weight:.80};
-    if(component.id==='close')return {...component,weight:1.35};
-    return component;
-  }),
+    children:['close','format','navigation','pagination','exit']},
+  ...components.slice(1)
+    .filter(({id})=>id!=='heading'&&id!=='title')
+    .map(component=>component.id==='map'?{...component,weight:.80}:component),
 ];
 
 const portraitComponents=[
