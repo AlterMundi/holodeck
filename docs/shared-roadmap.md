@@ -23,6 +23,958 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+### Toroidal sky atlas loading
+
+The candidate decodes the existing 4096×2048 WebP with ImageBitmap while
+the exterior initializes. The sky shader, sRGB sampling, texture wrapping
+and mipmaps use the original settings. The ordinary image loader handles
+missing or failed bitmap support. A missing image leaves the procedural
+sky active. Renderer teardown aborts the fetch and closes late bitmaps,
+while a mounted texture keeps its source available for context restoration.
+
+Chromium/SwiftShader produced identical framebuffer bytes in two daylight
+and two night views. The bitmap-rejection fallback, absent API, 404, late
+disposal and WebGL restore cases passed. The isolated texture submission
+took 70–91 ms with the candidate and 280–297 ms with the existing loader
+in two runs each. A browser visit loaded zero atlases in the Moia antechamber
+and one after returning outside.
+
+One cold full-world comparison in each graphics mode measured the atlas
+request at about 1.2 s with early decoding, compared with 3.4/5.0 s for the
+existing loader. The atlas upload completed at 9.9/13.6 s for the candidate
+and 10.3/15.1 s for the existing loader. Late bitmap decoding took
+12.7/23.8 s to complete those uploads under the same software fixture.
+One lightweight pair at a simulated 20 Mbit/s showed a 100 ms candidate
+texture upload versus 235 ms with the existing loader. The atlas completed
+at 12.36 s versus 10.38 s in that pair. Keep these small samples separate
+from hardware timing and browser-family acceptance. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+Physical browser qualification used an isolated Chrome 154 profile on the
+Raspberry Pi 5. XWayland with ANGLE/OpenGL ES 3.1 exposed the Broadcom V3D
+renderer with performance caveats rejected. The tested Wayland/Vulkan
+configuration exposed no WebGL 2 context. The fixture closed its browser,
+profile and loopback forwards after each bounded run.
+
+The physical light-profile pair completed cold and warm. The wall time in
+the atlas upload call went from 372 to 60 ms cold and from 368 to 66 ms
+with a cached body. The observed frame callback after submission occurred
+at 35.28 s cold and 29.81 s warm for the candidate, compared with 29.96 s
+cold and 42.72 s warm for the existing loader. Both warm visits revalidated
+the atlas without another body transfer. The HTML, server, worker and assets
+were held fixed while the fixture selected either client bundle. A single
+pair in each cache state does not establish an end-to-end speedup. A
+separate Normal run reversed the candidate and baseline order. In Normal,
+the wall time in the upload call went from 785 to 418 ms cold and from
+366 to 246 ms warm. Its post-upload frame callback moved from 38.63 to
+41.52 s cold and from 50.08 to 38.19 s warm.
+
+The standalone sky scene on the same V3D device produced identical
+framebuffer bytes in two day and two night poses. The isolated submission
+plus graphics completion interval was 382 ms for the existing path and
+62 ms for the candidate in one pair. The draft remains open while the
+cold-path trade-off is investigated. The next comparison holds the artwork
+and upload path fixed and varies when fetching and decoding begin. These
+are synthetic visits with physical GPU rendering.
+
+The scheduling trial held the candidate client, atlas bytes and scene fixed.
+In five cold lightweight visits on V3D, the startup overlay cleared at
+26.84 s with early fetch and decode, at 24.27/24.47 s with early fetch and
+deferred decode, and at 25.20/24.56 s with both deferred. These were frame
+callback observations of the overlay, which can lag entry. The later frame
+callback after atlas upload was observed at 33.69 s, 42.47/42.44 s and
+42.99/42.42 s respectively. Each visit transferred 2,006,102 bytes for
+the atlas. The sixth visit reached the run's time bound. All five completed
+visits used separate HTTP cache contexts with a shared GPU process, and
+early decode ran first. Deferred fetch and decode remain trial settings.
+
+The first probe read startup state on a frame callback and could see it
+late when the renderer was busy. The corrected probe listens to the
+existing entry event and tracks the exact decoded bitmap through WebGL.
+Both deferral gates passed in the software fixture. A separate cold V3D
+pair with deferred decode first measured entry at 24.25 s when deferring
+and 23.06 s with early decode. The later frame callback occurred at
+42.97 s and 32.58 s respectively. This pair gives no entry advantage to
+deferral. The measurements distinguish browser entry, texture submission,
+and a later frame callback. Promise-resolution latency also includes
+main-thread wait and is unsuitable as an isolated decoder timing. Both
+visits saw a main-thread task of about 10 s during the observation window.
+
+The first V3D asset comparison kept early decoding and the scene fixed.
+All three cold lightweight visits used a new HTTP cache context in the
+same browser, in this order. The full atlas (2,005,802 bytes) reached the
+entry event at 24.29 s, the 1024×512 diagnostic texture (156,956 bytes)
+at 23.11 s, and the 404 control (procedural sky, no atlas body) at 22.98 s.
+The later frame callback after upload occurred at 28.12 s for the full
+atlas and 26.68 s for the small texture. The atlas submission call lasted
+63 ms and 2 ms respectively. The 404 control has no atlas upload or
+post-upload timestamp. One visit per arm with a shared GPU process leaves
+the asset-dependent entry difference unresolved. The no-atlas visit still
+took about 23 s to enter, so profile the remaining scene startup before
+replacing the artwork. The full-resolution sky and water reflections
+remain the visual reference. PR #106 stays in draft.
+
+### Exterior startup profiling
+
+The exact minified atlas candidate was profiled at the Moia exterior
+arrival in a synthetic browser fixture on Raspberry Pi 5 with Broadcom
+V3D. The source-map build checked that the bundle bytes matched the fixture
+client. The 2 ms page sampler began 0.41 s into the lightweight navigation
+and 0.22 s into Normal. Separate WebGL counters measured selected submission
+calls without forcing GPU completion. Lightweight ran first in a fresh HTTP
+cache context, then Normal in another context in the same browser process.
+
+| Graphics profile | Entry event | Startup overlay cleared | Sampled time in `getProgramInfoLog` before entry |
+| --- | ---: | ---: | ---: |
+| Lightweight | 29.35 s | 30.78 s | 18.34 s |
+| Normal | 28.90 s | 39.83 s | 23.52 s |
+
+The dominant stacks go through Three.js's first-use program diagnostics
+inside the world draw, through the cinematic renderer in Normal. Normal
+sampled another 10.02 s in the same call between entry and overlay clear.
+Lightweight also sampled 6.45 s idle before entry. The samples include
+time blocked in native WebGL calls. The page profile covers neither the
+GPU process nor its worker activity. Profiled lightweight entry was about
+5 s later than the earlier unprofiled visits.
+
+A separate lightweight capture timed individual WebGL calls and recorded
+the attached shaders' uniforms. It found two first-use waits of 6.66 and
+6.80 s for water programs with the toroidal sky-reflection uniforms. The
+two terrain programs with the ground-art and caustics uniforms waited
+0.85 and 0.79 s. All four waits occurred before entry. The toroidal sky
+program itself waited 83 ms. A synchronous query can wait on queued GPU
+work, so the durations describe the calls. The device exposed
+`KHR_parallel_shader_compile`.
+
+A fixture-only client skipped drawing the exterior before the first local
+position during initial entry. One instrumented lightweight Pi 5 pair saw
+11 program links before entry with the control and 7 with the gate. The
+control queried two water and two terrain variants; the gate queried one
+of each. Entry moved from 23.95 to 15.61 s and overlay clear from 25.19 to
+16.81 s. The later callback after the atlas upload moved from 25.87 to
+36.08 s. Run order and the late frame remain open. Verify both graphics
+profiles with matching cameras, direct and ordinary arrival and real
+movement before merging. Keep the authored first view, server arrival
+and collision paths. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+The next physical test compared the same two atlas-candidate bundles
+with cold HTTP contexts in one V3D browser process. The gate ran first
+for Moia in Normal and second for ordinary arrival in Lightweight.
+
+| Arrival and graphics profile | Entry, control → gate | Overlay clear, control → gate | Pre-entry shader links | Later frame callback |
+| --- | ---: | ---: | ---: | ---: |
+| Moia direct, Normal | 25.86 → 15.02 s | 36.20 → 22.41 s | 16 → 11 | 36.64 → 22.97 s |
+| Ordinary, Lightweight | 21.21 → 11.10 s | 24.95 → 19.80 s | 10 → 6 | 27.45 → 20.28 s |
+
+Each pair had identical first-view camera coordinates and orientation.
+Each client walked at least 2.6 m horizontally after the measured startup
+interval. The ordinary daytime captures showed the same path, meadow and
+sky composition with changing clouds. They did not frame water. The Moia
+control capture displayed the ship load failure notice while the gate
+capture showed the hull and entrance. The direct comparison therefore
+does not establish identical scene completion. The frame interval logger
+in this test could omit a long gap crossing the end of its window, and
+movement was measured after startup sampling. It does not qualify immediate
+input responsiveness. These are synthetic visits in the isolated browser.
+
+A separate build reproduced the main client bytes, then tested the draw
+gate alone with the existing HTML image loader. In the software fixture
+at Moia in Lightweight, it again reduced pre-entry links from 11 to 7
+and both builds accepted walking input. This isolates the draw gate from
+the bitmap change in the software fixture.
+
+On physical V3D with the existing image loader, one cold Normal pair at
+Moia ran control first, then the standalone fixture gate. Entry moved from
+26.05 to 14.73 s, overlay clear from 36.96 to 16.02 s, and pre-entry links
+from 16 to 11. The gate showed the exterior hull at 24.02 s. The control
+received the exterior bytes at 14.82 s with no exterior decode or show
+marker by the end of observation. This is a scene-completion difference
+in the fixture; its cause is unverified. Long frame gaps persisted after
+the reveal in both arms. This pair, the previous Normal pair and the
+ordinary Lightweight pair all used synthetic visitors and one cold HTTP
+context per arm. The standalone source change is in draft PR #107, with
+the atlas experiment still tracked in PR #106. [Standalone draft #107](https://github.com/AlterMundi/holodeck/pull/107) [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+The exact standalone branch built at `540da88`. Its unit run passed 670
+tests with 8 skipped, and its GitHub build passed. The browser fixture
+checked ordinary walking, Moia's server-provided spawn and orientation,
+a bookmark overriding that spawn, the unauthorized visitor's default
+arrival, and reopening the existing antechamber. The two fixture identities
+verify the simulated authorization boundary. With the presence socket held
+in the fixture, 15 consecutive frame checks found the canvas hidden and
+no world WebGL draws before the pose. Releasing the socket revealed the
+sky at the expected Moia spawn.
+
+### Exact branch arrival and early input
+
+The exact PR #107 bundle (`f9b6e31a…`) and main (`0874e34e…`) ran
+at Moia in Normal on Pi 5 V3D. Each run had a fresh Chromium profile,
+with Mesa's disk shader cache disabled. The page sampler and shader-call
+wrappers were off. Both arms recorded the same position and camera at
+reveal. Input used a browser-generated trusted W event, and movement was
+the first observed 0.35 m forward relative to the camera.
+
+| Run | Entry | Overlay clear | Keydown handled | Forward movement observed | Largest frame interval within 20 s of reveal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A, gate first | 15.63 s | 16.91 s | 17.30 s | 26.85 s | 8.47 s |
+| A, main second | 31.04 s | 41.90 s | 42.30 s | 54.22 s | 10.88 s |
+| B, main first | 27.85 s | 38.72 s | 39.13 s | 50.90 s | 10.77 s |
+| B, gate second | 15.35 s | 22.62 s | 24.04 s | 24.33 s | 10.27 s |
+
+The key handler ran 0.40–1.42 s after reveal. Forward movement was first
+observed 0.29–11.92 s after the handler, with scheduling and simulation
+delays included. No run sustained a full second of frame intervals at or
+below 100 ms within the observation window. The gate attached the hull at
+18.37 and 24.86 s, with subsequent frame callbacks at 26.82 and 29.51 s.
+Main received the exterior bytes in both runs with no decode or attach by
+the cap. In B, resource timing showed a successful 305,876-byte response in
+0.57 s. The browser observed the exterior's 45 s abort signal at 51.03 s
+while it still lacked a decode mark. A completed download and a missed
+load deadline occurred in the same run. The hull results differ in scene
+completion, so the entry timings alone cannot establish a complete-scene
+speedup. Device temperatures before and after the visits were 66.65–72.70 °C.
+The isolated browser, profile and forwards closed after each run.
+
+The exact builds also ran the ordinary exterior arrival in Lightweight on
+the Pi 5 with fresh browser profiles, control first. The initial camera
+and position matched. Entry was 21.98 s on main and 15.99 s with the gate.
+The overlay cleared at 25.72 and 19.48 s, and the first observed forward
+movement was at 34.73 and 22.63 s respectively. The largest frame intervals
+in the first 20 s after reveal were 7.97 and 7.96 s, with neither arm
+sustaining a full second at frame intervals of 100 ms or less. Both
+visits requested and decoded the distant Moia hull without attaching it.
+This is one pair and the route still includes authorized background asset
+work. Sustained play and a live two-visitor trial remain open.
+
+The next Lightweight diagnostic used the exact branch at the same ordinary
+arrival with no Moia ship configured. No Moia fetch, decode or attach marks
+appeared. A long task still lasted 18.89 s after reveal. Inside that task,
+timed `getProgramInfoLog` calls on first use included the companion's
+ceramic shell, bronze, optical glass, and woven cape, followed by the
+Explorer's palette, cloth and hair cards. Individual calls waited up to
+1.81 s in this capture; the earlier atlas upload call took 0.37 s. These
+are native-call wall times from a single instrumented diagnostic run.
+They can include earlier queued GPU work. Use the unchanged-harness pair
+for entry timings. The ship cannot account for this stall because it was
+absent from the fixture. Test precompiling the authored avatar materials
+with the actual exterior lights and renderer, keeping the existing pose,
+collision and material appearance. Check for new program links on the
+first visible avatar frame before relying on the warm-up.
+
+A fixture-only companion experiment called Three.js `compileAsync` at
+entry, against the exterior scene and camera, and kept the placeholder
+until preparation resolved. On V3D the preparation marks ran from 12.35
+to 16.16 s. A 3.74 s main-thread task overlapped that preparation window.
+After the full companion attached, the next measured window still
+included an approximately 5.85 s task with bronze, glass, cape and visor
+program queries. Foreground input still encountered multi-second gaps.
+A follow-up recorded WebGL program identity at link and at the later info
+query. The four slow queries reused the same bronze, glass, cape and visor
+programs linked during preparation. Those queries still waited 1.64, 1.69,
+1.59 and 0.64 s respectively. The trace distinguishes program reuse from
+absence of a stall. It does not isolate which queued driver work each query
+waited on. The prototype remains in the fixture. Keep the authored asset
+and lifecycle intact while checking which first-draw work the renderer
+can move out of the foreground draw.
+
+### Companion first-use initialization
+
+A fixture-only follow-up kept the same authored companion and placeholder.
+It linked against the live exterior scene and called pinned Three r182's
+internal `getUniforms()` on each of the companion's five programs in
+separate frames. It checked context state and used a bounded preparation
+window. On the ordinary Lightweight Pi 5 V3D fixture without Moia, the
+longest explicit initialization step was 1.23 s and the other four were
+31 ms or less. The subsequent captured program queries contained no named
+companion waits above the 35 ms logging threshold. The callback after
+attach still crossed a multi-second frame gap.
+
+In the comparison with the previous `compileAsync` fixture, the earlier
+visible companion frame had a 5.83 s task containing its first-use program
+queries. The new fixture attached the full model at 29.45 s, compared with
+16.18 s in that reference. The largest frame intervals in the first 20 s
+after reveal were 7.92 and 7.95 s respectively. Preparation itself started
+at different times in the two visits. This pair supports staging those
+specific companion queries, but does not demonstrate smoother play or
+justify leaving the placeholder up for longer. The experiment stays out
+of the shipping client. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+A second staged run also marked the first companion mesh draw submitted
+with the main camera. The model attached at 30.01 s and the draw callback
+ran at 30.04 s, inside a 77 ms browser frame interval. The next callback
+arrived 6.19 s later, with no matching long-task entry covering the gap.
+The draw callback confirms submission for the companion mesh. Browser
+presentation time and the cause of the later gap remain unverified.
+
+### Browser and GPU trace of exterior frame gaps
+
+The first browser-wide trace exceeded the 32 MiB export bound on the Pi 5.
+It ended at 79.85 °C and closed its temporary browser, profile and forwards.
+The narrower capture used Chrome's GPU, Viz, page-timing and timeline
+categories, with a compressed stream. Its first physical result was 367 KB
+with no reported trace loss and 0.031 ms spread between clock-alignment
+marks. The companion preparation deadline expired in this run, so its
+capture cannot date the prepared companion's first visible draw.
+
+The narrow trace covered a later 6.21 s gap between observed page frame
+callbacks. The union of recorded WebGL slices on Chrome's GPU main
+thread covered 6.11 s in that interval. Five recorded link calls on
+the same thread accounted for about 0.50 s. Viz continued to emit timer
+ticks and logged one draw-and-swap near the end of the gap. No presentation
+feedback was identified. This locates work in the graphics process without
+attributing every wait to shader linking or proving display scan-out.
+
+A second narrow trace started before the prepared companion's submission
+and held the camera still. The alignment marks bracketed the gap and
+agreed within 0.055 ms. The trace recorded the companion's main-camera draw
+at 19.69 s. The following recorded frame interval was 7.90 s, including
+a 5.55 s renderer animation callback. An instrumented `texSubImage2D`
+call in that callback took 5.54 s, spanning several command-buffer waits
+on the renderer and corresponding work on GPU main. This measures wait
+inside the upload call, including previously queued work. A separate
+6.27 s frame interval followed, with timed program-info queries for the
+Explorer's palette, cloth and hair. The trace therefore provides separate
+graphics wait sites for the texture upload and avatar first use. It does
+not establish that the companion's submitted frame reached the display.
+
+A follow-up captured upload arguments and source-mapped stacks for calls
+that took at least 200 ms. Its 4096×2048 sky atlas upload took 0.36 s via
+Three.js's texture uploader. The 5.54 s upload from the traced visit did
+not recur in that form, so the earlier wait cannot be assigned to the
+atlas from this evidence. Keep upload identity and queued graphics work
+in the same capture before changing the texture asset. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+### Moia exterior prefetch range
+
+PR #108 (`bd2d209`, browser bundle `50d94ece…`) limits exterior fetching
+to 200 m, including the server-selected spawn for an authorized direct
+arrival. The existing visual range is 140 m. A stubbed view regression
+exercises the request boundary, interior selection without an exterior
+origin, and clearing the proxy when the selection is removed.
+
+In Chromium with two synthetic visitors, the authorized ordinary arrival
+at 296 m made zero hull requests. Walking from 204.6 m into range made
+one request and decoded the hull while it was still outside visual range.
+The same build checked the direct arrival orientation and single presence
+socket, an explicit saved pose, an unauthorized arrival, and reopening
+the antechamber. The exact bundle on Pi 5 V3D in Lightweight also logged
+zero Moia asset requests or load markers at the ordinary spawn, with
+Moia enabled in the fixture. Earlier ordinary visits transferred a
+305,876-byte hull. A large frame gap still occurred after reveal, so
+this change addresses unnecessary asset work. Rendering continuity and
+independent authenticated visitors remain separate checks. [Moia exterior prefetch range #108](https://github.com/AlterMundi/holodeck/pull/108)
+
+The merged source `937c084` is selected in protected release
+`1c60a80a78bc`. Its package inventory differed from `dd5b2a6cd7eb` only
+at `runtime/client.js.br`. The installed client and server matched the
+qualified archive, the receiver reported healthy, and the receiving
+configuration, world run and edition matched the pre-release readback.
+The HTTPS route still requires authentication. `dd5b2a6cd7eb` is the exact
+previous package for rollback. The serial unit run passed 672 tests with
+7 skipped, and GitHub's `test-build` passed. The physical visits used the
+fixture; a shared visit with two real participants remains unverified.
+
+
+### First exterior draw against the nearby hull release
+
+PR #107 (`f8f0d4b`) skips the hidden exterior draw until the local
+character has a position. The first visible frame uses the lighting
+for that position. In Chromium, delaying presence left the scene hidden
+for all 16 observed checks without a world draw. The candidate then
+showed the sky at the expected position. The separate route fixture
+verified the distant and approaching hull request counts, direct arrival
+and hull attachment, camera orientation, one presence connection, explicit
+bookmark, guest denial, and the antechamber route. GitHub test-build passed.
+
+The exact live and candidate bundles (`50d94ece…` and `e4b4c5cc…`) ran
+in fresh Chromium profiles on Pi 5 V3D. A synthetic user started each
+visit and the browser delivered trusted movement input.
+
+| Arrival | Live reveal | Candidate reveal | Live movement | Candidate movement |
+| --- | ---: | ---: | ---: | ---: |
+| Moia direct, Normal | 37.88 s | 16.86 s | 39.58 s | 26.02 s |
+| Ordinary, Lightweight | 30.96 s | 21.49 s | 31.94 s | 22.73 s |
+
+The direct first camera transforms matched. Neither physical direct
+run showed the attached hull during its observation window, though the
+candidate decoded it after 40.92 s. The ordinary runs used the same spawn
+and view heading and requested no Moia assets. Normal direct arrival
+still had a gap of about 10.3 s between frames in each run. These were
+single pairs per route and do not establish continuous play or a field
+trial with two independent visitors.
+[First exterior draw #107](https://github.com/AlterMundi/holodeck/pull/107)
+
+Release `70413fc15977` is active and healthy. Its package differed from
+`1c60a80a78bc` only at `runtime/client.js.br`. The exact served client,
+installed server and index matched the archive. The receiving settings,
+world run, and edition matched the pre-release readback. The anonymous
+HTTPS entry redirects to authentication. The receiver retains the exact
+prior package `1c60a80a78bc` for rollback.
+
+
+### Exterior first-use graphics on release 70413fc15977
+
+Two stationary runs used the exact published client on Pi 5 V3D in the
+ordinary Lightweight route with no Moia requests. The second started
+Chrome tracing before navigation. The 1.54 MB trace reported no loss,
+and the clock marks agreed within 0.072 ms. Frame callbacks observed at
+21.233 and 34.904 s bracketed 13.643 s inside a renderer animation callback.
+Ten WebGL waits above the probe threshold occupied 13.434 s inside that
+interval. The largest reported waits came from program queries for the
+Navegante bronze, glass and cape, the Explorer palette, cloth and hair,
+and the Navegante visor. These are durations in WebGL calls, which include
+queued driver work. The trace does not establish when a frame reached the
+display or measure input response.
+
+The first run separately observed a 1.30 s 4096×2048 image upload. It started
+tracing late, so its GPU slices could not be aligned to that upload. The
+second run showed a 1.71 s WebGL command-buffer initialization before the
+longest callback. A Chromium program census kept the porch light hidden
+throughout the retired-residence fixture, so a late porch light did not
+account for the duplicated Explorer programs on this route. The first
+Explorer material set used no fog, and a second set used the world fog.
+
+Pinned MML eagerly calls `getColors()` for the local rig. This draws the
+rig to a 512 × 512 target in a separate renderer, reads the pixels and
+samples its palette. Holodeck supplies the loading palette through both
+presence routes and sends refreshed colors when the avatar choice changes.
+The candidate skips the eager call and preserves the on-demand method.
+The exact candidate `c0e31b7` (`48c1af69…`) compiled five fog-enabled
+Explorer programs in the main renderer in Chromium on software and on
+Pi 5 V3D. The live bundle compiled those same five and five additional
+variants without fog in a fourth WebGL context. It also read 512 × 512
+pixels from that extra context. The candidate used three contexts and
+made no pixel readback. The browser console recorded no page errors. The
+focused avatar and motion suite passed 34 tests, and GitHub test-build
+passed. [Lazy avatar palette candidate #109](https://github.com/AlterMundi/holodeck/pull/109)
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+The two ordinary Lightweight Pi pairs used reversed order and fresh
+profiles. Within each pair the first camera and spawn were identical.
+The largest intervals overlapping the first 20 s after reveal were
+20.84 and 20.70 s on the live client, and 6.22 and 6.33 s on the candidate.
+Summing the full intervals over 1 s in those windows gives 22.97 and
+22.90 s live, and 21.04 and 20.65 s on the candidate. Arrival-to-first
+movement was 19.24 and 18.91 s live, and 19.62 and 23.74 s on the candidate.
+None sustained a full second with frame intervals at or below 100 ms
+inside that window. The candidate removes the color capture and shortens
+individual stalls. Time to first movement was slower in these pairs.
+
+The synthetic route fixture also checked direct orientation and exterior
+hull, bookmarked arrival, access denial, ordinary distance and approach,
+and return to the antechamber. The live release remains `70413fc15977`.
+Two Pi 5 V3D Normal pairs used the authorized direct Moia arrival,
+matching camera and spawn within each pair. Instrumentation wrappers were
+off and the browser issued trusted movement input. All four visits logged
+the hull attaching to the scene. The attachment mark measures the scene
+change. Presentation timing remains unverified.
+
+| Pair and arm | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| A, live first | 22.48 s | 24.17 s | 30.46 s | 11.90 s |
+| A, candidate second | 22.62 s | 24.27 s | 28.94 s | 14.92 s |
+| B, candidate first | 17.49 s | 26.73 s | 30.64 s | 12.68 s |
+| B, live second | 19.53 s | 21.21 s | 45.33 s | 18.28 s |
+
+The candidate attached the hull earlier in both pairs. Forward movement
+arrived slightly later in A and 5.52 s later in B. The largest frame
+interval moved in opposite directions across the two pairs. Hull HTTP
+transfer time was 0.35–0.41 s in A and 1.59–3.69 s in B, and each pair
+used the same exact asset bytes. Treat the larger hull timing difference
+as a mixed observation. The candidate remains in draft pending review and
+reproduced movement gains. These were synthetic participants.
+
+In a software-rendered Normal visit the candidate attached the hull at
+18.94 s. The package and the fixture use identical kit, placement, source
+GLB and Basis transcoder bytes. Partitioning that source yields a 305,876
+byte exterior and a 1,549,356 byte interior. Four identical embedded
+KTX2 images account for 225,914 repeated bytes. Three uses per-GLB image
+caches and the KTX2 transcoder caches by buffer identity. A worker shared
+by the parts can stay warm while the separate GLBs still produce distinct
+buffers for their copies. The repeated payload is established from the
+exact kit. Its contribution to arrival time remains to be measured.
+
+
+### Moia hull with interior transfer held
+
+A fixture-only transport probe used the same live bundle (`e4b4c5cc…`),
+kit, direct arrival, and initial camera on both arms of each Normal pair.
+The pass-through arm let the intercepted interior request continue. The
+other held it until the exterior attached, subject to a finite deadline.
+The probe did not change the production renderer, assets or request path.
+
+| Pair and arm | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| Pi 5, short, pass-through | 18.34 s | 20.11 s | Unobserved | 18.32 s |
+| Pi 5, short, held | 16.72 s | 18.62 s | Unobserved | 22.19 s |
+| Pi 5, extended, held first | 16.39 s | 18.26 s | 41.72 s | 18.27 s |
+| Pi 5, extended, pass-through second | 21.72 s | 23.37 s | 51.79 s | 18.32 s |
+| Software, extended, held | 5.25 s | 19.84 s | 32.39 s | 11.83 s |
+| Software, extended, pass-through | 4.18 s | 19.58 s | 28.54 s | 12.57 s |
+
+The short held visit finished with zero interior bytes received and no
+observed hull attachment. In the extended physical held visit the
+exterior response finished at 4.67 s, the combined exterior and catalog
+read completed at 17.04 s, decode completed at 41.55 s, and the hull
+attached at 41.72 s. The interior response finished at 48.24 s. Holding the
+interior did not remove the long stall. The attachment difference changed
+sign between the physical and software extended pairs. Network timings
+and device temperature differed across the cold visits. This evidence
+does not establish an ordering change for production or the benefit of
+sharing image bytes.
+
+In the extended physical pass-through visit the kit and placement
+responses ended by 11.01 s, and requests for the Basis JavaScript and
+WebAssembly started at 24.29 s and completed by 25.52 s. The software
+pass-through showed a late start for the same requests at 19.53 s and
+completion by 19.56 s. `load()` creates the transcoder after the combined
+catalog and exterior bytes are available to JavaScript. Pinned Three
+starts fetching the Basis dependencies when compressed texture parsing
+first reaches initialization. Capture the request, byte availability,
+worker initialization, first decode and first presented hull separately
+before choosing a production scheduling change. All trials used synthetic
+visitors and the protected deployment remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+### Early download of Moia's Basis dependencies
+
+The fixture added fetch preload links for the exact JavaScript and WASM
+already requested by the published client. It used the same `e4b4c5cc…`
+bundle, initial pose, and ship assets in each Normal pair. Both early
+responses returned HTTP 200 with the expected lengths. The browser
+reported only the two preload transfers in each early arm. This tests
+download timing. It does not start Three's transcode workers early.
+
+| Device and arm | Basis available | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pi 5 V3D, ordinary | 18.88 s | 17.04 s | 26.09 s | 42.33 s | 10.31 s |
+| Pi 5 V3D, preload | 1.72 s | 19.62 s | 21.15 s | 45.47 s | 10.44 s |
+| Software, ordinary | 3.39 s | 4.54 s | 17.81 s | 28.93 s | 11.03 s |
+| Software, preload | 0.20 s | 4.48 s | 19.88 s | 24.27 s | 8.90 s |
+
+In the Pi pair the interval from the combined exterior and catalog
+read to hull attachment was 25.39 s with ordinary download and 25.37 s
+with early download. The ship arrived earlier in the software pair and
+later in the physical pair. These are single cold pairs, and the workers
+were uninstrumented for the comparisons. The highest physical device
+reading was 72.70 °C. The trial provides no reproducible hull arrival
+improvement for the early links.
+
+A separate software diagnostic captured the window after download. The
+Basis bytes finished at 0.15 s, the combined exterior and catalog read
+finished at 2.63 s, and the application sent messages to initialize the
+two transcode workers at 22.69 s. The first worker result was observed at
+30.99 s, and the hull was attached at 33.03 s. The first worker result
+includes worker scheduling, initialization and transcoding time. The
+messages recorded nine compressed texture submissions. Each of the four
+identical KTX2 image byte lengths occurred twice and the cyan image
+occurred once, consistent with both GLBs transcoding their embedded
+copies. The next diagnostic can isolate worker startup and repeated
+submissions separately from transfer. No production changes were made.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+### Basis worker duration and renderer delivery
+
+A fixture-only probe read clocks inside the Basis workers and on the page
+for the exact published world client, with the earlier fetch preload and
+the same direct Moia position. It measured worker initialization, the
+synchronous conversion function and the delay from worker `postMessage`
+to the page's listener. The two runs are instrumented diagnostics with
+synthetic visitors. They are separate from the preload comparison.
+
+| Timing | Pi 5 V3D | Software rendering |
+| --- | ---: | ---: |
+| Worker initialization, each | 215–252 ms | 168–190 ms |
+| Conversion across all nine images, summed | 169 ms | 60 ms |
+| Conversion of four repeated images, summed | 57 ms | 28 ms |
+| Longest time from sending a worker result to handling it on the page | 9.30 s | 5.39 s |
+
+The four exterior conversions on the Pi were complete by 24.26 s, and
+the hull attached at 24.30 s. The two results queued immediately after
+that reached the page about 9.3 s after the workers sent them. In the
+software visit the first two results waited 5.38–5.39 s for the page and
+the hull attached at 22.27 s. The measured duplicate conversions are a
+small fraction of these delays. Their compressed bytes can still be
+shared for bandwidth and memory. The timings point to the work running
+on the page while the results wait. A graphics trace aligned to worker
+sends and page delivery would identify the blocking calls in those
+specific intervals.
+
+The first fixture revision attempted to wrap unobfuscated worker function
+names and failed. The corrected probe locates the init and conversion
+functions in the pinned minified bundle and both corrected runs decoded
+all nine images without browser errors. The failed runs are excluded.
+Production remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+### Graphics activity while Basis results wait
+
+The Normal direct-arrival fixture paired the exact published bundle
+`e4b4c5cc…` and PR #109 bundle `48c1af69…` on Pi 5 V3D. Both enabled
+Basis preload and the same probes. The initial camera and pose matched.
+Four trace marks aligned the published and candidate browser clocks with
+spreads of 0.009 and 0.046 ms respectively. Neither trace reported loss.
+
+On the published bundle, the first two decoded texture results waited
+13.11–13.13 s before the page handled them. In that interval the trace
+covered 12.83 s of WebGL on GPU main, and 10.08 s of synchronous
+command-buffer waits on renderer main. These durations overlap. Creation
+of a view command buffer took 2.74 s immediately before the fourth WebGL
+context came up. The no-fog Explorer palette, cloth, and hair programs
+in that context spent 1.54 s in observed first-use queries. The matching
+fog-enabled Explorer materials in the world context accounted for another
+7.25 s in such calls. GPU-side link slices accounted for 0.64 s, so the
+program-query wall time includes work beyond linking.
+
+PR #109 used three WebGL contexts, made no palette readback, and handled
+the first two results in under 1 ms in this traced visit. The same route
+in a software-rendered diagnostic used three contexts and handled every
+worker result within 30 ms. In the Pi pair, the hull attached at 40.97 s
+on the published bundle and 28.97 s on PR #109. Overlay clear was
+22.80 and 22.82 s, and forward movement was 24.49 and 24.48 s.
+The published bundle's largest measured frame interval was 10.29 s,
+while PR #109 reached 12.78 s. The candidate still spent 7.29 s in
+first-use queries for the fog-enabled Explorer materials in the world
+context, after hull attachment. This pair supports the mechanism by
+which PR #109 removes the palette capture and frees the page for worker
+messages. It does not establish smoother first movement. The tests used
+synthetic visitors and were instrumented. The device ended at 74.9 and
+76.0 °C respectively. Production remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+### Explorer program variants across graphics profiles
+
+Two instrumented Pi 5 V3D visits used the same PR #109 bundle
+`48c1af69…`, Moia arrival, camera and asset bytes. Normal first built
+five fog-enabled Explorer programs with shadow sampling, then linked four
+of them again without it. Lightweight started without shadow sampling
+and built five Explorer programs. Both profiles had the same one
+directional, two point and one spot lights in these fragments. The
+palette and hair each had separate vertex programs with and without
+morph targets, matching the authored body and face meshes. This split
+serves facial motion and exists independently of the shadow transition.
+
+| Graphics profile | Overlay clear | First forward movement | Hull attached | Largest frame gap | Explorer program-query waits summed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 22.69 s | 24.38 s | 29.05 s | 14.87 s | 11.97 s |
+| Lightweight | 21.97 s | 22.82 s | 25.45 s | 12.48 s | 6.74 s |
+
+The four extra Normal program queries accounted for 4.51 s of that
+arm's measured waits. These are single cold visits with synthetic users.
+They used the same renderer build and fixture but ran consecutively at
+unequal temperatures. The Lightweight visit ended at 80.40 °C, so no
+further physical visits ran in this diagnostic. The timing differences
+are descriptive. The linked program features identify which variants
+were used independently of the temperature and timing variation.
+
+A separate same-camera Chromium software pair probed the transition.
+An isolated fixture kept the Normal renderer's initial shadow flag
+while still observing the budget's requests to change it. Normal linked
+five shadow-enabled Explorer programs and four without shadows. The
+pinned visit observed the request to disable shadows at 40.69 s and
+linked only the initial five. These software visits partly overlapped,
+so use their feature counts rather than timing as evidence. Keeping
+shadows enabled can raise steady-state rendering cost. The experiment
+therefore identifies a recompilation mechanism and does not select a
+production graphics policy. The draft and protected release remain
+unchanged.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+### Outdoor HUD on the published visual build
+
+An isolated software-rendered Chromium fixture served the client from
+protected release `70413fc15977` (`e4b4c5cc…`) to synthetic visitors at
+1120 × 700 and 390 × 844. Both used Lightweight graphics. The phone
+viewport emulated touch and reduced motion. A mouse click and a touch
+tap on the actual toolbelt mesh expanded it in their respective views.
+Keyboard activation through the shared accessibility tree opened
+Appearance, selected the light theme, closed Appearance with Escape,
+opened and closed Settings, and opened the topographic map. The light
+selection changed both the toolbelt and the projected panels. The map
+showed the heading, nearby cave and 50 m scale and stayed within both
+viewports. There were no page errors. The existing appearance, HUD
+window, map, status and video settings unit suites passed 15 tests.
+
+The rendered compact toolbelt shows the same folded-map icon for
+Minimapa and Teletransporte and the same monitor icon for Cine and
+Ajustes. The accessibility tree distinguishes all four actions. The
+visual icons do not. At desktop width the fixed-width Teletransporte
+button displays `Teletran…`. The storage invitation is truncated in
+both views and the mobile sensitivity control loses part of its label.
+`matter-worktable-hud.mjs` confirms the reused icon mappings. In the
+native Settings surface, the existing HTML sky-exposure input is a
+behavior adapter with no corresponding control in the A2UI panel.
+
+The first fixture attempts targeted clipped accessibility elements with
+a mouse and waited for hidden adapter boxes to become visible. These
+attempts did not measure app failures. The corrected probe used real
+canvas coordinates, native keyboard activation and the adapter's open
+state. Captures establish current composition and action routing, with
+theme persistence, continuous motion, the worktable and physical phone
+acceptance still open. No changes were deployed. [Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
+
+
+### Sky exposure in spatial Settings
+
+Draft PR #110 (`5f212a6`, client `865be9c3…`) adds the `Cielo (%)`
+slider to the native A2UI panel. It forwards the existing 25–400 range
+in steps of 25 through the existing sky exposure input and preference.
+The first label clipped the displayed value at phone width. The shorter
+label showed `Cielo (%) · 325` in the corrected mobile capture.
+
+In synthetic Chromium at 1120 × 700 and 390 × 844, a right-arrow event
+on the projected slider moved 150 to 175, saved the browser preference,
+and updated the actual toroidal atmosphere uniform to 1.75. A touch
+event on the mobile canvas set 325 and updated the same shader uniform.
+Both views retained 175 and the light theme after reload, and the new
+mobile context began at 150 after the desktop run saved 175. There were
+no page errors. The focused suites passed 14 tests and GitHub test-build
+passed on the exact candidate. The candidate is in draft pending Opus
+review. Production remains `70413fc15977`.
+[Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
+
+### Spatial toolbelt labels
+
+Draft PR #111 (`cfe8417`, client `eb2c66d5…`) gives Teletransporte and
+Ajustes full text in the normal and compact docks, while Minimap and
+Cinema keep their existing distinct glyphs. The installed Proyección
+catalog and action routing are unchanged. Both labels fit in the actual
+canvas at 1120 × 700 and at 390 × 844. Synthetic Chromium opened the dock
+by desktop pointer and emulated touch, and exercised Map and Settings
+through their keyboard projections. Touching the visible mobile labels
+also opened each matching panel without page errors. The 22 focused
+tests and GitHub test-build passed on the candidate, which remains in
+draft pending Opus review. Production remains
+`70413fc15977`. [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+[Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
+
+### Combined spatial HUD qualification
+
+A build composed from PR #111 at `cfe8417` and PR #110 at `5f212a6`
+emitted client SHA-256
+`3b64e2d6e7c40ce5b53fbf907049f0ad0c769b568c7f3ba2a65b963975bdaa39`.
+All 28 focused tests passed on the composition. Separate software
+Chromium contexts at 1120 × 700 and 390 × 844 opened the dock, changed sky
+exposure by keyboard from 150 to 175, and read 1.75 from the atmosphere
+shader. Emulated touch opened Ajustes and Teletransporte on the same
+canvas and set the sky to 325, before returning it to 175. Reload
+restored 175 and the light theme independently in both contexts. The
+mobile capture still clips the pre-existing Sensibilidad value. The
+Cielo value is fully visible in that same capture.
+
+The same exact client passed on a Raspberry Pi 5 with Chromium 154,
+ANGLE/OpenGL ES and Broadcom V3D, using a temporary headless profile
+and rejecting software WebGL. The 1120 × 700 context ran the default
+render path with keyboard and pointer. The 390 × 844 context ran
+Livianos with emulated touch. Both opened the expected panels, confirmed
+the 1.75 shader value, and kept 175 and the light palette after reload.
+Touch again took the sky to 325 and opened the teleport catalog from
+its visible label. Both contexts reported zero uncaught page errors.
+These visits used synthetic actors on one physical GPU. Participant
+acceptance, a physical phone, and the exact release package remain
+separate. Both PRs are in draft pending Opus review. Production was
+observed at `70413fc15977` before the runs.
+[Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
+### Narrow Settings values
+
+At 320 CSS pixels, the pinned range renderer clips the value beside
+`Sensibilidad` even with the percent unit omitted. Draft PR #110 now
+labels the camera rotation control `Giro (%)`, which applies to the
+existing mouse and touch rotation paths. `Guardar mundo en el equipo`
+also fits in the same panel. The storage action and camera setting keep
+their existing owners, ranges and behavior.
+
+For `8e57c61` (client `e05d20af…`), Chromium with the matching HTML
+shell showed both values at their defaults and their maxima at 320 × 720
+and 390 × 844. End reached Giro 240 and Cielo 400 through their projected
+sliders. The stored camera setting was 240 and the sky shader uniform
+was 4. The matching projected storage button was available and its label
+fit. The same build and HTML on the Raspberry Pi 5's physical Broadcom
+V3D renderer repeated the defaults and maxima at 320 × 720 in Livianos,
+with no uncaught page errors. This was an emulated viewport with a
+synthetic visitor. Twelve focused tests and GitHub test-build passed.
+[Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+
+### Compact Settings and first-visit guidance
+
+At 720 × 320 CSS pixels with DPR 2, the composed `8e57c61` Settings
+and `cfe8417` toolbelt showed the first-visit storage suggestion
+overlapping Settings when opened from Más. The storage button also
+clipped, and with the suggestion removed the sky value could still clip
+at 400.
+
+PR #110 classifies the storage suggestion as an existing short hint
+and uses the compact HUD's suppression while Settings or Teleport is
+open. Persistent world notices retain their display behavior. The
+storage button now reads `Guardar copia local`, and the ranges use
+`Giro %` and `Cielo %` so three-digit values fit on the short layout.
+The current combined build selects `0fc2f44` and `cfe8417`, with
+client SHA-256 `d823bbf26a00925ad68eb51539bf6ac9a5dbee4c0d4084206610f681e1074f5d`.
+
+Real Chromium with DPR 2 verified the active hint was suppressed while
+Settings was open, and that Giro 240, Cielo 400 and the copy label fit.
+At 320 × 720, emulated canvas taps opened Settings, Teleport and the map
+in Livianos. On physical Broadcom V3D on Raspberry Pi 5 at 720 × 320,
+a touch opened the short dock and the projected controls opened Más,
+Settings, Teleport and the map. The physical fixture held the storage
+hint active until after the screenshot to verify priority independently
+of its expiration. Both contexts reported zero uncaught page errors.
+Eleven focused tests and GitHub test-build passed on PR #110. The
+combined build was local qualification with synthetic visitors.
+Production remains `70413fc15977`.
+[Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
+### Built-in house approach and return baseline
+
+Ran the exact installed archive `70413fc15977` (source `f8f0d4b`,
+client `e4b4c5cc…`) against a loopback synthetic deployment of the
+built-in topic house. The 1120 × 660 Livianos Chromium views used
+matching camera starts at 13:00 and 23:30 ART. In each run the authorized
+visitor walked about 3.5 m from the setup point to the porch, pressed E
+to enter the hall, and pressed E to return. The rendered hall landing
+and returned exterior position matched between the runs. There was
+exactly one acknowledged move each way and no uncaught page errors.
+The separate synthetic guest saw the exterior, received no hall
+entrance, and got HTTP 409 when requesting it.
+
+The returned camera faced 84.4° off +Z in both runs. +Z is the approach
+direction away from this door, so the view returned almost parallel to
+the facade despite the player landing outside it. The approach also
+shows a rock at the edge of the light apron and sky visible above the
+end wall through the portal. The night facade gives way to the same bright hall in the matched
+view. An actor-free facade crop measured mean 8-bit grayscale values
+of 61.56 by day and 15.71 at night. All grayscale pixels in a separate
+matched hall-wall crop were identical between the two captures, with a
+mean of 215.01 in each. Those are sampled rendered code values.
+These are fixture observations of the
+packaged house shape, independent of its owner's private contents and
+world state.
+
+The same archive reproduced the exact return pose on a Raspberry Pi 5
+with Chromium 154 and physical Broadcom V3D. At 13:00 ART, the same
+viewport and approach camera were used for Normal and Livianos. Both
+runs completed the two moves and the guest denial with no uncaught
+page errors. The short walking samples measured frame interval p50/p95
+of 50.1/116.7 ms (22 frames) in Normal and 33.3/50.0 ms (43 frames) in
+Livianos. Each run stopped after reaching the porch and sampled a
+slightly different final frame; this pair is a route screen with a small
+sample, not a performance benchmark. Authored material revisions and
+independently signed-in human visitors remain open. Production remains
+`70413fc15977` with `1c60a80a78bc` retained.
+[House encounter #12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7441107473)
+
+A separate packaged 23:30 ART run followed the exact URL after an
+exterior return. A reload and a separate same-context navigation to
+that bookmark both restored the porch position within a millimeter.
+The observed camera changed from 84.4° off the outward +Z direction
+after the move to 169.9° after either entry through the hash. The visitor
+did not send another room-move request. The exterior-return camera
+aligns 0.99983 with the torus's cross-tube tangent at this porch, while
+the approach and return direction runs along the ring tangent. The
+captured hash contains the settled world-camera position, so the scope
+includes restoration of the actual saved pose as well as automatic
+return placement.
+
+### Opus review of the palette and spatial HUD candidates
+
+Opus 5.5 High reviewed the complete diffs for #109 (`c0e31b7`), #110
+(`0fc2f44`) and #111 (`cfe8417`) against `f8f0d4b`. It raised
+verification questions about motion revision bytes and palette callers,
+the sky input event, and which narrow touch builds exercised the dock.
+
+- A fresh build of #109 produced the same pose-catalog SHA-256 as the
+  packaged `f8f0d4b` baseline (`ea136c0f…`). Searches across Holodeck
+  and the pinned MML browser bundles found the removed eager sampler
+  call and the model accessor's delegation. The Holodeck source and
+  other pinned MML browser bundles contained no call to that accessor.
+  This confirms the actual scope of the build replacement.
+- The exact #110 source uses `exposure.oninput`. The combined browser
+  fixture routed the displayed A2UI control through it to the shader
+  and preference, and the exact candidate passed GitHub's npm test
+  and build. The review also noted wording and hint timing follow-ups.
+- The final narrow combined client `d823bbf2…` included #110 and #111.
+  The 320 × 720 run explicitly enabled touch and used direct canvas hits
+  for Ajustes, Teletransporte and Mapa at DPR 2. The 720 × 320 V3D run
+  opened Más and reached those same panels through their projections.
+  Both views were synthetic. Phone and participant evidence are still
+  separate.
+
+[Palette #109](https://github.com/AlterMundi/holodeck/pull/109)
+[Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
+### Combined palette and HUD regression run
+
+An isolated build of #109 `c0e31b7`, #110 `0fc2f44`, and #111
+`cfe8417` emitted client SHA-256 `fd42a5f6997e3a8e7fcbf3f77eca51fca7c1a1aa948e6361b870959008455985`.
+The serial Node suite reported 671 passing tests, eight skips and zero
+failures. Chromium with emulated touch reproduced the active-hint
+priority, the 240 and 400 range values, and the Settings, Teleport and
+Map routes at 320 × 720 and 720 × 320 with DPR 2. The short landscape
+fixture first raced the toolbar's projection replacement when leaving
+Settings. It then waited for the Más control to return, opened Más
+when collapsed, and all three actions passed on the same exact build.
+Both valid contexts had zero uncaught page errors. This was an isolated
+software composition, with the separately recorded physical tests
+covering the earlier Settings and toolbelt composition.
+
+### Paired-house outward return candidate
+
+Fable 5.2 High reviewed the exact base and measured pose. World +Z
+at this porch is nearly along-ring, while the raw zero heading
+looked along the cross-tube tangent. #112 (`92abeb0`) adds an outward
+world-space point to the paired hall's existing exterior landing. The
+receiver already derives the camera heading in the local torus
+frame when a landing carries this point. Opus 5.5 High reviewed the
+scoped change and asked to verify the resulting camera and hall
+authorization in the packaged game.
+
+The Livianos Chromium fixture used the exact candidate package and
+settled at the same exterior landing with a 0.78° horizontal error
+from +Z. The separate synthetic guest still saw the facade and was
+denied hall entry with HTTP 409. The authorized visitor sent one
+acknowledged movement in each direction; the topic-home browser test
+also passed. The same candidate package on Raspberry Pi 5 Broadcom
+V3D in Livianos returned to the same porch position with the same
+0.78° heading error, with two acknowledged moves and no uncaught page
+errors. GitHub test-build passed. Reloading and opening the emitted hash
+in software each retained the porch position and showed a remaining
+89.84° camera error. The saved view work remains open independently
+of automatic return.
+[Paired house return #112](https://github.com/AlterMundi/holodeck/pull/112)
+
+### Selected spatial HUD and paired-house return release
+
+Production now serves `50afaf1a3c45` from main `dbda295` (#110, #111
+and #112). The receiving verifier accepted the 41,697,280-byte archive
+with 103 members, including the manifest. Only the server, browser
+bundle and HTML bytes changed against `70413fc15977`. The release
+retained the exact Moia kit and other art. Home completed the existing
+guarded update and the predecessor remains available for rollback.
+
+All 102 installed files matched, the decoded client known to the
+fixture was `d823bbf2…`, and the serving compressed client matched
+the archive. Receiving configuration, world run and edition were
+preserved. The protected entry returned its ordinary sign-in redirect.
+Before deployment, the exact package reproduced both the 0.78° automatic
+outward return and the paired hall access denial in loopback Chromium.
+A separate 320 CSS-pixel touch fixture opened Settings, Teleport and
+Map, and applied the sky slider to the running atmosphere. The earlier
+component tests used physical V3D. The selected release still preserves
+the separate work items for saved-camera orientation and independently
+signed-in participants. The separate palette candidate #109 is outside
+this package.
+
+[Open protected Holodeck](https://compaii.dmn.homes/holodeck/)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
