@@ -883,6 +883,34 @@ captured hash contains the settled world-camera position, so the scope
 includes restoration of the actual saved pose as well as automatic
 return placement.
 
+### Opus review of the palette and spatial HUD candidates
+
+Opus 5.5 High reviewed the complete diffs for #109 (`c0e31b7`), #110
+(`0fc2f44`) and #111 (`cfe8417`) against `f8f0d4b`. It raised
+verification questions about motion revision bytes and palette callers,
+the sky input event, and which narrow touch builds exercised the dock.
+
+- A fresh build of #109 produced the same pose-catalog SHA-256 as the
+  packaged `f8f0d4b` baseline (`ea136c0f…`). Searches across Holodeck
+  and the pinned MML browser bundles found the removed eager sampler
+  call and the model accessor's delegation. The Holodeck source and
+  other pinned MML browser bundles contained no call to that accessor.
+  This confirms the actual scope of the build replacement.
+- The exact #110 source uses `exposure.oninput`. The combined browser
+  fixture routed the displayed A2UI control through it to the shader
+  and preference, and the exact candidate passed GitHub's npm test
+  and build. The review also noted wording and hint timing follow-ups.
+- The final narrow combined client `d823bbf2…` included #110 and #111.
+  The 320 × 720 run explicitly enabled touch and used direct canvas hits
+  for Ajustes, Teletransporte and Mapa at DPR 2. The 720 × 320 V3D run
+  opened Más and reached those same panels through their projections.
+  Both views were synthetic. Phone and participant evidence are still
+  separate.
+
+[Palette #109](https://github.com/AlterMundi/holodeck/pull/109)
+[Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
