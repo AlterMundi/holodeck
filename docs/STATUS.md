@@ -4657,7 +4657,26 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `5dfc343f3eaf` from `ceb6508` with
+The protected world serves `7160f636b5e2` from `36da403` with
+`5dfc343f3eaf` retained for rollback. [The passage status and recovery lane](https://github.com/AlterMundi/holodeck/pull/153)
+keeps travel feedback and Retry separate from the mounted Conversation
+panel. A short viewport uses the browser button. The spatial retry fits the
+same lane with a 44 CSS pixel minimum target.
+
+All 103 installed files, both client encodings, health and
+protected HTTPS sign-in matched. The receiving configuration, torus run and
+edition were retained. Two scoped fixture visitors completed the Matter
+exit in the physical Raspberry Pi 5 Normal trial. One visitor retried a
+server-committed move through the visible recovery control with a single
+travel POST after Tab retained focus on Retry. Livianos completed its
+physical receiving check. An isolated
+Chromium fixture kept the same Conversation frame, focus and draft through
+arrival with a simulated keyboard inset. Independent signed-in visitors
+and an actual phone keyboard remain open. See [world HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+### Preceding stable cinematic shading release
+
+The protected world previously served `5dfc343f3eaf` from `ceb6508` with
 `07f180be988e` retained for rollback. [Stable cinematic shading](https://github.com/AlterMundi/holodeck/pull/151)
 keeps the Normal composite's indirect shadows and dither stable at rest.
 All 103 installed files, both client encodings, health and

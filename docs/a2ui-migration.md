@@ -44,3 +44,16 @@ as `98f9f8336b45`; the changes are HTML, compressed browser code and its
 manifest entry. Fable and Opus reviewed the integration including the
 old-HTML compatibility guard, focus handoff and the clipped pointer area.
 [Exact receiving evidence and rollback](STATUS.md#selected-receiving-release).
+
+## Passage feedback and recovery
+
+The transition uses the original astral backdrop and a reserved status lane.
+The always-mounted Conversation temporarily fits above that lane. Its inline
+window placement, iframe and focus are preserved during a normal in-page
+arrival. The same retry activation is available on the Three.js surface and
+in the DOM. The spatial target must fit the lane and reach 44 CSS pixels in
+both dimensions. Short viewports, a smaller visual viewport, and a lost
+renderer use the existing browser button. Reduced motion keeps the plate
+still. The status describes actual travel and has a live region.
+
+[Package evidence and rollback](STATUS.md#selected-receiving-release)
