@@ -1,5 +1,14 @@
 # Current MVP work
 
+## Entry when 3D graphics are unavailable
+
+Holodeck's existing entry panel explains when the browser cannot initialize
+WebGL 2 and offers a retry at the same location. This failure skips the bundle
+recovery path. If MML receives a world configuration after the renderer
+constructor failed, it closes that connection on this page. In Chromium, a
+forced context failure exercised the message, retry URL and connection close.
+A separate normal entry reached the world and dismissed the entry panel.
+
 ## Canonical microphone composer · 2026-11-28
 
 Protected release `7afbffc91713` serves source `3c284ae`; all 99 installed
