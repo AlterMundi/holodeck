@@ -85,13 +85,17 @@ const fragmentShader = `
     vec3 horizon = toroidalAir(facing,daylight);
     vec3 zenith = mix(vec3(.013,.021,.055),vec3(.080,.21,.44),daylight);
     vec3 sky = mix(horizon,zenith,crown);
+    float nightDepth=toroidalNightDepth(daylight);
     if(showCosmos){
-      vec3 deep=toroidalCosmos(cosmos,direction,celestialBasis)*exposure;
+      vec3 atlas=toroidalCosmos(cosmos,direction,celestialBasis);
+      float atlasLight=dot(atlas,vec3(.2126,.7152,.0722));
+      vec3 deep=toroidalCosmosRadiance(atlas,atlasLight,nightDepth)*exposure;
       float deepLight=dot(deep,vec3(.2126,.7152,.0722));
       float transmission=toroidalCosmosWindow(elevation,daylight);
       float nightWeight=1.0-smoothstep(.21,.85,daylight);
       sky=mix(sky,deep*1.19,transmission*nightWeight);
-      sky+=deep*smoothstep(.27,.75,deepLight)*transmission*(.16+.35*daylight);
+      float stellarLift=mix(1.0,toroidalStarlight(atlasLight),nightDepth);
+      sky+=deep*smoothstep(.27,.75,deepLight)*stellarLift*transmission*(.16+.35*daylight);
     }
     float cloud=0.0;
     if(elevation>-.035){
@@ -113,7 +117,15 @@ const fragmentShader = `
       vec3 light=mix(vec3(.085,.10,.18),mix(vec3(.91,.94,.985),vec3(.96,.75,.64),facing*facing),daylight);
       float shaping=smoothstep(.51,.69,density+lobes*.053+elevation*.024);
       vec3 vapor=mix(under,light,shaping);
-      sky=mix(sky,vapor,.92*cloud);
+      // Thin edges transmit starlight. Moonlit edges gain a little cool
+      // scatter while dense cloud darkens the sky behind it.
+      float moonGlow=smoothstep(-.02,.28,dot(moon,skyUp))*moonFraction;
+      float opacity=.92*cloud;
+      float nightOpacity=opacity*mix(.50,1.0,cloud);
+      float rim=4.0*nightOpacity*(1.0-nightOpacity);
+      vec3 nightVapor=vec3(.003,.005,.011)+
+        moonGlow*(vec3(.013,.022,.041)*shaping+vec3(.017,.025,.042)*rim);
+      sky=mix(sky,mix(vapor,nightVapor,nightDepth),mix(opacity,nightOpacity,nightDepth));
       sky+=vec3(.41,.52,.72)*lightning*cloud;
     }
     float veil=exp(-max(0.0,elevation)*7.0);
