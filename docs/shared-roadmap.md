@@ -753,6 +753,35 @@ draft pending Opus review. Production remains
 `70413fc15977`. [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
 [Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
 
+### Combined spatial HUD qualification
+
+A build composed from PR #111 at `cfe8417` and PR #110 at `5f212a6`
+emitted client SHA-256
+`3b64e2d6e7c40ce5b53fbf907049f0ad0c769b568c7f3ba2a65b963975bdaa39`.
+All 28 focused tests passed on the composition. Separate software
+Chromium contexts at 1120 × 700 and 390 × 844 opened the dock, changed sky
+exposure by keyboard from 150 to 175, and read 1.75 from the atmosphere
+shader. Emulated touch opened Ajustes and Teletransporte on the same
+canvas and set the sky to 325, before returning it to 175. Reload
+restored 175 and the light theme independently in both contexts. The
+mobile capture still clips the pre-existing Sensibilidad value. The
+Cielo value is fully visible in that same capture.
+
+The same exact client passed on a Raspberry Pi 5 with Chromium 154,
+ANGLE/OpenGL ES and Broadcom V3D, using a temporary headless profile
+and rejecting software WebGL. The 1120 × 700 context ran the default
+render path with keyboard and pointer. The 390 × 844 context ran
+Livianos with emulated touch. Both opened the expected panels, confirmed
+the 1.75 shader value, and kept 175 and the light palette after reload.
+Touch again took the sky to 325 and opened the teleport catalog from
+its visible label. Both contexts reported zero uncaught page errors.
+These visits used synthetic actors on one physical GPU. Participant
+acceptance, a physical phone, and the exact release package remain
+separate. Both PRs are in draft pending Opus review. Production was
+observed at `70413fc15977` before the runs.
+[Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
