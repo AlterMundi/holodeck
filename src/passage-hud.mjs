@@ -15,6 +15,8 @@ export class PassageHud {
     this.onError=onError;
     this.generation=0;
     this.host=document.getElementById('room-passage');
+    this.copy=this.host.querySelector('.passage-copy');
+    this.conversation=document.getElementById('conversation-panel');
     this.message=document.getElementById('room-passage-message');
     this.retry=document.getElementById('room-passage-retry');
     this.window=document.defaultView;
@@ -70,7 +72,7 @@ export class PassageHud {
     this.surface='room-passage-'+(++this.generation);
     this.latchedFallback=false;
     this.unbind=this.bind();
-    this.host.focus({preventScroll:true});
+    if(!this.conversation.contains(this.host.ownerDocument.activeElement))this.host.focus({preventScroll:true});
   }
 
   draw(){
@@ -88,7 +90,7 @@ export class PassageHud {
     const {layer}=this;
     layer.start();
     if(!layer.overlay||layer.lost||layer.world.getContext().isContextLost()){this.fallback(true);return;}
-    const {width,height}=layer.canvas.getBoundingClientRect();
+    const {width,height,left,top}=layer.canvas.getBoundingClientRect();
     if(width<235||height<440){this.fallback(true);return;}
     const document=this.host.ownerDocument;
     const appearance=hudAppearanceKey(document);
@@ -108,18 +110,22 @@ export class PassageHud {
       this.receive('updateDataModel',{value:{message,retry}});
       this.key=key;
     }
-    const scale=Math.min(288,(width-30)/(panelWidth+.12));
-    const top=Math.min(height-116,height*.72);
-    const placement=JSON.stringify([width,height,scale,top,layer.pixelRatio]);
-    if(!this.group){this.fallback(true);return;}
+    this.hud.update();
+    const bounds=this.hud.getSurfaceBounds(this.surface);
+    if(!this.group||!bounds){this.fallback(true);return;}
+    const lane=this.copy.getBoundingClientRect();
+    const scale=Math.min(288,(lane.width-14)/(bounds.right-bounds.left),
+      (lane.height-10)/(bounds.top-bounds.bottom));
+    const x=lane.left-left+lane.width/2;
+    const y=lane.top-top+lane.height/2+(bounds.top+bounds.bottom)*scale/2;
+    const placement=JSON.stringify([width,height,scale,x,y,layer.pixelRatio]);
     if(placement!==this.placement){
       this.placement=placement;
-      placeHudInViewport(this.group,this.camera,{width,height,x:width/2,y:top,pixelsPerUnit:scale,depth:1});
+      placeHudInViewport(this.group,this.camera,{width,height,x,y,pixelsPerUnit:scale,depth:1});
       this.hud.setTextDensity(this.surface,{cssPixelsPerUnit:scale,pixelRatio:layer.pixelRatio,fontSize:15});
       layer.invalidate();
     }
-    this.hud.update();
-    if(!this.hud.getSurfaceBounds(this.surface)||!layer.draw(this.scene,this.camera)){this.fallback(true);return;}
+    if(!layer.draw(this.scene,this.camera)){this.fallback(true);return;}
     this.previousZ??=layer.overlay.style.zIndex;
     layer.overlay.style.zIndex='41';
     this.lastPaint=this.window.performance.now();
