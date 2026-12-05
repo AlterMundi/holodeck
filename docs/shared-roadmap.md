@@ -23,8 +23,15 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [upright vertical thrust fix #131](https://github.com/AlterMundi/holodeck/pull/131)
-serves in `4e077fceef6c` with `620a7724ef97` retained for rollback. The pilot
+The [arrival trail verge #134](https://github.com/AlterMundi/holodeck/pull/134)
+serves in `b9a42d1bafdb` with `4e077fceef6c` retained for rollback.
+Pi 5 Normal confirmed the fourteen original verge instances at matched
+day, dusk and night poses and walked the existing path. Pi 5 Livianos
+walked the same route without fetching the optional models. Continue the
+broader landscape composition under [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The preceding [upright vertical thrust fix #131](https://github.com/AlterMundi/holodeck/pull/131)
+first served in `4e077fceef6c`. The pilot
 and observer stayed upright through dedicated vertical movement in the
 physical Pi 5 Livianos run. A separate Pi 5 Normal pilot confirmed the same
 pose in all three phases. Full camera-steered loops and reduced motion
