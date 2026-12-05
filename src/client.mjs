@@ -2144,7 +2144,8 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
 if(new URL(location.href).searchParams.get('lugar')==='moia-trek'){
   window.addEventListener('holodeck:entered',()=>{
-    if(activeSpace.moiaShip?.scene!=='exterior')return;
+    const scene=activeSpace.moiaShip?.scene;
+    if(scene!=='exterior'&&scene!=='walkthrough')return;
     void updateDoor.teleport?.({id:'moia-trek',to:'outside'});
   },{once:true});
 }

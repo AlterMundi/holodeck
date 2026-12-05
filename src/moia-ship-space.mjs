@@ -8,6 +8,8 @@ const id=name=>'moia-'+name;
 const roomNames=new Map(Object.keys(titles).map(name=>[id(name),name]));
 const house='house-'+createHash('sha256').update('holodeck:moia-trek').digest('hex');
 const revision='1.1.0-integration.1';
+const previewRevision='walkthrough-preview.3';
+const previewHash='f446d02b3a68db4f03afd963b1ec0574139d5a92b79d3e935beb9c476d9e8593';
 const files={
   'ship.glb':['model/gltf-binary',1567748,'806a0db066b1379706a1e6a716973977083b4fa4c456b2e700e760c100b1ceb2'],
   'kit.json':['application/json',64038,'f515903387609e786ea5962b21b4564300a6a570ad35800529e0d24f89099993'],
@@ -54,7 +56,7 @@ function collision([[west,east],[south,north]]){
   return obstacle(x,-.09,z,width,.18,depth)+boundaries.join('');
 }
 
-export async function createMoiaShip({selection,toroidal,occupied,route,directory}){
+export async function createMoiaShip({selection,toroidal,occupied,route,directory,walkthroughPreview=false}){
   if(!selection)return null;
   const {actorRef,parcel}=selection;
   const plot=TOROIDAL_HOUSE_PLOTS.find(value=>value.id===parcel);
@@ -62,6 +64,12 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     !toroidal||!plot||parcel==='parcel-west-1'||occupied(parcel))
     throw Error('Select a free parcel and the existing Moia Trek visitor');
   const assets=await readAssets(directory);
+  if(walkthroughPreview){
+    const bytes=await readFile(new URL('walkthrough.glb',directory));
+    if(bytes.length!==677672||createHash('sha256').update(bytes).digest('hex')!==previewHash)
+      throw Error('Moia Trek walkthrough differs from its selected preview');
+    assets.set('walkthrough.glb',{type:'model/gltf-binary',bytes});
+  }
   for(const [name,bytes] of Object.entries(await splitShip(assets.get('ship.glb').bytes)))
     assets.set(name,{type:'model/gltf-binary',bytes});
   const kit=JSON.parse(assets.get('kit.json').bytes);
@@ -86,12 +94,16 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
   const approach=ramp.map((value,axis)=>value+.2*(hatch.plane.at[axis]-value));
   const exteriorDoor={...outside(hatch.return.feet,180),lookAt:outside(ramp,180)};
   return {
-    house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),
+    house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),walkthroughPreview,
     entrance:{id:id('ante'),title:'Moia Trek',door:entrance},
-    arrival:{...outside(approach,0),lookAt:entrance},
+    arrival:{...outside(walkthroughPreview?[0,.24,-17.85]:approach,0),lookAt:entrance},
     markup,
-    asset(version,file){return version===revision&&assets.get(file);},
+    asset(version,file){
+      if(walkthroughPreview&&version===previewRevision&&(file==='walkthrough.glb'||Object.hasOwn(basis,file)))return assets.get(file);
+      return version===revision&&file!=='walkthrough.glb'&&assets.get(file);
+    },
     descriptor(room){
+      if(room==='outside'&&walkthroughPreview)return {path:route('api/space/moia-trek/'+previewRevision+'/'),scene:'walkthrough',origin};
       if(room==='outside')return {path,scene:'exterior',origin};
       const scene=roomNames.get(room)??'cabina';
       return {path,scene,bounds:bounds[scene],

@@ -68,6 +68,15 @@ local lighting and material response before promoting the appearance. Normal
 receiving integration, cabin doors, hardware and independent visitors remain
 open. Keep authored collision separate from visual LOD.
 
+The local server preview now serves the pinned draft through the existing
+actor-gated asset route and places the ordinary Moia Trek destination at the
+ramp. The old hatch prompt is hidden for this preview. An authorized fixture
+visitor made the round trip with movement keys, grounded in all 65 sampled
+poses and on the same exterior connection. A denied fixture identity received
+neither the descriptor nor the draft GLB. Production rejects the preview flag
+and continues using the selected edition. Cabin and project interactions need
+their own receiving qualification.
+
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous

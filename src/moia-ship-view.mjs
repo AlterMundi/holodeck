@@ -7,6 +7,8 @@ import {shipPartFor,shipPlacements,shipRoom} from './moia-ship-layout.mjs';
 
 // Distances from the ship origin on the exterior ground.
 const VISIBLE_M=140, FAR_LOD_M=75, INTERIOR_PREFETCH_M=60;
+const WALKTHROUGH_FILE='walkthrough.glb';
+const isExterior=scene=>scene==='exterior'||scene==='walkthrough';
 // Approximate hull volume between the fins and the hatch, shown only while the
 // hull part is still arriving so the place is never empty.
 const PROXY={width:12.4,height:4.4,depth:19.6};
@@ -18,6 +20,10 @@ async function getAsset(base,name,signal){
 }
 
 const mark=name=>globalThis.performance?.mark?.('holodeck:moia:'+name);
+function disposePart(model){
+  model.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+  disposeModel(model);
+}
 export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
@@ -30,26 +36,28 @@ export class MoiaShipView {
       this.path=selected?.path;
     }
     if(!selected)return;
-    const outside=selected.scene==='exterior';
+    const walkthrough=selected.scene==='walkthrough';
+    const outside=isExterior(selected.scene);
     const origin=selected.origin;
     const distance=outside&&position?Math.hypot(position.x-origin.x,position.y-origin.y,position.z-origin.z):0;
-    const file=shipPartFor(selected.scene);
+    const file=walkthrough?WALKTHROUGH_FILE:shipPartFor(selected.scene);
     // The hull is small and kept by the asset cache, so request it as soon as
     // the ship is selected. Furniture follows when the visitor approaches.
     this.request(selected.path,file);
-    if(outside&&position&&distance<INTERIOR_PREFETCH_M)this.request(selected.path,shipPartFor('ante'));
+    if(outside&&!walkthrough&&position&&distance<INTERIOR_PREFETCH_M)this.request(selected.path,shipPartFor('ante'));
     if(outside&&(!position||distance>VISIBLE_M)){
       this.clearRoom();
       this.hideProxy();
       return;
     }
     const model=this.parts.get(file)?.model;
-    if(!model||!this.catalog){
+    if(!model||(!walkthrough&&!this.catalog)){
       if(outside&&!this.failed)this.showProxy(origin);
       return;
     }
     this.hideProxy();
     const lod=outside&&distance>FAR_LOD_M?1:0;
+    if(walkthrough){this.showWalkthrough(model,origin,lod);return;}
     if(selected.scene===this.roomName&&lod===this.lod)return;
     this.clearRoom();
     const {kit,profile}=this.catalog;
@@ -61,6 +69,31 @@ export class MoiaShipView {
     this.scene.add(this.room);
     if(outside&&lod===0)this.addRampCollision(profile);
     mark('shown:'+selected.scene);
+  }
+
+  showWalkthrough(model,origin,lod){
+    if(this.room!==model){
+      this.clearRoom();
+      this.room=model;
+      this.roomName='walkthrough';
+      this.room.name='Moia Trek: walkthrough';
+      this.room.position.set(origin.x,origin.y,origin.z);
+      this.scene.add(this.room);
+      this.room.updateMatrixWorld(true);
+      this.walkthroughColliders=[];
+      this.room.traverse(mesh=>{
+        if(!mesh.userData.collider||!mesh.isMesh)return;
+        mesh.visible=false;
+        this.colliders.addCollider(mesh);
+        this.walkthroughColliders.push(mesh);
+      });
+      mark('shown:walkthrough');
+    }
+    if(this.lod===lod)return;
+    this.lod=lod;
+    this.room.traverse(node=>{
+      if(node.userData.role==='exterior'||node.userData.role==='bridge')node.visible=node.userData.lod===lod;
+    });
   }
 
   addRampCollision(profile){
@@ -117,7 +150,7 @@ export class MoiaShipView {
         onAbort=()=>reject(signal.reason);
         signal.addEventListener('abort',onAbort,{once:true});
       });
-      const asset=Promise.all([this.loadCatalog(base,signal),getAsset(base,file,signal)]).then(([,bytes])=>{
+      const asset=Promise.all([file===WALKTHROUGH_FILE?null:this.loadCatalog(base,signal),getAsset(base,file,signal)]).then(([,bytes])=>{
         signal.throwIfAborted();
         mark('received:'+file);
         return bytes;
@@ -127,7 +160,7 @@ export class MoiaShipView {
       signal.throwIfAborted();
       const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textureLoader);
       const decoded=loader.parseAsync(bytes,'').then(({scene:model})=>{
-        if(signal.aborted){disposeModel(model);signal.throwIfAborted();}
+        if(signal.aborted){disposePart(model);signal.throwIfAborted();}
         return model;
       });
       entry.model=await Promise.race([decoded,cancelled]);
@@ -144,7 +177,7 @@ export class MoiaShipView {
   }
 
   ready(selected){
-    return !selected||selected.scene==='exterior'||this.roomName===selected.scene||this.failed;
+    return !selected||isExterior(selected.scene)||this.roomName===selected.scene||this.failed;
   }
 
   showProxy(origin){
@@ -166,15 +199,21 @@ export class MoiaShipView {
 
   clearRoom(){
     if(!this.room)return;
+    if(this.walkthroughColliders){
+      for(const mesh of this.walkthroughColliders)this.colliders.removeCollider(mesh);
+      this.walkthroughColliders=null;
+    }else{
+      for(const batch of this.room.children)if(batch.isInstancedMesh)batch.dispose();
+    }
     if(this.rampCollision){
       this.colliders.removeCollider(this.rampCollision);
       this.rampCollision.geometry.dispose();
       this.rampCollision=null;
     }
-    for(const batch of this.room.children)if(batch.isInstancedMesh)batch.dispose();
     this.room.removeFromParent();
     this.room=null;
     this.roomName=null;
+    this.lod=null;
   }
 
   dispose(){
@@ -182,7 +221,7 @@ export class MoiaShipView {
     this.controller=null;
     this.clearRoom();
     this.hideProxy();
-    for(const {model} of this.parts.values())if(model)disposeModel(model);
+    for(const {model} of this.parts.values())if(model)disposePart(model);
     this.parts.clear();
     this.catalog=null;
     this.catalogLoading=null;

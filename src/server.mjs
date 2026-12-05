@@ -79,7 +79,8 @@ import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvata
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null,moiaWalkthroughPreview=false}={}){
+  if(moiaWalkthroughPreview&&(production||!moiaShip))throw Error('Moia walkthrough is available only in the local ship fixture');
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -226,7 +227,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const ownerReader=production?ownerRoomCache(new URL('../runtime/owner-room-art/',import.meta.url)):ownerArtRequest;
   const tourReader=production?ownerRoomCache(pathToFileURL(join(stateDir,'owner-room-tours')+'/')):ownerArtRequest;
   const tours=await loadOwnerRoomTours(ownerRoomTours,baseLayout(),tourReader);
-  const ship=await createMoiaShip({selection:moiaShip,toroidal,route,
+  const ship=await createMoiaShip({selection:moiaShip,toroidal,route,walkthroughPreview:moiaWalkthroughPreview,
     occupied:parcel=>topicHome?.parcel===parcel||houses.directory().some(house=>house.parcel===parcel),
     directory:new URL('../runtime/moia-trek/',import.meta.url)});
   const layoutDefinitions=replacement=>[...tours.project(baseLayout(replacement)),...(ship?.rooms??[])];
@@ -330,7 +331,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   };
 
   const exteriorEntrances=actor=>[...spaces.view(actor,OUTSIDE).entrances.filter(
-    entrance=>!singleHouse||spaces.rooms.get(entrance.id)?.house===COMPAII_HOUSE).map(
+    entrance=>!(ship?.walkthroughPreview&&entrance.id===ship.entry)&&
+      (!singleHouse||spaces.rooms.get(entrance.id)?.house===COMPAII_HOUSE)).map(
     entrance=>{
       if(entrance.id===ship?.entry)return entrance;
       const id=spaces.rooms.get(entrance.id).house;
