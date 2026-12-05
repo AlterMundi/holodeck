@@ -186,10 +186,10 @@ const terrainShading = {
     // are too small to draw. Their frequencies stay fixed in world space.
     if(holoMeadow>.001){
       float soil=ringNoise(approach*vec2(.072,.11)+vec2(13.3,4.8));
-      float drift=ringNoise(approach*vec2(.22,.17)+vec2(2.7,8.1));
-      vec3 green=vec3(.74,.81,.72);
-      vec3 straw=vec3(1.10,1.02,.77);
-      vec3 meadowTone=mix(green,straw,smoothstep(.26,.86,soil*.72+drift*.28));
+      float drift=ringNoise(approach*vec2(.17,-.11)+vec2(2.7,8.1));
+      vec3 freshLeaf=vec3(.75,.87,.70);
+      vec3 dryGrass=vec3(1.03,.98,.73);
+      vec3 meadowTone=mix(freshLeaf,dryGrass,smoothstep(.28,.75,soil*.62+drift*.38));
       diffuseColor.rgb*=mix(vec3(1.0),meadowTone,holoMeadow*.85);
     }
     // Keep the regional vertex colours and add filtered short leaf relief
@@ -200,7 +200,7 @@ const terrainShading = {
     if(holoMeadow*coverDetail>.001||litterWeight>.001){
       // Centre the patterns so each blurred surface keeps its regional hue.
       vec2 relief=textureGrad(holodeckMeadowCover,coverUV,coverDX,coverDY).rg;
-      float leaf=(relief.r-.491)*holoMeadow*coverDetail;
+      float leaf=(relief.r-.492)*holoMeadow*coverDetail;
       diffuseColor.rgb*=vec3(1.0)+leaf*vec3(1.42,1.74,1.55);
       if(litterWeight>.001){
         float moss=ringNoise(approach*.77+vec2(9.3,16.7));

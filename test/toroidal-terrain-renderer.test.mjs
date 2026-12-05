@@ -44,7 +44,7 @@ test('meadow leaves and pine litter are deterministic, filtered and disposed wit
   assert.equal(texture.generateMipmaps,true);
   assert.equal(texture.image.data.length,2*128*128);
   assert.deepEqual(texture.image.data,other.environment.meadowCover.value.image.data);
-  for(const [channel,mean] of [[0,.491],[1,.483]]){
+  for(const [channel,mean] of [[0,.492],[1,.483]]){
     const samples=texture.image.data.filter((_,index)=>index%2===channel);
     assert.ok(Math.abs(samples.reduce((sum,byte)=>sum+byte,0)/(samples.length*255)-mean)<.001);
     assert.ok(samples.some(value=>value<95));
