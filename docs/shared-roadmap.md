@@ -463,10 +463,36 @@ individual stalls. Time to first movement was slower in these pairs.
 The synthetic route fixture also checked direct orientation and exterior
 hull, bookmarked arrival, access denial, ordinary distance and approach,
 and return to the antechamber. The live release remains `70413fc15977`.
-The candidate awaits the exact review, the Normal profile comparison and
-real visitor acceptance. Prioritize the remaining first-use pauses and
-the slow initial movement before describing the candidate as a startup
-speedup.
+Two Pi 5 V3D Normal pairs used the authorized direct Moia arrival,
+matching camera and spawn within each pair. Instrumentation wrappers were
+off and the browser issued trusted movement input. All four visits logged
+the hull attaching to the scene. The attachment mark measures the scene
+change. Presentation timing remains unverified.
+
+| Pair and arm | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| A, live first | 22.48 s | 24.17 s | 30.46 s | 11.90 s |
+| A, candidate second | 22.62 s | 24.27 s | 28.94 s | 14.92 s |
+| B, candidate first | 17.49 s | 26.73 s | 30.64 s | 12.68 s |
+| B, live second | 19.53 s | 21.21 s | 45.33 s | 18.28 s |
+
+The candidate attached the hull earlier in both pairs. Forward movement
+arrived slightly later in A and 5.52 s later in B. The largest frame
+interval moved in opposite directions across the two pairs. Hull HTTP
+transfer time was 0.35–0.41 s in A and 1.59–3.69 s in B, and each pair
+used the same exact asset bytes. Treat the larger hull timing difference
+as a mixed observation. The candidate remains in draft pending review and
+reproduced movement gains. These were synthetic participants.
+
+In a software-rendered Normal visit the candidate attached the hull at
+18.94 s. The package and the fixture use identical kit, placement, source
+GLB and Basis transcoder bytes. Partitioning that source yields a 305,876
+byte exterior and a 1,549,356 byte interior. Four identical embedded
+KTX2 images account for 225,914 repeated bytes. Three uses per-GLB image
+caches and the KTX2 transcoder caches by buffer identity. A worker shared
+by the parts can stay warm while the separate GLBs still produce distinct
+buffers for their copies. The repeated payload is established from the
+exact kit. Its contribution to arrival time remains to be measured.
 
 ## Intended experience
 
