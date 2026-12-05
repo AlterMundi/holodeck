@@ -226,17 +226,23 @@ const terrainShading = {
       // variation bends the worn strip and breaks the exposed soil.
       float dust=ringNoise(approach*vec2(.54,.31)+vec2(7.4,11.0));
       float tread=1.0-smoothstep(.35,1.24,abs(across+.64*edgeNoise+.38*(dust-.5)));
-      float gravel=smoothstep(.62,.81,grit)*grainFade*(1.0-.68*tread);
+      float dryness=smoothstep(.24,.78,dust);
+      float pressed=tread*mix(.90,.64,dryness);
+      float gravel=smoothstep(.62,.81,grit)*grainFade*(1.0-.76*pressed);
       float hollow=(1.0-smoothstep(.26,.50,grit))*grainFade;
-      vec3 packedEarth=mix(vec3(.227,.157,.089),vec3(.427,.321,.195),.575+.30*(dust-.5));
-      packedEarth=packedEarth*(1.065-.047*tread)+vec3(.106,.089,.066)*gravel-vec3(.053,.043,.025)*hollow;
+      // Loose dust catches the light along the shoulders; the narrower
+      // tread exposes warmer, darker soil and has a smoother finish.
+      vec3 dryEarth=mix(vec3(.337,.242,.139),vec3(.401,.306,.180),dryness);
+      vec3 compacted=mix(vec3(.245,.153,.082),vec3(.312,.218,.128),dryness);
+      vec3 packedEarth=mix(dryEarth,compacted,pressed);
+      packedEarth+=vec3(.106,.089,.066)*gravel-vec3(.053,.043,.025)*hollow;
       holoTrailMask=mask;
-      holoTrailRoughness=clamp(.87-.05*tread+.06*gravel+.08*hollow,.73,.99);
+      holoTrailRoughness=clamp(.94-.12*pressed+.035*gravel+.04*hollow,.79,.99);
       diffuseColor.rgb = mix(diffuseColor.rgb,packedEarth,mask*.88);
       // Worn vegetation and exposed soil meet the roots in the verge.
       float bareVerge = (1.0-smoothstep(2.58,4.55,vergeDistance)) *
         mix(.44,.86,smoothstep(.26,.72,dust));
-      vec3 trampled = vec3(.137,.161,.072)*(.93+.50*edgeNoise);
+      vec3 trampled = mix(diffuseColor.rgb,dryEarth*.82,.21+.24*dryness);
       vec3 verge = mix(trampled,packedEarth*.86,bareVerge);
       diffuseColor.rgb = mix(diffuseColor.rgb,verge,shoulder*(1.0-.48*mask)*mix(.61,.35,holoMeadowGround));
 
