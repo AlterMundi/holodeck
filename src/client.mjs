@@ -2932,7 +2932,7 @@ mapPanel.addEventListener('toggle',()=>{
   if(changed)workspace.set('map',mapPanel.open);
   mapTool.setAttribute('aria-expanded',String(mapPanel.open));
   syncWorkspace();
-  if(changed&&!mapPanel.open)focusWorkspace();
+  if(changed&&!mapPanel.open&&(workspace.foreground()||!matterHud?.focusTool('map')))focusWorkspace();
 });
 
 async function captureConversationView(){
