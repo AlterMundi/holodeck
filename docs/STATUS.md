@@ -4657,7 +4657,27 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected torus serves `50afaf1a3c45` at `dbda295` with
+The protected torus serves `98f9f8336b45` from `934ab50` with
+`50afaf1a3c45` retained for immediate rollback. All 103 archive members
+matched the installed bytes, including the manifest. Both compressed and
+decoded client responses matched. The receiving configuration, world
+run and edition were preserved.
+
+The previous browser release restored the porch position but rotated the
+saved view approximately 89°. Chromium and Raspberry Pi 5 Broadcom V3D
+ran the exact new package with synthetic actors. Automatic emergence
+faced 0.78° from the outward path. Reload and direct URL navigation each
+restored the settled saved porch view within 0.011°. A deliberately
+different pitch, heading and zoom reopened within 0.017° and 0.5 mm.
+The separate guest was denied entry. In a wall-constrained test, clearance
+adjusted the reopened eye by 6.5 cm with the heading preserved within
+0.014°. The saved URL records the rendered eye and the normal collision
+probes still run. Independent signed-in participants and phone acceptance
+remain open. [Saved exterior camera #114](https://github.com/AlterMundi/holodeck/pull/114)
+
+### Preceding spatial HUD and outward return release
+
+The protected torus previously served `50afaf1a3c45` at `dbda295` with
 `70413fc15977` retained for immediate rollback. The release combines
 [spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110),
 [toolbelt labels #111](https://github.com/AlterMundi/holodeck/pull/111) and
@@ -4672,9 +4692,8 @@ loopback visitor had no hall entrance and its direct passage was denied.
 The tested 320 CSS-pixel touch viewport opened Settings, Teleport and
 Map and applied the sky value through the native A2UI range. The
 earlier component checks exercised the same return and compact HUD
-on Raspberry Pi 5 Broadcom V3D. The particular saved return URL still
-restores the porch with a sideways camera. Phone and independent
-signed-in visitor acceptance are separate.
+on Raspberry Pi 5 Broadcom V3D. This release had a confirmed sideways
+camera on reopening the saved return URL.
 
 Earlier releases follow. `7afbffc91713` at `3c284ae` retained
 `3c16ba534112` as its immediate compatible rollback.
