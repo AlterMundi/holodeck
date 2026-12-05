@@ -852,10 +852,20 @@ shows a rock at the edge of the light apron and sky visible above the
 end wall through the portal. The night facade gives way to nearly the
 same bright hall as the day view. These are fixture observations of the
 packaged house shape, independent of its owner's private contents and
-world state. Physical devices, authored material revisions and
+world state.
+
+The same archive reproduced the exact return pose on a Raspberry Pi 5
+with Chromium 154 and physical Broadcom V3D. At 13:00 ART, the same
+viewport and approach camera were used for Normal and Livianos. Both
+runs completed the two moves and the guest denial with no uncaught
+page errors. The short walking samples measured frame interval p50/p95
+of 50.1/116.7 ms (22 frames) in Normal and 33.3/50.0 ms (43 frames) in
+Livianos. Each run stopped after reaching the porch and sampled a
+slightly different final frame; this pair is a route screen with a small
+sample, not a performance benchmark. Authored material revisions and
 independently signed-in human visitors remain open. Production remains
 `70413fc15977` with `1c60a80a78bc` retained.
-[House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
+[House encounter #12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7441107473)
 
 ## Intended experience
 
