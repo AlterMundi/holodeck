@@ -20,7 +20,7 @@ const panel = (label, children) => [
 const video = [
   ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'toggles', 'shortcut', 'diagnostics', 'storage', 'storageStatus', 'status']),
   row('toggles', ['sound', 'fullscreen']),
-  button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
+  button('sound', 'Sonido', {disabled: path('soundDisabled'), pressed: path('soundActive')}),
   choice('quality', 'Gráficos'),
   {id: 'sensitivity', component: 'HudRange', label: 'Giro (%)', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
@@ -115,7 +115,7 @@ export class SettingsHud {
       return;
     }
     const value = {scope: this.scope, ...(current === 'video' ? {
-      soundLabel:this.sound.textContent,soundDisabled:this.sound.disabled,soundActive:this.sound.getAttribute('aria-pressed')==='true',
+      soundDisabled: this.sound.disabled, soundActive: this.sound.getAttribute('aria-pressed') === 'true',
       quality: this.quality.value, qualityOptions: options(this.quality),
       qualityDisabled: this.quality.disabled,
       sensitivity: this.sensitivity.valueAsNumber,

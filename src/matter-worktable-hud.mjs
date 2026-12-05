@@ -1116,7 +1116,8 @@ export class MatterWorktableHud{
     const compactText=(key==='toolPlacement'&&this.toolLayout?.compact)||
       (key==='doorPlacement'&&this.door.compact);
     const characterControls=key==='workPlacement'&&this.active&&this.table!==this.collectionTable;
-    const fontSize=key==='pendingBookPlacement'?20:characterControls&&this.compactCharacterTable?13:
+    const compactSettings=key==='settingsPlacement'&&scale<145;
+    const fontSize=key==='pendingBookPlacement'?20:compactSettings||characterControls&&this.compactCharacterTable?13:
       characterControls&&viewport.width<=420?13:compactText?12:viewport.placementVariant==='portrait'?14:15;
     const signature=[viewport.width,viewport.height,x,y,scale,pixelRatio,fontSize,dock?.depth,
       bounds?.left,bounds?.right,bounds?.top,bounds?.bottom].join(':');
