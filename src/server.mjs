@@ -1822,7 +1822,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }));
   app.get(route('api/space'),(req,res)=>{
     if(spaces.fenced||room.commitUncertain)return res.status(503).json({message:'No pude confirmar tu ubicación.'});
-    res.json(req.query.live==='1'?liveSpace(req.actor):describeSpace(req.actor));
+    const live=req.query.live==='1';
+    const space=live?liveSpace(req.actor):describeSpace(req.actor);
+    if(live&&space.id===OUTSIDE&&req.query.lugar==='moia-trek'){
+      const launch=teleportDestinations(req.actor).find(destination=>destination.id==='moia-trek'&&destination.to===OUTSIDE);
+      if(launch)space.entryArrival=launch.arrival;
+    }
+    res.json(space);
   });
   app.get(route('api/space/destinations'),(req,res)=>{
     if(spaces.fenced||room.commitUncertain)return res.sendStatus(503);
