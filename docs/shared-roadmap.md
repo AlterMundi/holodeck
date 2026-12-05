@@ -645,6 +645,45 @@ synthetic visitors and were instrumented. The device ended at 74.9 and
 76.0 °C respectively. Production remains `70413fc15977`.
 [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+
+### Explorer program variants across graphics profiles
+
+Two instrumented Pi 5 V3D visits used the same PR #109 bundle
+`48c1af69…`, Moia arrival, camera and asset bytes. Normal first built
+five fog-enabled Explorer programs with shadow sampling, then linked four
+of them again without it. Lightweight started without shadow sampling
+and built five Explorer programs. Both profiles had the same one
+directional, two point and one spot lights in these fragments. The
+palette and hair each had separate vertex programs with and without
+morph targets, matching the authored body and face meshes. This split
+serves facial motion and exists independently of the shadow transition.
+
+| Graphics profile | Overlay clear | First forward movement | Hull attached | Largest frame gap | Explorer program-query waits summed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 22.69 s | 24.38 s | 29.05 s | 14.87 s | 11.97 s |
+| Lightweight | 21.97 s | 22.82 s | 25.45 s | 12.48 s | 6.74 s |
+
+The four extra Normal program queries accounted for 4.51 s of that
+arm's measured waits. These are single cold visits with synthetic users.
+They used the same renderer build and fixture but ran consecutively at
+unequal temperatures. The Lightweight visit ended at 80.40 °C, so no
+further physical visits ran in this diagnostic. The timing differences
+are descriptive. The linked program features identify which variants
+were used independently of the temperature and timing variation.
+
+A separate same-camera Chromium software pair probed the transition.
+An isolated fixture kept the Normal renderer's initial shadow flag
+while still observing the budget's requests to change it. Normal linked
+five shadow-enabled Explorer programs and four without shadows. The
+pinned visit observed the request to disable shadows at 40.69 s and
+linked only the initial five. These software visits partly overlapped,
+so use their feature counts rather than timing as evidence. Keeping
+shadows enabled can raise steady-state rendering cost. The experiment
+therefore identifies a recompilation mechanism and does not select a
+production graphics policy. The draft and protected release remain
+unchanged.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
