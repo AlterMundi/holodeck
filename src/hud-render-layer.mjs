@@ -3,13 +3,13 @@ import {WebGLRenderer} from 'three';
 // CSS coordinates, hit tests and the scene renderer remain independent of the
 // HUD framebuffer. Retain the Three.js presentation if a second context fails.
 export class HudRenderLayer {
-  constructor(world, {onLoss, viewport = world.domElement, mount = world.domElement.ownerDocument.body} = {}) {
+  constructor(world, {onLoss, viewport = world?.domElement, mount = viewport.ownerDocument.body} = {}) {
     this.world=world;
     this.onLoss=onLoss;
     this.viewport=viewport;
     this.mount=mount;
-    this.canvas=world.domElement;
-    this.window=this.canvas.ownerDocument.defaultView;
+    this.canvas=world?.domElement??viewport;
+    this.window=viewport.ownerDocument.defaultView;
     this.dirty=true;
     this.invalidate=()=>{this.dirty=true;};
   }
@@ -17,7 +17,7 @@ export class HudRenderLayer {
   start() {
     if(this.attempted)return;
     this.attempted=true;
-    const document=this.canvas.ownerDocument;
+    const document=this.viewport.ownerDocument;
     const canvas=document.createElement('canvas');
     canvas.setAttribute('aria-hidden','true');
     canvas.setAttribute('data-hud-render-layer','');
@@ -44,7 +44,7 @@ export class HudRenderLayer {
     this.start();
     const {renderer,overlay}=this;
     if(!renderer||this.lost){
-      if(this.world.getContext().isContextLost())return false;
+      if(!this.world||this.world.getContext().isContextLost())return false;
       const autoClear=this.world.autoClear;
       this.world.autoClear=false;
       try{
