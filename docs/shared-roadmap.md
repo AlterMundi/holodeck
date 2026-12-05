@@ -55,7 +55,7 @@ renderer with performance caveats rejected. The tested Wayland/Vulkan
 configuration exposed no WebGL 2 context. The fixture closed its browser,
 profile and loopback forwards after each bounded run.
 
-The physical light-profile pair completed cold and warm. The CPU time in
+The physical light-profile pair completed cold and warm. The wall time in
 the atlas upload call went from 372 to 60 ms cold and from 368 to 66 ms
 with a cached body. The observed frame callback after submission occurred
 at 35.28 s cold and 29.81 s warm for the candidate, compared with 29.96 s
@@ -64,7 +64,7 @@ the atlas without another body transfer. The HTML, server, worker and assets
 were held fixed while the fixture selected either client bundle. A single
 pair in each cache state does not establish an end-to-end speedup. A
 separate Normal run reversed the candidate and baseline order. In Normal,
-the CPU time in the upload call went from 785 to 418 ms cold and from
+the wall time in the upload call went from 785 to 418 ms cold and from
 366 to 246 ms warm. Its post-upload frame callback moved from 38.63 to
 41.52 s cold and from 50.08 to 38.19 s warm.
 
@@ -112,6 +112,49 @@ the asset-dependent entry difference unresolved. The no-atlas visit still
 took about 23 s to enter, so profile the remaining scene startup before
 replacing the artwork. The full-resolution sky and water reflections
 remain the visual reference. PR #106 stays in draft.
+
+### Exterior startup profiling
+
+The exact minified atlas candidate was profiled at the Moia exterior
+arrival in a synthetic browser fixture on Raspberry Pi 5 with Broadcom
+V3D. The source-map build checked that the bundle bytes matched the fixture
+client. The 2 ms page sampler began 0.41 s into the lightweight navigation
+and 0.22 s into Normal. Separate WebGL counters measured selected submission
+calls without forcing GPU completion. Lightweight ran first in a fresh HTTP
+cache context, then Normal in another context in the same browser process.
+
+| Graphics profile | Entry event | Startup overlay cleared | Sampled time in `getProgramInfoLog` before entry |
+| --- | ---: | ---: | ---: |
+| Lightweight | 29.35 s | 30.78 s | 18.34 s |
+| Normal | 28.90 s | 39.83 s | 23.52 s |
+
+The dominant stacks go through Three.js's first-use program diagnostics
+inside the world draw, through the cinematic renderer in Normal. Normal
+sampled another 10.02 s in the same call between entry and overlay clear.
+Lightweight also sampled 6.45 s idle before entry. The samples include
+time blocked in native WebGL calls. The page profile covers neither the
+GPU process nor its worker activity. Profiled lightweight entry was about
+5 s later than the earlier unprofiled visits.
+
+A separate lightweight capture timed individual WebGL calls and recorded
+the attached shaders' uniforms. It found two first-use waits of 6.66 and
+6.80 s for water programs with the toroidal sky-reflection uniforms. The
+two terrain programs with the ground-art and caustics uniforms waited
+0.85 and 0.79 s. All four waits occurred before entry. The toroidal sky
+program itself waited 83 ms. A synchronous query can wait on queued GPU
+work, so the durations describe the calls. The device exposed
+`KHR_parallel_shader_compile`.
+
+A fixture-only client skipped drawing the exterior before the first local
+position during initial entry. One instrumented lightweight Pi 5 pair saw
+11 program links before entry with the control and 7 with the gate. The
+control queried two water and two terrain variants; the gate queried one
+of each. Entry moved from 23.95 to 15.61 s and overlay clear from 25.19 to
+16.81 s. The later callback after the atlas upload moved from 25.87 to
+36.08 s. Run order and the late frame remain open. Verify both graphics
+profiles with matching cameras, direct and ordinary arrival and real
+movement before merging. Keep the authored first view, server arrival
+and collision paths. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
 ## Intended experience
 
