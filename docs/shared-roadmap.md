@@ -50,6 +50,19 @@ uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous
 ramp and floor at the world entrance.
 
+In a loopback run of the packaged baseline on the torus, a synthetic identity
+walked uphill and remained outside. Pressing E then changed its active visit
+to the antechamber and loaded that model. A second fixture identity received
+no ship or entrance. Its requests for the protected ship model and visit
+returned 404 and 409, respectively.
+
+In that cold Chromium run with SwiftShader and lightweight graphics requested,
+the loader recorded receipt of the hull at 3.0 seconds, decode at 23.3 seconds
+and attachment to the scene at 24.7 seconds from navigation. The interior
+request started at 16.0 seconds. Measure the overlap in a controlled comparison
+before assigning a cause. These timings describe one software-rendered fixture
+run.
+
 ## First shared habitation iteration
 
 The November 25 direction brings the HUD, avatar, house and creator loop into
