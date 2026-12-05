@@ -678,11 +678,11 @@ and exact callsites and leaves installed modules untouched.
 
 ## Resource bounds and lifecycle
 
-The selected receiver enforces a 32 MiB backing filesystem (actual usable bytes
+The selected receiver enforces a 64 MiB backing filesystem (actual usable bytes
 come from its quota probe), 384 MiB memory, 100% CPU and 64 tasks. Room state uses
 at most 5 MiB per current/previous/stage file. Protected room-session bindings
 use at most8records and8KiB each for their current/atomic-stage file; the existing
-32MiB backing filesystem bounds them together with world/native state. Native intent/result retention has
+64MiB backing filesystem bounds them together with world/native state. Native intent/result retention has
 its separate small bound; original source attachments stay with the existing
 bounded native attachment writer rather than being copied into app history.
 
