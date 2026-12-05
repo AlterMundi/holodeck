@@ -24,6 +24,40 @@ function disposePart(model){
   model.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
   disposeModel(model);
 }
+
+function bindBridgeLighting(model){
+  const originals=new Map(), bridgeMaterials=new Map();
+  const tune=source=>{
+    if(!source.isMeshStandardMaterial)return source;
+    if(bridgeMaterials.has(source))return bridgeMaterials.get(source);
+    const material=source.clone();
+    // Local to the Bridge. The hull and landscape still receive the outdoor
+    // light and the authored emissive accents remain at their glTF levels.
+    material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= vec3(0.42,0.34,0.25);
+        reflectedLight.directSpecular *= 0.32;
+        reflectedLight.indirectDiffuse *= vec3(0.60,0.43,0.28);
+        reflectedLight.indirectSpecular *= vec3(0.30,0.20,0.12);`);
+    };
+    material.customProgramCacheKey=()=> 'moia-bridge-amber';
+    bridgeMaterials.set(source,material);
+    return material;
+  };
+  model.traverse(group=>{
+    if(group.userData.role!=='bridge')return;
+    group.traverse(mesh=>{
+      if(!mesh.isMesh||originals.has(mesh))return;
+      originals.set(mesh,mesh.material);
+      mesh.material=Array.isArray(mesh.material)?mesh.material.map(tune):tune(mesh.material);
+    });
+  });
+  return ()=>{
+    for(const [mesh,material] of originals)mesh.material=material;
+    for(const material of bridgeMaterials.values())material.dispose();
+  };
+}
+
 export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
@@ -74,6 +108,8 @@ export class MoiaShipView {
   showWalkthrough(model,origin,lod){
     if(this.room!==model){
       this.clearRoom();
+      const part=this.parts.get(WALKTHROUGH_FILE);
+      part.restoreLighting??=bindBridgeLighting(model);
       this.room=model;
       this.roomName='walkthrough';
       this.room.name='Moia Trek: walkthrough';
@@ -221,7 +257,10 @@ export class MoiaShipView {
     this.controller=null;
     this.clearRoom();
     this.hideProxy();
-    for(const {model} of this.parts.values())if(model)disposePart(model);
+    for(const {model,restoreLighting} of this.parts.values()){
+      restoreLighting?.();
+      if(model)disposePart(model);
+    }
     this.parts.clear();
     this.catalog=null;
     this.catalogLoading=null;

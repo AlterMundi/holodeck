@@ -77,6 +77,15 @@ neither the descriptor nor the draft GLB. Production rejects the preview flag
 and continues using the selected edition. Cabin and project interactions need
 their own receiving qualification.
 
+Five software-rendered Bridge views from the same camera isolated the direct
+and indirect terms. Removing direct light reduced the floor hotspot. Removing
+indirect light removed most of the blue cast on the floor and brought the roof
+closer to its amber emissive tone. The preview now applies those adjustments
+only to the Bridge's PBR materials. The exterior shares the original materials
+and there are no new lights or shadow maps. The built preview rendered with
+the tint and completed an additional grounded, continuous walk. The result is
+still a lighting candidate timed outside physical hardware.
+
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous
