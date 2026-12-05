@@ -4657,7 +4657,25 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `4e077fceef6c` from `0cfc959` with
+The protected world serves `b9a42d1bafdb` from `e9e91bc` with
+`4e077fceef6c` retained for rollback.
+[Arrival trail verge #134](https://github.com/AlterMundi/holodeck/pull/134)
+restores the authored ferns, reed grass and pumice on the shared path.
+The trail mask, nearby entry clearance and public exterior footprints
+govern placement. In matched Pi 5 V3D Normal views at midday, dusk and
+night, the preceding package fetched three assets and placed zero
+instances. This release placed fourteen at their authored scales, with
+three additional draws and 12,916 additional triangles in each matched
+view. The measured ten-metre walk had a 66.7 ms p95 in both packages.
+Livianos walked the same segment at a 33.4 ms p95 with zero requests for
+the optional models. These were controlled Chromium trials. The exact
+package, both browser encodings and health matched on the receiver. The
+existing protected sign-in, receiving configuration and room run and edition
+were verified.
+
+### Preceding upright flight release
+
+The protected world previously served `4e077fceef6c` from `0cfc959` with
 `620a7724ef97` retained for rollback.
 [Upright vertical thrust #131](https://github.com/AlterMundi/holodeck/pull/131)
 keeps the pilot's ascent pose during dedicated vertical input. In Chromium
