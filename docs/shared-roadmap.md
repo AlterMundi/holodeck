@@ -202,8 +202,38 @@ arrival, and reopening the existing antechamber. The two fixture identities
 verify the simulated authorization boundary. With the presence socket held
 in the fixture, 15 consecutive frame checks found the canvas hidden and
 no world WebGL draws before the pose. Releasing the socket revealed the
-sky at the expected Moia spawn. A live two-visitor trial and paired
-physical measurements on the exact branch remain open.
+sky at the expected Moia spawn.
+
+### Exact branch arrival and early input
+
+The exact PR #107 bundle (`f9b6e31a…`) and main (`0874e34e…`) ran
+at Moia in Normal on Pi 5 V3D. Each run had a fresh Chromium profile,
+with Mesa's disk shader cache disabled. The page sampler and shader-call
+wrappers were off. Both arms recorded the same position and camera at
+reveal. Input used a browser-generated trusted W event, and movement was
+the first observed 0.35 m forward relative to the camera.
+
+| Run | Entry | Overlay clear | Keydown handled | Forward movement observed | Largest frame interval within 20 s of reveal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A, gate first | 15.63 s | 16.91 s | 17.30 s | 26.85 s | 8.47 s |
+| A, main second | 31.04 s | 41.90 s | 42.30 s | 54.22 s | 10.88 s |
+| B, main first | 27.85 s | 38.72 s | 39.13 s | 50.90 s | 10.77 s |
+| B, gate second | 15.35 s | 22.62 s | 24.04 s | 24.33 s | 10.27 s |
+
+The key handler ran 0.40–1.42 s after reveal. Forward movement was first
+observed 0.29–11.92 s after the handler, with scheduling and simulation
+delays included. No run sustained a full second of frame intervals at or
+below 100 ms within the observation window. The gate attached the hull at
+18.37 and 24.86 s, with subsequent frame callbacks at 26.82 and 29.51 s.
+Main received the exterior bytes in both runs with no decode or attach by
+the cap. In B, resource timing showed a successful 305,876-byte response in
+0.57 s. The browser observed the exterior's 45 s abort signal at 51.03 s
+while it still lacked a decode mark. A completed download and a missed
+load deadline occurred in the same run. The hull results differ in scene
+completion, so the entry timings alone cannot establish a complete-scene
+speedup. Device temperatures before and after the visits were 66.65–72.70 °C.
+The isolated browser, profile and forwards closed after each run. Ordinary
+arrival on the exact build, sustained play and two live visitors remain open.
 
 ## Intended experience
 
