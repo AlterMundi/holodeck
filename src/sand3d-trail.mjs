@@ -20,16 +20,25 @@ const clumps=[
   ['pumice',3.56,28.45,.52,3.84],['feather-reed-grass',3.89,28.92,.81,.65],['feather-reed-grass',4.25,29.20,.47,2.18],
 ];
 
-export function sand3dTrailPlacement(door){
-  if(!door||![door.x,door.z].every(Number.isFinite)||Math.abs(door.facing)!==1)return [];
-  const localDoor=door.x-TOROIDAL_TERRAIN.majorRadius;
+function approachDoor(door){
+  return door&&Number.isFinite(door.x)&&Number.isFinite(door.z)?door:null;
+}
+
+export function sand3dTrailPlacement(entrance,groundCover){
+  const door=approachDoor(entrance);
   return clumps.flatMap(([name,x,z,scale,yaw])=>{
     const {u,v}=approachCoordinates(x,z);
-    const along=(x-localDoor)*door.facing;
     const clearance=scale*.55;
-    if(terrainTrail(u,v)>.22||along>-4.8-clearance&&along<1.25+clearance&&Math.abs(z-door.z)<2.8+clearance)
-      return [];
-    return [{name,u,v,scale,yaw}];
+    if(terrainTrail(u,v)>.22)return [];
+    if(door&&Math.abs(z-door.z)<2.8+clearance){
+      const offset=x+TOROIDAL_TERRAIN.majorRadius-door.x;
+      const along=offset*door.facing;
+      const inApron=Math.abs(door.facing)===1?
+        along>-4.8-clearance&&along<1.25+clearance:Math.abs(offset)<4.8+clearance;
+      if(inApron)return [];
+    }
+    const cover=groundCover?.(u,v,clearance)??1;
+    return cover>0?[{name,u,v,scale,yaw}]:[];
   });
 }
 
@@ -57,8 +66,8 @@ async function trailBytes(response,bytes){
 }
 
 export class Sand3DTrail{
-  constructor(scene,base,origin,applyDaylight,daylight){
-    Object.assign(this,{base,applyDaylight,daylight,groups:new Map(),
+  constructor(scene,base,origin,applyDaylight,daylight,groundCover){
+    Object.assign(this,{base,applyDaylight,daylight,groundCover,groups:new Map(),
       attempts:new Map(Object.keys(sand3dTrailAssets).map(name=>[name,{count:0,retryAt:0}]))});
     this.group=new Group();
     this.group.name='Sand3D approach planting';
@@ -68,12 +77,20 @@ export class Sand3DTrail{
     scene.add(this.group);
   }
 
-  update(position,lightweight,door,now=performance.now()){
+  update(position,lightweight,entrance,now=performance.now()){
     const radius=this.activation?56:42;
-    if(lightweight||!door||this.center.distanceToSquared(position)>=radius**2){
+    if(lightweight||this.center.distanceToSquared(position)>=radius**2){
       this.suspend();
       return;
     }
+    const door=approachDoor(entrance);
+    const doorKey=door?[door.x,door.z,door.facing].join(':'):'';
+    if(doorKey!==this.doorKey){
+      this.doorKey=doorKey;
+      this.placements=sand3dTrailPlacement(door,this.groundCover);
+      this.placed=false;
+    }
+    if(!this.placements.length){this.suspend();return;}
     this.activation??=new AbortController();
     for(const [name,attempt] of this.attempts){
       if(!attempt.pending&&attempt.count<=retryDelay.length&&now>=attempt.retryAt){
@@ -83,10 +100,9 @@ export class Sand3DTrail{
       }
     }
     if(!this.groups.size)return;
-    const doorKey=[door.x,door.z,door.facing].join(':');
-    if(doorKey!==this.doorKey){
-      this.doorKey=doorKey;
-      this.place(sand3dTrailPlacement(door));
+    if(!this.placed){
+      this.place(this.placements);
+      this.placed=true;
     }
     this.group.visible=true;
   }
@@ -130,7 +146,7 @@ export class Sand3DTrail{
       this.applyDaylight(material,this.daylight);
       this.groups.set(name,batch);
       this.group.add(batch);
-      this.doorKey=null;
+      this.placed=false;
       attempt.retryAt=Infinity;
       scene=null; // The batch owns the validated geometry and material.
     }catch(error){

@@ -357,7 +357,7 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
 
 export class ToroidalScenery {
   constructor(scene,base,colliders,exteriorCover=unmaskedExterior,showResidence=true) {
-    this.groundCover=(u,v)=>linternaGrassCover(u,v)*exteriorCover(u,v);
+    this.groundCover=(u,v,padding)=>linternaGrassCover(u,v)*exteriorCover(u,v,padding);
     this.group=new Group();
     this.group.name='Toroidal ground cover';
     this.stones=new InstancedMesh(weatheredStone(),new MeshStandardMaterial({roughness:.94}),INSTANCE_LIMIT);
@@ -387,7 +387,7 @@ export class ToroidalScenery {
     }),16);
     this.meshes=[this.stones,this.grasses,this.ribbonGrass,this.blooms];
     this.daylight={value:1};
-    this.detail=base?new Sand3DTrail(scene,base,approach,useSceneryDaylight,this.daylight):null;
+    this.detail=base?new Sand3DTrail(scene,base,approach,useSceneryDaylight,this.daylight,this.groundCover):null;
     this.scatterCells=new Map();
     this.woodland=new ToroidalWoodland(scene,colliders,useSceneryDaylight,this.daylight,exteriorCover);
     const floorDaylight=(material,daylight,height)=>{
