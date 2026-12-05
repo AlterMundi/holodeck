@@ -182,14 +182,18 @@ const terrainShading = {
         +grain*vec3(.070,.055,.031);
       diffuseColor.rgb=mix(diffuseColor.rgb,wornEarth,caveExitCover.y*.65);
     }
-    // Low-frequency colours remain legible across the hill after leaves
-    // are too small to draw. Their frequencies stay fixed in world space.
+    // Fresh leaves and dry grass occupy interleaved drifts between
+    // the rooted clumps. Their colours continue across the hill after
+    // the short-leaf detail becomes too small to draw.
+    float freshCover=.5;
     if(holoMeadow>.001){
-      float soil=ringNoise(approach*vec2(.072,.11)+vec2(13.3,4.8));
-      float drift=ringNoise(approach*vec2(.22,.17)+vec2(2.7,8.1));
-      vec3 green=vec3(.74,.81,.72);
-      vec3 straw=vec3(1.10,1.02,.77);
-      vec3 meadowTone=mix(green,straw,smoothstep(.26,.86,soil*.72+drift*.28));
+      float exposure=ringNoise(approach*vec2(.072,.11)+vec2(13.3,4.8));
+      vec2 acrossDrift=vec2(approach.x+.37*approach.y,approach.y-.37*approach.x);
+      float shelter=ringNoise(acrossDrift*vec2(.17,.11)+vec2(2.7,8.1));
+      freshCover=smoothstep(-.27,.30,shelter-exposure);
+      vec3 dryGrass=vec3(1.05,.94,.73);
+      vec3 freshLeaf=vec3(.76,.92,.78);
+      vec3 meadowTone=mix(dryGrass,freshLeaf,freshCover);
       diffuseColor.rgb*=mix(vec3(1.0),meadowTone,holoMeadow*.85);
     }
     // Keep the regional vertex colours and add filtered short leaf relief
@@ -200,8 +204,9 @@ const terrainShading = {
     if(holoMeadow*coverDetail>.001||litterWeight>.001){
       // Centre the patterns so each blurred surface keeps its regional hue.
       vec2 relief=textureGrad(holodeckMeadowCover,coverUV,coverDX,coverDY).rg;
-      float leaf=(relief.r-.491)*holoMeadow*coverDetail;
-      diffuseColor.rgb*=vec3(1.0)+leaf*vec3(1.42,1.74,1.55);
+      float groundCover=mix(relief.g-.483,relief.r-.491,freshCover);
+      float coverContrast=groundCover*holoMeadow*coverDetail;
+      diffuseColor.rgb*=vec3(1.0)+coverContrast*vec3(1.42,1.74,1.55);
       if(litterWeight>.001){
         float moss=ringNoise(approach*.77+vec2(9.3,16.7));
         vec3 humus=mix(vec3(.15,.093,.045),vec3(.25,.18,.073),moss);
