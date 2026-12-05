@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Group, Mesh, MeshPhysicalMaterial} from 'three';
+import {Group, Mesh, MeshPhysicalMaterial, Vector3} from 'three';
 import {bindOrbitalMatterGlazing,useLightweightMatterGlazing} from '../src/matter-glazing.mjs';
 
 test('lightweight glazing shares local replacements without changing cached or unrelated materials',()=>{
@@ -35,6 +35,7 @@ test('orbital panes switch locally and restore the selected graphics fallback',(
   const shared=new Mesh(undefined,service);
   const mixed=new Mesh(undefined,[archive,unrelated,service]);
   const scene=new Group().add(mixed);
+  scene.position.set(3,1,8);
   const releaseFallback=useLightweightMatterGlazing(scene);
   const fallback=mixed.material;
   const binding=bindOrbitalMatterGlazing(scene);
@@ -43,6 +44,10 @@ test('orbital panes switch locally and restore the selected graphics fallback',(
   assert.equal(other,unrelated);
   assert.equal(shared.material,service);
   assert.equal(pane.depthWrite,false);
+  assert.equal(pane.premultipliedAlpha,true);
+  assert.equal(window.premultipliedAlpha,true);
+  assert.equal(window.uniforms.roomFromWorld.value,pane.uniforms.roomFromWorld.value);
+  assert.deepEqual(new Vector3(3,1,8).applyMatrix4(pane.uniforms.roomFromWorld.value).toArray(),[0,0,0]);
   assert.equal(pane.uniforms.servicePane.value,false);
   assert.equal(window.uniforms.servicePane.value,true);
   assert.match(window.fragmentShader,/reflect\(-view,normal\)/);
