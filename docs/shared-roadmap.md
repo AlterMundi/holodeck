@@ -23,6 +23,28 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+Paired-house return and reopening the saved exterior camera are deployed
+and qualified on Chromium and Raspberry Pi 5 with synthetic actors.
+Independent signed-in visitor and phone acceptance remain in the visual
+playtest. [Receiving release and rollback](STATUS.md#selected-receiving-release)
+[House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
+
+The delayed connection and startup recovery card use the same spatial
+buttons, palette and glass as the world tools in the
+[published entry update #117](https://github.com/AlterMundi/holodeck/pull/117).
+Exact-package Chromium and Raspberry Pi verify the torus admission,
+pointer clipping, keyboard retry, WebGL loss and hard failure, plus the
+earlier page with the new bundle. Release `82a67f81c44e` retains
+`98f9f8336b45` for rollback. [Entry and fallback contract](a2ui-migration.md)
+
+The spatial [Topics explorer #119](https://github.com/AlterMundi/holodeck/pull/119)
+is deployed in `88fd679e7984` with `82a67f81c44e` for rollback.
+Its keyboard and touch-emulated paths, same-selection resize fallback,
+and admitted and unconfirmed moves passed the exact package on desktop
+Chromium and Pi 5 V3D with two synthetic actors. The world and Conversation
+retain their existing topic authorities. Production participant acceptance
+remains open. [Receiving checks](STATUS.md#selected-receiving-release)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.

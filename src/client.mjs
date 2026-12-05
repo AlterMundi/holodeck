@@ -16,6 +16,7 @@ import {tabletopPointBroadcast,tabletopPointProofMessage} from './tabletop-point
 import {TabletopPointView} from './tabletop-point-view.mjs';
 import {Questbook} from './questbook-client.mjs';
 import {bindHudAppearance} from './hud-appearance.mjs';
+import {WorldEntryHud} from './world-entry-hud.mjs';
 import {selectedHudLook} from './hud-look-preview.mjs';
 import {ToroidalScenery} from './toroidal-scenery.mjs';
 import {bindToroidalHouseExteriors} from './toroidal-house-exteriors.mjs';
@@ -30,7 +31,7 @@ import {ToroidalCave} from './toroidal-cave.mjs';
 import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
-import {bindToroidalMml} from './toroidal-mml.mjs';
+import {bindToroidalMml, readToroidalCameraBookmark} from './toroidal-mml.mjs';
 import {FlightWake} from './flight-wake.mjs';
 import {WaterSplash} from './water-splash.mjs';
 import {exteriorSample} from './avatar-medium.mjs';
@@ -102,6 +103,7 @@ import {ATELIER_FOYER,CHARACTER_STUDIO,characterWorktable} from './house-review-
 const reviewedHudLook=selectedHudLook(location.href);
 if(reviewedHudLook)document.body.dataset.hudLook=reviewedHudLook;
 bindHudAppearance(document,window);
+new WorldEntryHud(document);
 
 const base=new URL('./',document.baseURI);
 const dockToggle=document.getElementById('dock-toggle');
@@ -533,6 +535,7 @@ const entrySpawn=entryArrival&&activeSpace.id==='outside'?{
 const houseEntrances=space=>space?.entrances?.filter(entrance=>!entrance.portal&&!entrance.landmark)??[];
 const nearbyHouseDoors=houseEntrances(activeSpace).filter(({door})=>
   Math.hypot(door.x-TOROIDAL_SPAWN.x,door.z-TOROIDAL_SPAWN.z)<12);
+const initialBookmark=outsideRing()&&!entrySpawn?readToroidalCameraBookmark(location.hash):null;
 let firstExteriorDoor=outsideRing()&&!entrySpawn&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
 let cinemaMode=false;
 let flightEnabled=false,firstJumpPending=false,doubleJumpPending=false,trickStarted=-Infinity,radialMovementMode='ground',radialBoosting=false;
@@ -803,7 +806,7 @@ function warmTeleport(delay=1500){
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
   const changed=next.id!==activeSpace.id;
-  if(changed){houseHome.close();voiceKey.cancel();}
+  if(changed){houseHome.close();topicExplorer?.close(false);voiceKey.cancel();}
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;
@@ -989,6 +992,11 @@ const voiceKey=worldVoiceKey({
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
   if(houseEditorOwns(event))return;
+  if(topicExplorer?.opened){
+    if(topicExplorer.native&&matterHud?.settingsKey(event))event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
   if(matterHud?.actionWheel.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(conversationTabShortcut(event)&&!moving&&!entering&&(!editorOwns(event)||$('#conversation-panel').contains(event.target))&&
@@ -1070,7 +1078,7 @@ document.addEventListener('keydown',event=>{
   }
 },true);
 const playableHUD=new PlayableHUD(document);
-let geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
+let topicExplorer,geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
 const poses=new AvatarPosePresence(base,window.SESSION_TOKEN);
 let pointView=null;
 const worldNotice=new WorldNotice(document.querySelector('#notice'));
@@ -1278,7 +1286,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           touchControls.pause(false);focusWorkspace();
         },
       },
-      workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,activateTool:id=>{
+      workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,topicExplorer:()=>topicExplorer,activateTool:id=>{
         if(id==='cinema'){
           releaseOrbit.release();
           const camera=options.coreCameraManager;
@@ -2008,7 +2016,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const {left:statusLeft,right:statusRight}=matterHud.toolInsets();
       const compactConversation=!conversation.hidden&&conversationFirst.matches;
       conversation.toggleAttribute('data-compact-priority',compactConversation);
-      const suppressNotice=compactConversation&&worldNotice.temporary;
+      const suppressNotice=worldNotice.temporary&&(compactConversation||(settingsOpen&&conversationFirst.matches));
       worldNotice.element.toggleAttribute('data-compact-suppressed',suppressNotice);
       matterHud.pending.update(pendingBook,!entering&&drawWorld&&!opaqueVisit&&!settingsOpen&&
         (!toolModal||pendingBook?.dialog.open),worldCanvas.clientWidth>=650&&worldCanvas.clientHeight>=445);
@@ -2054,7 +2062,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         ()=>flightEnabled,firstExteriorDoor,(mode,boost=false)=>{radialMovementMode=mode;radialBoosting=boost;},aiming,releaseOrbit.pitch,
         ()=>{const requested=doubleJumpPending;doubleJumpPending=false;return requested;},
         ()=>{trickStarted=performance.now();},
-        ()=>{const requested=firstJumpPending;firstJumpPending=false;return requested;},releaseOrbit);
+        ()=>{const requested=firstJumpPending;firstJumpPending=false;return requested;},releaseOrbit,initialBookmark);
       firstExteriorDoor=null;
       releaseTableFlight=bindMatterFlight(client.getCharacterManager(),options.coreCameraManager,tableFlight,tableInputAllowed,()=>matterHud.leave());
       options.onInitialized();
@@ -2152,7 +2160,7 @@ for(const type of ['pointerdown','keydown'])window.addEventListener(type,async f
   for(const name of ['pointerdown','keydown'])window.removeEventListener(name,suggestStorage,true);
   await worldStorage.refresh();
   let local=null;try{local=window.localStorage;}catch{}
-  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.');
+  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.',{hint:true});
 },true);
 const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),async(name,signal)=>{
   if(name!=='saveAppearance'||!activeSpace.pairedHall)return;
@@ -2350,6 +2358,7 @@ function updateNativeAvailability(){
   const shared=sharedSurface();
   syncRoomTopic();
   $('#topics-open').hidden=!shared&&!activeSpace?.topic;
+  if($('#topics-open').hidden)topicExplorer?.close(false);
   $('#topic-projects-open').hidden=!activeSpace?.topic;
   $('#talk').disabled=inside&&!shared;
   $('#tool-mic').hidden=$('#tool-speaker').hidden=!shared;
@@ -2796,7 +2805,10 @@ async function enterTopicRoom(topic,hall=false,home=false,slot){
     throw error;
   }
 }
-mountTopicExplorer(document,query=>ensureSharedConversation().readTopicRooms(query),enterTopicRoom);
+topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().readTopicRooms(query),enterTopicRoom,{
+  canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
+  releaseInput:()=>releaseBeaconInput(client),
+});
 async function paintGeneralCompanion(host){
   const portrait=$('#conversation-companion');
   if(portrait.hidden||portrait.closest('#conversation-panel').hidden||!nativeAvatarLayer)return;

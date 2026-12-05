@@ -18,11 +18,13 @@ const panel = (label, children) => [
   button('close', 'Cerrar'),
 ];
 const video = [
-  ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'fullscreen', 'diagnostics', 'shortcut', 'storage', 'storageStatus', 'status']),
+  ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'exposure', 'fullscreen', 'diagnostics', 'shortcut', 'storage', 'storageStatus', 'status']),
   button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
   choice('quality', 'Gráficos'),
-  {id: 'sensitivity', component: 'HudRange', label: 'Sensibilidad (%)', min: 30, max: 240, step: 5,
+  {id: 'sensitivity', component: 'HudRange', label: 'Giro %', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
+  {id: 'exposure', component: 'HudRange', label: 'Cielo %', min: 25, max: 400, step: 25,
+    value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
   button('fullscreen', path('fullscreenLabel'), {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive')}),
   button('diagnostics','Rendimiento'),
   text('shortcut', 'Ctrl + Alt + F', {visible: path('showShortcut')}),
@@ -72,6 +74,7 @@ export class SettingsHud {
     this.appearanceStatus = find('appearance-status');
     this.quality = find('video-quality');
     this.sensitivity = find('mouse-sensitivity');
+    this.exposure = find('sky-exposure');
     this.fullscreen = find('video-fullscreen');
     this.sound = find('sound');
     this.videoStatus = find('video-status');
@@ -115,6 +118,7 @@ export class SettingsHud {
       quality: this.quality.value, qualityOptions: options(this.quality),
       qualityDisabled: this.quality.disabled,
       sensitivity: this.sensitivity.valueAsNumber,
+      exposure: this.exposure.valueAsNumber,
       fullscreenLabel: this.fullscreen.textContent, fullscreenActive: this.fullscreen.getAttribute('aria-pressed') === 'true',
       fullscreenDisabled: this.fullscreen.disabled, showShortcut: !this.fullscreen.disabled,
       status: this.videoStatus.textContent, hasStatus: Boolean(this.videoStatus.textContent),
@@ -151,6 +155,8 @@ export class SettingsHud {
       if (name === 'quality') change(this.quality, value, 'change');
       if (name === 'sensitivity' && Number.isFinite(value) && value >= 30 && value <= 240 && value % 5 === 0)
         change(this.sensitivity, value, 'input');
+      if (name === 'exposure' && Number.isFinite(value) && value >= 25 && value <= 400 && value % 25 === 0)
+        change(this.exposure, value, 'input');
       if (name === 'fullscreen') this.fullscreen.click();
       if (name === 'storage' && this.storage && !this.storage.disabled) this.storage.click();
     } else {

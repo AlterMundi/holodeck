@@ -17,6 +17,7 @@ import {TeleportWorkspace} from './teleport-workspace.mjs';
 import {TeleportModels} from './teleport-models.mjs';
 import {TeleportHud,teleportHudId,teleportHudWidth} from './teleport-hud.mjs';
 import {HudRenderLayer} from './hud-render-layer.mjs';
+import {TopicHud,topicHudId,topicHudWidth} from './topic-hud.mjs';
 import {WorldActivityHud,activityHudId,activityHudWidth} from './world-activity-hud.mjs';
 import {VisitHud,exhibitionHudId,visitHudId,exhibitionHudWidth,visitHudWidth} from './visit-hud.mjs';
 import {placeHudWindow,SpatialHudWindows} from './spatial-hud-windows.mjs';
@@ -78,17 +79,18 @@ const toolScale=286; // Proyección's .154-unit button target is 44 CSS px at th
 const toolGap=.035,touchToolGap=.018,toolRowHeight=.18,toolPadding=.12,dockBottomMargin=.035;
 const iconToolPixels=48;
 const toolNames=['toggle','map','teleport','cinema','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
-const toolPixels={toggle:148,map:130,teleport:120,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
+const toolPixels={toggle:148,map:130,teleport:164,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
 
 function opticalRole(surface,id,component){
   if(surface===worldMapId||surface===worldBearingId||id==='map')return 'navigation';
   if(['talk','open','share','discuss'].includes(id))return 'primary';
   if(surface===toolbeltId||component==='HudRange'||component==='HudChoice')return 'utility';
 }
-const toolIcons={map:'map',teleport:'map',cinema:'video',talk:'conversation',appearance:'appearance',video:'video',activity:'activity',
+// Use text for tools that have no distinct glyph in the installed catalog.
+const toolIcons={map:'map',cinema:'video',talk:'conversation',appearance:'appearance',activity:'activity',
   fullscreen:'resize'};
 const toolPriority=['open','mic','speaker','talk','projects','home','map','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
-const compactToolPixels={open:86,map:110,teleport:95,talk:116,appearance:122,video:82,activity:110};
+const compactToolPixels={open:86,map:110,teleport:150,talk:116,appearance:122,video:96,activity:110};
 function pixelsForTool(id,{compact,iconOnly}){
   if(iconOnly&&Object.hasOwn(toolIcons,id))return iconToolPixels;
   return compact?(compactToolPixels[id]??toolPixels[id]):toolPixels[id];
@@ -191,7 +193,7 @@ const portraitWork=[
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE']);
 
 export class MatterWorktableHud{
-  constructor({document,webgl,favoriteActions,performFavoriteAction,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onError,readTools,activateTool,navigation,presentMovement,history,visitor,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
+  constructor({document,webgl,favoriteActions,performFavoriteAction,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onError,readTools,activateTool,navigation,presentMovement,history,visitor,topicExplorer,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
     this.worktableNavigation=worktableNavigation;
     this.fixedNavigation=fixedNavigation;
     Object.assign(this,{document,webgl,table,workspace,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
@@ -209,6 +211,7 @@ export class MatterWorktableHud{
       this.beacon?.present(false,false);
       this.activity?.present(false,false);
       this.visit?.present({painted:false});
+      this.topics?.present(false);
       if(this.hud)this.syncMovement(false);
     };
     this.releaseHudOverrides=releaseHudOverrides;
@@ -318,6 +321,8 @@ export class MatterWorktableHud{
     this.scene.add(key,new AmbientLight(0xb0e6dd,1.65));
     this.activity=new WorldActivityHud({owner:history,send:(type,content,id)=>this.send(type,content,id),
       focus:name=>this.hud.focusAccessibleControl(activityHudId,name)});
+    this.topics=new TopicHud({owner:topicExplorer,send:(type,content,id)=>this.send(type,content,id),
+      focus:name=>this.hud.focusAccessibleControl(topicHudId,name)});
     this.visit=new VisitHud({owner:visitor,send:(type,content,id)=>this.send(type,content,id),
       focus:(id,name)=>this.hud.focusAccessibleControl(id,name)});
     this.beacon=new BeaconHud({owner:beaconControls,send:(type,content,id)=>this.send(type,content,id),
@@ -346,6 +351,7 @@ export class MatterWorktableHud{
         else if(id===pendingToolId)this.pending.toolGroup=group;
         else if(id===pendingBookId)this.pending.bookGroup=group;
         else if(id===activityHudId)this.activity.group=group;
+        else if(id===topicHudId)this.topics.group=group;
         else if(id===teleportHudId){this.teleport.group=group;this.teleportModels.attach(group);}
         else if(id===teleportViewId)this.teleportViewGroup=group;
         else if(id===exhibitionHudId)this.visit.indexGroup=group;
@@ -374,6 +380,7 @@ export class MatterWorktableHud{
           this.pending.activate(requested);
         }
         else if(requested.surfaceId===activityHudId)this.activity.activate(requested);
+        else if(requested.surfaceId===topicHudId)this.topics.activate(requested);
         else if(requested.surfaceId===teleportHudId){
           const anchor=this.teleportModels.controls.get(requested.name)?.hit;
           if(anchor?.parent?.visible&&this.teleportMode==='workspace'){
@@ -526,7 +533,7 @@ export class MatterWorktableHud{
 
   rayForPointer(event){
     if(this.priorInert!==undefined)return;
-    if(!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
+    if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;
     this.pointerPosition.set((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height);
@@ -947,7 +954,7 @@ export class MatterWorktableHud{
 
   syncSettingsInput(){
     const scope=this.teleport.group?teleportHudId:this.beacon.viewerGroup?beaconViewerId:this.activity.owner()?.native?activityHudId:this.visit.indexActive?exhibitionHudId:
-      this.visit.viewerGroup?visitHudId:this.settings.group?settingsId:null;
+      this.visit.viewerGroup?visitHudId:this.topics.opened?topicHudId:this.settings.group?settingsId:null;
     const mapTakesFocus=this.mapPresented&&(this.workspace?.compact()||this.map.compact);
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
     if(focusedSurface===this.modalScope)return;
@@ -995,7 +1002,7 @@ export class MatterWorktableHud{
     if(this.beacon.viewerPresented)return this.beacon.key(event,this.hud);
     const history=this.activity.owner();
     const visit=this.visit.indexActive||this.visit.viewerActive;
-    const surface=this.teleport.group?teleportHudId:history?.native?activityHudId:this.visit.indexActive?exhibitionHudId:visit?visitHudId:settingsId;
+    const surface=this.teleport.group?teleportHudId:history?.native?activityHudId:this.visit.indexActive?exhibitionHudId:visit?visitHudId:this.topics.opened?topicHudId:settingsId;
     if(event.defaultPrevented)return false;
     if(this.teleport.group){
       if(this.worktableNavigation.escape(this.teleportWorkspace,event,()=>this.teleport.close()))return true;
@@ -1043,7 +1050,7 @@ export class MatterWorktableHud{
     const handled=this.hud.handleKey(event,{surfaceId:surface});
     if(event.key==='Escape'){
       if(!handled||!this.hud.currentFocus()){
-        if(this.teleport.group)this.teleport.close();else if(visit)this.visit.close();else if(history?.native)history.close();else this.settings.close();
+        if(this.teleport.group)this.teleport.close();else if(visit)this.visit.close();else if(history?.native)history.close();else if(this.topics.opened)this.topics.close();else this.settings.close();
       }
       return true;
     }
@@ -1174,9 +1181,14 @@ export class MatterWorktableHud{
       !this.document.querySelector('dialog[open],#conversation-panel:not([hidden]),.room-transition #beacon-station');
   }
 
+  canOpenTopics(){
+    return Boolean(this.layer.overlay&&!this.layer.lost&&!this.active&&!this.modalScope&&!this.map.group&&
+      this.document.getElementById('conversation-panel').hidden&&this.canvas.clientWidth>=340&&this.canvas.clientHeight>=370);
+  }
+
   draw(additional){
     this.windows.begin();
-    this.activity.update();this.visit.update();
+    this.activity.update();this.visit.update();this.topics.update();
     this.beacon.update(this.nearbyBeaconAvailable);
     this.syncSettingsInput();
     const {clientWidth:width,clientHeight:height}=this.canvas;
@@ -1192,7 +1204,7 @@ export class MatterWorktableHud{
       !this.webgl.getContext().isContextLost()&&!this.document.querySelector(
         'dialog[open],#signal-editor:not([hidden]),#conversation-panel:not([hidden]),#content-visit:not([hidden]):not(.is-walking)');
     this.creation.update({visible:createClear,width:width-left-right-40,maxHeight:height-createTop-recoveryReserve});
-    if(!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.noticeGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size&&!additional){
+    if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.noticeGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size&&!additional){
       this.releaseHudOverrides();
       this.windows.end();
       this.layer.hide();
@@ -1452,6 +1464,20 @@ export class MatterWorktableHud{
       const y=this.teleport.physical?height*.43:Math.max(16,(height-1.90*scale)/2);
       this.place(this.teleport.group,'teleportPlacement',viewport,width/2,y,scale);
     }
+    let topicsPlaced=false;
+    if(this.topics.group){
+      this.hud.setChoicePresentation(topicHudId,'overlay');
+      this.hud.setChoicePageSize(topicHudId,height<540?3:5);
+      const scale=Math.min(170,(width-left-right-24)/topicHudWidth,(height-top-bottom-20)/1.98);
+      if(scale>=128){
+        this.place(this.topics.group,'topicPlacement',viewport,(width+left-right)/2,
+          Math.max(top+10,(height-1.83*scale)/2),scale);
+        topicsPlaced=true;
+      }else{
+        this.topics.present(false);
+        this.topics.update();this.syncSettingsInput();
+      }
+    }
     if(this.activity.group){
       const activityScale=Math.min(176,(width-24)/activityHudWidth,(height-24)/2.47);
       if(activityScale<92){
@@ -1516,6 +1542,7 @@ export class MatterWorktableHud{
     this.lookPreview.draw(toolbeltId,this.toolGroup,this.hud.getSurfaceBounds(toolbeltId));
     this.lookPreview.draw(pendingToolId,this.pending.toolGroup,this.hud.getSurfaceBounds(pendingToolId));
     this.lookPreview.draw(pendingBookId,this.pending.bookGroup,this.hud.getSurfaceBounds(pendingBookId));
+    this.lookPreview.draw(topicHudId,this.topics.group,this.hud.getSurfaceBounds(topicHudId));
     this.lookPreview.draw(activityHudId,this.activity.group,this.hud.getSurfaceBounds(activityHudId));
     this.lookPreview.draw(exhibitionHudId,this.visit.indexGroup,this.hud.getSurfaceBounds(exhibitionHudId));
     this.lookPreview.draw(visitHudId,this.visit.viewerGroup,this.hud.getSurfaceBounds(visitHudId));
@@ -1544,6 +1571,7 @@ export class MatterWorktableHud{
       this.creation.present(Boolean(painted&&this.creation.group&&this.hud.getSurfaceBounds(creationHudId)));
       this.beacon.present(Boolean(painted&&this.beacon.stationGroup&&this.hud.getSurfaceBounds(beaconStationId)),
         Boolean(painted&&beaconViewerPlaced));
+      this.topics.present(Boolean(painted&&topicsPlaced&&this.hud.getSurfaceBounds(topicHudId)));
       this.activity.present(painted,Boolean(!this.activity.owner()?.opened&&this.toolGroup&&
         (this.toolOverflow&&this.toolAvailability?.activity?.visible||this.toolLayout?.rows.some(row=>row.ids.includes('activity')))));
       this.visit.present({painted,index:Boolean(this.visit.indexGroup&&this.hud.getSurfaceBounds(exhibitionHudId)),launcher:this.visit.indexActive||Boolean(this.toolGroup&&this.toolLayout?.rows.some(row=>
@@ -1584,6 +1612,7 @@ export class MatterWorktableHud{
     this.settings.close(false);
     this.activity.present(false,false);
     this.visit.present({painted:false});
+    this.topics.present(false);
     this.lookPreview.dispose();
     this.hud.dispose();
     this.a11y.remove();

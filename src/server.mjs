@@ -257,6 +257,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const homeEntryId=designedHome?saiEkoHall:'topic-home';
   const homeEntrance=homePlot&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+(designedHome?8.22:5.5),yaw:180});
   const homeExit=designedHome&&toroidalParcelPoint({x:homePlot.x,y:.12,z:homePlot.z+8.65,yaw:0});
+  // The approach runs along world +Z. Let the exterior camera resolve
+  // that direction in the tangent frame at the confirmed landing.
+  if(homeExit)homeExit.lookAt={x:homeExit.x,y:homeExit.y,z:homeExit.z+4};
   const pairedHall=designedHome?{
     room:{id:saiEkoHall,title:'Hall de entrada',house:null,entry:true,level:0,links:[],guests:[topicHome.actorRef]},
     actorRef:topicHome.actorRef,available:topicHomeAvailable,openToVisitors:()=>houseAppearance?.read().visitors===true,entryLanding:saiEkoEntry,exitDoor:saiEkoExit,
