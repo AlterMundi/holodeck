@@ -718,6 +718,26 @@ state. Captures establish current composition and action routing, with
 theme persistence, continuous motion, the worktable and physical phone
 acceptance still open. No changes were deployed. [Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
 
+
+### Sky exposure in spatial Settings
+
+Draft PR #110 (`5f212a6`, client `865be9c3…`) adds the `Cielo (%)`
+slider to the native A2UI panel. It forwards the existing 25–400 range
+in steps of 25 through the existing sky exposure input and preference.
+The first label clipped the displayed value at phone width. The shorter
+label showed `Cielo (%) · 325` in the corrected mobile capture.
+
+In synthetic Chromium at 1120 × 700 and 390 × 844, a right-arrow event
+on the projected slider moved 150 to 175, saved the browser preference,
+and updated the actual toroidal atmosphere uniform to 1.75. A touch
+event on the mobile canvas set 325 and updated the same shader uniform.
+Both views retained 175 and the light theme after reload, and the new
+mobile context began at 150 after the desktop run saved 175. There were
+no page errors. The focused suites passed 14 tests and GitHub test-build
+passed on the exact candidate. The candidate is in draft pending Opus
+review. Production remains `70413fc15977`.
+[Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
