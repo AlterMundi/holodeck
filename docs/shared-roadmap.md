@@ -23,8 +23,17 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [night sky and water treatment](STATUS.md#selected-receiving-release)
-serves in `2b7eebd7cbf8` with `83c41006b0a0` retained for rollback.
+The [arrival meadow material](STATUS.md#selected-receiving-release) serves
+in `76679319441a` with `2b7eebd7cbf8` retained for rollback.
+The existing ground detail and vertex placement carry distinct short
+cover into the pine edge. The final shader recovered the matched Normal
+daylight pacing and both profiles retained their measured walk cadence in
+the controlled trials. Two separate fixture visitors observed the same
+meadow walk. The broader landscape comparison remains under
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
+first served in `2b7eebd7cbf8`.
 Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
 The isolated Normal daytime walk recovered the preceding release's cadence
 after the daytime shader path was separated. Independent signed-in visual
