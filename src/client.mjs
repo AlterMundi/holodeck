@@ -30,7 +30,7 @@ import {ToroidalCave} from './toroidal-cave.mjs';
 import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
-import {bindToroidalMml} from './toroidal-mml.mjs';
+import {bindToroidalMml, readToroidalCameraBookmark} from './toroidal-mml.mjs';
 import {FlightWake} from './flight-wake.mjs';
 import {WaterSplash} from './water-splash.mjs';
 import {exteriorSample} from './avatar-medium.mjs';
@@ -533,6 +533,7 @@ const entrySpawn=entryArrival&&activeSpace.id==='outside'?{
 const houseEntrances=space=>space?.entrances?.filter(entrance=>!entrance.portal&&!entrance.landmark)??[];
 const nearbyHouseDoors=houseEntrances(activeSpace).filter(({door})=>
   Math.hypot(door.x-TOROIDAL_SPAWN.x,door.z-TOROIDAL_SPAWN.z)<12);
+const initialBookmark=outsideRing()&&!entrySpawn?readToroidalCameraBookmark(location.hash):null;
 let firstExteriorDoor=outsideRing()&&!entrySpawn&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
 let cinemaMode=false;
 let flightEnabled=false,firstJumpPending=false,doubleJumpPending=false,trickStarted=-Infinity,radialMovementMode='ground',radialBoosting=false;
@@ -2054,7 +2055,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         ()=>flightEnabled,firstExteriorDoor,(mode,boost=false)=>{radialMovementMode=mode;radialBoosting=boost;},aiming,releaseOrbit.pitch,
         ()=>{const requested=doubleJumpPending;doubleJumpPending=false;return requested;},
         ()=>{trickStarted=performance.now();},
-        ()=>{const requested=firstJumpPending;firstJumpPending=false;return requested;},releaseOrbit);
+        ()=>{const requested=firstJumpPending;firstJumpPending=false;return requested;},releaseOrbit,initialBookmark);
       firstExteriorDoor=null;
       releaseTableFlight=bindMatterFlight(client.getCharacterManager(),options.coreCameraManager,tableFlight,tableInputAllowed,()=>matterHud.leave());
       options.onInitialized();

@@ -29,10 +29,40 @@ export function steerToroidalFlight(direction,polarAngle,atSurface=false,loopPit
   return {direction:Math.atan2(strafe,-projected),forward:Math.hypot(strafe,projected),climb:ahead*Math.sin(angle)};
 }
 
+export function readToroidalCameraBookmark(hash) {
+  if (!hash.startsWith('#')) return null;
+  const fields = hash.slice(1).split(',');
+  if (fields.length !== 14 || fields.some(value => !value.trim() || !Number.isFinite(Number(value)))) {
+    return null;
+  }
+  const values = fields.map(Number);
+  return {
+    avatar: new Vector3(...values.slice(0,3)),
+    eye: new Vector3(...values.slice(7,10)),
+  };
+}
+
+export function restoreToroidalCameraBookmark(camera, saved, position) {
+  // Match the actual spawn, allowing for URL rounding and ground contact.
+  if (saved.avatar.distanceToSquared(position) > .25 ** 2 ||
+      camera.isFlyCameraOn() || camera.isLerping || camera.hasActiveInput()) return;
+
+  const {target} = camera;
+  // MML stores the rendered eye in world space. Anchor that eye to the
+  // settled spawn, then undo the terrain rotation expected by the orbit.
+  const inverseFrame = toroidalRotation(position,0).invert();
+  const offset = saved.eye.clone().sub(saved.avatar).add(position).sub(target).applyQuaternion(inverseFrame);
+  const distance = offset.length();
+  if (!Number.isFinite(distance) || distance < .05 || distance > camera.maxDistance+.25) return;
+  offset.setLength(Math.max(camera.minDistance,Math.min(camera.maxDistance,distance)));
+  camera.reverseUpdateFromPositions(offset.add(target),camera.getMainCameraState().rotation);
+  camera.phi = camera.targetPhi = Math.max(camera.minPolarAngle,Math.min(camera.maxPolarAngle,camera.phi));
+}
+
 // The MML host still owns input, network cadence, interpolation, avatar
 // animation and the orbit camera. Only the selected exterior uses a radial
 // surface and reconstructs the world-space orientation from tangent yaw.
-export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firstDoor=null, onMovementMode=()=>{}, aiming=()=>false,loopPitch=()=>null,wantsDoubleJump=()=>false,onDoubleJump=()=>{},wantsFirstJump=()=>false,look=null) {
+export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firstDoor=null, onMovementMode=()=>{}, aiming=()=>false,loopPitch=()=>null,wantsDoubleJump=()=>false,onDoubleJump=()=>{},wantsFirstJump=()=>false,look=null,initialBookmark=null) {
   const updateCharacters = manager.update;
   const updateCamera = camera.update;
   const adjustCamera = camera.adjustCameraPosition;
@@ -49,6 +79,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
   const originalStart = new Vector3(),sweepStart=new Vector3(),sweepEnd=new Vector3();
   let motion, lastLocal, lastPosition;
   let flightOrbit=false;
+  let bookmark=initialBookmark;
 
   function walk(controller, seconds) {
     const {position, quaternion, keyInputManager, additionalInputProvider} = controller.config;
@@ -217,6 +248,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
   function characterUpdate(...args) {
     const local = this.localController;
     if (!enabled()) {
+      if (lastPosition) bookmark=null;
       motion = lastLocal = lastPosition = null;
       onMovementMode('ground');
       clearance.reset();
@@ -267,6 +299,11 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
       this.phi=this.targetPhi=Math.max(this.minPolarAngle,Math.min(this.maxPolarAngle,polar));
     }
     flightOrbit=pilot;
+    if (bookmark && enabled() && lastPosition) {
+      const saved=bookmark;
+      bookmark=null;
+      if (!pilot) restoreToroidalCameraBookmark(this,saved,lastPosition);
+    }
     updateCamera.apply(this, args);
     if (!enabled() || !lastPosition || this.isFlyCameraOn()) return;
     const state = this.getMainCameraState();
