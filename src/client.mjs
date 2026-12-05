@@ -1485,7 +1485,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
-      enter:(topic,slot)=>enterTopicRoom(topic,activeSpace.id==='outside',false,slot),conversation:()=>openConversation(true),report:say});
+      enter:(topic,slot)=>enterTopicRoom(topic,activeSpace.id==='outside'&&activeSpace.moiaShip?.scene!=='walkthrough',false,slot),
+      conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
@@ -1937,7 +1938,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         if(!inReach&&!button.hidden)houseHome.close();
         button.hidden=!inReach;
       }
-      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:scenery?.residence?.loaded)?activeSpace:null,
+      const walkInBridge=activeSpace.moiaShip?.scene==='walkthrough'&&ship.roomName==='walkthrough';
+      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:walkInBridge||scenery?.residence?.loaded)?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
@@ -2761,7 +2763,8 @@ async function enterTopicRoom(topic,hall=false,home=false,slot){
   try{
     let next;
     try{
-      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:Number.isInteger(slot)?{slot}:{})});
+      const door=Number.isInteger(slot)?(from.moiaShip?.scene==='walkthrough'?{shipDoor:slot}:{slot}):{};
+      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:door)});
     }catch(error){
       if(error.httpStatus&&error.httpStatus<500)
         throw Error('Esta sala ya no está disponible.');

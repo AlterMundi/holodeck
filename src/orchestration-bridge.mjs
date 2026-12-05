@@ -39,29 +39,36 @@ export class OrchestrationBridge{
 
   update(space,interactive,position){
     const hall=space?.id==='outside';
-    const distance=hall&&position?residenceBridgeDistance(position):Infinity;
+    const walkthrough=hall&&space.moiaShip?.scene==='walkthrough'?space.moiaShip:null;
+    const distance=hall&&position?(walkthrough?Math.hypot(position.x-walkthrough.origin.x,position.z-walkthrough.origin.z):
+      residenceBridgeDistance(position)):Infinity;
     const lobby=space?.topicLobby===true;
     const key=(lobby||space?.orchestrationBridge&&(!hall||distance<16))?`${space.actorRef}:${space.id}`:null;
     if(key!==this.key){
       this.clear();
       this.key=key;
-      if(key)this.mount(hall,lobby,space.pairedHall===true,space.moiaShip?.stations);
+      if(key)this.mount(hall,lobby,space.pairedHall===true,space.moiaShip?.stations,walkthrough);
     }
-    const withinReach=key&&position&&(hall?distance<RESIDENCE_BRIDGE.reach:(this.designedHall||this.shipStations)?true:Math.hypot(position.x,position.z)<4.3);
+    const withinReach=key&&position&&(hall?distance<(walkthrough?9:RESIDENCE_BRIDGE.reach):(this.designedHall||this.shipStations)?true:Math.hypot(position.x,position.z)<4.3);
     this.interactive=Boolean(interactive&&withinReach);
     if(this.access)this.access.inert=!this.interactive;
   }
 
-  mount(hall,lobby,designedHall,shipStations){
+  mount(hall,lobby,designedHall,shipStations,walkthrough){
     this.shipStations=shipStations;
-    this.lobby=lobby;
+    this.shipDoors=walkthrough?.doors;
+    this.pageSize=this.shipDoors?.length??pageSize;
+    this.lobby=lobby||Boolean(walkthrough);
     this.designedHall=designedHall;
     this.life=new AbortController();
     this.access=this.document.createElement('div');
     this.document.body.append(this.access);
     this.rig=new Group();
     this.rig.name='orchestration-bridge';
-    if(hall){
+    if(walkthrough){
+      const {x,y,z}=walkthrough.origin;
+      this.rig.position.set(x,y,z);
+    }else if(hall){
       const {origin,quaternion}=residencePlacement();
       const {x,z,yaw}=RESIDENCE_BRIDGE;
       this.rig.position.set(x,TOROIDAL_RESIDENCE.floor+.03,z).applyQuaternion(quaternion).add(origin);
@@ -97,6 +104,17 @@ export class OrchestrationBridge{
   model(id){
     const match=/^project(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
+    if(this.shipDoors){
+      const selected=this.shipDoors[index];
+      if(selected){
+        const display=station(this.document,selected.x,selected.y,selected.z,1.18);
+        display.object.rotation.y=selected.yaw*Math.PI/180;
+        return display;
+      }
+      const display=station(this.document,id==='general'?0:id==='back'?-1.35:1.35,1.9,-1.8,id==='general'?1.72:1.1);
+      display.object.rotation.y=Math.PI;
+      return display;
+    }
     if(this.lobby&&index!==null){
       const slot=this.designedHall?saiEkoTopicDoors[index]:null;
       const x=slot?.x??(index<3?(index-1)*2.5:index===4?5.6:-5.6);
@@ -141,7 +159,7 @@ export class OrchestrationBridge{
     this.cards=[];
     this.next=null;
     this.offset=0;
-    this.paint('Cargando proyectos…');
+    this.paint(this.shipDoors?'Cargando topics…':'Cargando proyectos…');
     try{
       const {rooms,next}=await this.readRooms({after:this.pages.at(-1)});
       if(signal.aborted)return;
@@ -181,17 +199,17 @@ export class OrchestrationBridge{
       this.paint(this.cards.length?'Seleccioná un proyecto':
         cards.includes(undefined)?'Hay proyectos que no pude consultar':'Sin proyectos vinculados en esta página');
     }catch{
-      if(!signal.aborted)this.paint('No pude consultar los proyectos');
+      if(!signal.aborted)this.paint(this.shipDoors?'No pude consultar tus topics':'No pude consultar los proyectos');
     }finally{if(!signal.aborted)this.pending=false;}
   }
 
-  paint(status='Seleccioná un proyecto'){
-    const visible=this.cards.slice(this.offset,this.offset+pageSize);
+  paint(status=this.shipDoors?'Elegí una puerta':'Seleccioná un proyecto'){
+    const visible=this.cards.slice(this.offset,this.offset+this.pageSize);
     this.visible=visible;
     const actions=[
       {id:'general',label:'Conversación general\n'+status},
       ...(this.offset||this.pages.length>1?[{id:'back',label:'Anterior'}]:[]),
-      ...(this.offset+pageSize<this.cards.length||this.next?[{id:'next',label:'Siguiente'}]:[]),
+      ...(this.offset+this.pageSize<this.cards.length||this.next?[{id:'next',label:'Siguiente'}]:[]),
       ...visible.map((card,index)=>({id:'project'+index,label:[card.title,...card.summary].join('\n')})),
     ];
     const revision=this.revision=(this.revision??0)+1;
@@ -206,8 +224,8 @@ export class OrchestrationBridge{
     if(!this.interactive||surfaceId!==surface||context?.revision!==this.revision)return;
     if(name==='general'){this.conversation();return;}
     if(this.pending)return;
-    if(name==='next'&&this.offset+pageSize<this.cards.length){this.offset+=pageSize;this.paint();return;}
-    if(name==='back'&&this.offset){this.offset-=pageSize;this.paint();return;}
+    if(name==='next'&&this.offset+this.pageSize<this.cards.length){this.offset+=this.pageSize;this.paint();return;}
+    if(name==='back'&&this.offset){this.offset-=this.pageSize;this.paint();return;}
     if(name==='next'&&this.next){this.pages.push(this.next);await this.load();return;}
     if(name==='back'&&this.pages.length>1){this.pages.pop();await this.load();return;}
     const index=/^project(\d)$/.exec(name)?.[1];
@@ -215,7 +233,7 @@ export class OrchestrationBridge{
     if(!selected)return;
     this.pending=true;
     const life=this.life;
-    try{await this.enter(selected.room,this.designedHall?Number(index):undefined);}
+    try{await this.enter(selected.room,this.designedHall||this.shipDoors?Number(index):undefined);}
     catch(error){if(!life.signal.aborted)this.report(error.message);}
     finally{if(!life.signal.aborted)this.pending=false;}
   }

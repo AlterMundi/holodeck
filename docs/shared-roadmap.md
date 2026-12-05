@@ -74,8 +74,16 @@ ramp. The old hatch prompt is hidden for this preview. An authorized fixture
 visitor made the round trip with movement keys, grounded in all 65 sampled
 poses and on the same exterior connection. A denied fixture identity received
 neither the descriptor nor the draft GLB. Production rejects the preview flag
-and continues using the selected edition. Cabin and project interactions need
-their own receiving qualification.
+and continues using the selected edition.
+
+The preview places two native A2UI topic controls at the authored cabin doors.
+The existing topic authority admits visits and the server records the door for
+the return to the exterior Bridge. A nested topic keeps the original door.
+Other topic visits retain their normal layout and return. The cabin itself
+still uses the existing room artwork. Chromium exercised a door action and the
+ordinary return control with a fixture topic catalog. Server checks covered
+denial and the retained return on a nested visit. Real visits, finalized cabin
+artwork and the project stations need receiving qualification.
 
 Five software-rendered Bridge views from the same camera isolated the direct
 and indirect terms. Removing direct light reduced the floor hotspot. Removing

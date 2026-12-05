@@ -611,7 +611,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   }
 
   function shipTopic(actor){
-    return Boolean(ship?.allows(actor)&&spaces.topicVisit(actor)?.returnTo===ship.bridge);
+    if(!ship?.allows(actor))return false;
+    const visit=spaces.topicVisit(actor);
+    return visit?.returnTo===ship.bridge||Boolean(ship.walkthroughDoors?.[visit?.shipDoor]&&visit.returnTo===OUTSIDE);
   }
   function renderInterior(room,passages,exhibit,actor){
     const shipMarkup=ship?.markup.get(room.topic&&shipTopic(actor)?ship.cabin:room.id);
@@ -671,8 +673,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     return [...seen.values()];
   }
+  const bridgeScopeFor=actor=>ship?.walkthroughPreview&&spaces.current(actor)===OUTSIDE?OUTSIDE:bridgeScope;
   const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&
-    inScope(actor,bridgeScope)&&(ship?ship.allows(actor):!hallBridge||allowedResidenceHall(actor));
+    inScope(actor,bridgeScopeFor(actor))&&(ship?ship.allows(actor):!hallBridge||allowedResidenceHall(actor));
   function describeSpace(actor,includeSky=false){
     if(spaces.fenced)throw new RoomError('space-uncertain','Room placement needs recovery');
     const view=spaces.view(actor),selectedRoom=spaces.room(view.id),
@@ -693,8 +696,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const gardenRoom=Boolean(indoorGardens.owner(view.id));
     const activity=lightExercise&&gardenRoom?indoorGardens.view(actor,view.id):null;
     const outdoorSky=includeSky?(view.id===OUTSIDE?atelier?.outdoorSky:art?.outdoorSky):null;
-    const onShip=Boolean(ship?.allows(actor)&&(view.id===OUTSIDE||selectedRoom?.house===ship.house||
-      spaces.topicVisit(actor)?.returnTo===ship.bridge));
+    const onShip=Boolean(ship?.allows(actor)&&(view.id===OUTSIDE||selectedRoom?.house===ship.house||shipTopic(actor)));
     if(view.topic&&shipTopic(actor)){view.exitDoor=ship.topicExit;view.entryLanding=ship.topicArrival;}
     const space={...view,...(onShip?{moiaShip:ship.descriptor(view.id)}:{}),...(view.id===OUTSIDE?{entrances:exteriorEntrances(actor),...(toroidal?{title:'Holodeck',outdoorTerrain:TOROIDAL_TERRAIN.id,terrainRun:room.run,exteriors:exteriorViews(actor),...(retiredHouse?{residenceRetired:true}:{})}:
         valley?{title:'Valle de llegada',outdoorTerrain:true}:{})}:{objects:roomObjects(view),
@@ -711,7 +713,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(art?.keyLight?{keyLight:art.keyLight}:{}),
       ...(collection?.room===view.id&&art?.shelves?{collectionShelves:true}:{}),
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
-    if((ship||!retiredHouse)&&view.id===bridgeScope&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
+    if((ship||!retiredHouse)&&view.id===bridgeScopeFor(actor)&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
     if(readPerillas&&view.id===PERILLAS_ROOM)space.perillasStation=true;
     if(view.pairedHall){space.title=homeTitle();if(houseAppearance?.allows(actor))space.homeSurface=true;}
     if(resolveHouseHome&&currentDacHouse(actor)){
@@ -1853,12 +1855,13 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const {live:_live,cachedRevision,...move}=live?input:{};
     if(live&&cachedRevision!==undefined&&
        (typeof cachedRevision!=='string'||!/^[a-f0-9]{64}$/.test(cachedRevision)))return res.sendStatus(400);
-    const returning=live&&(move?.to===saiEkoHall||ship&&move?.to===ship.bridge)?spaces.topicVisit(req.actor):null;
-    const returnToShip=returning&&shipTopic(req.actor);
+    const visit=live?spaces.topicVisit(req.actor):null;
+    const returnToShip=visit&&move?.to===visit.returnTo&&shipTopic(req.actor);
+    const returning=move?.to===saiEkoHall?visit:null;
     const moved=moveSpace(req.actor,live?move:input);
     if(!moved)return res.status(409).json({message:'No podés entrar por acá. Revisá las salidas de este lugar.'});
     res.json(live?{...liveSpace(req.actor,cachedRevision),
-      ...(returnToShip?{arrival:ship.topicReturn}:returning?.returnSlot!==undefined?
+      ...(returnToShip?{arrival:ship.walkthroughDoors?.[visit.shipDoor]?.arrival??ship.topicReturn}:returning?.returnSlot!==undefined?
         {arrival:saiEkoTopicDoors[returning.returnSlot].arrival}:{})}:moved);
   });
   app.post(route('api/space/jump'),(req,res)=>{
@@ -1939,7 +1942,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.get(route('api/bridge-project'),asyncRoute(async(req,res)=>{
     res.set('Cache-Control','private, no-store');
     if(!bridgeReader(req.actor))return res.sendStatus(404);
-    const selected=await topicSelection(req,res,req.query.room,bridgeScope,true);
+    const selected=await topicSelection(req,res,req.query.room,bridgeScopeFor(req.actor),true);
     if(!selected)return;
     if(!bridgeReader(selected.actor))return res.sendStatus(404);
     const {projects,work}=selected;
@@ -2017,17 +2020,22 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const generatedHome=!designedHome&&keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
     const designedDoor=designedHome&&req.actor.id===topicHome.actorRef&&keys==='from,slot,topic'&&input.from===saiEkoHall&&
       Number.isInteger(input.slot)&&input.slot>=0&&input.slot<saiEkoTopicDoors.length;
-    if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor)||input.from!==spaces.current(req.actor))
+    const shipDoor=keys==='from,shipDoor,topic'&&input.from===OUTSIDE&&Number.isInteger(input.shipDoor)&&
+      !!ship?.walkthroughDoors?.[input.shipDoor]&&bridgeReader(req.actor);
+    if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor&&!shipDoor)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);
     if(!selected)return;
     if(generatedHome&&!selected.general)return res.sendStatus(404);
     if(generatedHome){selected.title='Hall de entrada';selected.topicLobby=true;}
     const {actor}=selected;
-    if((fromHall&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
+    const previous=spaces.topicVisit(actor);
+    const previousShipDoor=previous?.room.id===input.from&&shipTopic(actor)?previous.shipDoor:undefined;
+    if(((fromHall||shipDoor)&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
     const visit=spaces.topicVisit(actor);
     visit.checkedAt=Date.now();
     if(designedDoor)visit.returnSlot=input.slot;
+    if(shipDoor||previousShipDoor!==undefined)visit.shipDoor=shipDoor?input.shipDoor:previousShipDoor;
     closeOutOfScope(actor);
     res.json(liveSpace(actor));
   }));

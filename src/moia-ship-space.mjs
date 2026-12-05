@@ -83,6 +83,10 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
   const origin=toroidalParcelPoint({x:plot.x,y:.09,z:plot.z});
   const hatch=profile.portals.find(portal=>portal.from==='exterior');
   const outside=(coords,yaw)=>toroidalParcelPoint(point([plot.x+coords[0],.09+coords[1],plot.z+coords[2]],yaw));
+  const walkthroughDoors=walkthroughPreview?[-1,1].map(side=>({
+    x:side*7.35,y:2.32,z:0,yaw:-side*90,
+    arrival:outside([side*6.15,1.05,0],-side*90),
+  })):null;
   const allows=actor=>actor?.id===actorRef&&actor.rights?.includes('observe')===true&&!occupied(parcel);
   const returnDoor=point(hatch.return.plane,heading(hatch.return.forward));
   const stations=kit.fixtures.bridge.placements.filter(part=>part.asset==='station_physical').map(({position:[x,y,z]})=>
@@ -94,7 +98,7 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
   const approach=ramp.map((value,axis)=>value+.2*(hatch.plane.at[axis]-value));
   const exteriorDoor={...outside(hatch.return.feet,180),lookAt:outside(ramp,180)};
   return {
-    house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),walkthroughPreview,
+    house,rooms,allows,origin,exteriorDoor,entry:id('ante'),bridge:id('bridge'),cabin:id('cabina'),walkthroughPreview,walkthroughDoors,
     entrance:{id:id('ante'),title:'Moia Trek',door:entrance},
     arrival:{...outside(walkthroughPreview?[0,.24,-17.85]:approach,0),lookAt:entrance},
     markup,
@@ -103,7 +107,8 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
       return version===revision&&file!=='walkthrough.glb'&&assets.get(file);
     },
     descriptor(room){
-      if(room==='outside'&&walkthroughPreview)return {path:route('api/space/moia-trek/'+previewRevision+'/'),scene:'walkthrough',origin};
+      if(room==='outside'&&walkthroughPreview)return {path:route('api/space/moia-trek/'+previewRevision+'/'),scene:'walkthrough',origin,
+        doors:walkthroughDoors.map(({x,y,z,yaw})=>({x,y,z,yaw}))};
       if(room==='outside')return {path,scene:'exterior',origin};
       const scene=roomNames.get(room)??'cabina';
       return {path,scene,bounds:bounds[scene],
