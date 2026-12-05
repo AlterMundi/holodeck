@@ -2003,7 +2003,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       atelierTable.update(inside&&!moving&&remoteScene&&!activeSpace.atelierSpatial?activeSpace:null,position);
       render(filterSelf(renderState));
-      if(drawWorld)presentWorldFrame();
+      if(drawWorld){
+        ship.frameSubmitted();
+        presentWorldFrame();
+      }
       if(!inside&&drawWorld)geometryProbe.afterRender();
       else if(inside)keepRoomArt();
       if(hot&&moving&&canFinishMove())setMoving(false);

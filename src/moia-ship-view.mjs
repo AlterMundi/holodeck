@@ -103,6 +103,7 @@ export class MoiaShipView {
     this.scene.add(this.room);
     if(outside&&lod===0)this.addRampCollision(profile);
     mark('shown:'+selected.scene);
+    this.unrendered=selected.scene+':'+lod;
   }
 
   showWalkthrough(model,origin,lod){
@@ -127,9 +128,19 @@ export class MoiaShipView {
     }
     if(this.lod===lod)return;
     this.lod=lod;
+    this.unrendered='walkthrough:'+lod;
     this.room.traverse(node=>{
       if(node.userData.role==='exterior'||node.userData.role==='bridge')node.visible=node.userData.lod===lod;
     });
+  }
+
+  frameSubmitted(){
+    if(!this.unrendered)return;
+    // The completed world render can submit this edition and detail level.
+    // A browser capture still has to confirm that the ship was in view.
+    globalThis.performance?.clearMarks?.('holodeck:moia:frame:'+this.unrendered);
+    mark('frame:'+this.unrendered);
+    this.unrendered=null;
   }
 
   addRampCollision(profile){
@@ -234,6 +245,7 @@ export class MoiaShipView {
   }
 
   clearRoom(){
+    this.unrendered=null;
     if(!this.room)return;
     if(this.walkthroughColliders){
       for(const mesh of this.walkthroughColliders)this.colliders.removeCollider(mesh);

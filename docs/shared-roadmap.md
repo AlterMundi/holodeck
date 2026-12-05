@@ -151,6 +151,30 @@ The entry recovery from [#104](https://github.com/AlterMundi/holodeck/pull/104)
 is selected as `a6842f1880a7` with `f5358e57521d` retained for rollback. The
 run, edition, receiving file and selected art inventory matched the predecessor.
 
+A matched lightweight loopback run used the protected loader with the same
+scene settings, viewport and browser. Each edition had one cold navigation
+and one repeat navigation in the same browser context. Cold requests for
+ship assets including the transcoder transferred 2,514,444 bytes for the
+existing portal edition and 1,263,434 for the walkthrough draft. The former
+prefetched its interior during the observation. The next animation callback
+after hull attachment was at 15.16 s cold and 19.74 s on repeat for that
+edition, and 22.06 s cold and 19.08 s on repeat for the draft. Both repeat
+visits revalidated the ship files without downloading their bodies. There
+were frame gaps over six seconds in all four SwiftShader traces. These
+single runs show that the warm asset cache does not remove the delay and that
+saving transferred bytes alone cannot establish a faster entrance. They do
+not rank the editions on physical GPUs.
+
+Frame submission is now marked after the normal world render for each ship
+scene and detail level. In two subsequent SwiftShader walks, submission
+followed attachment by 1.90 s cold and 2.04 s with cached assets. This interval
+includes other per-frame work and cannot be attributed entirely to the ship.
+Both walks reached the Bridge on the exterior scope. Frame gaps along the
+walk peaked at 1.43 s and 1.93 s, respectively. The submission marker does not
+verify visibility in the viewport. A hardware comparison still needs matched
+pose captures and the same movement interval to isolate the visible cost. The selected laptop route was unreachable during
+this check.
+
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
 total 225,914 bytes in each GLB. For the next art revision, measure shared atlas
