@@ -494,6 +494,48 @@ by the parts can stay warm while the separate GLBs still produce distinct
 buffers for their copies. The repeated payload is established from the
 exact kit. Its contribution to arrival time remains to be measured.
 
+
+### Moia hull with interior transfer held
+
+A fixture-only transport probe used the same live bundle (`e4b4c5cc…`),
+kit, direct arrival, and initial camera on both arms of each Normal pair.
+The pass-through arm let the intercepted interior request continue. The
+other held it until the exterior attached, subject to a finite deadline.
+The probe did not change the production renderer, assets or request path.
+
+| Pair and arm | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| Pi 5, short, pass-through | 18.34 s | 20.11 s | Unobserved | 18.32 s |
+| Pi 5, short, held | 16.72 s | 18.62 s | Unobserved | 22.19 s |
+| Pi 5, extended, held first | 16.39 s | 18.26 s | 41.72 s | 18.27 s |
+| Pi 5, extended, pass-through second | 21.72 s | 23.37 s | 51.79 s | 18.32 s |
+| Software, extended, held | 5.25 s | 19.84 s | 32.39 s | 11.83 s |
+| Software, extended, pass-through | 4.18 s | 19.58 s | 28.54 s | 12.57 s |
+
+The short held visit finished with zero interior bytes received and no
+observed hull attachment. In the extended physical held visit the
+exterior response finished at 4.67 s, the combined exterior and catalog
+read completed at 17.04 s, decode completed at 41.55 s, and the hull
+attached at 41.72 s. The interior response finished at 48.24 s. Holding the
+interior did not remove the long stall. The attachment difference changed
+sign between the physical and software extended pairs. Network timings
+and device temperature differed across the cold visits. This evidence
+does not establish an ordering change for production or the benefit of
+sharing image bytes.
+
+In the extended physical pass-through visit the kit and placement
+responses ended by 11.01 s, and requests for the Basis JavaScript and
+WebAssembly started at 24.29 s and completed by 25.52 s. The software
+pass-through showed a late start for the same requests at 19.53 s and
+completion by 19.56 s. `load()` creates the transcoder after the combined
+catalog and exterior bytes are available to JavaScript. Pinned Three
+starts fetching the Basis dependencies when compressed texture parsing
+first reaches initialization. Capture the request, byte availability,
+worker initialization, first decode and first presented hull separately
+before choosing a production scheduling change. All trials used synthetic
+visitors and the protected deployment remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
