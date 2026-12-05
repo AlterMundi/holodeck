@@ -23,6 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [HUD write reduction #127](https://github.com/AlterMundi/holodeck/pull/127)
+serves in `de50084dd361` with `89100baece06` retained for rollback.
+The exact Pi 5 traces removed repeated pointing and visit style
+invalidations. Ordinary walking cadence was comparable in both graphics
+profiles, and two fixture visitors verified shared movement. Keep the
+viewport-cache draft separate. [Selected receiving release](STATUS.md#selected-receiving-release)
+
 The [meadow orientation draft #123](https://github.com/AlterMundi/holodeck/pull/123)
 reduced CPU update time in an [isolated scene with identical output](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443536139).
 Measurement of both exact packages on Pi 5 found no sustained cadence
