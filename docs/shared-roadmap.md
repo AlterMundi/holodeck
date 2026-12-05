@@ -684,6 +684,40 @@ production graphics policy. The draft and protected release remain
 unchanged.
 [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+
+### Outdoor HUD on the published visual build
+
+An isolated software-rendered Chromium fixture served the client from
+protected release `70413fc15977` (`e4b4c5cc…`) to synthetic visitors at
+1120 × 700 and 390 × 844. Both used Lightweight graphics. The phone
+viewport emulated touch and reduced motion. A mouse click and a touch
+tap on the actual toolbelt mesh expanded it in their respective views.
+Keyboard activation through the shared accessibility tree opened
+Appearance, selected the light theme, closed Appearance with Escape,
+opened and closed Settings, and opened the topographic map. The light
+selection changed both the toolbelt and the projected panels. The map
+showed the heading, nearby cave and 50 m scale and stayed within both
+viewports. There were no page errors. The existing appearance, HUD
+window, map, status and video settings unit suites passed 15 tests.
+
+The rendered compact toolbelt shows the same folded-map icon for
+Minimapa and Teletransporte and the same monitor icon for Cine and
+Ajustes. The accessibility tree distinguishes all four actions. The
+visual icons do not. At desktop width the fixed-width Teletransporte
+button displays `Teletran…`. The storage invitation is truncated in
+both views and the mobile sensitivity control loses part of its label.
+`matter-worktable-hud.mjs` confirms the reused icon mappings. In the
+native Settings surface, the existing HTML sky-exposure input is a
+behavior adapter with no corresponding control in the A2UI panel.
+
+The first fixture attempts targeted clipped accessibility elements with
+a mouse and waited for hidden adapter boxes to become visible. These
+attempts did not measure app failures. The corrected probe used real
+canvas coordinates, native keyboard activation and the adapter's open
+state. Captures establish current composition and action routing, with
+theme persistence, continuous motion, the worktable and physical phone
+acceptance still open. No changes were deployed. [Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
