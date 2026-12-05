@@ -4657,7 +4657,71 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected torus serves `98f9f8336b45` from `934ab50` with
+The protected world serves `9a1f300b0bd4` from `98b22f0` with
+`88fd679e7984` retained for rollback.
+[Lazy palette sampling #109](https://github.com/AlterMundi/holodeck/pull/109)
+removes the eagerly sampled palette during local rig initialization. Both
+normal presence and room presence still supply the server-selected palette.
+All 103 installed files, both encodings of the client, the receiving
+configuration and the world run and edition matched the receiving checks.
+The two tested standard avatar GLBs return 200 on the protected runtime.
+The external entry still redirects anonymous visitors to the established sign-in.
+
+The exact browser bundle used three WebGL contexts against four on the
+previous bundle in both Normal and Livianos on physical Pi 5 V3D. The count
+held after a walk. The matched visits had the same initial camera, pose,
+Explorer rig, palette and idle-to-walk state. Two independent fixture
+identities used actual Chromium browsers on software and on Pi 5 V3D.
+They each rendered both rigs. The new outfit and its palette reached both
+without another context, and in Normal the observer saw the peer walk.
+This verifies removed render work, without measuring an overall startup
+speedup. Production participants and direct phone checks remain open.
+
+### Preceding spatial topic explorer release
+
+The protected world previously served `88fd679e7984` from `ee89b01` with
+`82a67f81c44e` retained for rollback.
+[Spatial topic explorer #119](https://github.com/AlterMundi/holodeck/pull/119)
+uses the existing Topics launcher, shared optical HUD, accessible choice
+and actions, and an HTML fallback that keeps the selected topic.
+All 103 installed archive members and both compressed and decoded client
+responses matched. Receiving configuration, world run and edition were
+preserved. The protected HTTPS entry redirects anonymous visitors to the
+existing sign-in.
+
+The exact package passed desktop Chromium with SwiftShader and a
+physical Raspberry Pi 5 with ANGLE Broadcom V3D. The loopback fixture used
+two isolated synthetic identities. In a 390 px dark touch-emulated view,
+an unconfirmed topic move sent once and kept the world location. At
+320 px the HTML fallback kept the selection and Escape restored launcher
+focus. The light desktop view entered the authorized topic with one
+request. Existing private-hall and topic-door tests also passed.
+Signed-in production participants and a physical phone remain unverified.
+
+### Preceding spatial entry release
+
+The protected world previously served `82a67f81c44e` from `bc6690a` with
+`98f9f8336b45` retained for rollback.
+[Spatial entry #117](https://github.com/AlterMundi/holodeck/pull/117)
+uses the shared A2UI treatment for the delayed connection and recoverable
+entry panel. All 103 installed members, including the manifest, matched
+the exact archive. Receiving configuration, world run and edition matched.
+The protected HTTPS entry still uses shared sign-in.
+
+The exact package passed loopback Chromium on desktop and Pi 5 Broadcom
+V3D. At 320 × 480 with fractional DPR 1.25, losing the entry context moved
+focus to the HTML Retry action. Restoring the context moved focus back
+to the spatial action. A short viewport used the HTML controls. At DPR 2,
+one touch selected lightweight graphics and the entry stayed usable.
+Keyboard Retry navigated once, the area outside the glass accepted pointer
+input, and successful entry released the temporary overlay. Earlier HTML,
+hard WebGL failure and a blocked client exercised the DOM fallback.
+These were controlled fixture visits. Direct phone and signed-in visitor
+acceptance remain open.
+
+### Preceding exterior camera release
+
+The protected torus previously served `98f9f8336b45` from `934ab50` with
 `50afaf1a3c45` retained for immediate rollback. All 103 archive members
 matched the installed bytes, including the manifest. Both compressed and
 decoded client responses matched. The receiving configuration, world

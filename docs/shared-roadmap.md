@@ -29,6 +29,31 @@ Independent signed-in visitor and phone acceptance remain in the visual
 playtest. [Receiving release and rollback](STATUS.md#selected-receiving-release)
 [House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
 
+The delayed connection and startup recovery card use the same spatial
+buttons, palette and glass as the world tools in the
+[published entry update #117](https://github.com/AlterMundi/holodeck/pull/117).
+Exact-package Chromium and Raspberry Pi verify the torus admission,
+pointer clipping, keyboard retry, WebGL loss and hard failure, plus the
+earlier page with the new bundle. Release `82a67f81c44e` retains
+`98f9f8336b45` for rollback. [Entry and fallback contract](a2ui-migration.md)
+
+The spatial [Topics explorer #119](https://github.com/AlterMundi/holodeck/pull/119)
+is deployed in `88fd679e7984` with `82a67f81c44e` for rollback.
+Its keyboard and touch-emulated paths, same-selection resize fallback,
+and admitted and unconfirmed moves passed the exact package on desktop
+Chromium and Pi 5 V3D with two synthetic actors. The world and Conversation
+retain their existing topic authorities. Production participant acceptance
+remains open. [Receiving checks](STATUS.md#selected-receiving-release)
+
+The [avatar entry package #109](https://github.com/AlterMundi/holodeck/pull/109)
+serves the existing rigs and server palettes with one fewer WebGL context
+in Normal and Livianos. Pi 5 V3D measured the reduction and matched initial
+camera, pose and gait against the preceding package. Two separate fixture
+browsers rendered both rigs, propagated an outfit change without another
+context and observed remote walking in Normal. The selection is
+`9a1f300b0bd4`, with `88fd679e7984` for rollback. Startup latency and the
+production participant trial remain open.
+[Receiving checks](STATUS.md#selected-receiving-release)
 The Matter glazing candidate filters the fixed fixture reflections across
 the workshop and archive. The first physical comparison retains the
 displayed piece and the Livianos frame interval. Desktop GPU and actual

@@ -16,6 +16,7 @@ import {tabletopPointBroadcast,tabletopPointProofMessage} from './tabletop-point
 import {TabletopPointView} from './tabletop-point-view.mjs';
 import {Questbook} from './questbook-client.mjs';
 import {bindHudAppearance} from './hud-appearance.mjs';
+import {WorldEntryHud} from './world-entry-hud.mjs';
 import {selectedHudLook} from './hud-look-preview.mjs';
 import {ToroidalScenery} from './toroidal-scenery.mjs';
 import {bindToroidalHouseExteriors} from './toroidal-house-exteriors.mjs';
@@ -102,6 +103,7 @@ import {ATELIER_FOYER,CHARACTER_STUDIO,characterWorktable} from './house-review-
 const reviewedHudLook=selectedHudLook(location.href);
 if(reviewedHudLook)document.body.dataset.hudLook=reviewedHudLook;
 bindHudAppearance(document,window);
+new WorldEntryHud(document);
 
 const base=new URL('./',document.baseURI);
 const dockToggle=document.getElementById('dock-toggle');
@@ -804,7 +806,7 @@ function warmTeleport(delay=1500){
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
   const changed=next.id!==activeSpace.id;
-  if(changed){houseHome.close();voiceKey.cancel();}
+  if(changed){houseHome.close();topicExplorer?.close(false);voiceKey.cancel();}
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;
@@ -990,6 +992,11 @@ const voiceKey=worldVoiceKey({
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
   if(houseEditorOwns(event))return;
+  if(topicExplorer?.opened){
+    if(topicExplorer.native&&matterHud?.settingsKey(event))event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
   if(matterHud?.actionWheel.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(conversationTabShortcut(event)&&!moving&&!entering&&(!editorOwns(event)||$('#conversation-panel').contains(event.target))&&
@@ -1071,7 +1078,7 @@ document.addEventListener('keydown',event=>{
   }
 },true);
 const playableHUD=new PlayableHUD(document);
-let geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
+let topicExplorer,geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
 const poses=new AvatarPosePresence(base,window.SESSION_TOKEN);
 let pointView=null;
 const worldNotice=new WorldNotice(document.querySelector('#notice'));
@@ -1279,7 +1286,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           touchControls.pause(false);focusWorkspace();
         },
       },
-      workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,activateTool:id=>{
+      workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,topicExplorer:()=>topicExplorer,activateTool:id=>{
         if(id==='cinema'){
           releaseOrbit.release();
           const camera=options.coreCameraManager;
@@ -2351,6 +2358,7 @@ function updateNativeAvailability(){
   const shared=sharedSurface();
   syncRoomTopic();
   $('#topics-open').hidden=!shared&&!activeSpace?.topic;
+  if($('#topics-open').hidden)topicExplorer?.close(false);
   $('#topic-projects-open').hidden=!activeSpace?.topic;
   $('#talk').disabled=inside&&!shared;
   $('#tool-mic').hidden=$('#tool-speaker').hidden=!shared;
@@ -2797,7 +2805,10 @@ async function enterTopicRoom(topic,hall=false,home=false,slot){
     throw error;
   }
 }
-mountTopicExplorer(document,query=>ensureSharedConversation().readTopicRooms(query),enterTopicRoom);
+topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().readTopicRooms(query),enterTopicRoom,{
+  canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
+  releaseInput:()=>releaseBeaconInput(client),
+});
 async function paintGeneralCompanion(host){
   const portrait=$('#conversation-companion');
   if(portrait.hidden||portrait.closest('#conversation-panel').hidden||!nativeAvatarLayer)return;

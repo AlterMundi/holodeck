@@ -11,16 +11,28 @@ interaction.
 | --- | --- | --- |
 | Travel, map, toolbar, tools and notifications | Spatial A2UI including the teleport catalog, the minimap, doors, world status and passage status | Audit when the legacy HTML controls can still appear, including on context loss |
 | Matters, exhibits and Lab operations | Spatial A2UI worktable, collection, exhibit navigation and Beacon controls | Audit remaining legacy status and fallback controls; preserve viewers and media adapters |
-| Entry and initial connection | HTML entry in the shared view | Reconcile the A2UI startup implementation in the cumulative HUD line (422cd14 and 15c990b) |
-| Gardens and play | Shared view still mounts legacy controls | Reconcile the A2UI implementations in the cumulative HUD line (0ab2be9, 5a2a4f2 and f0d300a) |
+| Entry and initial connection | The delayed connection and initial recovery card use spatial A2UI from [#117](https://github.com/AlterMundi/holodeck/pull/117). | Preserve the HTML bootstrap for hard WebGL or client-load failures. The ordinary world admission and MML load sequence keep their existing ownership. |
+| Archived light exercise | The protected release disables outdoor light play and indoor signal gardens. Existing garden receipts remain readable through the owner. | Keep the archive and receipt recovery. The cumulative HUD branch covers historical authoring and play, which are outside the current visual migration. |
 | Light preview and world pointing | Shared view already projects visible actions through CreationHud on the normal path | Audit context-loss fallback and remaining world-facing editors; retain the live CreationHud contracts |
+| Topic explorer | The catalog and room entry are read and authorized by Conversation and the world. The explorer uses the shared spatial HUD with a single choice and the matching accessible controls. | The existing launcher opens the panel. The HTML dialog takes over when there is too little space or when graphics are unavailable. |
 | Conversation | Canonical Conversation owns the composer, recording and recognition, history and delivery | Render the canonical state/actions via A2UI in Holodeck; keep links, files, live audio and pending sends in Conversation |
 | SysOps | A2UI activity views on feat/sysops-hud (3114e41) | Integrate the read-only panel with live shared view. A navigable room and Shared Resources projection have separate scope |
 
 See [3D widget packs](spatial-widget-packs.md) for authored physical controls in the HUD and workbenches.
 
 The cumulative branch includes changes from older shared-view revisions.
-A merge dry run found conflicts in the entry HTML, client, HUD placement, and widget build. Integrate by surface while preserving current input and navigation behavior. Start with startup and gardens, using the intended A2UI surfaces from the cumulative line without replacing the shared-view renderer.
+A merge dry run found conflicts in the entry HTML, client, HUD placement, and widget build. Integrate active surfaces individually and preserve the current input and navigation behavior. Entry and recovery have already landed in the shared-view renderer.
 Before retiring a fallback, cover its ordinary, keyboard-only and recovery
 paths using an A2UI renderer. Sign-in and embedded application content keep
 their owning service and access checks.
+
+
+The entry HUD shares the world palette and instrument glass. Its overlay
+is created when there is a visible delay or recoverable failure and is
+released when the world is entered. Retry and graphics mode use the same
+navigation owner through both renderers. The protected package
+`82a67f81c44e` retains the runtime inventory and is the same archive size
+as `98f9f8336b45`; the changes are HTML, compressed browser code and its
+manifest entry. Fable and Opus reviewed the integration including the
+old-HTML compatibility guard, focus handoff and the clipped pointer area.
+[Exact receiving evidence and rollback](STATUS.md#selected-receiving-release).
