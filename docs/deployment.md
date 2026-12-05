@@ -228,9 +228,12 @@ leaves the world data and browser-local theme preferences available.
 
 ## Reproducible package
 
-Build the ordinary client, then the fully vendored receiving package:
+Install the locked dependencies in this checkout, then build the client and
+receiving package. A shared dependency directory can select a different renderer
+revision from the one pinned here.
 
 ```sh
+npm ci
 node tools/build.mjs
 node deployment/build-package.mjs "$PWD/.state/deploy-stage"
 python3 deployment/archive.py .state/deploy-stage .state/holodeck-package.tar

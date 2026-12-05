@@ -127,7 +127,7 @@ export class CollectionWorktable{
     if(!this.pointingPending&&this.canPoint(reference,revision))this.onPoint?.(reference,revision);
   }
 
-  followTable(){this.local=false;this.followShared();}
+  followTable(){this.local=false;this.retryLocal=null;this.followShared();}
 
   chooseScene(id){
     if(!this.review?.choices.some(choice=>choice.id===id))return;
@@ -162,7 +162,7 @@ export class CollectionWorktable{
 
   hudState(){
     const choices=select=>Array.from(select.options,option=>({id:option.value,label:option.textContent}));
-    const status=this.sharedStatus.textContent||this.status.textContent||
+    const status=this.catalogUnavailable?'Volviendo a cargar la colección…':this.sharedStatus.textContent||this.status.textContent||
       (this.shareRequest?'Actualizando mesa…':this.local?'Inspección local':'Siguiendo la mesa');
     const reference=this.referenceFor(this.part.value);
     return {
@@ -185,19 +185,28 @@ export class CollectionWorktable{
     if(selection!==null&&!this.share.hidden)return this.publish(this.editions.find(edition=>edition.selection===selection));
   }
 
-  update(player,anchor,canDiscuss){
+  update(player,anchor,canDiscuss,catalogUnavailable=false){
     this.anchor=anchor;
     this.discuss.hidden=!canDiscuss;
     const near=!!(player&&anchor&&Math.hypot(player.x-anchor.x,player.z-anchor.z)<2.05);
     this.available=near&&!!(this.editions.length||this.selection);
+    this.catalogUnavailable=near&&catalogUnavailable;
+    this.recovering=this.catalogUnavailable&&!this.available;
     this.panel.hidden=!this.available||this.panel.hasAttribute('data-spatial');
 
   }
 
-  sync(projects,shared){
+  sync(projects,shared,retrying=false){
     const editions=(projects??[]).flatMap(project=>project.editions.map(edition=>({
       ...edition,pinned:project.restored===true,selection:selectionKey(edition,project.restored===true),
     })));
+    if(retrying&&this.local){
+      const current=this.editions.find(edition=>edition.selection===this.selection);
+      if(current&&!editions.some(edition=>edition.selection===current.selection&&same(edition,current))){
+        this.retryLocal={selection:current.selection,identity:key(current)};
+        this.closeModel();
+      }
+    }
     const signature=JSON.stringify(editions.map(edition=>[edition.selection,edition.title]));
     if(signature!==this.signature){
       this.signature=signature;
@@ -205,6 +214,15 @@ export class CollectionWorktable{
     }
     this.editions=editions;
     this.shared=shared;
+    if(this.retryLocal){
+      const {selection,identity}=this.retryLocal;
+      if(editions.some(edition=>edition.selection===selection&&key(edition)===identity)){
+        this.chooseLocal(selection);
+      }else if(!retrying){
+        this.retryLocal=null;
+        this.local=false;
+      }
+    }
     this.followShared();
     if(!this.selection)return;
     const desired=editions.find(edition=>edition.selection===this.selection);
@@ -256,6 +274,7 @@ export class CollectionWorktable{
 
   chooseLocal(selection){
     if(selection&&!this.editions.some(edition=>edition.selection===selection))return false;
+    this.retryLocal=null;
     this.local=true;
     if(selection!==this.selection)this.choose(selection);
     this.updateSharing();
@@ -373,9 +392,10 @@ export class CollectionWorktable{
   }
 
   clear(){
-    this.shareRequest?.abort();this.shareRequest=null;this.local=false;
+    this.shareRequest?.abort();this.shareRequest=null;this.local=false;this.retryLocal=null;
     this.sharedStatus.textContent='';
-    this.closeModel();this.sync([]);this.panel.hidden=true;this.available=false;this.anchor=null;
+    this.closeModel();this.sync([]);this.panel.hidden=true;this.available=false;
+    this.catalogUnavailable=false;this.recovering=false;this.anchor=null;
     this.details.open=!matchMedia('(max-width: 600px)').matches;
   }
 }

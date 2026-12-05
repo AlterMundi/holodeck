@@ -107,7 +107,7 @@ export class CollectionShelves {
     this.nearby=nearest.filter(value=>value.distance<=1.85).map(value=>value.item);
     this.links(this.nearby);
     this.archive.update(player,camera,pixels);
-    this.worktable.update(player,bench,canDiscuss);
+    this.worktable.update(player,bench,canDiscuss,this.catalogUnavailable);
     if(contactShadows){
       const casters=[
         ['worktable',this.worktable.model?.group,bench,this.worktable.model?.shadowRevision],
@@ -140,11 +140,11 @@ export class CollectionShelves {
       }
       this.sync(current?.projects);
       this.archive.sync(current?.archive,this.root);
-      this.worktable.sync(current?.projects,current?.worktable);
+      this.worktable.sync(current?.projects,current?.worktable,this.catalogUnavailable);
     }catch{
       if(!controller.signal.aborted){
         this.retryCatalog();
-        this.sync([]);this.archive.clear();this.worktable.clear();
+        this.sync([]);this.archive.clear();this.worktable.sync([],null,true);
       }
     }finally{
       if(this.flight===controller)this.flight=null;

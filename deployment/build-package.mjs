@@ -11,6 +11,8 @@ import {ATELIER_ASSET_REVISIONS} from '../src/compaii-atelier.mjs';
 import {OWNED_PACKED_ART_REVISIONS} from '../src/owned-room-art.mjs';
 import {MATTER_ART_REVISIONS} from '../src/matter-workshop-art.mjs';
 import {ensureMmlServerAuthContext} from '../tools/mml-server-auth-context.mjs';
+import {checkProyeccionPin} from '../tools/check-proyeccion-pin.mjs';
+checkProyeccionPin();
 ensureMmlServerAuthContext({check:true});
 const root=resolve(new URL('..',import.meta.url).pathname);
 const stage=process.argv[2];

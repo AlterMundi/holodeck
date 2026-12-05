@@ -6,6 +6,8 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { avatarModelFiles } from '../src/human-avatars.mjs';
 import {ensureMmlServerAuthContext} from './mml-server-auth-context.mjs';
+import {checkProyeccionPin} from './check-proyeccion-pin.mjs';
+checkProyeccionPin();
 ensureMmlServerAuthContext({check:true});
 
 // The pinned MML model resource aborts its own fetch when its last handle is

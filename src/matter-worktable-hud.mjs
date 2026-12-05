@@ -102,7 +102,7 @@ const work=[
     children:['heading','project','sharing','inspection','attention','status']},
   row('heading',['title','close']),
   text('title','Mesa de trabajo',{style:'title'}),button('close',path('closeLabel')),
-  choice('project','Proyecto','projects','project'),
+  {...choice('project','Proyecto','projects','project'),visible:path('collectionAvailable')},
   row('sharing',['share','follow','clear']),
   button('share','Compartir',{visible:path('canShare'),disabled:path('busy'),action:action('share',{revision:path('revision'),project:path('project')})}),
   button('follow',path('followLabel'),{visible:path('canFollow')}),
@@ -128,7 +128,7 @@ const compactWork=[
   text('title','Materia',{style:'title',weight:1.65}),
   button('close',path('closeLabel'),{weight:.75}),
   row('views',workTabs.map(([id])=>id),{gap:.025}),
-  ...workTabs.map(([id,label])=>button(id,label,{pressed:path(id+'Selected'),weight:id==='modelTab'?1.32:1})),
+  ...workTabs.map(([id,label])=>button(id,label,{pressed:path(id+'Selected'),visible:path('collectionAvailable'),weight:id==='modelTab'?1.32:1})),
   {id:'modelTools',component:'HudColumn',visible:path('modelTabSelected'),
     children:['project','modelParts']},
   row('modelParts',['scene','part'],{gap:.025,visible:path('ready')}),
@@ -150,6 +150,7 @@ export class MatterWorktableHud{
     Object.assign(this,{document,webgl,table,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
     this.canvas=webgl.domElement;
     const releaseHudOverrides=()=>{
+      if(!this.layer.canDraw)this.unbind?.cancelGestures?.();
       this.passage?.fallback(true);
       this.map?.markBearingPresented(false);
       this.door?.presented(false);
@@ -308,7 +309,7 @@ export class MatterWorktableHud{
   }
 
   rayForPointer(event){
-    if(this.priorInert!==undefined)return;
+    if(this.priorInert!==undefined||!this.layer.canDraw)return;
     if(!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.status.headerGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;
@@ -408,8 +409,11 @@ export class MatterWorktableHud{
 
   handleAction(requested){
     const {name,context}=requested??{};
-    if(!this.mode||this.blocked||!this.table.available||context?.scope!==this.scope)return;
-    if(!this.active)return;
+    if(!this.active||this.blocked||context?.scope!==this.scope)return;
+    if(!this.table.available){
+      if(this.table.recovering&&name==='close')this.leave();
+      return;
+    }
     if(this.workCompact&&workTabs.some(([id])=>id===name)){
       this.workTab=name;
       this.lookPreview.hit(surfaceId);
@@ -449,11 +453,12 @@ export class MatterWorktableHud{
     }
     const state={scope:this.scope,closeLabel:short||this.lookPreview.name==='taller'&&
       this.canvas.clientWidth<470?'Salir':'Salir de la mesa',...this.table.hudState()};
+    state.collectionAvailable=this.table.available;
     state.followLabel=short?'Seguir':'Seguir mesa';
     state.pointLabel=short?'Señalar':'Señalar pieza';
     state.discussLabel=short?'Hablar':state.hasPart?'Hablar de la pieza':'Hablar del modelo';
     if(short){
-      for(const [id] of workTabs)state[id+'Selected']=this.workTab===id;
+      for(const [id] of workTabs)state[id+'Selected']=state.collectionAvailable&&this.workTab===id;
       state.showViewTools=state.viewTabSelected&&state.ready;
     }
     const signature=JSON.stringify(state);
@@ -620,7 +625,7 @@ export class MatterWorktableHud{
     this.quietTouch=quietTouch;
     this.document.body.toggleAttribute('data-touch-moving',quietTouch);
     const available=!blocked&&this.table.available;
-    if(!available&&this.active)this.leave();
+    if(!available&&this.active&&(blocked||!this.table.recovering))this.leave();
     else if(!this.active)this.setMode(available?'enter':null);
     if(this.active)this.sync();
     if(!toolsVisible)this.settings.close(false);
