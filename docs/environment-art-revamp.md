@@ -1093,3 +1093,39 @@ returned to the exterior. A fresh long timing pair was stopped after the
 Pi reached 81 °C. The earlier matched frame-interval measurements remain
 separate evidence. Desktop GPU and participant validation stay open.
 [Receiving checks](STATUS.md#selected-receiving-release)
+
+### Stable Normal shading at the Matter archive
+
+The Normal composite used a different rotation for its ten ambient-occlusion
+samples and a different output dither each frame. There was no history to
+average the resulting frames. [The selected correction](https://github.com/AlterMundi/holodeck/pull/151) ties the
+sample phase to the pixel and removes the frame uniform. It introduces no
+assets, draw passes or light changes. Livianos continues to use its direct
+output path.
+
+The two exact packages were compared at the same archive camera on physical
+Pi 5 V3D. The internal buffer was 484 × 310. In an 87 × 25 cabinet crop,
+the prior Normal output changed in 71/71 consecutive fixed-view intervals.
+Temporarily holding only its phase froze all 23 repeat intervals. Restoring
+the ordinary phase restored changes in all 23 intervals. The candidate
+Normal and Livianos crops were unchanged over 71 intervals at rest. Both
+moved during the controlled pan and returned to a stable view in the same
+crop. Matched full-view screenshots and a four-position candidate strip
+show the fixture behind the pane, the lights and the room at player height.
+The strip shows spatial changes during the pan. It does not assess every
+material in motion.
+
+In the 23 moving intervals the Normal median was
+33.3 ms before and 34.4 ms after.
+The p95 was 39.8 ms and 56.2 ms,
+respectively. The candidate Normal run warmed the Pi from 72.7 to 78.2 °C
+with no current throttle flags. This short run does not establish a
+performance improvement or isolate the timing difference from thermal and
+host variation. The Livianos run ended at 82.1 °C with its soft-temperature
+limit active. Use it for rendering and room passage, and exclude its timing
+from performance comparisons. The view remains subject to real silhouette movement and
+fixed spatial grain. Desktop GPU, wider moving scenes and production
+participants remain separate checks.
+
+Only the browser bundle and its inventory entry differ in the package.
+[Selected release and recovery](STATUS.md#selected-receiving-release)

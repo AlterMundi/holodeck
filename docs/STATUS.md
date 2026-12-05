@@ -4657,7 +4657,27 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `07f180be988e` from `19dbb09` with
+The protected world serves `5dfc343f3eaf` from `ceb6508` with
+`07f180be988e` retained for rollback. [Stable cinematic shading](https://github.com/AlterMundi/holodeck/pull/151)
+keeps the Normal composite's indirect shadows and dither stable at rest.
+All 103 installed files, both client encodings, health and
+the protected HTTPS sign-in matched. The receiving configuration, torus
+run and edition were retained.
+
+At the archive in Matter, the physical Pi 5 Normal test changed
+71 of 71 consecutive fixed-view intervals before
+the correction and 0 of 71 afterwards. Freezing
+only the old sampling phase reproduced the stable image and unfreezing
+restored the variation. Livianos also stayed stable. In both modes two
+scoped fixture visitors entered Matter and returned to
+the exterior. Independent signed-in production participants and a matched
+physical desktop check remain open.
+
+[Matched material and motion evidence](environment-art-revamp.md#stable-normal-shading-at-the-matter-archive)
+
+### Preceding forward flight release
+
+The protected world previously served `07f180be988e` from `19dbb09` with
 `7719f04d692e` retained for rollback.
 [Forward flight release](https://github.com/AlterMundi/holodeck/pull/149)
 retains the pilot's last visible pitch while the torso rises into descent.

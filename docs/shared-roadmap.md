@@ -23,7 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [forward flight release](STATUS.md#selected-receiving-release) serves
+The [stable cinematic shading release](STATUS.md#selected-receiving-release)
+serves in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
+physical Matter study isolated moving ambient-occlusion samples in Normal
+and stabilized the archive at rest. The full visual route and participant
+acceptance stay open in [world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
+The [forward flight release](https://github.com/AlterMundi/holodeck/pull/149) first served
 in `07f180be988e` with `7719f04d692e` retained for rollback. The pilot stays
 inclined on the first frame after cutting forward flight and then
 straightens before landing. The rest of the authored motion and live
