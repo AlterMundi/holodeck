@@ -55,9 +55,18 @@ In asset-local coordinates, 873 floor samples across tracks at x = −0.30,
 0 and +0.30 m found a supported route from z = −18 to −3.5 m. The maximum
 adjacent height step was 0.00427 m. No sampled forward segment hit the
 collider meshes or sampled visible shell at 0.28, 0.95 or 1.60 m above the floor.
-This qualifies the decoded geometry only. The live MML character capsule,
-both directions, acceptance on protected clients and the cabin route are
-still open. Use the authored collision nodes independently of visual LOD.
+
+A loopback Holodeck fixture mounted that same draft on the existing torus
+parcel and registered the 11 authored invisible colliders. With standard
+movement keys, a synthetic visitor walked from the ramp foot into the Bridge
+and returned. All 69 sampled poses were grounded. Lateral drift stayed below
+0.085 m and the exterior scope and presence connection stayed open throughout.
+The fixture used software rendering and a temporary model overlay. The
+screenshots show the open sightline from the ramp, but the roof and floor
+reflections in the Bridge look brighter than the selected amber study. Review
+local lighting and material response before promoting the appearance. Normal
+receiving integration, cabin doors, hardware and independent visitors remain
+open. Keep authored collision separate from visual LOD.
 
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
