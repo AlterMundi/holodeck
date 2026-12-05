@@ -100,7 +100,7 @@ export class TopicExplorer{
     }catch(error){
       if(this.pending!==epoch)return;
       this.pending=null;
-        this.status=error?.message||'No pude confirmar la entrada a la sala.';
+      this.status=error?.message||'No pude confirmar la entrada a la sala.';
     }finally{
       this.activeEntry=null;
       if(this.opened)this.onChange(this.epoch===epoch?'enter':undefined);
