@@ -23,8 +23,14 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [HUD write reduction #127](https://github.com/AlterMundi/holodeck/pull/127)
-serves in `de50084dd361` with `89100baece06` retained for rollback.
+The [shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
+serves in `620a7724ef97` with `de50084dd361` retained for rollback.
+In the two-client Pi 5 flight comparison the observing client leaned
+into the same forward cruise as the pilot and returned upright at rest.
+Independent signed-in participant acceptance remains open under #21.
+
+The preceding [HUD write reduction #127](https://github.com/AlterMundi/holodeck/pull/127)
+first served in `de50084dd361`.
 The exact Pi 5 traces removed repeated pointing and visit style
 invalidations. Ordinary walking cadence was comparable in both graphics
 profiles, and two fixture visitors verified shared movement. Keep the
