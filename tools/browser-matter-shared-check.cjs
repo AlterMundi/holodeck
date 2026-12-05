@@ -188,6 +188,87 @@ mkdirSync(evidence,{recursive:true});
       const overlay=document.querySelector('canvas[data-hud-render-layer]');
       return overlay&&!overlay.hidden&&overlay.width>0&&overlay.width!==300&&overlay.getBoundingClientRect().width>0;
     });
+    if(process.env.HOLODECK_CHECK_INTERRUPTED_HUD==='1'){
+      const {tab}=await open('reviewer',true);
+      await overlayRendered(tab);
+      const input=await tab.context().newCDPSession(tab);
+      const touch=async type=>{
+        let touchPoints=[];
+        if(type==='touchStart'){
+          const button=await tab.waitForFunction(()=>holodeckDevelopment.toolBounds('talk'));
+          const {left,top,width,height}=await button.jsonValue();
+          touchPoints=[{x:Math.round(left+width/2),y:Math.round(top+height/2),id:1}];
+        }
+        await input.send('Input.dispatchTouchEvent',{type,touchPoints});
+      };
+      await tab.evaluate(()=>{
+        const world=holodeckDevelopment.client.getRenderer().composer.renderer.domElement;
+        const overlay=document.querySelector('canvas[data-hud-render-layer]');
+        const context=canvas=>canvas.getContext('webgl2');
+        const extension=canvas=>context(canvas).getExtension('WEBGL_lose_context');
+        const loss={world:extension(world),overlay:extension(overlay)};
+        if(!loss.world||!loss.overlay)throw Error('Missing WebGL context-loss extension');
+        let worldClicks=0,captured=0;
+        world.addEventListener('click',()=>worldClicks++);
+        world.addEventListener('gotpointercapture',()=>captured++);
+        const events={world:0,overlay:0};
+        for(const [name,canvas] of Object.entries({world,overlay})){
+          canvas.addEventListener('webglcontextlost',()=>events[name]++);
+        }
+        window.hudLoss={
+          lose:name=>loss[name].loseContext(),
+          restore:name=>loss[name].restoreContext(),
+          isLost:name=>events[name]>0&&context(name==='world'?world:overlay).isContextLost(),
+          worldClicks:()=>worldClicks,
+          captured:()=>captured,
+        };
+      });
+      const lose=async name=>{
+        await tab.evaluate(name=>window.hudLoss.lose(name),name);
+        await tab.waitForFunction(name=>window.hudLoss.isLost(name),name);
+      };
+      const restore=async name=>{
+        await tab.evaluate(name=>window.hudLoss.restore(name),name);
+        await tab.waitForFunction(name=>!window.hudLoss.isLost(name),name);
+      };
+      const conversation=open=>tab.waitForFunction(open=>document.querySelector('#conversation-panel').hidden===!open,open);
+      await conversation(false);
+      await touch('touchStart');
+      await lose('overlay');
+      assert.equal(await tab.evaluate(()=>window.hudLoss.isLost('world')),false);
+      await touch('touchEnd');
+      await conversation(true);
+      await tab.evaluate(()=>document.querySelector('#conversation-close').click());
+      await conversation(false);
+      await restore('overlay');
+      await overlayRendered(tab);
+      const previousCapture=await tab.evaluate(()=>window.hudLoss.captured());
+      await touch('touchStart');
+      await lose('overlay');
+      await lose('world');
+      await restore('world');
+      await restore('overlay');
+      await overlayRendered(tab);
+      await touch('touchEnd');
+      await tab.waitForFunction(previous=>window.hudLoss.captured()>previous,previousCapture);
+      await tab.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.equal(await tab.locator('#conversation-panel').evaluate(panel=>panel.hidden),true);
+      assert.equal(await tab.evaluate(()=>window.hudLoss.worldClicks()),0);
+      await touch('touchStart');
+      await touch('touchEnd');
+      try{await conversation(true);}
+      catch(error){
+        console.error('Recovered HUD input',await tab.evaluate(()=>({
+          current:holodeckDevelopment.toolBounds('talk'),worldClicks:window.hudLoss.worldClicks(),
+          captured:window.hudLoss.captured(),lostWorld:window.hudLoss.isLost('world'),
+          lostOverlay:window.hudLoss.isLost('overlay'), focused:document.hasFocus(),
+        })),failures);
+        throw error;
+      }
+      assert.deepEqual(failures,[]);
+      console.log(JSON.stringify({fallbackKeepsTouch:true,totalLossCancelsTouch:true,recoveredTouchOpensConversation:true,worldClicks:0}));
+      return;
+    }
     const [alpha,beta]=entries;
     const left=await open('reviewer',false);
     const right=await open('peer',true);
