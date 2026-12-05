@@ -951,6 +951,30 @@ in software each retained the porch position and showed a remaining
 of automatic return.
 [Paired house return #112](https://github.com/AlterMundi/holodeck/pull/112)
 
+### Selected spatial HUD and paired-house return release
+
+Production now serves `50afaf1a3c45` from main `dbda295` (#110, #111
+and #112). The receiving verifier accepted the 41,697,280-byte archive
+with 103 members, including the manifest. Only the server, browser
+bundle and HTML bytes changed against `70413fc15977`. The release
+retained the exact Moia kit and other art. Home completed the existing
+guarded update and the predecessor remains available for rollback.
+
+All 102 installed files matched, the decoded client known to the
+fixture was `d823bbf2…`, and the serving compressed client matched
+the archive. Receiving configuration, world run and edition were
+preserved. The protected entry returned its ordinary sign-in redirect.
+Before deployment, the exact package reproduced both the 0.78° automatic
+outward return and the paired hall access denial in loopback Chromium.
+A separate 320 CSS-pixel touch fixture opened Settings, Teleport and
+Map, and applied the sky slider to the running atmosphere. The earlier
+component tests used physical V3D. The selected release still preserves
+the separate work items for saved-camera orientation and independently
+signed-in participants. The separate palette candidate #109 is outside
+this package.
+
+[Open protected Holodeck](https://compaii.dmn.homes/holodeck/)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
