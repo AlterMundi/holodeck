@@ -574,6 +574,41 @@ copies. The next diagnostic can isolate worker startup and repeated
 submissions separately from transfer. No production changes were made.
 [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+
+### Basis worker duration and renderer delivery
+
+A fixture-only probe read clocks inside the Basis workers and on the page
+for the exact published world client, with the earlier fetch preload and
+the same direct Moia position. It measured worker initialization, the
+synchronous conversion function and the delay from worker `postMessage`
+to the page's listener. The two runs are instrumented diagnostics with
+synthetic visitors. They are separate from the preload comparison.
+
+| Timing | Pi 5 V3D | Software rendering |
+| --- | ---: | ---: |
+| Worker initialization, each | 215–252 ms | 168–190 ms |
+| Conversion across all nine images, summed | 169 ms | 60 ms |
+| Conversion of four repeated images, summed | 57 ms | 28 ms |
+| Longest time from sending a worker result to handling it on the page | 9.30 s | 5.39 s |
+
+The four exterior conversions on the Pi were complete by 24.26 s, and
+the hull attached at 24.30 s. The two results queued immediately after
+that reached the page about 9.3 s after the workers sent them. In the
+software visit the first two results waited 5.38–5.39 s for the page and
+the hull attached at 22.27 s. The measured duplicate conversions are a
+small fraction of these delays. Their compressed bytes can still be
+shared for bandwidth and memory. The timings point to the work running
+on the page while the results wait. A graphics trace aligned to worker
+sends and page delivery would identify the blocking calls in those
+specific intervals.
+
+The first fixture revision attempted to wrap unobfuscated worker function
+names and failed. The corrected probe locates the init and conversion
+functions in the pinned minified bundle and both corrected runs decoded
+all nine images without browser errors. The failed runs are excluded.
+Production remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
