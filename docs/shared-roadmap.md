@@ -85,6 +85,16 @@ ordinary return control with a fixture topic catalog. Server checks covered
 denial and the retained return on a nested visit. Real visits, finalized cabin
 artwork and the project stations need receiving qualification.
 
+Six authored positions in the preview Bridge can show project status through
+the existing private project-summary reader. Only linked projects from the
+two current cabin destinations are shown. A station opens its topic cabin and
+returns through that topic's door. An empty fixture topic rendered its door
+without a project card, and a denied identity received 404 from the project
+reader. Chromium with software rendering invoked a station through A2UI,
+entered the cabin, and returned to the authored landing point. Ten targeted
+tests passed with the kit present. Live project coverage and placement review
+on physical hardware remain open.
+
 Five software-rendered Bridge views from the same camera isolated the direct
 and indirect terms. Removing direct light reduced the floor hotspot. Removing
 indirect light removed most of the blue cast on the floor and brought the roof

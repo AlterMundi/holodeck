@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {NodeIO} from '@gltf-transform/core';
 import {TOROIDAL_HOUSE_PLOTS,toroidalParcelPoint} from './toroidal-terrain.mjs';
 import {splitShip} from './moia-ship-parts.mjs';
 
@@ -64,10 +65,20 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     !toroidal||!plot||parcel==='parcel-west-1'||occupied(parcel))
     throw Error('Select a free parcel and the existing Moia Trek visitor');
   const assets=await readAssets(directory);
+  let walkthroughStations;
   if(walkthroughPreview){
     const bytes=await readFile(new URL('walkthrough.glb',directory));
     if(bytes.length!==677672||createHash('sha256').update(bytes).digest('hex')!==previewHash)
       throw Error('Moia Trek walkthrough differs from its selected preview');
+    const {json}=await new NodeIO().binaryToJSON(bytes);
+    walkthroughStations=Array.from({length:6},(_,index)=>{
+      const anchor=json.nodes.find(node=>node.name==='anchor_surface_'+index);
+      const [x,y,z]=anchor.translation;
+      const [,rotationY,,rotationW]=anchor.rotation;
+      // Surface anchors face the station. Turn the control toward the player and clear the screen.
+      const yaw=2*Math.atan2(rotationY,rotationW)+Math.PI;
+      return {x:x+.035*Math.sin(yaw),y,z:z+.035*Math.cos(yaw),yaw:yaw*180/Math.PI};
+    });
     assets.set('walkthrough.glb',{type:'model/gltf-binary',bytes});
   }
   for(const [name,bytes] of Object.entries(await splitShip(assets.get('ship.glb').bytes)))
@@ -108,7 +119,7 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     },
     descriptor(room){
       if(room==='outside'&&walkthroughPreview)return {path:route('api/space/moia-trek/'+previewRevision+'/'),scene:'walkthrough',origin,
-        doors:walkthroughDoors.map(({x,y,z,yaw})=>({x,y,z,yaw}))};
+        doors:walkthroughDoors.map(({x,y,z,yaw})=>({x,y,z,yaw})),stations:walkthroughStations};
       if(room==='outside')return {path,scene:'exterior',origin};
       const scene=roomNames.get(room)??'cabina';
       return {path,scene,bounds:bounds[scene],

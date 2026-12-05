@@ -105,9 +105,10 @@ export class OrchestrationBridge{
     const match=/^project(\d)$/.exec(id);
     const index=match?Number(match[1]):null;
     if(this.shipDoors){
-      const selected=this.shipDoors[index];
+      const screen=/^station(\d)$/.exec(id);
+      const selected=screen?this.shipStations?.[Number(screen[1])]:this.shipDoors[index];
       if(selected){
-        const display=station(this.document,selected.x,selected.y,selected.z,1.18);
+        const display=station(this.document,selected.x,selected.y,selected.z,screen?1.04:1.18);
         display.object.rotation.y=selected.yaw*Math.PI/180;
         return display;
       }
@@ -157,6 +158,7 @@ export class OrchestrationBridge{
     const {signal}=this.life;
     this.pending=true;
     this.cards=[];
+    this.stationCards=[];
     this.next=null;
     this.offset=0;
     this.paint(this.shipDoors?'Cargando topics…':'Cargando proyectos…');
@@ -167,28 +169,16 @@ export class OrchestrationBridge{
       if(this.lobby){
         this.cards=topics.map(({room,title})=>({room,title,summary:[]}));
         this.next=next;
-        this.paint(this.cards.length?'Elegí una puerta':'Sin topics en esta página');
+        const status=this.cards.length?'Elegí una puerta':'Sin topics en esta página';
+        if(this.shipDoors)void this.refreshStations(status);
+        else this.paint(status);
         return;
       }
       const cards=[];
       for(let i=0;i<topics.length;i+=4){
         const items=await Promise.all(topics.slice(i,i+4).map(async topic=>{
           try{
-            const {repositories,work}=await this.readProject(topic.room,signal);
-            if(!repositories.length)return this.shipStations?
-              [{room:topic.room,title:topic.title,summary:[workLabels[work?.execution]??workLabels.unknown]}]:null;
-            const projects=new Map();
-            for(const {project,label} of repositories){
-              const group=projects.get(project);
-              if(group)group.count++;
-              else projects.set(project,{project,label,count:1});
-            }
-            return [...projects.values()].map(({project,label,count})=>({
-              room:topic.room,project,title:projects.size===1?topic.title:label,
-              summary:[projects.size===1?(workLabels[work?.execution]??workLabels.unknown):'Sala: '+(workLabels[work?.execution]??workLabels.unknown).toLowerCase(),
-                work?.question?'Pregunta pendiente':work?.result?'Resultado disponible':
-                  count===1?'1 repositorio vinculado':count+' repositorios vinculados'],
-            }));
+            return await this.readCards(topic,signal);
           }catch{return undefined;}
         }));
         if(signal.aborted)return;
@@ -203,6 +193,37 @@ export class OrchestrationBridge{
     }finally{if(!signal.aborted)this.pending=false;}
   }
 
+  async readCards(topic,signal){
+    const {repositories,work}=await this.readProject(topic.room,signal);
+    const status=workLabels[work?.execution]??workLabels.unknown;
+    if(!repositories.length)return this.shipStations&&!this.shipDoors?[{room:topic.room,title:topic.title,summary:[status]}]:[];
+    const projects=new Map();
+    for(const {project,label} of repositories){
+      const group=projects.get(project);
+      if(group)group.count++;
+      else projects.set(project,{project,label,count:1});
+    }
+    return [...projects.values()].map(({project,label,count})=>({
+      room:topic.room,project,title:projects.size===1?topic.title:label,
+      summary:[projects.size===1?status:'Sala: '+status.toLowerCase(),
+        work?.question?'Pregunta pendiente':work?.result?'Resultado disponible':
+          count===1?'1 repositorio vinculado':count+' repositorios vinculados'],
+    }));
+  }
+
+  async refreshStations(status){
+    this.stationCards=[];
+    this.paint(status);
+    const {signal}=this.life, revision=this.revision;
+    const rooms=await Promise.all(this.visible.map(async(topic,door)=>{
+      try{return (await this.readCards(topic,signal)).map(card=>({...card,door}));}
+      catch{return [];}
+    }));
+    if(signal.aborted||this.revision!==revision)return;
+    this.stationCards=rooms.flat().slice(0,this.shipStations?.length??0);
+    this.paint(status);
+  }
+
   paint(status=this.shipDoors?'Elegí una puerta':'Seleccioná un proyecto'){
     const visible=this.cards.slice(this.offset,this.offset+this.pageSize);
     this.visible=visible;
@@ -211,6 +232,7 @@ export class OrchestrationBridge{
       ...(this.offset||this.pages.length>1?[{id:'back',label:'Anterior'}]:[]),
       ...(this.offset+this.pageSize<this.cards.length||this.next?[{id:'next',label:'Siguiente'}]:[]),
       ...visible.map((card,index)=>({id:'project'+index,label:[card.title,...card.summary].join('\n')})),
+      ...(this.shipDoors?this.stationCards.map((card,index)=>({id:'station'+index,label:[card.title,...card.summary].join('\n')})):[]),
     ];
     const revision=this.revision=(this.revision??0)+1;
     this.hud.receive({version:'1.0',updateComponents:{surfaceId:surface,
@@ -224,16 +246,26 @@ export class OrchestrationBridge{
     if(!this.interactive||surfaceId!==surface||context?.revision!==this.revision)return;
     if(name==='general'){this.conversation();return;}
     if(this.pending)return;
-    if(name==='next'&&this.offset+this.pageSize<this.cards.length){this.offset+=this.pageSize;this.paint();return;}
-    if(name==='back'&&this.offset){this.offset-=this.pageSize;this.paint();return;}
+    if(name==='next'&&this.offset+this.pageSize<this.cards.length){
+      this.offset+=this.pageSize;
+      if(this.shipDoors)await this.refreshStations();else this.paint();
+      return;
+    }
+    if(name==='back'&&this.offset){
+      this.offset-=this.pageSize;
+      if(this.shipDoors)await this.refreshStations();else this.paint();
+      return;
+    }
     if(name==='next'&&this.next){this.pages.push(this.next);await this.load();return;}
     if(name==='back'&&this.pages.length>1){this.pages.pop();await this.load();return;}
     const index=/^project(\d)$/.exec(name)?.[1];
-    const selected=this.visible[index];
+    const station=/^station(\d)$/.exec(name)?.[1];
+    const selected=station===undefined?this.visible[index]:this.stationCards?.[station];
     if(!selected)return;
     this.pending=true;
     const life=this.life;
-    try{await this.enter(selected.room,this.designedHall||this.shipDoors?Number(index):undefined);}
+    const door=station!==undefined?selected.door:this.designedHall||this.shipDoors?Number(index):undefined;
+    try{await this.enter(selected.room,door);}
     catch(error){if(!life.signal.aborted)this.report(error.message);}
     finally{if(!life.signal.aborted)this.pending=false;}
   }
