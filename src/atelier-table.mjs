@@ -44,9 +44,9 @@ export class AtelierTable {
     const information=closest&&(!tools?`${closest.title} · Sin acción conectada`:'');
     if(this.button.textContent!==label)this.button.textContent=label;
     if(this.widget.textContent!==(information||''))this.widget.textContent=information||'';
-    this.widget.hidden=!information;
+    if(this.widget.hidden!==!information)this.widget.hidden=!information;
     if(!near||this.room!==space?.id)this.close();
     this.room=space?.id;
-    this.button.hidden=!near;
+    if(this.button.hidden!==!near)this.button.hidden=!near;
   }
 }

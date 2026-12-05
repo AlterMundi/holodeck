@@ -26,6 +26,13 @@ Before retiring a fallback, cover its ordinary, keyboard-only and recovery
 paths using an A2UI renderer. Sign-in and embedded application content keep
 their owning service and access checks.
 
+The [HUD invalidation follow-up #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7444129289)
+guards unchanged writes in the pointing, exhibition, playable and Atelier
+HTML controls. State transitions still update the labels and visibility.
+A matched Pi 5 Livianos route removed 1,000 scheduled body style
+invalidations from the two main update paths. The trace data is an
+attribution check. Ordinary frame cadence is measured separately.
+
 
 The entry HUD shares the world palette and instrument glass. Its overlay
 is created when there is a visible delay or recoverable failure and is

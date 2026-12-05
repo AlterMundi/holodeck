@@ -84,16 +84,16 @@ export class ContentVisitor{
   }
   const canResume=this.frame&&this.canUseFrame();
   const browse=this.scoped&&this.entries.length>0&&!canResume&&!this.nearby;
-  this.button.hidden=!canResume&&!this.nearby&&!browse;
+  const hidden=!canResume&&!this.nearby&&!browse;
+  if(this.button.hidden!==hidden)this.button.hidden=hidden;
   if(browse){
-   this.button.setAttribute('aria-haspopup','dialog');
-   this.button.textContent='Exposiciones';return;
-  }
-  this.button.removeAttribute('aria-haspopup');
-  this.button.textContent=this.nearby&&this.nearby.id!==this.entry?.id
-   ?(this.nearby.title?'Visitar '+this.nearby.title:'Visitar contenido')
-   :this.frame&&this.nearby&&this.nearby.id===this.entry?.id&&!sameVisitPin(this.nearby.pin,this.entry.pin)?'Visitar nueva edición'
-   :canResume?'Volver al contenido':'Visitar contenido';
+   if(this.button.getAttribute('aria-haspopup')!=='dialog')this.button.setAttribute('aria-haspopup','dialog');
+  }else if(this.button.hasAttribute('aria-haspopup'))this.button.removeAttribute('aria-haspopup');
+  const label=browse?'Exposiciones':
+   this.nearby&&this.nearby.id!==this.entry?.id?(this.nearby.title?'Visitar '+this.nearby.title:'Visitar contenido'):
+   this.frame&&this.nearby&&this.nearby.id===this.entry?.id&&!sameVisitPin(this.nearby.pin,this.entry.pin)?'Visitar nueva edición':
+   canResume?'Volver al contenido':'Visitar contenido';
+  if(this.button.textContent!==label)this.button.textContent=label;
  }
 
  refreshScopedCatalog(){
