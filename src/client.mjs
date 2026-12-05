@@ -1689,7 +1689,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       // advanced the player between two rendered frames.
       const presentationSeconds=Math.min(.1,presentationElapsed/1000);
       const character=client.getLocalCharacterState(),position=character?.position;
-      ship.update(needsSync?null:activeSpace.moiaShip,position);
+      ship.update(needsSync?null:activeSpace.moiaShip,position,entering?entrySpawn?.spawnPosition:undefined);
       if(position&&!moving&&activeSpace.avatarPosePresence){
         const low=!entering&&!tableFlight.active&&client.getCharacterManager().localController?.characterOnGround&&
           client.keyInputManager?.isKeyPressed('alt');
