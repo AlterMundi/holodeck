@@ -103,8 +103,12 @@ test('the paired house has a public shell, a private hall and independently auth
   const door=button('Topic de prueba');
   await door.waitFor();
   assert.equal((await readSpace()).topicLobby,true);
-  assert.equal((await readSpace()).id,saiEkoHall);
-  assert.match((await readSpace()).scene.markup,/width="20"/);
+  const hall=await readSpace();
+  assert.equal(hall.id,saiEkoHall);
+  assert.match(hall.scene.markup,/width="20"/);
+  const egress=hall.exteriorDoor;
+  assert.deepEqual(egress.lookAt,{x:egress.x,y:egress.y,z:egress.z+4});
+  assert.equal(hall.entryLanding.lookAt,undefined);
   await door.press('Enter');
   assert.equal((await readSpace()).id,saiEkoHall);
   receiverReady=true;
