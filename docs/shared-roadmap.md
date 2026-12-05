@@ -29,6 +29,13 @@ Independent signed-in visitor and phone acceptance remain in the visual
 playtest. [Receiving release and rollback](STATUS.md#selected-receiving-release)
 [House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
 
+The delayed connection and startup recovery card use the same spatial
+buttons, palette and glass as the world tools in the
+[entry candidate #117](https://github.com/AlterMundi/holodeck/pull/117).
+Exact package loopback verifies the torus admission, pointer clipping,
+keyboard retry, WebGL loss and hard failure, plus the earlier page with
+the new bundle. [Entry and fallback contract](a2ui-migration.md)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.

@@ -11,7 +11,7 @@ interaction.
 | --- | --- | --- |
 | Travel, map, toolbar, tools and notifications | Spatial A2UI including the teleport catalog, the minimap, doors, world status and passage status | Audit when the legacy HTML controls can still appear, including on context loss |
 | Matters, exhibits and Lab operations | Spatial A2UI worktable, collection, exhibit navigation and Beacon controls | Audit remaining legacy status and fallback controls; preserve viewers and media adapters |
-| Entry and initial connection | HTML entry in the shared view | Reconcile the A2UI startup implementation in the cumulative HUD line (422cd14 and 15c990b) |
+| Entry and initial connection | The delayed connection and initial recovery card have a spatial A2UI port in [#117](https://github.com/AlterMundi/holodeck/pull/117). | Preserve the HTML bootstrap for hard WebGL or client-load failures. The ordinary world admission and MML load sequence keep their existing ownership. |
 | Gardens and play | Shared view still mounts legacy controls | Reconcile the A2UI implementations in the cumulative HUD line (0ab2be9, 5a2a4f2 and f0d300a) |
 | Light preview and world pointing | Shared view already projects visible actions through CreationHud on the normal path | Audit context-loss fallback and remaining world-facing editors; retain the live CreationHud contracts |
 | Conversation | Canonical Conversation owns the composer, recording and recognition, history and delivery | Render the canonical state/actions via A2UI in Holodeck; keep links, files, live audio and pending sends in Conversation |
@@ -24,3 +24,14 @@ A merge dry run found conflicts in the entry HTML, client, HUD placement, and wi
 Before retiring a fallback, cover its ordinary, keyboard-only and recovery
 paths using an A2UI renderer. Sign-in and embedded application content keep
 their owning service and access checks.
+
+
+The entry HUD shares the world palette and instrument glass. Its overlay
+is created when there is a visible delay or recoverable failure and is
+released when the world is entered. Retry and graphics mode use the same
+navigation owner through both renderers. The current package candidate
+`82a67f81c44e` retains the runtime inventory and is the same archive size
+as `98f9f8336b45`; the changes are HTML, compressed browser code and its
+manifest entry. Fable and Opus reviewed the integration including the
+old-HTML compatibility guard, focus handoff and the clipped pointer area.
+Protected selection is recorded separately.

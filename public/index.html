@@ -456,7 +456,13 @@ body:has(#conversation-panel:not([hidden])) #view-tools,body:has(#content-visit:
 @media(max-width:740px){#view-tools{right:12px;top:12px;bottom:auto}#appearance-open{padding:8px 12px;font-size:14px}#hud{max-width:calc(100vw - 168px)}}
 #loading-screen{display:none!important}
 body[data-world-starting] :is(canvas,#hud,#dock,#view-tools,#world-tools,#visit-controls,#companion-status,#notice,#room-passage,.touch-controls,#house-door){visibility:hidden!important;pointer-events:none!important}
-#world-entry{position:fixed;z-index:100;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;border-radius:13px;background:var(--panel)}
+#world-entry{position:fixed;z-index:100;top:max(12px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));box-sizing:border-box;width:min(22rem,calc(100vw - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));padding:12px 14px;border-radius:13px;background:var(--panel)}
+#world-entry[data-native-entry]{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#world-entry[data-native-entry] .world-entry-card{visibility:hidden}
+.world-entry-spatial{position:absolute;pointer-events:none;inset:0 0 auto;height:min(296px,calc(100dvh - max(12px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom))))}
+body[data-world-starting] #world-entry[data-native-entry] canvas[data-hud-render-layer]{visibility:visible!important;pointer-events:auto!important}
+#world-entry[data-native-entry] canvas[data-hud-render-layer]{pointer-events:auto!important;touch-action:manipulation}
+body[data-hud-theme="light"] .world-entry-actions button{background:var(--hud-control);color:var(--hud-ink);border-color:var(--hud-rim)}
 #world-entry p{margin:0;color:var(--ink)}
 .world-entry-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 :is(.world-entry-actions,#room-passage) button{
@@ -520,8 +526,8 @@ body[data-teleport-workspace] #help{display:none}
 .spatial-panel .spatial-panel-accessible button{margin:4px}
 </style></head><body data-world-starting>
 <section id="world-entry" class="glass" aria-label="Conexión con Holodeck" hidden>
-  <p id="world-entry-status" role="status"></p>
-  <div class="world-entry-actions"><button id="world-entry-retry" class="primary" type="button">Volver a intentar</button><button id="world-entry-graphics" type="button">Entrar con gráficos livianos</button></div>
+  <div class="world-entry-card"><p id="world-entry-status" role="status"></p>
+  <div class="world-entry-actions"><button id="world-entry-retry" class="primary" type="button">Volver a intentar</button><button id="world-entry-graphics" type="button">Gráficos livianos</button></div></div>
 </section>
 <div id="hud"><h1>Plaza de llegada</h1><div id="people"></div></div>
 <div id="view-tools">
@@ -823,15 +829,22 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
   const retry=document.querySelector('#world-entry-retry');
   const graphics=document.querySelector('#world-entry-graphics');
   const light=()=>new URLSearchParams(location.search).get('graficos')==='livianos';
-  const showGraphicsChoice=()=>{graphics.textContent=light()?'Usar gráficos automáticos':'Entrar con gráficos livianos';};
+  const showGraphicsChoice=()=>{graphics.textContent=light()?'Gráficos automáticos':'Gráficos livianos';};
   showGraphicsChoice();
   window.addEventListener('holodeck:graphics-changed',showGraphicsChoice);
-  graphics.onclick=()=>{
+  let navigating=false;
+  function navigate(action){
+    if(navigating)return;
+    navigating=true;
+    retry.disabled=graphics.disabled=true;
+    action();
+  }
+  graphics.onclick=()=>navigate(()=>{
     const next=new URL(location.href);
     if(light())next.searchParams.delete('graficos');
     else next.searchParams.set('graficos','livianos');
     location.replace(next);
-  };
+  });
   let entered=false;
   function showRetry(text){status.textContent=text;entry.hidden=false;}
   const deadline=setTimeout(()=>showRetry('La conexión sigue en curso.'),12000);
@@ -840,10 +853,15 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
     clearTimeout(deadline);
     const graphicsUnavailable=event.detail?.reason==='graphics-unavailable';
     graphics.hidden=graphicsUnavailable;
+    entry.toggleAttribute('data-graphics-unavailable',graphicsUnavailable);
     showRetry(graphicsUnavailable?'El navegador no pudo iniciar los gráficos 3D. Revisá que WebGL esté habilitado y volvé a intentar.':
       entered?'Se interrumpió la conexión con el mundo.':'No se pudo abrir el mundo.');
   });
-  retry.onclick=()=>location.reload();
+  retry.onclick=()=>navigate(()=>location.reload());
+  window.addEventListener('pageshow',()=>{
+    navigating=false;
+    retry.disabled=graphics.disabled=false;
+  });
   const passageRetry=document.querySelector('#room-passage-retry');
   window.addEventListener('pageshow',()=>{passageRetry.disabled=false;});
   passageRetry.onclick=()=>{if(passageRetry.disabled||passageRetry.hidden)return;passageRetry.disabled=true;location.reload();};

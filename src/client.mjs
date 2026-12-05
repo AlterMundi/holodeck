@@ -16,6 +16,7 @@ import {tabletopPointBroadcast,tabletopPointProofMessage} from './tabletop-point
 import {TabletopPointView} from './tabletop-point-view.mjs';
 import {Questbook} from './questbook-client.mjs';
 import {bindHudAppearance} from './hud-appearance.mjs';
+import {WorldEntryHud} from './world-entry-hud.mjs';
 import {selectedHudLook} from './hud-look-preview.mjs';
 import {ToroidalScenery} from './toroidal-scenery.mjs';
 import {bindToroidalHouseExteriors} from './toroidal-house-exteriors.mjs';
@@ -102,6 +103,7 @@ import {ATELIER_FOYER,CHARACTER_STUDIO,characterWorktable} from './house-review-
 const reviewedHudLook=selectedHudLook(location.href);
 if(reviewedHudLook)document.body.dataset.hudLook=reviewedHudLook;
 bindHudAppearance(document,window);
+new WorldEntryHud(document);
 
 const base=new URL('./',document.baseURI);
 const dockToggle=document.getElementById('dock-toggle');
