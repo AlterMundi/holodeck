@@ -609,6 +609,42 @@ all nine images without browser errors. The failed runs are excluded.
 Production remains `70413fc15977`.
 [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+
+### Graphics activity while Basis results wait
+
+The Normal direct-arrival fixture paired the exact published bundle
+`e4b4c5cc…` and PR #109 bundle `48c1af69…` on Pi 5 V3D. Both enabled
+Basis preload and the same probes. The initial camera and pose matched.
+Four trace marks aligned the published and candidate browser clocks with
+spreads of 0.009 and 0.046 ms respectively. Neither trace reported loss.
+
+On the published bundle, the first two decoded texture results waited
+13.11–13.13 s before the page handled them. In that interval the trace
+covered 12.83 s of WebGL on GPU main, and 10.08 s of synchronous
+command-buffer waits on renderer main. These durations overlap. Creation
+of a view command buffer took 2.74 s immediately before the fourth WebGL
+context came up. The no-fog Explorer palette, cloth, and hair programs
+in that context spent 1.54 s in observed first-use queries. The matching
+fog-enabled Explorer materials in the world context accounted for another
+7.25 s in such calls. GPU-side link slices accounted for 0.64 s, so the
+program-query wall time includes work beyond linking.
+
+PR #109 used three WebGL contexts, made no palette readback, and handled
+the first two results in under 1 ms in this traced visit. The same route
+in a software-rendered diagnostic used three contexts and handled every
+worker result within 30 ms. In the Pi pair, the hull attached at 40.97 s
+on the published bundle and 28.97 s on PR #109. Overlay clear was
+22.80 and 22.82 s, and forward movement was 24.49 and 24.48 s.
+The published bundle's largest measured frame interval was 10.29 s,
+while PR #109 reached 12.78 s. The candidate still spent 7.29 s in
+first-use queries for the fog-enabled Explorer materials in the world
+context, after hull attachment. This pair supports the mechanism by
+which PR #109 removes the palette capture and frees the page for worker
+messages. It does not establish smoother first movement. The tests used
+synthetic visitors and were instrumented. The device ended at 74.9 and
+76.0 °C respectively. Production remains `70413fc15977`.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
