@@ -44,8 +44,10 @@ request at about 1.2 s with early decoding, compared with 3.4/5.0 s for the
 existing loader. The atlas upload completed at 9.9/13.6 s for the candidate
 and 10.3/15.1 s for the existing loader. Late bitmap decoding took
 12.7/23.8 s to complete those uploads under the same software fixture.
-Keep these small samples separate from hardware timing and browser-family
-acceptance. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+One lightweight pair at a simulated 20 Mbit/s showed a 100 ms candidate
+texture upload versus 235 ms with the existing loader. The atlas completed
+at 12.36 s versus 10.38 s in that pair. Keep these small samples separate
+from hardware timing and browser-family acceptance. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
 ## Intended experience
 
