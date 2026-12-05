@@ -82,6 +82,13 @@ that candidate smoke test. A disposal check confirmed both part requests share
 one loader and abandoning the visit disposes it once initialization settles.
 Physical hardware comparison and deployment remain open.
 
+The Pi 5 hardware comparison stopped before timing. Chromium 154 in a fresh
+headless profile could not create a WebGL 2 context. The unchanged control
+also raised an MML renderer configuration error after receiving the world
+message. Retry with a hardware-rendered browser that passes a WebGL 2 preflight
+and names the physical renderer before collecting any timing. The failed
+fixture provides no evidence for either graphics mode's performance.
+
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
 total 225,914 bytes in each GLB. For the next art revision, measure shared atlas
