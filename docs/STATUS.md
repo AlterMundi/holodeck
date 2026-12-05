@@ -4657,7 +4657,35 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `2b7eebd7cbf8` from `b34c581` with
+The protected world serves `76679319441a` from `d2f959f` with
+`2b7eebd7cbf8` retained for rollback.
+[The meadow material](https://github.com/AlterMundi/holodeck/pull/141)
+carries fresh-leaf and dry-grass tones into the ground between the existing
+plant banks from the arrival trail to the pine edge. The small packed
+texture has longer curved grass marks. Its pine-litter channel, texture
+allocation and filtering were verified against the preceding release.
+
+The first draft was held after the isolated Normal daylight walk had a
+50.0 ms median and 83.4 ms p95. Restoring the existing fragment operations
+and baking the leaf relief recovered a 50.0 ms median and 50.1 ms p95,
+compared with 50.0 and 50.0 ms on the preceding package. Both final Normal
+daylight runs started at 72.7 °C on Pi 5 with no active throttling flags.
+The complete Livianos walk measured 16.7 ms median and 33.4 ms p95 in both
+packages. The final Livianos run ended with a soft thermal flag. Exact
+Chromium views of the arrival included daylight, dusk and night. The
+sampled tread was pixel-identical in all three clocks, and the surrounding
+field and pine-edge samples showed the changed ground color.
+
+Two separate Chromium fixture visitors joined the same world run on the
+final package. The second observed the first complete a 5.41 m keyboard
+walk into the meadow. Independent signed-in participant acceptance remains
+open. The receiver matched all 103 installed members, both client
+encodings, health and the protected HTTPS sign-in. The live world run,
+edition and receiving configuration were verified.
+
+### Preceding night sky and water release
+
+The protected world previously served `2b7eebd7cbf8` from `b34c581` with
 `83c41006b0a0` retained for rollback. The [night sky and water
 grading](https://github.com/AlterMundi/holodeck/pull/138) reduces the diffuse
 Galactic band, retains bright star cores and softens clouds against the sky.
