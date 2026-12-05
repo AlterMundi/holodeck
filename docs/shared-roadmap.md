@@ -45,6 +45,20 @@ visits. Check that moving the hall into the exterior preserves the existing
 audience for protected assets, project surfaces and topic data, including
 a separate denied client's view and requests.
 
+An independently decoded design candidate contains the hull, open hatch,
+Bridge and authored colliders in one 677,672-byte GLB. The previous hull and
+interior payloads together were 1,855,232 bytes and covered additional rooms.
+The candidate's Blender renders show continuous ribs, an enclosed hall, a recessed
+map table and warm hatch lighting. Verify the selected proportions, ramp
+finish and instrument surfaces against the design from the playable camera.
+In asset-local coordinates, 873 floor samples across tracks at x = −0.30,
+0 and +0.30 m found a supported route from z = −18 to −3.5 m. The maximum
+adjacent height step was 0.00427 m. No sampled forward segment hit the
+collider meshes or sampled visible shell at 0.28, 0.95 or 1.60 m above the floor.
+This qualifies the decoded geometry only. The live MML character capsule,
+both directions, acceptance on protected clients and the cabin route are
+still open. Use the authored collision nodes independently of visual LOD.
+
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous
@@ -88,6 +102,9 @@ also raised an MML renderer configuration error after receiving the world
 message. Retry with a hardware-rendered browser that passes a WebGL 2 preflight
 and names the physical renderer before collecting any timing. The failed
 fixture provides no evidence for either graphics mode's performance.
+The entry recovery from [#104](https://github.com/AlterMundi/holodeck/pull/104)
+is selected as `a6842f1880a7` with `f5358e57521d` retained for rollback. The
+run, edition, receiving file and selected art inventory matched the predecessor.
 
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
