@@ -65,6 +65,14 @@ completed and decoded. The ranges overlap under host load. The roughly
 21-second delay persisted when the interior could not compete for download or
 decode, so profile the hull and concurrent world work before changing prefetch.
 
+One SwiftShader trace recorded hull receipt at 5.7 seconds and the first Basis
+transcoder request at 16.6 seconds. Both transcoder responses took under 50 ms.
+In a separate experiment, two cold runs per condition either ran all page
+animation callbacks normally or held them from hull receipt to decode. Decode
+intervals were 7.9–17.3 and 1.0–7.5 seconds, respectively. Hull attachment took
+9.1–20.4 and 10.7–11.6 seconds. Attachment times overlapped. The runs motivate
+isolating world frame work from loader initialization before changing scheduling.
+
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
 total 225,914 bytes in each GLB. For the next art revision, measure shared atlas
