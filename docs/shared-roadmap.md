@@ -802,6 +802,36 @@ with no uncaught page errors. This was an emulated viewport with a
 synthetic visitor. Twelve focused tests and GitHub test-build passed.
 [Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
 
+### Compact Settings and first-visit guidance
+
+At 720 × 320 CSS pixels with DPR 2, the composed `8e57c61` Settings
+and `cfe8417` toolbelt showed the first-visit storage suggestion
+overlapping Settings when opened from Más. The storage button also
+clipped, and with the suggestion removed the sky value could still clip
+at 400.
+
+PR #110 classifies the storage suggestion as an existing short hint
+and uses the compact HUD's suppression while Settings or Teleport is
+open. Persistent world notices retain their display behavior. The
+storage button now reads `Guardar copia local`, and the ranges use
+`Giro %` and `Cielo %` so three-digit values fit on the short layout.
+The current combined build selects `0fc2f44` and `cfe8417`, with
+client SHA-256 `d823bbf26a00925ad68eb51539bf6ac9a5dbee4c0d4084206610f681e1074f5d`.
+
+Real Chromium with DPR 2 verified the active hint was suppressed while
+Settings was open, and that Giro 240, Cielo 400 and the copy label fit.
+At 320 × 720, emulated canvas taps opened Settings, Teleport and the map
+in Livianos. On physical Broadcom V3D on Raspberry Pi 5 at 720 × 320,
+a touch opened the short dock and the projected controls opened Más,
+Settings, Teleport and the map. The physical fixture held the storage
+hint active until after the screenshot to verify priority independently
+of its expiration. Both contexts reported zero uncaught page errors.
+Eleven focused tests and GitHub test-build passed on PR #110. The
+combined build was local qualification with synthetic visitors.
+Production remains `70413fc15977`.
+[Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+[Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
