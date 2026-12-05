@@ -276,6 +276,35 @@ waited on. The prototype remains in the fixture. Keep the authored asset
 and lifecycle intact while checking which first-draw work the renderer
 can move out of the foreground draw.
 
+### Companion first-use initialization
+
+A fixture-only follow-up kept the same authored companion and placeholder.
+It linked against the live exterior scene and called pinned Three r182's
+internal `getUniforms()` on each of the companion's five programs in
+separate frames. It checked context state and used a bounded preparation
+window. On the ordinary Lightweight Pi 5 V3D fixture without Moia, the
+longest explicit initialization step was 1.23 s and the other four were
+31 ms or less. The subsequent captured program queries contained no named
+companion waits above the 35 ms logging threshold. The callback after
+attach still crossed a multi-second frame gap.
+
+In the comparison with the previous `compileAsync` fixture, the earlier
+visible companion frame had a 5.83 s task containing its first-use program
+queries. The new fixture attached the full model at 29.45 s, compared with
+16.18 s in that reference. The largest frame intervals in the first 20 s
+after reveal were 7.92 and 7.95 s respectively. Preparation itself started
+at different times in the two visits. This pair supports staging those
+specific companion queries, but does not demonstrate smoother play or
+justify leaving the placeholder up for longer. The experiment stays out
+of the shipping client. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+A second staged run also marked the first companion mesh draw submitted
+with the main camera. The model attached at 30.01 s and the draw callback
+ran at 30.04 s, inside a 77 ms browser frame interval. The next callback
+arrived 6.19 s later, with no matching long-task entry covering the gap.
+The draw callback confirms submission for the companion mesh. Browser
+presentation time and the cause of the later gap remain unverified.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
