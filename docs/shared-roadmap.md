@@ -27,6 +27,29 @@ qualification separately.
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
 
+### Moia Trek visual and entrance acceptance
+
+Compare the selected design views with the playable hull, hatch, Bridge,
+cockpit and cabin at matching camera poses. Record the graphics profile and
+lighting in both views. Use the same route and browser for cold and warm
+comparisons. Measure transferred bytes, first visible hull, first controllable
+frame and frame times on approach and crossing. Compare with the performance
+pass in [#101](https://github.com/AlterMundi/holodeck/pull/101) and keep fixture,
+physical device and participant results distinct.
+
+The Bridge is the entrance hall. Walk from the world up the ramp through the
+open hatch into the Bridge and back at the hull's scale, using locomotion
+throughout. Confirm continuous position and camera, identity in the shared
+world and visibility to another authorized client. Cabin doors can change
+visits. Check that moving the hall into the exterior preserves the existing
+audience for protected assets, project surfaces and topic data, including
+a separate denied client's view and requests.
+
+The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
+uses the antechamber as a separate first visit. It exercised traversal through
+that portal. The redesign requires an aperture in the hull and a continuous
+ramp and floor at the world entrance.
+
 ## First shared habitation iteration
 
 The November 25 direction brings the HUD, avatar, house and creator loop into
