@@ -832,6 +832,31 @@ Production remains `70413fc15977`.
 [Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
 [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
 
+### Built-in house approach and return baseline
+
+Ran the exact installed archive `70413fc15977` (source `f8f0d4b`,
+client `e4b4c5cc…`) against a loopback synthetic deployment of the
+built-in topic house. The 1120 × 660 Livianos Chromium views used
+matching camera starts at 13:00 and 23:30 ART. In each run the authorized
+visitor walked about 3.5 m from the setup point to the porch, pressed E
+to enter the hall, and pressed E to return. The rendered hall landing
+and returned exterior position matched between the runs. There was
+exactly one acknowledged move each way and no uncaught page errors.
+The separate synthetic guest saw the exterior, received no hall
+entrance, and got HTTP 409 when requesting it.
+
+The returned camera faced 84.4° off +Z in both runs. +Z is the approach
+direction away from this door, so the view returned almost parallel to
+the facade despite the player landing outside it. The approach also
+shows a rock at the edge of the light apron and sky visible above the
+end wall through the portal. The night facade gives way to nearly the
+same bright hall as the day view. These are fixture observations of the
+packaged house shape, independent of its owner's private contents and
+world state. Physical devices, authored material revisions and
+independently signed-in human visitors remain open. Production remains
+`70413fc15977` with `1c60a80a78bc` retained.
+[House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
