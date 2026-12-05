@@ -26,7 +26,7 @@ const video = [
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
   {id: 'exposure', component: 'HudRange', label: 'Cielo (%)', min: 25, max: 400, step: 25,
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
-  button('fullscreen', 'Pantalla completa', {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive'), weight: 1.2}),
+  button('fullscreen', 'Pantalla completa', {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive'), weight: 1.65}),
   button('diagnostics','Rendimiento'),
   text('shortcut', 'Pantalla completa · Ctrl + Alt + F', {style: 'status', visible: path('showShortcut')}),
   button('storage', path('storageLabel'), {disabled: path('storageDisabled'), pressed: path('storageActive'), visible: path('storageVisible')}),
