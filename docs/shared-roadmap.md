@@ -343,6 +343,36 @@ not recur in that form, so the earlier wait cannot be assigned to the
 atlas from this evidence. Keep upload identity and queued graphics work
 in the same capture before changing the texture asset. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+### Moia exterior prefetch range
+
+PR #108 (`bd2d209`, browser bundle `50d94ece…`) limits exterior fetching
+to 200 m, including the server-selected spawn for an authorized direct
+arrival. The existing visual range is 140 m. A stubbed view regression
+exercises the request boundary, interior selection without an exterior
+origin, and clearing the proxy when the selection is removed.
+
+In Chromium with two synthetic visitors, the authorized ordinary arrival
+at 296 m made zero hull requests. Walking from 204.6 m into range made
+one request and decoded the hull while it was still outside visual range.
+The same build checked the direct arrival orientation and single presence
+socket, an explicit saved pose, an unauthorized arrival, and reopening
+the antechamber. The exact bundle on Pi 5 V3D in Lightweight also logged
+zero Moia asset requests or load markers at the ordinary spawn, with
+Moia enabled in the fixture. Earlier ordinary visits transferred a
+305,876-byte hull. A large frame gap still occurred after reveal, so
+this change addresses unnecessary asset work. Rendering continuity and
+independent authenticated visitors remain separate checks. [Moia exterior prefetch range #108](https://github.com/AlterMundi/holodeck/pull/108)
+
+The merged source `937c084` is selected in protected release
+`1c60a80a78bc`. Its package inventory differed from `dd5b2a6cd7eb` only
+at `runtime/client.js.br`. The installed client and server matched the
+qualified archive, the receiver reported healthy, and the receiving
+configuration, world run and edition matched the pre-release readback.
+The HTTPS route still requires authentication. `dd5b2a6cd7eb` is the exact
+previous package for rollback. The serial unit run passed 672 tests with
+7 skipped, and GitHub's `test-build` passed. The physical visits used the
+fixture; a shared visit with two real participants remains unverified.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
