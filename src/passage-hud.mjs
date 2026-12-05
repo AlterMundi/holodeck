@@ -54,6 +54,8 @@ export class PassageHud {
 
   canRetry(){return !this.retry.hidden&&!this.retry.disabled;}
 
+  ownsFocus(target){return this.active&&this.host.contains(target);}
+
   keepFocus=event=>{
     if(!this.active||event.key!=='Tab')return;
     event.preventDefault();
