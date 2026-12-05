@@ -738,6 +738,21 @@ passed on the exact candidate. The candidate is in draft pending Opus
 review. Production remains `70413fc15977`.
 [Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
 
+### Spatial toolbelt labels
+
+Draft PR #111 (`cfe8417`, client `eb2c66d5…`) gives Teletransporte and
+Ajustes full text in the normal and compact docks, while Minimap and
+Cinema keep their existing distinct glyphs. The installed Proyección
+catalog and action routing are unchanged. Both labels fit in the actual
+canvas at 1120 × 700 and at 390 × 844. Synthetic Chromium opened the dock
+by desktop pointer and emulated touch, and exercised Map and Settings
+through their keyboard projections. Touching the visible mobile labels
+also opened each matching panel without page errors. The 22 focused
+tests passed. The
+candidate is in draft pending Opus review. Production remains
+`70413fc15977`. [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
+[Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
