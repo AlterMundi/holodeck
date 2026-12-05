@@ -240,7 +240,9 @@ const touchControls={
     experience.setAdditionalInputProvider({getOutput:()=>{
       if(this.paused)return null;
       const output=this.readOutput();
-      if(output&&(output.direction!=null||output.jump||output.vertical))this.lastMotion=performance.now();
+      const now=performance.now();
+      if(output&&(output.direction!=null||output.jump||output.vertical))this.lastMotion=now;
+      this.lastCrouch=output?.vertical<0?now:undefined;
       return output;
     }});
   },
@@ -254,17 +256,20 @@ const touchControls={
   moving(){
     return !this.paused&&performance.now()-(this.lastMotion??-Infinity)<180;
   },
+  crouching(){
+    return !this.paused&&performance.now()-(this.lastCrouch??-Infinity)<180;
+  },
   pause(paused){
     if(this.paused===paused)return;
     this.paused=paused;
-    this.lastMotion=undefined;
+    this.lastMotion=this.lastCrouch=undefined;
     this.awaitLegacyRelease=true;
     this.holder?.toggleAttribute('data-touch-paused',paused);
   },
   present(native){
     if(this.native===native)return;
     this.native=native;
-    this.lastMotion=undefined;
+    this.lastMotion=this.lastCrouch=undefined;
     this.awaitLegacyRelease=true;
     this.holder?.toggleAttribute('data-native-locomotion',Boolean(native));
   },
@@ -558,19 +563,20 @@ const spaceGesture=bindFlightSpaceGesture({
   allowed:event=>!event.altKey&&!event.ctrlKey&&!event.metaKey&&outsideRing()&&!entering&&!moving&&
     !document.hidden&&!document.querySelector('dialog[open]')&&
     !event.target?.closest?.('#conversation-panel,button,input,select,summary,textarea,[contenteditable]'),
-  onFlight(){
-    flightEnabled=!flightEnabled;
-    say(flightEnabled?'Vuelo activo · Espacio sube, Alt baja y Shift acelera.':'Vuelo desactivado.',{transient:true});
-  },
+  onFlight:()=>setFlightEnabled(!flightEnabled),
   onFirst(){if(!flightEnabled)firstJumpPending=true;},
   onDoubleJump(){
     if(flightEnabled){
-      flightEnabled=false;
+      setFlightEnabled(false);
       trickStarted=performance.now();
-      say('Vuelo desactivado.',{transient:true});
     }else doubleJumpPending=true;
   },
 });
+function setFlightEnabled(enabled,touch=false){
+  flightEnabled=enabled;
+  say(!enabled?'Vuelo desactivado.':touch?'Vuelo activo · Mantené Subir o Bajar.':
+    'Vuelo activo · Espacio sube, Alt baja y Shift acelera.',{transient:true});
+}
 const resetFlightTap=()=>{spaceGesture.cancel();firstJumpPending=doubleJumpPending=false;};
 window.addEventListener('blur',resetFlightTap);
 document.addEventListener('visibilitychange',resetFlightTap);
@@ -1210,6 +1216,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       document.getElementById('creator').hidden&&!signalEditor?.active;
     const activityAllowed=()=>!inside&&document.getElementById('conversation-panel').hidden&&
       document.getElementById('creator').hidden;
+    const touchFlightAvailable=()=>navigator.maxTouchPoints>0&&outsideRing()&&!entering&&!moving&&!needsSync&&
+      !cinemaMode&&!tableFlight.active&&!matterHud?.modalScope&&!document.hidden&&
+      !workspace.visible('map')&&!signalEditor?.active&&!document.querySelector('dialog[open]');
     const readTools=operating=>Object.assign(Object.fromEntries(Object.entries(tools).map(([id,element])=>[id,{
       label:['toggle','mic','speaker'].includes(id)?element.textContent.trim():id==='undo'?'Deshacer':id==='visit'&&element.textContent.startsWith('Visitar ')?'Visitar':
         element.getAttribute('aria-label')??element.textContent.trim(),
@@ -1220,6 +1229,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       disabled:element.disabled,
       pressed:element.getAttribute(['fullscreen','mic','speaker'].includes(id)?'aria-pressed':'aria-expanded')==='true',
     }])),{cinema:{label:'Cine',visible:!operating,disabled:moving||entering||renderer.composer.renderer.xr.isPresenting,pressed:cinemaMode},
+      flight:{label:'Volar',visible:!operating&&touchFlightAvailable(),pinned:true,pressed:flightEnabled},
       teleport:{label:'Teletransporte',visible:!operating,disabled:moving||entering,
       pressed:Boolean(matterHud?.teleport.group)}});
     let settingsInputCaptured=false;
@@ -1290,6 +1300,13 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         },
       },
       workspace,readTools,history:()=>worldHistory,visitor:()=>contentVisitor,topicExplorer:()=>topicExplorer,activateTool:id=>{
+        if(id==='flight'){
+          if(touchFlightAvailable()){
+            resetFlightTap();
+            setFlightEnabled(!flightEnabled,true);
+          }
+          return;
+        }
         if(id==='cinema'){
           releaseOrbit.release();
           const camera=options.coreCameraManager;
@@ -1631,6 +1648,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       new Set([...poses.peers].filter(([,pose])=>pose==='table').map(([id])=>id)):
       collectionShelves.tabletopPlayers;
     const localFlightBoost=()=>outsideRing()&&flightEnabled&&!entering&&!moving&&radialBoosting;
+    const groundCrouch=()=>!tableFlight.active&&(!outsideRing()||!flightEnabled&&radialMovementMode==='ground')&&
+      client.getCharacterManager().localController?.characterOnGround&&
+      (client.keyInputManager?.isKeyPressed('alt')||touchControls.crouching());
     const releaseFlightAnimation=bindFlightAvatarAnimation(renderer.characterManager,()=>({
       outdoor:outsideRing(),flying:flightEnabled,boosting:localFlightBoost(),grounded:client.getCharacterManager().localController?.characterOnGround,table:tableFlight.active,tabletopPlayers:tabletopPlayers(),
       steeringFlight,
@@ -1640,7 +1660,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       splash:!entering&&!moving&&drawWorld&&!document.hidden?waterSplash:null,
       waterWake:!entering&&!moving&&drawWorld&&!document.hidden?waterWake:null,
       microphoneLevel:sharedConversation&&!moving&&!entering&&sharedSurface()?sharedConversation.microphoneLevel():null,
-      crouch:!moving&&client.getCharacterManager().localController?.characterOnGround&&client.keyInputManager?.isKeyPressed('alt'),
+      crouch:!moving&&groundCrouch(),
     }),{clock:()=>performance.now()});
     const releaseHologram=bindMatterHologram(renderer.characterManager,tableFlight,tabletopPlayers);
     const releaseCloseAvatar=bindCloseAvatar(renderer.characterManager,options.coreCameraManager,()=>!tableFlight.active);
@@ -1703,11 +1723,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const character=client.getLocalCharacterState(),position=character?.position;
       ship.update(needsSync?null:activeSpace.moiaShip,position,entering?entrySpawn?.spawnPosition:undefined);
       if(position&&!moving&&activeSpace.avatarPosePresence){
-        const low=!entering&&!tableFlight.active&&client.getCharacterManager().localController?.characterOnGround&&
-          client.keyInputManager?.isKeyPressed('alt');
         const usingCharacterTable=activeSpace.id===CHARACTER_STUDIO&&tableFlight.active;
         poses.update(client.getWorldConnection(),activeSpace.id,usingCharacterTable?'table':
-          outsideRing()&&flightEnabled?(localFlightBoost()?'fly-fast':'fly'):low?'crouch':'ground');
+          outsideRing()&&flightEnabled?(localFlightBoost()?'fly-fast':'fly'):!entering&&groundCrouch()?'crouch':'ground');
       }
       const yaw=client.getCharacterManager().localController?.networkState.rotation?.eulerY;
       if(outsideRing()){
@@ -1887,7 +1905,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         gazeMesh:pointed?points.cues.get(tableConnection)?.mesh:tableAttention.part(),eye:tableFlight.active?options.coreCameraManager.getCameraState().position:null,
         water:mode==='swim'?'submerged':mode==='surface'?'surface':null,
         colliders:options.coreCameraManager.collisionsManager,
-        crouch:!flightEnabled&&!tableFlight.active&&client.getCharacterManager().localController?.characterOnGround&&client.keyInputManager?.isKeyPressed('alt'),
+        crouch:groundCrouch(),
         explicitFlight:flightEnabled,grounded:!flightEnabled&&client.getCharacterManager().localController?.characterOnGround===true,
         listening:voiceKey.listening,visible:!entering&&!moving&&drawWorld,seconds:presentationSeconds});
       updatePeerCompanions({position,presentationSeconds,
@@ -1991,7 +2009,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const movementLane=conversation.hidden?'':conversation.dataset.travelLane??'';
       const touchLocomotion=touchAvailable&&!matterHud.actionWheel.active&&(!tableFlight.active||tableInputAllowed());
       matterHud.syncMovement(touchLocomotion&&Boolean(matterHud.toolGroup)&&navigator.maxTouchPoints>0,
-        movementLane,tableFlight.active||mode!=='ground');
+        movementLane,tableFlight.active||outsideRing()&&(flightEnabled||mode!=='ground'));
       touchControls.pause(!touchLocomotion||!conversation.hidden&&!matterHud.movementPresented);
       matterHud.updateBearing(navigationVisible&&conversation.hidden&&!matterHud.active);
       beaconControls.update(inside&&!moving&&!needsSync&&remoteScene?activeSpace.objects:null,position);

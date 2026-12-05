@@ -115,7 +115,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
     lastLocal = controller;
     const moving = Number.isFinite(control?.direction);
     // The body steers by the view minus any free look of the camera alone.
-    const view=look?.look(moving,seconds)??{theta:camera.theta,phi:camera.phi};
+    const view=look?.look(moving)??{theta:camera.theta,phi:camera.phi};
     const flying=flight();
     const wet=motion.atSwimSurface();
     const freeVertical=flying||motion.swimming||wet;
@@ -137,7 +137,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
     const jumps=motion.doubleJumpCount;
     motion.update(seconds,{forward:steer.forward,yaw,travelYaw,doubleJump:wantsDoubleJump(),
       sprint,
-      jump,flight:flying,vertical:freeVertical?manual:0,climb:steer.climb,crouch:!flying&&!wet&&descend});
+      jump,flight:flying,vertical:freeVertical?manual:0,climb:steer.climb,crouch:!freeVertical&&(descend||touchVertical<0)});
     if(motion.doubleJumpCount!==jumps)onDoubleJump();
     let state = motion.pose();
     const radius = controller.capsuleInfo.radius;

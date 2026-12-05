@@ -36,8 +36,8 @@ export function bindInteriorHeadroom(manager,inside){
     local.applyControls=function(...step){
       const {position,collisionsManager}=this.config;
       const before=position.y,x=position.x,z=position.z;
-      const crouch=this.characterOnGround&&this.config.keyInputManager.isKeyPressed('alt')&&
-        !this.config.keyInputManager.getJump();
+      const crouch=this.characterOnGround&&!this.config.keyInputManager.getJump()&&!this.controlState?.jump&&
+        (this.config.keyInputManager.isKeyPressed('alt')||this.controlState?.vertical<0);
       controls.apply(this,step);
       if(crouch){
         const nextX=x+(position.x-x)*.37,nextZ=z+(position.z-z)*.37;

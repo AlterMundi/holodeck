@@ -43,7 +43,10 @@ git config --local core.hooksPath .githooks
 Open http://127.0.0.1:18940 in two independent browser tabs. This development
 entrance is anonymous and loopback-only; production uses the existing Home
 identity and service audience, with no alternate login.
-WASD/arrow keys move, mouse drag looks, Space jumps; mobile controls come from MML.
+WASD/arrow keys move, mouse drag looks and Space jumps. On touch screens,
+drag the world to look around while standing still, or steer while holding
+the movement stick. Hold **Agachar** to crouch. Outdoors, tap **Volar**
+to switch between walking and flight, then hold the up or down control.
 Press **Q** or choose **Teletransporte** in the A2UI toolbar to travel to an
 accessible location. Favorites are saved for your identity in this browser.
 In spatial worktables, including the in-world teleporter, Shift + wheel

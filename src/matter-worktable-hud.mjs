@@ -60,6 +60,7 @@ const floatingWindows=new Map([[worldMapId,true],[surfaceId,true],[collectionHud
 const groundMovement=[
   [movementStick,'Moverse','HudStick',.68,0],
   [movementJump,'Saltar','HudJump',.56,0],
+  [movementDown,'Agachar','HudJump',.56,-1],
 ];
 const verticalMovement=[
   groundMovement[0],
@@ -78,8 +79,8 @@ const toolPanelMinWidth=.5; // Minimum in the Proyección HudPanel catalog.
 const toolScale=286; // Proyección's .154-unit button target is 44 CSS px at this scale.
 const toolGap=.035,touchToolGap=.018,toolRowHeight=.18,toolPadding=.12,dockBottomMargin=.035;
 const iconToolPixels=48;
-const toolNames=['toggle','map','teleport','cinema','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
-const toolPixels={toggle:148,map:130,teleport:164,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
+const toolNames=['toggle','flight','map','teleport','cinema','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
+const toolPixels={toggle:148,flight:71,map:130,teleport:164,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
 
 function opticalRole(surface,id,component){
   if(surface===worldMapId||surface===worldBearingId||id==='map')return 'navigation';
@@ -89,7 +90,7 @@ function opticalRole(surface,id,component){
 // Use text for tools that have no distinct glyph in the installed catalog.
 const toolIcons={map:'map',cinema:'video',talk:'conversation',appearance:'appearance',activity:'activity',
   fullscreen:'resize'};
-const toolPriority=['open','mic','speaker','talk','projects','home','map','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
+const toolPriority=['flight','open','mic','speaker','talk','projects','home','map','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
 const compactToolPixels={open:86,map:110,teleport:150,talk:116,appearance:122,video:96,activity:110};
 function pixelsForTool(id,{compact,iconOnly}){
   if(iconOnly&&Object.hasOwn(toolIcons,id))return iconToolPixels;
@@ -127,7 +128,7 @@ function toolComponents(layout){
     ...rows.flatMap(({ids},index)=>[
       row(rowIds[index],ids,{gap}),
       ...ids.map(id=>button(id,path(id+'Label'),{
-        disabled:path(id+'Disabled'),...(['toggle','map','teleport','cinema','open','talk','mic','speaker','appearance','video','fullscreen','more'].includes(id)?{pressed:path(id+'Pressed')}:{}),
+        disabled:path(id+'Disabled'),...(['toggle','flight','map','teleport','cinema','open','talk','mic','speaker','appearance','video','fullscreen','more'].includes(id)?{pressed:path(id+'Pressed')}:{}),
         weight:pixelsForTool(id,layout)/66,...(toolIcons[id]?{icon:toolIcons[id]}:{}),
       })),
     ]),
@@ -1003,7 +1004,7 @@ export class MatterWorktableHud{
       this.send('createSurface',{catalogId:spatialHudCatalog.id},id);
       this.send('updateComponents',{components:[
         {id:'root',component:'HudPanel',width,chrome:'none',children:['control']},
-        {id:'control',component,label,...(component==='HudJump'?{iconOnly:true}:{}),...(axis?{vertical:axis}:{})},
+        {id:'control',component,label,...(component==='HudJump'?{iconOnly:id!==movementDown||vertical}:{}),...(axis?{vertical:axis}:{})},
       ]},id);
     }
   }
@@ -1126,7 +1127,9 @@ export class MatterWorktableHud{
       (key==='doorPlacement'&&this.door.compact);
     const characterControls=key==='workPlacement'&&this.active&&this.table!==this.collectionTable;
     const compactSettings=key==='settingsPlacement'&&scale<145;
-    const fontSize=key==='pendingBookPlacement'?20:compactSettings||characterControls&&this.compactCharacterTable?13:
+    const crouchLabel=key==='descendPlacement'&&!this.movementVertical;
+    const fontSize=crouchLabel?Math.max(8,Math.min(10,Math.floor(scale*.064))):key==='pendingBookPlacement'?20:
+      compactSettings||characterControls&&this.compactCharacterTable?13:
       characterControls&&viewport.width<=420?13:compactText?12:viewport.placementVariant==='portrait'?14:15;
     const signature=[viewport.width,viewport.height,x,y,scale,pixelRatio,fontSize,dock?.depth,
       bounds?.left,bounds?.right,bounds?.top,bounds?.bottom].join(':');
@@ -1335,22 +1338,22 @@ export class MatterWorktableHud{
       this.place(this.toolGroup,'toolPlacement',viewport,barCenter,barTop,dockScale);
       dockTop=barTop-(this.hud.getSurfaceBounds(toolbeltId)?.top??0)*dockScale;
       const preferredScale=lane?conversationMovementScale:width<380?145:166;
-      let movementScale=this.movementVertical?Math.min(preferredScale,Math.max(95,(barTop-48)/1.23)):preferredScale;
-      let movementTop=Math.max(34,barTop-(this.movementVertical?1.23:.64)*movementScale-14);
+      let movementScale=Math.min(preferredScale,Math.max(95,(barTop-48)/1.23));
+      let movementTop=Math.max(34,barTop-1.23*movementScale-14);
       if(this.movementGroups.size&&sideGrips){
         const grip=this.landscapeGrip(),floor=height-bottom;
         const stickTop=floor-.70*grip,jumpTop=floor-.57*grip;
         const rightGrip=width-right-.34*grip;
-        movementTop=this.movementVertical?jumpTop-.64*grip:stickTop;
+        movementTop=jumpTop-.64*grip;
         this.place(this.movementGroups.get(movementStick),'stickPlacement',viewport,left+.40*grip,stickTop,grip);
         this.place(this.movementGroups.get(movementJump),'jumpPlacement',viewport,rightGrip,
-          this.movementVertical?movementTop:jumpTop,grip);
-        if(this.movementVertical)this.place(this.movementGroups.get(movementDown),'descendPlacement',viewport,rightGrip,jumpTop,grip);
+          movementTop,grip);
+        this.place(this.movementGroups.get(movementDown),'descendPlacement',viewport,rightGrip,jumpTop,grip);
       }else if(this.movementGroups.size){
         let jumpCenter=lane==='side'?left+180:width-right-.34*movementScale;
         let downCenter=jumpCenter;
-        let lower=this.movementVertical?.57*movementScale:0;
-        const work=this.active&&this.movementVertical?this.windows.geometry.get(surfaceId)?.rect:null;
+        let lower=.57*movementScale;
+        const work=this.active?this.windows.geometry.get(surfaceId)?.rect:null;
         if(work&&work.bottom+8>movementTop&&work.top<barTop&&
           work.right>jumpCenter-.34*movementScale&&work.left<jumpCenter+.34*movementScale){
           if(work.left>=left+1.64*movementScale+8){
@@ -1367,7 +1370,7 @@ export class MatterWorktableHud{
         this.place(this.movementGroups.get(movementStick),'stickPlacement',viewport,left+.40*movementScale,movementTop+lower,movementScale);
         this.place(this.movementGroups.get(movementJump),'jumpPlacement',viewport,jumpCenter,
           movementTop+.07*movementScale,movementScale);
-        if(this.movementVertical)this.place(this.movementGroups.get(movementDown),'descendPlacement',viewport,downCenter,
+        this.place(this.movementGroups.get(movementDown),'descendPlacement',viewport,downCenter,
           movementTop+.07*movementScale+lower,movementScale);
       }
       let fixedPromptTop=barTop;
