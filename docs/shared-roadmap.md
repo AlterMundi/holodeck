@@ -183,6 +183,39 @@ total 225,914 bytes in each GLB. For the next art revision, measure shared atlas
 delivery and reuse against the embedded version while preserving the protected
 asset audience, texture quality and independent hull loading.
 
+A detached study split the exact 677,672-byte walkthrough draft at the
+authored scene groups. The exterior owns both hull detail levels, all 11
+colliders and the placement anchors. The Bridge owns only its two visual
+detail levels. Decoding both derivatives recovered the original 54 mesh and
+anchor records with matching transforms, attributes, triangle topology and
+orientation, instance transforms, material parameters and texture hashes.
+Meshopt can rotate index triples cyclically without changing the triangles.
+The two embedded parts totaled 916,668 bytes. With five shared content-named
+KTX2 maps, the exterior plus its four maps requires 409,849 bytes and the
+whole walkable scene requires 706,340 bytes. These are asset bytes, excluding
+the shared Basis transcoder and HTTP overhead. No texture resolution or
+geometry was reduced.
+
+Both strategies preserve the visual contract offline. The shared-atlas layout
+front-loads approximately 40% fewer asset bytes, at the cost of 28,668 more
+bytes over a complete visit and several same-origin asset requests.
+
+A local Chromium/SwiftShader prototype started the Bridge after the hull's
+first submitted frame. It reused the four common atlas transcodes. Two pairs
+of cold lightweight runs reversed the order. Hull-frame submission times
+were 16.50/11.55 s for the single asset and 9.72/11.55 s for the split asset.
+The Bridge mounted before the visitor reached the hatch in both split runs.
+In the second split run, its frame submitted 6.95 s before hatch crossing.
+All four walks reached the Bridge on the exterior scope. Peak ramp frame
+gaps were 1.63/0.70 s for the single asset and 0.73/1.05 s for the split asset.
+This mixed timing leaves the physical-GPU comparison open. Holding the
+Bridge geometry response for 15 s reproduced the incomplete entrance:
+the visitor crossed the hatch and reached the hall while the Bridge was
+still absent, and its first frame submitted 9.34 s after the crossing.
+Keeping the walkable collision is necessary, but a release also needs an
+entrance that presents a complete scene during a delay and an explicit way
+to retry after a failure.
+
 ## First shared habitation iteration
 
 The November 25 direction brings the HUD, avatar, house and creator loop into
