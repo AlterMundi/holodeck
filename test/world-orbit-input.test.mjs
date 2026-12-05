@@ -61,3 +61,25 @@ test('the Cine wheel dollies on the shot axis without collapsing the draggable o
     assert.equal(upstreamWheel,0);
   }finally{orbit();}
 });
+
+test('touch drag gives movement the visible heading before either finger is released',()=>{
+  const {camera,orbit,canvas,pointer}=fixture();
+  try{
+    pointer(canvas,'pointerdown',{pointerType:'touch',pointerId:2});
+    camera.targetTheta=1.7;
+    camera.targetPhi=.8;
+    camera.theta=1.5;
+    camera.phi=.85;
+    assert.deepEqual(orbit.look(true),{theta:1.5,phi:.85});
+
+    // The stick is released while the look finger is still on the screen.
+    camera.targetTheta=2;
+    camera.targetPhi=1.1;
+    camera.theta=1.92;
+    camera.phi=1.04;
+    const restingLook=orbit.look(false);
+    assert.ok(Math.abs(restingLook.theta-1.5)<1e-10);
+    assert.ok(Math.abs(restingLook.phi-.85)<1e-10);
+    assert.deepEqual(orbit.look(true),{theta:1.92,phi:1.04});
+  }finally{orbit();}
+});

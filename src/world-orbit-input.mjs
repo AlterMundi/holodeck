@@ -272,16 +272,20 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
   // look is held the camera's own turns become offset. A mouse view holds
   // this offset until right-drag takes control. A touch view hands its
   // heading to the body while moving, so a finger can still steer.
-  dispose.look=(moving=false,seconds=0)=>{
-    if(looking())recordLook();
-    else if(lookByTouch&&moving&&!rightHeld&&!blocked()&&(offsetTheta||offsetPhi)){
-      const settle=1-Math.exp(-Math.max(0,seconds)*4);
-      const dt=offsetTheta*settle,dp=offsetPhi*settle;
-      offsetTheta-=dt;offsetPhi-=dp;
-      if(Math.abs(offsetTheta)+Math.abs(offsetPhi)<1e-4)offsetTheta=offsetPhi=0;
+  dispose.look=(moving=false)=>{
+    if(lookByTouch&&moving&&!rightHeld&&!blocked()&&!camera.isFlyCameraOn()){
+      offsetTheta=camera.targetTheta-camera.theta;
+      offsetPhi=camera.targetPhi-camera.phi;
+      lastTheta=camera.targetTheta;
+      lastPhi=camera.targetPhi;
+      return {theta:camera.theta,phi:camera.phi};
     }
-    if(anchored&&!looking()&&!offsetTheta&&!offsetPhi&&
-      Math.abs(camera.targetTheta-camera.theta)+Math.abs(camera.targetPhi-camera.phi)<1e-4)anchored=false;
+    if(looking())recordLook();
+    if(anchored&&!looking()&&Math.abs(offsetTheta)+Math.abs(offsetPhi)<1e-4&&
+      Math.abs(camera.targetTheta-camera.theta)+Math.abs(camera.targetPhi-camera.phi)<1e-4){
+      offsetTheta=offsetPhi=0;
+      anchored=false;
+    }
     return {theta:anchored?camera.targetTheta-offsetTheta:camera.theta,phi:dispose.steerPhi()};
   };
   dispose.steerPhi=()=>anchored?camera.targetPhi-offsetPhi:camera.phi;
