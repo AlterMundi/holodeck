@@ -73,6 +73,15 @@ intervals were 7.9–17.3 and 1.0–7.5 seconds, respectively. Hull attachment t
 9.1–20.4 and 10.7–11.6 seconds. Attachment times overlapped. The runs motivate
 isolating world frame work from loader initialization before changing scheduling.
 
+A browser prototype started Basis preparation with the first ship part. In an
+interleaved four-run SwiftShader check, the prototype attached the hull at
+6.3 and 8.3 seconds. Controls attached it at 15.2 and 9.2 seconds. The host
+load varied. The subsequent source candidate rendered the hull, antechamber and
+a direct topic cabin reload in Chromium. The hull attached at 14.9 seconds in
+that candidate smoke test. A disposal check confirmed both part requests share
+one loader and abandoning the visit disposes it once initialization settles.
+Physical hardware comparison and deployment remain open.
+
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
 total 225,914 bytes in each GLB. For the next art revision, measure shared atlas

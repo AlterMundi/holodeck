@@ -93,6 +93,19 @@ export class MoiaShipView {
     return this.catalogLoading;
   }
 
+  prepareTextures(base,signal){
+    // Start Basis alongside the first authorized part. The support query can
+    // be expensive after the exterior has submitted several frames.
+    return Promise.resolve().then(()=>{
+      signal.throwIfAborted();
+      const loader=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2);
+      return loader.detectSupport(this.renderer).init().then(()=>loader,error=>{
+        loader.dispose();
+        throw error;
+      });
+    });
+  }
+
   async load(path,file,entry){
     const controller=this.controller??=new AbortController();
     const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]);
@@ -100,16 +113,19 @@ export class MoiaShipView {
     let onAbort;
     mark('requested:'+file);
     try{
-      const [,bytes]=await Promise.all([this.loadCatalog(base,signal),getAsset(base,file,signal)]);
-      signal.throwIfAborted();
-      mark('received:'+file);
-      // One transcoder serves both parts; its worker and WebAssembly stay warm.
-      this.ktx??=new KTX2Loader().setTranscoderPath(base.href).setWorkerLimit(2).detectSupport(this.renderer);
-      const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(this.ktx);
       const cancelled=new Promise((_,reject)=>{
         onAbort=()=>reject(signal.reason);
         signal.addEventListener('abort',onAbort,{once:true});
       });
+      const asset=Promise.all([this.loadCatalog(base,signal),getAsset(base,file,signal)]).then(([,bytes])=>{
+        signal.throwIfAborted();
+        mark('received:'+file);
+        return bytes;
+      });
+      const textures=this.ktx??=this.prepareTextures(base,controller.signal);
+      const [bytes,textureLoader]=await Promise.race([Promise.all([asset,textures]),cancelled]);
+      signal.throwIfAborted();
+      const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textureLoader);
       const decoded=loader.parseAsync(bytes,'').then(({scene:model})=>{
         if(signal.aborted){disposeModel(model);signal.throwIfAborted();}
         return model;
@@ -170,8 +186,11 @@ export class MoiaShipView {
     this.parts.clear();
     this.catalog=null;
     this.catalogLoading=null;
-    this.ktx?.dispose();
+    const textures=this.ktx;
     this.ktx=null;
+    // Three creates its worker URL when initialization settles. Dispose after
+    // that step even when navigation abandoned the request or Basis failed.
+    void textures?.then(loader=>loader.dispose(),()=>{});
     this.failed=false;
   }
 }
