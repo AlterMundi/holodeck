@@ -849,8 +849,12 @@ The returned camera faced 84.4° off +Z in both runs. +Z is the approach
 direction away from this door, so the view returned almost parallel to
 the facade despite the player landing outside it. The approach also
 shows a rock at the edge of the light apron and sky visible above the
-end wall through the portal. The night facade gives way to nearly the
-same bright hall as the day view. These are fixture observations of the
+end wall through the portal. The night facade gives way to the same bright hall in the matched
+view. An actor-free facade crop measured mean 8-bit grayscale values
+of 61.56 by day and 15.71 at night. All grayscale pixels in a separate
+matched hall-wall crop were identical between the two captures, with a
+mean of 215.01 in each. Those are sampled rendered code values.
+These are fixture observations of the
 packaged house shape, independent of its owner's private contents and
 world state.
 
