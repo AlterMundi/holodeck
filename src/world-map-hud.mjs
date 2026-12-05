@@ -29,7 +29,11 @@ const landscapeComponents=[
   {...row('body',['map','controls']),gap:.04},
   {id:'controls',component:'HudColumn',weight:.70,gap:.018,
     children:['heading','format','navigation','pagination','exit']},
-  ...components.slice(1).map(component=>component.id==='map'?{...component,weight:.80}:component),
+  ...components.slice(1).map(component=>{
+    if(component.id==='map')return {...component,weight:.80};
+    if(component.id==='close')return {...component,weight:1.35};
+    return component;
+  }),
 ];
 
 const portraitComponents=[
