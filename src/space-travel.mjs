@@ -17,8 +17,10 @@ export function indoorDoorLabelAnchor(door,kind){
   };
 }
 
-export async function readSpace(signal){
-  const result=await fetch(new URL('api/space?live=1',base()),{credentials:'same-origin',signal});
+export async function readSpace(signal,place){
+  const location=new URL('api/space?live=1',base());
+  if(place)location.searchParams.set('lugar',place);
+  const result=await fetch(location,{credentials:'same-origin',signal});
   if(!result.ok)throw Error('No pude confirmar el lugar.');
   return result.json();
 }
