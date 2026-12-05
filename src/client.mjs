@@ -285,6 +285,16 @@ function presentWorldFrame(){
 }
 
 class HolodeckExperienceClient extends Networked3dWebExperienceClient {
+  updateConfig(config){
+    // MML opens its socket before constructing the renderer. A queued world
+    // configuration can arrive after a failed renderer constructor.
+    if(!this.getRenderer()){
+      this.getWorldConnection().stop();
+      return;
+    }
+    return super.updateConfig(config);
+  }
+
   disposeWithError(message){
     this.dispose();
     console.error('Holodeck connection ended',message);
