@@ -54,11 +54,14 @@ context and observed remote walking in Normal. The selection is
 `9a1f300b0bd4`, with `88fd679e7984` for rollback. Startup latency and the
 production participant trial remain open.
 [Receiving checks](STATUS.md#selected-receiving-release)
-The Matter glazing candidate filters the fixed fixture reflections across
-the workshop and archive. The first physical comparison retains the
-displayed piece and the Livianos frame interval. Desktop GPU and actual
-participant review remain open.
-[Matched Matter captures](environment-art-revamp.md#filtered-reflections-in-the-matter-workshop)
+The [Matter glazing release #116](https://github.com/AlterMundi/holodeck/pull/116)
+filters the fixed fixture reflections across the workshop and archive.
+Protected `89100baece06` retains `9a1f300b0bd4` for rollback. Pi 5 V3D
+attributed the brightest sampled changes in both graphics profiles to
+the cabinet edge behind the pane. Two test visitors on software Chromium
+and physical Pi 5 verified the archive and exterior return. Physical
+desktop and signed-in participant checks remain open.
+[Matched Matter captures](environment-art-revamp.md#current-package-attribution)
 
 ## Intended experience
 
