@@ -579,9 +579,11 @@ visitor's first action the world suggests it once.
 
 The receiver derives two parts from the verified Moia Trek kit at startup:
 `exterior.glb` holds only the hull and `interior.glb` the furniture and
-fittings. The exterior part is requested as soon as the ship is selected and
-the interior part within 60 m of the ship or inside it. A translucent volume
-marks the ship until the hull is decoded.
+fittings. Holodeck requests the exterior part within 200 m of the ship,
+using the server-selected spawn for a direct arrival before the live pose
+is available. A translucent volume marks the ship within 140 m while the
+hull loads. Holodeck requests the interior part within 60 m of the ship or
+inside it.
 
 ## Reproducible package
 
