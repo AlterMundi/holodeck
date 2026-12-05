@@ -76,6 +76,43 @@ cold-path trade-off is investigated. The next comparison holds the artwork
 and upload path fixed and varies when fetching and decoding begin. These
 are synthetic visits with physical GPU rendering.
 
+The scheduling trial held the candidate client, atlas bytes and scene fixed.
+In five cold lightweight visits on V3D, the startup overlay cleared at
+26.84 s with early fetch and decode, at 24.27/24.47 s with early fetch and
+deferred decode, and at 25.20/24.56 s with both deferred. These were frame
+callback observations of the overlay, which can lag entry. The later frame
+callback after atlas upload was observed at 33.69 s, 42.47/42.44 s and
+42.99/42.42 s respectively. Each visit transferred 2,006,102 bytes for
+the atlas. The sixth visit reached the run's time bound. All five completed
+visits used separate HTTP cache contexts with a shared GPU process, and
+early decode ran first. Deferred fetch and decode remain trial settings.
+
+The first probe read startup state on a frame callback and could see it
+late when the renderer was busy. The corrected probe listens to the
+existing entry event and tracks the exact decoded bitmap through WebGL.
+Both deferral gates passed in the software fixture. A separate cold V3D
+pair with deferred decode first measured entry at 24.25 s when deferring
+and 23.06 s with early decode. The later frame callback occurred at
+42.97 s and 32.58 s respectively. This pair gives no entry advantage to
+deferral. The measurements distinguish browser entry, texture submission,
+and a later frame callback. Promise-resolution latency also includes
+main-thread wait and is unsuitable as an isolated decoder timing. Both
+visits saw a main-thread task of about 10 s during the observation window.
+
+The first V3D asset comparison kept early decoding and the scene fixed.
+All three cold lightweight visits used a new HTTP cache context in the
+same browser, in this order. The full atlas (2,005,802 bytes) reached the
+entry event at 24.29 s, the 1024×512 diagnostic texture (156,956 bytes)
+at 23.11 s, and the 404 control (procedural sky, no atlas body) at 22.98 s.
+The later frame callback after upload occurred at 28.12 s for the full
+atlas and 26.68 s for the small texture. The atlas submission call lasted
+63 ms and 2 ms respectively. The 404 control has no atlas upload or
+post-upload timestamp. One visit per arm with a shared GPU process leaves
+the asset-dependent entry difference unresolved. The no-atlas visit still
+took about 23 s to enter, so profile the remaining scene startup before
+replacing the artwork. The full-resolution sky and water reflections
+remain the visual reference. PR #106 stays in draft.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
