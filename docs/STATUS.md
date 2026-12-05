@@ -4657,7 +4657,39 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `76679319441a` from `d2f959f` with
+The protected world serves `016531a5f419` from `ae566a9` with
+`76679319441a` retained for rollback.
+[The pine crown update](https://github.com/AlterMundi/holodeck/pull/143)
+uses a shared azimuth and relative crown height to shape limbs across
+the near, middle and low meshes. Staggered whorls and broader needle
+clusters carry the silhouette from the field into the foreground. Each
+tier retains its triangle budget and the exact original tree transform.
+
+Over 24 azimuths, untextured near-to-middle silhouette overlap increased
+from 0.687 to 0.730 for regular pines and from 0.660 to 0.687 for broad
+pines. The proxy excludes alpha-tested needle texture and does not imply
+an invisible transition. On the exact Chromium packages, the same tree
+switched from the middle tier to the near tier over a 12.66 m candidate
+walk and returned to the original tier on retreat. Its root matched in
+all observations. Daylight, dusk and night rendered through both packages.
+
+The physical Pi 5 Normal route measured 50.0 ms median and 50.1 ms p95
+in both packages. Livianos measured 16.7 ms median and 33.4 ms p95 in
+both. The candidate rendered the crown in both graphics profiles and
+the Livianos pair matched the same camera heading at both crown poses.
+The Normal comparison used matching arrival and field headings for the
+cadence and scene checks. A separate exact-package fixture admitted two
+distinct browser visitors to the same run, where the observer received
+the other visitor's 5.30 m walk. Independent signed-in participant
+acceptance remains open.
+
+All 103 installed members, both client encodings, health and the protected
+HTTPS sign-in matched. The receiving configuration, running world and
+edition were verified.
+
+### Preceding arrival meadow material release
+
+The protected world previously served `76679319441a` from `d2f959f` with
 `2b7eebd7cbf8` retained for rollback.
 [The meadow material](https://github.com/AlterMundi/holodeck/pull/141)
 carries fresh-leaf and dry-grass tones into the ground between the existing
