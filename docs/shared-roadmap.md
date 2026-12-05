@@ -23,8 +23,15 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
-serves in `83c41006b0a0` with `b9a42d1bafdb` retained for rollback.
+The [night sky and water treatment](STATUS.md#selected-receiving-release)
+serves in `2b7eebd7cbf8` with `83c41006b0a0` retained for rollback.
+Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
+The isolated Normal daytime walk recovered the preceding release's cadence
+after the daytime shader path was separated. Independent signed-in visual
+acceptance and the wider reference-art comparison remain open.
+
+The preceding [arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
+first served in `83c41006b0a0`.
 Matched Pi 5 Normal and Livianos views show compacted earth toward the
 middle, dust on the shoulders and legible separation from the grassy verge
 after dark. The broader landscape comparison remains under

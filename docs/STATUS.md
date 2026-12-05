@@ -4657,7 +4657,39 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `83c41006b0a0` from `43d4826` with
+The protected world serves `2b7eebd7cbf8` from `b34c581` with
+`83c41006b0a0` retained for rollback. The [night sky and water
+grading](https://github.com/AlterMundi/holodeck/pull/138) reduces the diffuse
+Galactic band, retains bright star cores and softens clouds against the sky.
+Both graphics profiles use the same celestial palette in their water
+reflection. The [daylight gates](https://github.com/AlterMundi/holodeck/pull/139)
+skip the new grading when its contribution is zero.
+
+Matched Raspberry Pi 5 Normal and Livianos captures covered daylight, dusk,
+night, shoreline and the sky exposure control. Camera position, draw count,
+triangle count and render buffer were equal at each matching view. In the
+same sky crop, mean night display luma moved from 29.39 to 8.73 in Normal
+and from 33.83 to 11.40 in Livianos on the 0–255 scale. The selected
+daylight sky crop remained unchanged. A separate Chromium clock sweep
+rendered both sides of each grading threshold. Both profiles rendered
+without shader or page errors.
+
+The isolated matched Normal daylight walk measured a 50.0 ms median and
+50.1 ms p95 in both the selected and prior package. The earlier ungated
+candidate repeated a 66.8 ms p95 and stayed out of the live world. The
+stationary Normal night view measured 50.1 ms p95 in both packages. The
+complete Livianos walk measured 16.7 ms median and 33.4 ms p95 in both.
+The longer Normal capture sequence ended with a soft thermal flag and a
+66.7 ms p95 on the selected package. These samples describe the tested
+views and paths. Independent signed-in participant acceptance remains open.
+
+The 103 installed members, both browser encodings, health and the
+HTTPS sign-in redirect matched. The receiving configuration and live
+room run and edition were verified.
+
+### Preceding arrival trail material release
+
+The protected world previously served `83c41006b0a0` from `43d4826` with
 `b9a42d1bafdb` retained for rollback.
 [Arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
 separates compacted earth, dusty shoulders and the grassy verge using
