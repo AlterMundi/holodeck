@@ -1424,7 +1424,10 @@ export class MatterWorktableHud{
       if(releaseHud)instrumentTop=Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top);
     }
     if(this.map.group){
-      if(this.mapPlacement?.group!==this.map.group||this.mapPlacement?.layout!==this.map.layout)this.hud.update();
+      if(this.mapPlacement?.group!==this.map.group||this.mapPlacement?.layout!==this.map.layout){
+        this.hud.update();
+        this.map.restoreLayoutFocus();
+      }
       if(splitMap){
         const scale=Math.max(1,Math.min(220,(mapWidth-16)/1.28,(height-top-bottom-106)/1.82));
         this.place(this.map.group,'mapPlacement',{...viewport,insets:{left:sharedSpace.start,right:width-sharedSpace.start-mapWidth,top,bottom}},

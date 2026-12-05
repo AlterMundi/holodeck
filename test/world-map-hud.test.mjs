@@ -94,6 +94,19 @@ test('rotating an open room map keeps its current destination and action scope',
     .map(item=>item.id).sort(),['close','exit','format','navigation','next','previous']);
 });
 
+test('map focus is restored after the renderer applies the new layout',()=>{
+  const {hud,panel}=fixture();
+  panel.querySelector=()=>({hidden:true});
+  const restored=[];
+  hud.currentFocus=()=> 'navigation';
+  hud.restoreFocus=control=>restored.push(control);
+  hud.update(true,false,'portrait');
+  assert.deepEqual(restored,[]);
+  hud.restoreLayoutFocus();
+  hud.restoreLayoutFocus();
+  assert.deepEqual(restored,['navigation']);
+});
+
 test('the outdoor raster follows a replaced map leaf without recreating its texture',()=>{
   const {hud}=fixture();
   const surface=new Group();

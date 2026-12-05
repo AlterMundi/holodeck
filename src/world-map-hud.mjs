@@ -77,6 +77,7 @@ export class WorldMapHud{
     this.mesh=null;
     this.signature=null;
     this.layout=null;
+    this.layoutFocus=null;
     this.index=0;
     this.scope++;
     delete this.panel.dataset.nativeMap;
@@ -100,9 +101,8 @@ export class WorldMapHud{
     const {scope,busy,canExit,exitLabel,map}=this.mapState();
     if(this.mapScope!==scope){this.reset();this.mapScope=scope;}
     if(!this.group)this.message('createSurface',{catalogId:spatialHudCatalog.id});
-    let focused;
     if(this.layout!==layout||!this.signature){
-      focused=this.currentFocus?.();
+      this.layoutFocus=this.currentFocus?.();
       this.layout=layout;
       const schema=layout==='portrait-short'?shortPortraitComponents:
         layout==='portrait'?portraitComponents:layout==='landscape'?landscapeComponents:components;
@@ -126,6 +126,11 @@ export class WorldMapHud{
       this.signature=signature;
       this.message('updateDataModel',{value});
     }
+  }
+
+  restoreLayoutFocus(){
+    const focused=this.layoutFocus;
+    this.layoutFocus=null;
     if(focused)this.restoreFocus?.(focused);
   }
 
