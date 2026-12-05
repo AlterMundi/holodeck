@@ -350,13 +350,14 @@ body:has(#space-travel:not([open])+#door-guidance:not([hidden])) #visit-controls
   transition:opacity 180ms ease-out,visibility 0s linear 180ms;
 }
 .room-transition #room-passage{opacity:1;visibility:visible;pointer-events:auto;transition:none}
-body.room-transition{
-  --passage-safe-bottom:max(10px,env(safe-area-inset-bottom));
+body{
+  --passage-safe-bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--passage-obscured-bottom,0px));
   --passage-band:clamp(108px,19dvh,144px);
   --passage-chat-limit:calc(var(--passage-band) + var(--passage-safe-bottom) + 8px);
 }
 body.room-transition #conversation-panel:not([hidden]){
   z-index:41;background:var(--panel);border-color:var(--line);
+  /* Fit the mounted chat above recovery, including saved inline placement. */
   top:max(8px,env(safe-area-inset-top))!important;
   bottom:var(--passage-chat-limit)!important;
   min-height:0;
@@ -393,7 +394,7 @@ body.room-transition #conversation-panel:not([hidden]){
 .passage-copy{
   position:absolute;inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
   bottom:max(var(--passage-safe-bottom,10px),clamp(10px,calc(30dvh - 129px),100px));max-width:680px;margin-inline:auto;
-  height:var(--passage-band,114px);display:flex;align-items:center;justify-content:center;gap:16px;
+  height:var(--passage-band,114px);max-height:calc(var(--passage-visual-height,100dvh) - 16px);overflow:auto;display:flex;align-items:center;justify-content:center;gap:16px;
   padding:10px 14px;text-align:center;color:#f1f8f5;text-shadow:0 2px 16px #000,0 0 24px #55d7df68;
 }
 body:has(#conversation-panel:not([hidden])) .passage-copy{
