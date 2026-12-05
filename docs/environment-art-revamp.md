@@ -1047,5 +1047,9 @@ from 0.0080 to 0.0044. The stationary sequence was identical. The maximum
 increased from 0.693 to 0.726 at a single sampled pixel. This screen
 combines reflection transitions with background parallax and neither
 isolates flicker nor substitutes for a viewer's motion judgment.
-A matched Normal temporal run remains pending.
+The matched Normal path on the same GPU and buffer gave 0.0353 to
+0.0227 for the moving p99 and 0.0284 to 0.0162 for the stationary p99.
+Its maximum moving sample went from 0.2420 to 0.2888. Static variation
+under Normal is part of the measured floor. The physical desktop GPU
+check remains open.
 
