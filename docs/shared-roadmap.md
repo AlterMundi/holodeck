@@ -23,7 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [compact minimap update](STATUS.md#selected-receiving-release) serves
+The [forward flight release](STATUS.md#selected-receiving-release) serves
+in `07f180be988e` with `7719f04d692e` retained for rollback. The pilot stays
+inclined on the first frame after cutting forward flight and then
+straightens before landing. The rest of the authored motion and live
+participant acceptance remain in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
+The [compact minimap update](https://github.com/AlterMundi/holodeck/pull/147) first served
 in `7719f04d692e` with `dd3b60790378` retained for rollback. The relief and
 keyboard focus survive rotation in both physical graphics profiles.
 Shared HUD and live participant acceptance stay open in
