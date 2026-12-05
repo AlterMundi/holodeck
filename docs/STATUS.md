@@ -4657,7 +4657,24 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `89100baece06` from `e3cf7e8` with
+The protected world serves `de50084dd361` from `7a0af2e` with
+`89100baece06` retained for rollback.
+[HUD no-op updates #127](https://github.com/AlterMundi/holodeck/pull/127)
+removes repeated attribute and text writes in pointing, visit, play and
+Atelier compatibility controls. All 103 installed members, both
+served client encodings and health matched. The deployment preserved its
+receiving configuration, world run, edition and protected sign-in.
+
+Exact Pi 5 V3D Livianos traces over about 31 m showed 1,000 body
+style-invalidation schedules at the two guarded owners before the change
+and zero after it. Normal and Livianos uninstrumented walks kept p95
+about 67 and 33 ms respectively. In a separate exact-package desktop
+fixture, both visitors observed the same outer world and one saw the
+other move. Independently signed-in acceptance remains open.
+
+### Preceding Matter glazing release
+
+The protected world previously served `89100baece06` from `e3cf7e8` with
 `9a1f300b0bd4` retained for rollback.
 [Matter glazing #116](https://github.com/AlterMundi/holodeck/pull/116)
 filters the authored fixture reflections in the Orbital Layered finish.
