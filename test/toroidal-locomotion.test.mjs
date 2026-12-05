@@ -28,6 +28,7 @@ test('camera bookmarks use the existing MML world position format', () => {
 test('a saved world eye restores the local orbit after the avatar settles', () => {
   const avatar = new Vector3(...terrainPosition(.37,.3,0));
   const radialFrame = toroidalRotation(avatar,0);
+  assert.ok(radialFrame.angleTo(new Quaternion())>.3);
   const head = new Vector3(0,1.75,0).applyQuaternion(radialFrame);
   const desired = new Vector3(1.6,.8,-2.5);
   const eye = desired.clone().applyQuaternion(radialFrame).add(avatar).add(head);
@@ -48,9 +49,12 @@ test('a saved world eye restores the local orbit after the avatar settles', () =
 
   restoreToroidalCameraBookmark(camera,{avatar,eye},anchor);
   assert.ok(restored.distanceTo(desired)<.001);
-  assert.equal(camera.targetPhi,camera.phi);
+  assert.ok(Math.abs(camera.targetPhi-desired.angleTo(new Vector3(0,1,0)))<.001);
   restored = undefined;
   restoreToroidalCameraBookmark(camera,{avatar,eye},anchor.clone().addScalar(.3));
+  assert.equal(restored,undefined);
+  camera.hasActiveInput = ()=>true;
+  restoreToroidalCameraBookmark(camera,{avatar,eye},anchor);
   assert.equal(restored,undefined);
 });
 
