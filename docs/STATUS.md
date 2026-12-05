@@ -4657,7 +4657,30 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `7719f04d692e` from `080d572` with
+The protected world serves `07f180be988e` from `19dbb09` with
+`7719f04d692e` retained for rollback.
+[Forward flight release](https://github.com/AlterMundi/holodeck/pull/149)
+retains the pilot's last visible pitch while the torso rises into descent.
+The model straightens faster near terrain. Locomotion, camera input and
+network pose data retain their existing owners.
+
+On the physical Pi 5 Livianos route, the first sampled body inclination
+change after cutting forward flight went from 56.4° to
+4.5°. The first samples were 33.4 ms and 33.3 ms
+apart respectively. The Pi 5 Normal run first sampled a 20.2° change
+over a 66.7 ms interval and continued moving after touchdown. Two distinct fixture visitors shared the same terrain
+run, and the observer received the pilot's rendered flight and return.
+The automated Explorer rig routes also cover 30 and 60 fps and a low
+release into a running stride. Independently signed-in live feedback
+remains open.
+
+All 103 installed members, both client encodings, health and the
+protected HTTPS sign-in matched. The receiving configuration, running
+world and edition were verified.
+
+### Preceding compact minimap release
+
+The protected world previously served `7719f04d692e` from `080d572` with
 `dd3b60790378` retained for rollback.
 [The compact minimap](https://github.com/AlterMundi/holodeck/pull/147) fits
 between the release strip and dock. The A2UI layout can replace its map
