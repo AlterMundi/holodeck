@@ -1036,7 +1036,7 @@ identities entered and left the scoped room. Desktop Chromium also
 rendered the candidate and completed the same camera path, using
 SwiftShader. Physical desktop GPU and signed-in participant checks
 remain open, as does the comparison of full Blender transmission.
-Production remains on the baseline.
+That comparison did not change the protected runtime.
 [Optical glazing candidate #116](https://github.com/AlterMundi/holodeck/pull/116)
 
 A separate slow sweep at the grazing archive view captured 120 lossless
@@ -1052,3 +1052,36 @@ The matched Normal path on the same GPU and buffer gave 0.0353 to
 Its maximum moving sample went from 0.2420 to 0.2888. Static variation
 under Normal is part of the measured floor. The physical desktop GPU
 check remains open.
+
+### Current-package attribution
+
+The refreshed candidate `89100baece06` differs from the installed
+`9a1f300b0bd4` only in the packed browser client and inventory.
+On physical Pi 5 V3D, we repeated the poses where the largest changes
+had occurred. For each pose we recorded the glass, the same scene with
+only pane color output disabled, and the restored glass. Both materials
+already have depth writes off, so hiding their color leaves the
+underlying room geometry. The pane transforms stayed fixed. No
+logarithmic depth or clipping planes were active on these panes.
+
+| Matched probe | Before, glass | Candidate, glass | Candidate, no glass |
+| --- | ---: | ---: | ---: |
+| Normal, candidate's peak pixel | 0.0736 | 0.2838 | 0.3027 |
+| Livianos, candidate's peak pixel | 0.6308 | 0.7258 | 1.0458 |
+
+The numbers are absolute second differences on display-derived linear
+luminance. In Normal the surrounding five-by-five patch correlated
+0.997 with the bare scene's differences. In Livianos it correlated
+0.996. The local repeat differences were at most 0.0047 in Normal
+and zero in Livianos. The previously hidden cabinet edge moves
+across the pixel in both scenes. The brighter baseline reflections
+reduce its visibility more. This test isolates the cabinet contribution
+at the selected poses and does not certify the entire pane as artifact-free.
+
+Over the previous full swipe, the Normal p99 was lower with the
+candidate, while its p99.9 rose from 0.1234 to 0.1316 and the count
+above 0.1 rose from 1,364 to 1,724 out of 878,982 samples. In Livianos,
+p99.9 fell from 0.3181 to 0.3023 and that count fell from 1,916 to
+1,833. The rare-pixel probe explains the largest cases without
+identifying every pixel in the tail. The active acceptance remains
+legibility in motion and in the room as a whole.
