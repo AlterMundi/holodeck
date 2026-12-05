@@ -59,6 +59,26 @@ test('the planted foot moves against the travel in every direction',async()=>{
   assert.ok(diagonal.z>.5&&Math.sign(diagonal.x)===-Math.sign(right.x),JSON.stringify(sums));
 });
 
+for(const reduced of [false,true])test(`radial thrust stays upright through ascent, hover and descent (reduced motion ${reduced})`,async()=>{
+  const route=[['ground',.3,{}],['rise',1.5,{flight:true,vertical:1,pitch:.35}],
+    ['hover',1,{flight:true,pitch:.35}],['lower',1.1,{flight:true,vertical:-1,pitch:-.35}],
+    ['boost',1.1,{flight:true,vertical:1,sprint:true,pitch:.35}]];
+  const height={},worstTilt={};
+  const start={u:.002,v:.245,cameraSteering:true};
+  await runSequence({file:explorer,route,start,pilot:true,reduced,onFrame({name,root,motion}){
+    const worldUp=new Vector3(0,1,0);
+    const upright=worldUp.clone().applyQuaternion(toroidalRotation(root.position,0));
+    const tilt=upright.angleTo(worldUp.applyQuaternion(root.quaternion));
+    height[name]=motion.height;
+    worstTilt[name]=Math.max(worstTilt[name]??0,tilt);
+  }});
+  assert.ok(height.rise-height.ground>6);
+  assert.ok(height.hover-height.lower>4);
+  assert.ok(height.boost-height.lower>8);
+  assert.ok(worstTilt.rise<.32&&worstTilt.hover<.32&&worstTilt.lower<.32,JSON.stringify(worstTilt));
+  assert.ok(worstTilt.boost<.5,JSON.stringify(worstTilt));
+});
+
 test('a pilot keeps facing the view: lies out ahead, leans into a strafe, stands to back away',async()=>{
   const route=[['launch',1.2,{flight:true,vertical:1}],['ahead',2,{flight:true,forward:1,sprint:true}],
     ['side',2,{flight:true,right:1,sprint:true}],['back',2.2,{flight:true,forward:-1}],
@@ -178,7 +198,7 @@ test('a camera-steered vertical loop flies like a plane, body along the travel a
   for(let i=1;i<=steps;i++)route.push([`loop-${i}`,.12,{flight:true,forward:1,pitch:i/steps*2*Math.PI}]);
   let previous=null,worst=1;const samples=[];
   // The sampler's locomotion does not steer by pitch; drive the climb from it.
-  for(const leg of route)if(leg[0].startsWith('loop')){const p=leg[2].pitch;leg[2]={...leg[2],forward:Math.cos(p),vertical:Math.sin(p)};}
+  for(const leg of route)if(leg[0].startsWith('loop')){const p=leg[2].pitch;leg[2]={...leg[2],forward:Math.cos(p),vertical:Math.sin(p),steering:true};}
   await runSequence({file:explorer,route,pilot:true,onFrame({name,phase,root}){
     const position=root.position.clone();
     if(name.startsWith('loop')&&phase>.06&&previous){

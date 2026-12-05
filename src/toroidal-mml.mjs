@@ -123,7 +123,8 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
     const descend=keyInputManager.isKeyPressed('alt');
     const touchVertical=touch?.vertical??Number(Boolean(touch?.jump));
     const manual=ascend||descend?Number(ascend)-Number(descend):touchVertical;
-    const steer=freeVertical&&!ascend&&!descend&&!manual&&(!camera.isFlyCameraOn()||look?.cinema?.())?
+    const steerByView=freeVertical&&!ascend&&!descend&&!manual&&(!camera.isFlyCameraOn()||look?.cinema?.());
+    const steer=steerByView?
       steerToroidalFlight(control?.direction,view.phi,!flying&&!motion.swimming&&wet,flying?view.phi-Math.PI/2:loopPitch()):
       {direction:control?.direction,forward:Number(moving),climb:0};
     const travelYaw=moving?Math.PI/2-view.theta+steer.direction:motion.yaw;
@@ -242,7 +243,7 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
       position: state.position, rotation: state.rotation, state: controller.getTargetAnimation(),
     };
     onMovementMode(flying?'flight':state.swimming?'swim':motion.atSwimSurface()?'surface':'ground',
-      Boolean(flying&&sprint&&(moving||manual)));
+      Boolean(flying&&sprint&&(moving||manual)),Boolean(flying&&steerByView&&moving));
   }
 
   function characterUpdate(...args) {

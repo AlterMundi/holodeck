@@ -539,6 +539,7 @@ const initialBookmark=outsideRing()&&!entrySpawn?readToroidalCameraBookmark(loca
 let firstExteriorDoor=outsideRing()&&!entrySpawn&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
 let cinemaMode=false;
 let flightEnabled=false,firstJumpPending=false,doubleJumpPending=false,trickStarted=-Infinity,radialMovementMode='ground',radialBoosting=false;
+let steeringFlight=false;
 const verticalHelp=document.getElementById('world-vertical-help');
 const dryVerticalHelp=verticalHelp.textContent;
 let fitConversationWindow=()=>{};
@@ -1630,6 +1631,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const localFlightBoost=()=>outsideRing()&&flightEnabled&&!entering&&!moving&&radialBoosting;
     const releaseFlightAnimation=bindFlightAvatarAnimation(renderer.characterManager,()=>({
       outdoor:outsideRing(),flying:flightEnabled,boosting:localFlightBoost(),grounded:client.getCharacterManager().localController?.characterOnGround,table:tableFlight.active,tabletopPlayers:tabletopPlayers(),
+      steeringFlight,
       peerPoses:poses.peers,gestures:poses.gestures,peerGaze:points.gazes,gaze:tableGaze,wake:!entering&&!moving&&drawWorld?flightWake:null,trample:!entering&&!moving&&drawWorld?grass:null,glanceMotion:!companion.motion.matches&&!document.hidden,
       trickAge:(performance.now()-trickStarted)/1000,
       aimPitch:aiming()?Math.PI/2-options.coreCameraManager.phi:null,loopPitch:flightEnabled?releaseOrbit.steerPhi()-Math.PI/2:releaseOrbit.pitch(),
@@ -2059,7 +2061,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       releaseHeadroom=bindInteriorHeadroom(client.getCharacterManager(),()=>inside);
       releaseRadialMovement=bindToroidalMml(client.getCharacterManager(),options.coreCameraManager,outsideRing,
-        ()=>flightEnabled,firstExteriorDoor,(mode,boost=false)=>{radialMovementMode=mode;radialBoosting=boost;},aiming,releaseOrbit.pitch,
+        ()=>flightEnabled,firstExteriorDoor,(mode,boost=false,steering=false)=>{
+          radialMovementMode=mode;radialBoosting=boost;steeringFlight=steering;
+        },aiming,releaseOrbit.pitch,
         ()=>{const requested=doubleJumpPending;doubleJumpPending=false;return requested;},
         ()=>{trickStarted=performance.now();},
         ()=>{const requested=firstJumpPending;firstJumpPending=false;return requested;},releaseOrbit,initialBookmark);
