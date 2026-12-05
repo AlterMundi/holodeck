@@ -350,7 +350,20 @@ body:has(#space-travel:not([open])+#door-guidance:not([hidden])) #visit-controls
   transition:opacity 180ms ease-out,visibility 0s linear 180ms;
 }
 .room-transition #room-passage{opacity:1;visibility:visible;pointer-events:auto;transition:none}
-body.room-transition #conversation-panel:not([hidden]){z-index:41;background:var(--panel);border-color:var(--line)}
+body{
+  --passage-safe-bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--passage-obscured-bottom,0px));
+  --passage-band:clamp(108px,19dvh,144px);
+  --passage-chat-limit:calc(var(--passage-band) + var(--passage-safe-bottom) + 8px);
+}
+body.room-transition #conversation-panel:not([hidden]){
+  z-index:41;background:var(--panel);border-color:var(--line);
+  /* Fit the mounted chat above recovery, including saved inline placement. */
+  top:max(8px,env(safe-area-inset-top))!important;
+  bottom:var(--passage-chat-limit)!important;
+  min-height:0;
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - var(--passage-chat-limit));
+  overflow:auto;
+}
 :where(.room-transition) #room-passage::before{
   animation:passage-current 14s ease-in-out infinite alternate;
 }
@@ -379,19 +392,36 @@ body.room-transition #conversation-panel:not([hidden]){z-index:41;background:var
 .room-transition .passage-orbit{animation:passage-orbit 1.55s linear infinite}
 @keyframes passage-orbit{to{transform:rotate(1turn)}}
 .passage-copy{
-  position:absolute;inset-inline:0;top:72%;width:min(calc(100% - 36px),660px);margin-inline:auto;
-  text-align:center;color:#f1f8f5;text-shadow:0 2px 16px #000,0 0 24px #55d7df68;
+  position:absolute;inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  bottom:max(var(--passage-safe-bottom,10px),clamp(10px,calc(30dvh - 129px),100px));max-width:680px;margin-inline:auto;
+  height:var(--passage-band,114px);max-height:calc(var(--passage-visual-height,100dvh) - 16px);overflow:auto;display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:10px 14px;text-align:center;color:#f1f8f5;text-shadow:0 2px 16px #000,0 0 24px #55d7df68;
+}
+body:has(#conversation-panel:not([hidden])) .passage-copy{
+  bottom:var(--passage-safe-bottom,10px);
+  background:linear-gradient(100deg,#102430e8,#081721f5);
+  border:1px solid #91ccd75e;border-radius:16px;box-shadow:0 8px 24px #0006;
+}
+body:has(#conversation-panel:not([hidden])) #room-passage[data-native-passage] .passage-copy{
+  background:none;border-color:transparent;box-shadow:none;
 }
 #room-passage-message{
-  color:#f0f8f8;font:500 clamp(24px,4.4vw,48px)/1.08 system-ui,sans-serif;letter-spacing:.015em;margin:0;
+  color:inherit;font:500 clamp(19px,3.6vw,40px)/1.16 system-ui,sans-serif;
+  letter-spacing:.015em;margin:0;min-width:0;text-wrap:balance;overflow-wrap:anywhere;
 }
-#room-passage[data-native-passage] :is(#room-passage-retry,.passage-orbit){display:none}
-#room-passage[data-native-passage] #room-passage-message{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#room-passage-retry{margin:14px auto 0}
+#room-passage:has(#room-passage-retry:not([hidden])) #room-passage-message{
+  font-size:clamp(17px,2.5vw,26px);
+}
+#room-passage-retry{flex:none;margin:0}
+#room-passage .passage-orbit{flex:none;margin:0;width:22px;height:22px}
+#room-passage[data-native-passage] :is(#room-passage-retry,.passage-orbit),
 #room-passage:has(#room-passage-retry:not([hidden])) .passage-orbit{display:none}
-@media(max-height:480px){
-  .passage-copy{top:68%}
-  .passage-orbit{margin-top:9px;width:19px;height:19px}
+#room-passage[data-native-passage] #room-passage-message{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+}
+@media(max-width:395px){
+  .passage-copy{gap:9px;padding-inline:9px}
+  #room-passage-retry{padding-inline:9px}
 }
 @media(prefers-reduced-motion:reduce){
   #room-passage::before,.passage-orbit,.passage-energy::before{animation:none!important}

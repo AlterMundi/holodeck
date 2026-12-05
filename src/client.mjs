@@ -993,6 +993,8 @@ const voiceKey=worldVoiceKey({
 // keyboard activation of the HUD without turning typed words into locomotion.
 document.addEventListener('keydown',event=>{
   if(houseEditorOwns(event))return;
+  // Passage keeps Tab inside recovery before the world filters native buttons.
+  if(event.key==='Tab'&&matterHud?.passage.ownsFocus(event.target))return;
   if(topicExplorer?.opened){
     if(topicExplorer.native&&matterHud?.settingsKey(event))event.preventDefault();
     event.stopImmediatePropagation();

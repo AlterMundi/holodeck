@@ -2,12 +2,12 @@ import {hudAppearanceKey,readHudAppearance} from './hud-appearance.mjs';
 import {OrthographicCamera,Raycaster,Scene,Vector2} from 'three';
 import {bindSpatialHudPointer,createSpatialHud,placeHudInViewport,spatialHudCatalog} from 'proyeccion/spatial-hud';
 
-const panelWidth=1.48;
-const passive={id:'status',component:'HudText',label:{'@path':'/message'},style:'body',lines:2};
+const panelWidth=1.9;
+const passive={id:'status',component:'HudText',label:{'@path':'/message'},style:'body',lines:2,weight:2.5};
 const retryControl={id:'retry',component:'HudButton',label:'Reintentar',visible:{'@path':'/retry'},
   action:{event:{name:'retry'}}};
 const components=[{id:'root',component:'HudPanel',label:'Paso entre lugares',width:panelWidth,gap:.02,
-  children:['status','retry']},passive,retryControl];
+  children:['lane']},{id:'lane',component:'HudRow',gap:.04,children:['status','retry']},passive,retryControl];
 
 export class PassageHud {
   constructor({document,layer,onError}) {
@@ -15,9 +15,12 @@ export class PassageHud {
     this.onError=onError;
     this.generation=0;
     this.host=document.getElementById('room-passage');
+    this.copy=this.host.querySelector('.passage-copy');
+    this.conversation=document.getElementById('conversation-panel');
     this.message=document.getElementById('room-passage-message');
     this.retry=document.getElementById('room-passage-retry');
     this.window=document.defaultView;
+    this.viewport=this.window.visualViewport;
     this.mirror=document.createElement('div');
     this.mirror.inert=true;
     this.mirror.hidden=true;
@@ -51,6 +54,8 @@ export class PassageHud {
 
   canRetry(){return !this.retry.hidden&&!this.retry.disabled;}
 
+  ownsFocus(target){return this.active&&this.host.contains(target);}
+
   keepFocus=event=>{
     if(!this.active||event.key!=='Tab')return;
     event.preventDefault();
@@ -70,8 +75,20 @@ export class PassageHud {
     this.surface='room-passage-'+(++this.generation);
     this.latchedFallback=false;
     this.unbind=this.bind();
-    this.host.focus({preventScroll:true});
+    this.viewport?.addEventListener('resize',this.fitVisualViewport);
+    this.viewport?.addEventListener('scroll',this.fitVisualViewport);
+    this.fitVisualViewport();
+    if(!this.conversation?.contains(this.host.ownerDocument.activeElement))this.host.focus({preventScroll:true});
   }
+
+  fitVisualViewport=()=>{
+    if(!this.viewport)return;
+    const {height,offsetTop}=this.viewport;
+    const bottom=Math.max(0,this.window.innerHeight-height-offsetTop);
+    const style=this.host.ownerDocument.body.style;
+    style.setProperty('--passage-obscured-bottom',bottom+'px');
+    style.setProperty('--passage-visual-height',height+'px');
+  };
 
   draw(){
     if(!this.active||this.latchedFallback)return;
@@ -88,8 +105,8 @@ export class PassageHud {
     const {layer}=this;
     layer.start();
     if(!layer.overlay||layer.lost||layer.world.getContext().isContextLost()){this.fallback(true);return;}
-    const {width,height}=layer.canvas.getBoundingClientRect();
-    if(width<235||height<440){this.fallback(true);return;}
+    const {width,height,left,top}=layer.canvas.getBoundingClientRect();
+    if(width<235||Math.min(height,this.viewport?.height??height)<440){this.fallback(true);return;}
     const document=this.host.ownerDocument;
     const appearance=hudAppearanceKey(document);
     if(this.appearance!==appearance){
@@ -108,18 +125,25 @@ export class PassageHud {
       this.receive('updateDataModel',{value:{message,retry}});
       this.key=key;
     }
-    const scale=Math.min(288,(width-30)/(panelWidth+.12));
-    const top=Math.min(height-116,height*.72);
-    const placement=JSON.stringify([width,height,scale,top,layer.pixelRatio]);
-    if(!this.group){this.fallback(true);return;}
+    this.hud.update();
+    const bounds=this.hud.getSurfaceBounds(this.surface);
+    if(!this.group||!bounds){this.fallback(true);return;}
+    const lane=this.copy.getBoundingClientRect();
+    const scale=Math.min(292,(lane.width-28)/(bounds.right-bounds.left),
+      (lane.height-20)/(bounds.top-bounds.bottom));
+    const x=lane.left-left+lane.width/2-(bounds.left+bounds.right)*scale/2;
+    const y=lane.top-top+lane.height/2+(bounds.top+bounds.bottom)*scale/2;
+    const placement=JSON.stringify([width,height,scale,x,y,layer.pixelRatio]);
     if(placement!==this.placement){
       this.placement=placement;
-      placeHudInViewport(this.group,this.camera,{width,height,x:width/2,y:top,pixelsPerUnit:scale,depth:1});
+      placeHudInViewport(this.group,this.camera,{width,height,x,y,pixelsPerUnit:scale,depth:1});
+      const target=this.hud.getControlViewportBounds(this.surface,'retry',this.camera,{width,height,left,top});
+      if(!target||target.width<44||target.height<44){this.fallback(true);return;}
       this.hud.setTextDensity(this.surface,{cssPixelsPerUnit:scale,pixelRatio:layer.pixelRatio,fontSize:15});
+      this.hud.update();
       layer.invalidate();
     }
-    this.hud.update();
-    if(!this.hud.getSurfaceBounds(this.surface)||!layer.draw(this.scene,this.camera)){this.fallback(true);return;}
+    if(!layer.draw(this.scene,this.camera)){this.fallback(true);return;}
     this.previousZ??=layer.overlay.style.zIndex;
     layer.overlay.style.zIndex='41';
     this.lastPaint=this.window.performance.now();
@@ -165,6 +189,11 @@ export class PassageHud {
     if(!this.active)return;
     const focused=this.host.contains(this.host.ownerDocument.activeElement);
     this.active=false;
+    this.viewport?.removeEventListener('resize',this.fitVisualViewport);
+    this.viewport?.removeEventListener('scroll',this.fitVisualViewport);
+    const style=this.host.ownerDocument.body.style;
+    style.removeProperty('--passage-obscured-bottom');
+    style.removeProperty('--passage-visual-height');
     this.fallback();
     if(this.surfaceCreated)this.receive('deleteSurface',{});
     this.surfaceCreated=false;
