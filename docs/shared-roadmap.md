@@ -45,6 +45,16 @@ Chromium and Pi 5 V3D with two synthetic actors. The world and Conversation
 retain their existing topic authorities. Production participant acceptance
 remains open. [Receiving checks](STATUS.md#selected-receiving-release)
 
+The [avatar entry package #109](https://github.com/AlterMundi/holodeck/pull/109)
+serves the existing rigs and server palettes with one fewer WebGL context
+in Normal and Livianos. Pi 5 V3D measured the reduction and matched initial
+camera, pose and gait against the preceding package. Two separate fixture
+browsers rendered both rigs, propagated an outfit change without another
+context and observed remote walking in Normal. The selection is
+`9a1f300b0bd4`, with `88fd679e7984` for rollback. Startup latency and the
+production participant trial remain open.
+[Receiving checks](STATUS.md#selected-receiving-release)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.

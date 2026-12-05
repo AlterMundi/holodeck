@@ -4657,7 +4657,29 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `88fd679e7984` from `ee89b01` with
+The protected world serves `9a1f300b0bd4` from `98b22f0` with
+`88fd679e7984` retained for rollback.
+[Lazy palette sampling #109](https://github.com/AlterMundi/holodeck/pull/109)
+removes the eagerly sampled palette during local rig initialization. Both
+normal presence and room presence still supply the server-selected palette.
+All 103 installed files, both encodings of the client, the receiving
+configuration and the world run and edition matched the receiving checks.
+The two tested standard avatar GLBs return 200 on the protected runtime.
+The external entry still redirects anonymous visitors to the established sign-in.
+
+The exact browser bundle used three WebGL contexts against four on the
+previous bundle in both Normal and Livianos on physical Pi 5 V3D. The count
+held after a walk. The matched visits had the same initial camera, pose,
+Explorer rig, palette and idle-to-walk state. Two independent fixture
+identities used actual Chromium browsers on software and on Pi 5 V3D.
+They each rendered both rigs. The new outfit and its palette reached both
+without another context, and in Normal the observer saw the peer walk.
+This verifies removed render work, without measuring an overall startup
+speedup. Production participants and direct phone checks remain open.
+
+### Preceding spatial topic explorer release
+
+The protected world previously served `88fd679e7984` from `ee89b01` with
 `82a67f81c44e` retained for rollback.
 [Spatial topic explorer #119](https://github.com/AlterMundi/holodeck/pull/119)
 uses the existing Topics launcher, shared optical HUD, accessible choice
