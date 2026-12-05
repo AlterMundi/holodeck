@@ -173,7 +173,9 @@ Both walks reached the Bridge on the exterior scope. Frame gaps along the
 walk peaked at 1.43 s and 1.93 s, respectively. The submission marker does not
 verify visibility in the viewport. A hardware comparison still needs matched
 pose captures and the same movement interval to isolate the visible cost. The selected laptop route was unreachable during
-this check.
+this check. A separate Chrome 154 process on the Pi 5's active Wayland
+session also failed to create WebGL 2 with major performance caveats rejected.
+The temporary browser and profile were removed.
 
 The current separated exterior and interior each embed the same four KTX2
 images, verified by hashing the image payloads in both GLBs. The four images
