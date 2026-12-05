@@ -29,6 +29,12 @@ Independent signed-in visitor and phone acceptance remain in the visual
 playtest. [Receiving release and rollback](STATUS.md#selected-receiving-release)
 [House encounter #12](https://github.com/AlterMundi/holodeck/issues/12)
 
+The Matter glazing candidate filters the fixed fixture reflections across
+the workshop and archive. The first physical comparison retains the
+displayed piece and the Livianos frame interval. Desktop GPU and actual
+participant review remain open.
+[Matched Matter captures](environment-art-revamp.md#filtered-reflections-in-the-matter-workshop)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.

@@ -1004,3 +1004,37 @@ caustics texture. The water surface retains its depth optics, contact strip
 and reflection.
 
 The source technique is [Stalwart Fox's water note](https://www.youtube.com/shorts/lF_oc6Tq0iU).
+
+
+### Filtered reflections in the Matter workshop
+
+The candidate for [#20](https://github.com/AlterMundi/holodeck/issues/20)
+works on the installed Orbital Layered room's two glazing materials.
+It spreads the authored fixture reflections by the projected pixel
+footprint and a reflection lobe calibrated to the Blender roughness.
+A low reflected fill and a bounded Fresnel response retain the readable
+service bays and the model behind the archive glass. The emitters and
+panes share the room coordinate system. This approximates reflected light
+from the fixed fixtures. It does not model rough transmission or recreate
+a dynamic room reflection.
+
+The exact candidate archive `9cdcfde1f3dc` (41,697,280 bytes)
+changes the compressed client and its inventory entry against protected
+`98f9f8336b45`. The client is 1,314 bytes larger before archive padding.
+There are no new assets or scene renders. Fable High reviewed the
+approach, and Opus 5.5 High reviewed the checked branch including the
+grazing fill, output transform and local fixture frame.
+
+Matched Pi 5 V3D Livianos screenshots show the same archive fixture
+model and four registered views. A window-halo crop averaged 97.2
+to 34.6 in grayscale code values. The sample on the representative
+piece was 181.1 to 178.5 and the reference wall crop was unchanged
+at 87.2. For 75 intervals on the same scripted camera path and
+616 × 396 render buffer, Livianos kept median 33.4 ms and p95 50.1 ms,
+and Normal kept median 50.0 ms and p95 66.7 ms. Both separate fixture
+identities entered and left the scoped room. Desktop Chromium also
+rendered the candidate and completed the same camera path, using
+SwiftShader. Physical desktop GPU and signed-in participant checks
+remain open, as does the comparison of full Blender transmission.
+Production remains on the baseline.
+[Optical glazing candidate #116](https://github.com/AlterMundi/holodeck/pull/116)
