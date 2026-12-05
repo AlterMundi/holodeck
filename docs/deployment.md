@@ -624,7 +624,7 @@ their original SHA-256. Startup checks the bounded decoded bytes against the
 same pinned digest. The existing asset URLs negotiate Brotli or identity.
 Exterior byte ranges use the identity representation, and encoding-specific
 validators are sent with `Vary: Accept-Encoding`. Both exterior and room art
-retain the existing `no-store` policy. The room route applies the current
+revalidate with these content validators (see Browser caching). The room route applies the current
 actor, room, passage and revision checks before serving either representation.
 Development and rollback packages may use the original uncompressed exports.
 
