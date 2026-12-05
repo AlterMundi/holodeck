@@ -61,9 +61,11 @@ test('the planted foot moves against the travel in every direction',async()=>{
 
 for(const reduced of [false,true])test(`radial thrust stays upright through ascent, hover and descent (reduced motion ${reduced})`,async()=>{
   const route=[['ground',.3,{}],['rise',1.5,{flight:true,vertical:1,pitch:.35}],
-    ['hover',1,{flight:true,pitch:.35}],['lower',1.1,{flight:true,vertical:-1,pitch:-.35}]];
+    ['hover',1,{flight:true,pitch:.35}],['lower',1.1,{flight:true,vertical:-1,pitch:-.35}],
+    ['boost',1.1,{flight:true,vertical:1,sprint:true,pitch:.35}]];
   const height={},worstTilt={};
-  await runSequence({file:explorer,route,pilot:true,reduced,onFrame({name,root,motion}){
+  const start={u:.002,v:.245,cameraSteering:true};
+  await runSequence({file:explorer,route,start,pilot:true,reduced,onFrame({name,root,motion}){
     const worldUp=new Vector3(0,1,0);
     const upright=worldUp.clone().applyQuaternion(toroidalRotation(root.position,0));
     const tilt=upright.angleTo(worldUp.applyQuaternion(root.quaternion));
@@ -72,7 +74,9 @@ for(const reduced of [false,true])test(`radial thrust stays upright through asce
   }});
   assert.ok(height.rise-height.ground>6);
   assert.ok(height.hover-height.lower>4);
+  assert.ok(height.boost-height.lower>8);
   assert.ok(worstTilt.rise<.32&&worstTilt.hover<.32&&worstTilt.lower<.32,JSON.stringify(worstTilt));
+  assert.ok(worstTilt.boost<.5,JSON.stringify(worstTilt));
 });
 
 test('a pilot keeps facing the view: lies out ahead, leans into a strafe, stands to back away',async()=>{
