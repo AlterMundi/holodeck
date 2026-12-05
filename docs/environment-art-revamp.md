@@ -1004,3 +1004,84 @@ caustics texture. The water surface retains its depth optics, contact strip
 and reflection.
 
 The source technique is [Stalwart Fox's water note](https://www.youtube.com/shorts/lF_oc6Tq0iU).
+
+
+### Filtered reflections in the Matter workshop
+
+The candidate for [#20](https://github.com/AlterMundi/holodeck/issues/20)
+works on the installed Orbital Layered room's two glazing materials.
+It spreads the authored fixture reflections by the projected pixel
+footprint and a reflection lobe calibrated to the Blender roughness.
+A low reflected fill and a bounded Fresnel response retain the readable
+service bays and the model behind the archive glass. The emitters and
+panes share the room coordinate system. This approximates reflected light
+from the fixed fixtures. It does not model rough transmission or recreate
+a dynamic room reflection.
+
+The exact candidate archive `9cdcfde1f3dc` (41,697,280 bytes)
+changes the compressed client and its inventory entry against protected
+`98f9f8336b45`. The client is 1,314 bytes larger before archive padding.
+There are no new assets or scene renders. Fable High reviewed the
+approach, and Opus 5.5 High reviewed the checked branch including the
+grazing fill, output transform and local fixture frame.
+
+Matched Pi 5 V3D Livianos screenshots show the same archive fixture
+model and four registered views. A window-halo crop averaged 97.2
+to 34.6 in grayscale code values. The sample on the representative
+piece was 181.1 to 178.5 and the reference wall crop was unchanged
+at 87.2. For 75 intervals on the same scripted camera path and
+616 × 396 render buffer, Livianos kept median 33.4 ms and p95 50.1 ms,
+and Normal kept median 50.0 ms and p95 66.7 ms. Both separate fixture
+identities entered and left the scoped room. Desktop Chromium also
+rendered the candidate and completed the same camera path, using
+SwiftShader. Physical desktop GPU and signed-in participant checks
+remain open, as does the comparison of full Blender transmission.
+That comparison did not change the protected runtime.
+[Optical glazing candidate #116](https://github.com/AlterMundi/holodeck/pull/116)
+
+A separate slow sweep at the grazing archive view captured 120 lossless
+moving frames plus eight stationary frames per build on the same Pi 5
+Livianos buffer. In a fixed pane crop, the 99th percentile of absolute
+second temporal differences in display-derived linear luminance fell
+from 0.0080 to 0.0044. The stationary sequence was identical. The maximum
+increased from 0.693 to 0.726 at a single sampled pixel. This screen
+combines reflection transitions with background parallax and neither
+isolates flicker nor substitutes for a viewer's motion judgment.
+The matched Normal path on the same GPU and buffer gave 0.0353 to
+0.0227 for the moving p99 and 0.0284 to 0.0162 for the stationary p99.
+Its maximum moving sample went from 0.2420 to 0.2888. Static variation
+under Normal is part of the measured floor. The physical desktop GPU
+check remains open.
+
+### Current-package attribution
+
+The refreshed candidate `89100baece06` differs from the installed
+`9a1f300b0bd4` only in the packed browser client and inventory.
+On physical Pi 5 V3D, we repeated the poses where the largest changes
+had occurred. For each pose we recorded the glass, the same scene with
+only pane color output disabled, and the restored glass. Both materials
+already have depth writes off, so hiding their color leaves the
+underlying room geometry. The pane transforms stayed fixed. No
+logarithmic depth or clipping planes were active on these panes.
+
+| Matched probe | Before, glass | Candidate, glass | Candidate, no glass |
+| --- | ---: | ---: | ---: |
+| Normal, candidate's peak pixel | 0.0736 | 0.2838 | 0.3027 |
+| Livianos, candidate's peak pixel | 0.6308 | 0.7258 | 1.0458 |
+
+The numbers are absolute second differences on display-derived linear
+luminance. In Normal the surrounding five-by-five patch correlated
+0.997 with the bare scene's differences. In Livianos it correlated
+0.996. The local repeat differences were at most 0.0047 in Normal
+and zero in Livianos. The previously hidden cabinet edge moves
+across the pixel in both scenes. The brighter baseline reflections
+reduce its visibility more. This test isolates the cabinet contribution
+at the selected poses and does not certify the entire pane as artifact-free.
+
+Over the previous full swipe, the Normal p99 was lower with the
+candidate, while its p99.9 rose from 0.1234 to 0.1316 and the count
+above 0.1 rose from 1,364 to 1,724 out of 878,982 samples. In Livianos,
+p99.9 fell from 0.3181 to 0.3023 and that count fell from 1,916 to
+1,833. The rare-pixel probe explains the largest cases without
+identifying every pixel in the tail. The active acceptance remains
+legibility in motion and in the room as a whole.

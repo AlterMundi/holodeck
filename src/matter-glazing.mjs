@@ -1,4 +1,4 @@
-import {FrontSide,ShaderMaterial} from 'three';
+import {FrontSide,Matrix4,ShaderMaterial} from 'three';
 
 // Display treatments for the two authored optical materials.
 // The MML model cache shares source materials between scene instances.
@@ -35,71 +35,100 @@ export function useLightweightMatterGlazing(group){
   };
 }
 
-function orbitalPane(name){
+function orbitalPane(name,roomFromWorld){
   const service=name==='Clear laminate, service windows';
   return new ShaderMaterial({
-    name,side:FrontSide,transparent:true,depthWrite:false,toneMapped:false,
-    uniforms:{servicePane:{value:service}},
+    name,side:FrontSide,transparent:true,depthWrite:false,premultipliedAlpha:true,
+    uniforms:{servicePane:{value:service},roomFromWorld:{value:roomFromWorld}},
     vertexShader:`
       #include <common>
       #include <batching_pars_vertex>
+      uniform mat4 roomFromWorld;
+      varying vec3 paneEye;
       varying vec3 panePosition;
       varying vec3 paneNormal;
       void main(){
         #include <batching_vertex>
         #include <begin_vertex>
         #include <project_vertex>
-        mat4 paneTransform=modelMatrix;
+        mat4 paneTransform=roomFromWorld*modelMatrix;
         #ifdef USE_INSTANCING
           paneTransform=paneTransform*instanceMatrix;
         #endif
         #ifdef USE_BATCHING
           paneTransform=paneTransform*batchingMatrix;
         #endif
+        paneEye=(roomFromWorld*vec4(cameraPosition,1.0)).xyz;
         panePosition=(paneTransform * vec4(transformed,1.0)).xyz;
         paneNormal=normalize(transpose(inverse(mat3(paneTransform))) * normal);
       }
     `,
     fragmentShader:`
+      varying vec3 paneEye;
       varying vec3 panePosition;
       varying vec3 paneNormal;
       uniform bool servicePane;
 
-      float reflectedPanel(vec3 ray, vec3 center, vec3 right, vec3 up, vec2 halfSize, vec2 softness){
+      float reflectedPanel(vec3 ray, vec3 center, vec3 right, vec3 up, vec2 halfSize, float slope){
         vec3 planeNormal=cross(right,up);
         float angle=dot(ray,planeNormal);
-        if(abs(angle)<0.001) return 0.0;
-        float distance=dot(center-panePosition,planeNormal)/angle;
-        if(distance<=0.02 || distance>16.0) return 0.0;
+        float safeCos=max(abs(angle),0.025);
+        float distance=dot(center-panePosition,planeNormal)/(angle<0.0?-safeCos:safeCos);
         vec3 hit=panePosition+ray*distance-center;
-        vec2 offset=max(abs(vec2(dot(hit,right),dot(hit,up)))-halfSize,0.0)/softness;
-        return exp(-dot(offset,offset));
+        vec2 offset=vec2(dot(hit,right),dot(hit,up));
+
+        // Project the reflection cone and the pixel footprint onto the luminous panel.
+        // The difference of two cumulative filters keeps a narrow panel from gaining
+        // energy as the reflection becomes wider.
+        vec2 along=vec2(dot(ray,right),dot(ray,up))/safeCos;
+        vec2 cone=max(distance,0.0)*slope*sqrt(1.0+along*along);
+        vec2 pixel=0.5*(abs(dFdx(offset))+abs(dFdy(offset)));
+        vec2 footprint=sqrt(cone*cone+pixel*pixel+0.0004);
+        vec2 lower=smoothstep(-footprint,footprint,offset+halfSize);
+        vec2 upper=smoothstep(-footprint,footprint,offset-halfSize);
+        vec2 coverage=lower-upper;
+        float visible=smoothstep(0.025,0.065,abs(angle)) *
+          smoothstep(0.02,0.1,distance) * (1.0-smoothstep(14.0,16.0,distance));
+        return coverage.x*coverage.y*visible;
       }
 
       void main(){
-        vec3 view=normalize(cameraPosition-panePosition);
+        vec3 view=normalize(paneEye-panePosition);
         vec3 normal=normalize(paneNormal);
         vec3 ray=reflect(-view,normal);
-        float rim=1.0-max(dot(view,normal),0.0);
-        float fresnel=rim*rim*rim*rim*rim;
+        float rim=1.0-clamp(dot(view,normal),0.0,1.0);
+        float rim2=rim*rim;
+        float f0=servicePane?0.033:0.030;
+        float fresnel=f0+(1.0-f0)*rim2*rim2*rim;
+        // Match the roughness of the Blender reference, which uses the full
+        // dielectric material instead of the runtime GLB's thin-pane approximation.
+        float roughness=servicePane?0.125:0.14;
+        float slope=1.7*roughness*roughness;
         float pendant=reflectedPanel(ray,vec3(0.0,2.353,-0.43),vec3(1.0,0.0,0.0),
-          vec3(0.0,0.0,-1.0),vec2(1.19,0.10),vec2(0.13,0.10));
-        float fixture;
+          vec3(0.0,0.0,-1.0),vec2(1.19,0.10),slope);
+        float localPanel;
         if(servicePane){
-          float entrance=reflectedPanel(ray,vec3(-0.63,3.26,5.24),vec3(0.9955,0.0,0.0951),
-            vec3(0.0391,0.9115,-0.4094),vec2(2.05,1.40),vec2(0.21,0.17));
-          fixture=max(pendant,entrance*0.72);
+          localPanel=reflectedPanel(ray,vec3(-0.63,3.26,5.24),vec3(0.9955,0.0,0.0951),
+            vec3(0.0391,0.9115,-0.4094),vec2(2.05,1.40),slope);
         }else{
-          float canopy=reflectedPanel(ray,vec3(3.35,2.225,-3.69),vec3(-1.0,0.0,0.0),
-            vec3(0.0,0.0992,0.9951),vec2(1.17,0.11),vec2(0.10,0.08));
-          fixture=max(pendant,canopy*0.70);
+          localPanel=reflectedPanel(ray,vec3(3.35,2.225,-3.69),vec3(-1.0,0.0,0.0),
+            vec3(0.0,0.0992,0.9951),vec2(1.17,0.11),slope);
         }
-        float clearTint=servicePane?0.085:0.046;
+        float tintAmount=servicePane?0.068:0.038;
         vec3 tint=servicePane?vec3(0.032,0.092,0.16):vec3(0.09,0.19,0.26);
-        vec3 color=mix(tint,vec3(0.78,0.87,0.94),fixture);
-        float opacity=clearTint+0.18*fresnel+0.43*fixture;
-        gl_FragColor=vec4(color,opacity);
+        // The inexpensive optic represents two fixtures and the room's low
+        // reflected fill. Limit the lost transmission at grazing angles because
+        // this approximation does not reflect the entire scene.
+        float reflectedShare=fresnel/(1.0+0.85*fresnel);
+        float opacity=tintAmount+(1.0-tintAmount)*reflectedShare;
+        vec3 light=vec3(0.11,0.15,0.19)+pendant*vec3(3.1,3.2,3.35) +
+          localPanel*vec3(1.32,1.75,2.45);
+        vec3 reflection=light/(1.0+light);
+        vec3 radiance=tint*tintAmount+reflectedShare*reflection;
+        gl_FragColor=vec4(radiance/opacity,opacity);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        #include <premultiplied_alpha_fragment>
       }
     `,
   });
@@ -109,12 +138,15 @@ function orbitalPane(name){
 // render target or duplicated copy of the displays is needed.
 export function bindOrbitalMatterGlazing(group){
   const panes=new Map(),materials=new Map();
+  // Fixtures are specified in meters in the installed workshop's coordinate system.
+  group.updateWorldMatrix(true,false);
+  const roomFromWorld=new Matrix4().copy(group.matrixWorld).invert();
   group.traverse(object=>{
     if(!object.isMesh)return;
     const original=object.material;
     const replace=material=>{
       if(!opticalMaterials.has(material?.name))return material;
-      if(!materials.has(material.name))materials.set(material.name,orbitalPane(material.name));
+      if(!materials.has(material.name))materials.set(material.name,orbitalPane(material.name,roomFromWorld));
       return materials.get(material.name);
     };
     const candidate=Array.isArray(original)?original.map(replace):replace(original);
