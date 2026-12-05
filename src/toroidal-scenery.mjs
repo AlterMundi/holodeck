@@ -564,9 +564,15 @@ export class ToroidalScenery {
     this.fieldCells=retained;
     for(const mesh of [this.field,this.fieldFar]){
       mesh.visible=mesh.count>0;
-      mesh.instanceMatrix.needsUpdate=true;
-      mesh.geometry.getAttribute('meadowRootUV').needsUpdate=true;
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      if(!mesh.visible)continue;
+      // Each refill overwrites the entire visible prefix, including when
+      // several refills happen before the renderer consumes an update.
+      for(const attribute of [mesh.instanceMatrix,mesh.instanceColor,mesh.geometry.getAttribute('meadowRootUV')]){
+        if(!attribute)continue;
+        attribute.clearUpdateRanges();
+        attribute.addUpdateRange(0,mesh.count*attribute.itemSize);
+        attribute.needsUpdate=true;
+      }
     }
   }
 
