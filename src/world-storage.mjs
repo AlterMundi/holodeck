@@ -24,7 +24,7 @@ export function bindWorldStorage({document,navigator}){
       const usage=storage?.estimate?(await storage.estimate()).usage:0;
       status.textContent=[describeUsage(usage),note].filter(Boolean).join(' ');
     }catch{status.textContent=note;}
-    button.textContent=state.persisted?'Mundo guardado en el equipo':'Guardar mundo en el equipo';
+    button.textContent=state.persisted?'Copia local guardada':'Guardar copia local';
     button.setAttribute('aria-pressed',String(state.persisted));
     button.disabled=state.persisted;
     return state;

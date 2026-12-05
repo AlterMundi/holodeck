@@ -2008,7 +2008,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const {left:statusLeft,right:statusRight}=matterHud.toolInsets();
       const compactConversation=!conversation.hidden&&conversationFirst.matches;
       conversation.toggleAttribute('data-compact-priority',compactConversation);
-      const suppressNotice=compactConversation&&worldNotice.temporary;
+      const suppressNotice=worldNotice.temporary&&(compactConversation||(settingsOpen&&conversationFirst.matches));
       worldNotice.element.toggleAttribute('data-compact-suppressed',suppressNotice);
       matterHud.pending.update(pendingBook,!entering&&drawWorld&&!opaqueVisit&&!settingsOpen&&
         (!toolModal||pendingBook?.dialog.open),worldCanvas.clientWidth>=650&&worldCanvas.clientHeight>=445);
@@ -2152,7 +2152,7 @@ for(const type of ['pointerdown','keydown'])window.addEventListener(type,async f
   for(const name of ['pointerdown','keydown'])window.removeEventListener(name,suggestStorage,true);
   await worldStorage.refresh();
   let local=null;try{local=window.localStorage;}catch{}
-  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.');
+  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.',{hint:true});
 },true);
 const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),async(name,signal)=>{
   if(name!=='saveAppearance'||!activeSpace.pairedHall)return;
