@@ -104,7 +104,6 @@ const compositeShader=`
   uniform float saturation;
   uniform float contrast;
   uniform float vignette;
-  uniform float frame;
   varying vec2 vUv;
 
   vec3 viewPosition(vec2 uv){
@@ -115,7 +114,7 @@ const compositeShader=`
   }
 
   float interleavedNoise(vec2 pixel){
-    return fract(52.9829189*fract(dot(pixel+frame*5.588238,vec2(.06711056,.00583715))));
+    return fract(52.9829189*fract(dot(pixel,vec2(.06711056,.00583715))));
   }
 
   // Scalable ambient obscurance from the resolved depth only.
@@ -131,6 +130,7 @@ const compositeShader=`
     if(dot(normal,position)>0.0)normal=-normal;
     vec4 projected=projection*vec4(aoRadius,0.,position.z,1.);
     float screenRadius=clamp(abs(projected.x/projected.w)*.5,texel.x*2.0,.08);
+    // A fixed pixel phase keeps the single-frame AO from crawling.
     float angle=interleavedNoise(gl_FragCoord.xy)*6.2831853;
     float occlusion=0.0;
     for(int i=0;i<10;i++){
@@ -173,7 +173,7 @@ const compositeShader=`
     gl_FragColor=vec4(radiance,1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-    // Triangular dither against banding in skies and fog.
+    // Fixed triangular dither breaks up banding in skies and fog.
     float noise=interleavedNoise(gl_FragCoord.xy+17.0)+interleavedNoise(gl_FragCoord.xy+59.0)-1.0;
     gl_FragColor.rgb+=noise/255.0;
   }
@@ -191,7 +191,6 @@ export class CinematicGrade {
     this.scene=scene;
     this.settings={...GRADE_DEFAULTS,...settings};
     this.size=new Vector2();
-    this.frame=0;
   }
 
   get available(){
@@ -266,7 +265,7 @@ export class CinematicGrade {
       inverseProjection:{value:new Matrix4()},projection:{value:new Matrix4()},
       bloomStrength:{value:s.bloomStrength},aoRadius:{value:s.aoRadius},aoStrength:{value:s.aoStrength},
       aoDistance:{value:s.aoDistance},saturation:{value:s.saturation},contrast:{value:s.contrast},
-      vignette:{value:s.vignette},frame:{value:0},
+      vignette:{value:s.vignette},
     });
     this.composite.material.toneMapped=true;
     this.geometry=geometry;
@@ -361,7 +360,6 @@ export class CinematicGrade {
     uniforms.texel.value.set(1/width,1/height);
     uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse);
     uniforms.projection.value.copy(camera.projectionMatrix);
-    uniforms.frame.value=this.frame=(this.frame+1)%64;
     render.call(gl,this.composite,this.camera);
     if(postStarted!==undefined)this.profile.post+=performance.now()-postStarted;
   }
