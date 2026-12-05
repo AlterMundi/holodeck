@@ -173,13 +173,19 @@ function evergreenGeometry(detail,spreading=false,araucaria=false){
     const crown=(r,y,a)=>[Math.cos(a)*r+lean,y,Math.sin(a)*r-.4*lean];
     const apex=[lean+.025*t,band===whorls-1?1:base+(araucaria?.054:spreading?.18:.23),-.026*t-.4*lean];
     const spokeCount=detail===2?10:detail===1?7:4;
-    const turn=.47*band;
+    const turn=(araucaria?.47:2.399963)*band;
     const tint=foliage[Math.round(t*(foliage.length-1))];
     const canopyShade=.68+.32*t;
     for(let i=0;i<spokeCount;i++){
       const a=turn+i*TAU/spokeCount;
-      const spread=spreading?.94+.22*Math.cos(a-.7)+.13*Math.sin(a*3+band):.88+.17*Math.sin(i*3.7+band*4.4);
-      const drop=araucaria?.032*Math.sin(i*3.7+band*4.4):spreading?-.065+.030*Math.cos(3*a+band):-.032+.037*Math.cos(i*2.9+band);
+      // Sample the same broad limb shapes in every pine mesh. Spoke
+      // numbers change with detail, while azimuth and crown height do not.
+      const crownPhase=2*a+2.4*t;
+      const spread=araucaria?.88+.17*Math.sin(i*3.7+band*4.4):
+        spreading?.95+.17*Math.cos(a-.7)+.105*Math.sin(crownPhase):
+        .91+.065*Math.cos(a+.8)+.115*Math.sin(crownPhase);
+      const drop=araucaria?.032*Math.sin(i*3.7+band*4.4):
+        (spreading?-.069:-.047)+.03*Math.cos(crownPhase+.8);
       const tip=crown(radius*spread,base+drop,a);
       const span=TAU/spokeCount;
       const left=crown(radius*(spreading?.73:.64),base+.042,a-span*.5);
@@ -207,9 +213,12 @@ function evergreenGeometry(detail,spreading=false,araucaria=false){
           const flip=(i+band)%2?1:-1;
           const side=offset*flip;
           const ridge=point(reach-.29,side,.103-.018*order);
-          const lobeTip=point(reach+(.025*Math.sin(i*4+band+order)),side,-.035-.011*order);
-          const left=point(reach-.21,side-width,-.025);
-          const right=point(reach-.18,side+width,-.011);
+          const tipOffset=.025*(araucaria?Math.sin(i*4+band+order):Math.sin(3*a+4*t+order));
+          const lobeTip=point(reach+tipOffset,side,(araucaria?-.035:-.048)-.011*order);
+          // Carry the width forward along the outer twigs so the
+          // needle clusters taper at the tip rather than forming wedges.
+          const left=point(reach-(araucaria?.21:.15),side-width,-.025);
+          const right=point(reach-(araucaria?.18:.13),side+width,-.011);
           const belly=point(reach-.29,side,.020);
           const value=scale*(.91+.09*Math.sin(i*4.71+band+order*2.2));
           triangle(ridge,lobeTip,left,tint,[.74*value,1.22*value,.96*value],[.5,0,.5,1,0,.32]);
