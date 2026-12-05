@@ -911,6 +911,21 @@ the sky input event, and which narrow touch builds exercised the dock.
 [Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
 [Toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
 
+### Combined palette and HUD regression run
+
+An isolated build of #109 `c0e31b7`, #110 `0fc2f44`, and #111
+`cfe8417` emitted client SHA-256 `fd42a5f6997e3a8e7fcbf3f77eca51fca7c1a1aa948e6361b870959008455985`.
+The serial Node suite reported 671 passing tests, eight skips and zero
+failures. Chromium with emulated touch reproduced the active-hint
+priority, the 240 and 400 range values, and the Settings, Teleport and
+Map routes at 320 × 720 and 720 × 320 with DPR 2. The short landscape
+fixture first raced the toolbar's projection replacement when leaving
+Settings. It then waited for the Más control to return, opened Más
+when collapsed, and all three actions passed on the same exact build.
+Both valid contexts had zero uncaught page errors. This was an isolated
+software composition, with the separately recorded physical tests
+covering the earlier Settings and toolbelt composition.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
