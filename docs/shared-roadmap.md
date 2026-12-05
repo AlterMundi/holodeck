@@ -156,6 +156,55 @@ profiles with matching cameras, direct and ordinary arrival and real
 movement before merging. Keep the authored first view, server arrival
 and collision paths. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+The next physical test compared the same two atlas-candidate bundles
+with cold HTTP contexts in one V3D browser process. The gate ran first
+for Moia in Normal and second for ordinary arrival in Lightweight.
+
+| Arrival and graphics profile | Entry, control → gate | Overlay clear, control → gate | Pre-entry shader links | Later frame callback |
+| --- | ---: | ---: | ---: | ---: |
+| Moia direct, Normal | 25.86 → 15.02 s | 36.20 → 22.41 s | 16 → 11 | 36.64 → 22.97 s |
+| Ordinary, Lightweight | 21.21 → 11.10 s | 24.95 → 19.80 s | 10 → 6 | 27.45 → 20.28 s |
+
+Each pair had identical first-view camera coordinates and orientation.
+Each client walked at least 2.6 m horizontally after the measured startup
+interval. The ordinary daytime captures showed the same path, meadow and
+sky composition with changing clouds. They did not frame water. The Moia
+control capture displayed the ship load failure notice while the gate
+capture showed the hull and entrance. The direct comparison therefore
+does not establish identical scene completion. The frame interval logger
+in this test could omit a long gap crossing the end of its window, and
+movement was measured after startup sampling. It does not qualify immediate
+input responsiveness. These are synthetic visits in the isolated browser.
+
+A separate build reproduced the main client bytes, then tested the draw
+gate alone with the existing HTML image loader. In the software fixture
+at Moia in Lightweight, it again reduced pre-entry links from 11 to 7
+and both builds accepted walking input. This isolates the draw gate from
+the bitmap change in the software fixture.
+
+On physical V3D with the existing image loader, one cold Normal pair at
+Moia ran control first, then the standalone fixture gate. Entry moved from
+26.05 to 14.73 s, overlay clear from 36.96 to 16.02 s, and pre-entry links
+from 16 to 11. The gate showed the exterior hull at 24.02 s. The control
+received the exterior bytes at 14.82 s with no exterior decode or show
+marker by the end of observation. This is a scene-completion difference
+in the fixture; its cause is unverified. Long frame gaps persisted after
+the reveal in both arms. This pair, the previous Normal pair and the
+ordinary Lightweight pair all used synthetic visitors and one cold HTTP
+context per arm. The standalone source change is in draft PR #107, with
+the atlas experiment still tracked in PR #106. [Standalone draft #107](https://github.com/AlterMundi/holodeck/pull/107) [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+The exact standalone branch built at `540da88`. Its unit run passed 670
+tests with 8 skipped, and its GitHub build passed. The browser fixture
+checked ordinary walking, Moia's server-provided spawn and orientation,
+a bookmark overriding that spawn, the unauthorized visitor's default
+arrival, and reopening the existing antechamber. The two fixture identities
+verify the simulated authorization boundary. With the presence socket held
+in the fixture, 15 consecutive frame checks found the canvas hidden and
+no world WebGL draws before the pose. Releasing the socket revealed the
+sky at the expected Moia spawn. A live two-visitor trial and paired
+physical measurements on the exact branch remain open.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
