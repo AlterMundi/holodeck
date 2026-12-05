@@ -23,8 +23,15 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
-serves in `620a7724ef97` with `de50084dd361` retained for rollback.
+The [upright vertical thrust fix #131](https://github.com/AlterMundi/holodeck/pull/131)
+serves in `4e077fceef6c` with `620a7724ef97` retained for rollback. The pilot
+and observer stayed upright through dedicated vertical movement in the
+physical Pi 5 Livianos run. Full camera-steered loops and reduced motion
+remain covered by the avatar motion suite. The Pi 5 Normal repeat and
+independent signed-in acceptance remain open under #21.
+
+The preceding [shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
+first served in `620a7724ef97`.
 In the two-client Pi 5 flight comparison the observing client leaned
 into the same forward cruise as the pilot and returned upright at rest.
 Independent signed-in participant acceptance remains open under #21.
