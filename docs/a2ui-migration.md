@@ -26,6 +26,13 @@ Before retiring a fallback, cover its ordinary, keyboard-only and recovery
 paths using an A2UI renderer. Sign-in and embedded application content keep
 their owning service and access checks.
 
+The [HUD viewport investigation #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7444004107)
+identified repeated synchronous style reads during bearing updates.
+The candidate caches tool viewport dimensions and safe-area values until
+the canvas, inset probe or orientation changes. The HUD refreshes its
+placement on the following frame. Conversation keeps its existing
+visible-panel placement checks and its canonical input owner.
+
 
 The entry HUD shares the world palette and instrument glass. Its overlay
 is created when there is a visible delay or recoverable failure and is
