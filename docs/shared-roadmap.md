@@ -26,9 +26,10 @@ qualification separately.
 The [upright vertical thrust fix #131](https://github.com/AlterMundi/holodeck/pull/131)
 serves in `4e077fceef6c` with `620a7724ef97` retained for rollback. The pilot
 and observer stayed upright through dedicated vertical movement in the
-physical Pi 5 Livianos run. Full camera-steered loops and reduced motion
-remain covered by the avatar motion suite. The Pi 5 Normal repeat and
-independent signed-in acceptance remain open under #21.
+physical Pi 5 Livianos run. A separate Pi 5 Normal pilot confirmed the same
+pose in all three phases. Full camera-steered loops and reduced motion
+remain covered by the avatar motion suite. Independent signed-in
+acceptance remains open under #21.
 
 The preceding [shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
 first served in `620a7724ef97`.

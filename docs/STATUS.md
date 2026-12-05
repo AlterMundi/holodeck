@@ -4668,8 +4668,9 @@ The pilot still extended during forward flight and the observer saw it.
 The focused tests cover vertical boost, reduced motion and the entire
 camera-steered loop. All 103 installed members, both client encodings
 and health matched. Receiving configuration, world run, edition and
-protected sign-in were preserved. Independent signed-in acceptance remains
-open. The Pi 5 Normal repeat was deferred by its temperature limit.
+protected sign-in were preserved. A later Pi 5 Normal repeat confirmed
+upright ascent, hover and descent with the same package and a single
+fixture client. Independent signed-in acceptance remains open.
 
 ### Preceding shared flight release
 
