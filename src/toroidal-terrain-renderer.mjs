@@ -420,12 +420,14 @@ const waterShading = (reflectBank=false) => ({
       // View space normals add wave detail, then the celestial map is
       // sampled in the same world axes as the sky.
       vec3 worldRay=transpose(mat3(viewMatrix))*reflectedRay;
-      float window=toroidalCosmosWindow(skyHeight,holodeckDaylight)*(1.0-smoothstep(.21,.85,holodeckDaylight));
+      float nightWeight=toroidalCosmosNightWeight(holodeckDaylight);
+      float window=toroidalCosmosWindow(skyHeight,holodeckDaylight)*nightWeight;
       vec3 skyLight=toroidalCosmos(holodeckCosmos,worldRay,holodeckCelestialBasis);
       float radiance=max(max(skyLight.r,skyLight.g),skyLight.b);
       float luminance=dot(skyLight,vec3(.2126,.7152,.0722));
-      vec3 celestial=toroidalCosmosRadiance(skyLight,luminance,toroidalNightDepth(holodeckDaylight));
-      reflectedAir=mix(reflectedAir,celestial*1.12,window*surfaceView*smoothstep(.018,.24,radiance));
+      vec3 celestial=toroidalCosmosRadiance(skyLight,luminance,nightWeight)*1.12;
+      celestial=mix(celestial,max(reflectedAir,celestial),nightWeight);
+      reflectedAir=mix(reflectedAir,celestial,window*surfaceView*smoothstep(.018,.24,radiance));
     }
     ${reflectBank?bankReflectionShading:''}
     vec3 depths=(outgoingLight-totalSpecular)*mix(.25,1.0,holodeckDaylight);

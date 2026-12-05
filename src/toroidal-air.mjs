@@ -24,8 +24,8 @@ vec3 toroidalCosmos(sampler2D panorama, vec3 direction, mat3 equatorial) {
   return texture2D(panorama,uv).rgb;
 }
 
-float toroidalNightDepth(float daylight) {
-  return 1.0-smoothstep(.04,.38,daylight);
+float toroidalCosmosNightWeight(float daylight) {
+  return 1.0-smoothstep(.21,.85,daylight);
 }
 
 float toroidalStarlight(float luminance) {
@@ -35,7 +35,9 @@ float toroidalStarlight(float luminance) {
 vec3 toroidalCosmosRadiance(vec3 atlas, float luminance, float nightDepth) {
   // Compress the diffuse band before exposure. Bright stellar cores retain
   // their decoded radiance and the water reflects the same celestial palette.
-  float diffuseGain=.65/(1.0+luminance/.22);
+  // Keep the gain above half so a rising atlas blend remains monotonic
+  // while the night-weighted compression comes in.
+  float diffuseGain=.51+.14/(1.0+luminance/.05);
   float gain=mix(diffuseGain,1.0,toroidalStarlight(luminance));
   return atlas*mix(1.0,gain,nightDepth);
 }

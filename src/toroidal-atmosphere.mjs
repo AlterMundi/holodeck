@@ -85,16 +85,15 @@ const fragmentShader = `
     vec3 horizon = toroidalAir(facing,daylight);
     vec3 zenith = mix(vec3(.013,.021,.055),vec3(.080,.21,.44),daylight);
     vec3 sky = mix(horizon,zenith,crown);
-    float nightDepth=toroidalNightDepth(daylight);
+    float nightWeight=toroidalCosmosNightWeight(daylight);
     if(showCosmos){
       vec3 atlas=toroidalCosmos(cosmos,direction,celestialBasis);
       float atlasLight=dot(atlas,vec3(.2126,.7152,.0722));
-      vec3 deep=toroidalCosmosRadiance(atlas,atlasLight,nightDepth)*exposure;
+      vec3 deep=toroidalCosmosRadiance(atlas,atlasLight,nightWeight)*exposure;
       float deepLight=dot(deep,vec3(.2126,.7152,.0722));
       float transmission=toroidalCosmosWindow(elevation,daylight);
-      float nightWeight=1.0-smoothstep(.21,.85,daylight);
       sky=mix(sky,deep*1.19,transmission*nightWeight);
-      float stellarLift=mix(1.0,toroidalStarlight(atlasLight),nightDepth);
+      float stellarLift=mix(1.0,toroidalStarlight(atlasLight),nightWeight);
       sky+=deep*smoothstep(.27,.75,deepLight)*stellarLift*transmission*(.16+.35*daylight);
     }
     float cloud=0.0;
@@ -119,6 +118,7 @@ const fragmentShader = `
       vec3 vapor=mix(under,light,shaping);
       // Thin edges transmit starlight. Moonlit edges gain a little cool
       // scatter while dense cloud darkens the sky behind it.
+      float nightDepth=1.0-smoothstep(.04,.38,daylight);
       float moonGlow=smoothstep(-.02,.28,dot(moon,skyUp))*moonFraction;
       float opacity=.92*cloud;
       float nightOpacity=opacity*mix(.50,1.0,cloud);
