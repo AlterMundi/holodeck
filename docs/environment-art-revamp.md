@@ -80,6 +80,21 @@ tufts and match their root tint and lighting to distant ground coverage.
 Compare Normal and Livianos on the same route before increasing density.
 Instance counts and distance fade ranges are tuning outputs of that comparison.
 
+On the [exact selected world](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443913268),
+Pi 5 walking p95 fell from 66.7 to 50.1 ms when the drawing buffer
+halved in area and the cinematic target stayed active. The flight p95
+stayed at 66.7 ms. These provisional controls identify pixel-sensitive
+work and leave the grade and world-scene contributions unresolved. The
+selected image size and effects remain in service.
+
+WebGL instrumentation also saw roughly 663 kB of buffer submissions at
+a normal walking rebuild. The range-update candidate replaces whole
+field-attribute updates with the active prefixes. In isolated Chromium
+the same poses and draws used 663 → 223 kB in the normal meadow and
+508 → 90 kB in Livianos on field-only crossings. Counts, final framebuffer
+hashes and seam-route results matched. A packaged-device comparison will
+test actual submission costs and cadence before any release.
+
 #### Branchlets in nearby pine crowns (local draft)
 
 Candidate `2f857516e807` from `81b7210` splits the nearby and middle
