@@ -926,6 +926,31 @@ Both valid contexts had zero uncaught page errors. This was an isolated
 software composition, with the separately recorded physical tests
 covering the earlier Settings and toolbelt composition.
 
+### Paired-house outward return candidate
+
+Fable 5.2 High reviewed the exact base and measured pose. World +Z
+at this porch is nearly along-ring, while the raw zero heading
+looked along the cross-tube tangent. #112 (`92abeb0`) adds an outward
+world-space point to the paired hall's existing exterior landing. The
+receiver already derives the camera heading in the local torus
+frame when a landing carries this point. Opus 5.5 High reviewed the
+scoped change and asked to verify the resulting camera and hall
+authorization in the packaged game.
+
+The Livianos Chromium fixture used the exact candidate package and
+settled at the same exterior landing with a 0.78° horizontal error
+from +Z. The separate synthetic guest still saw the facade and was
+denied hall entry with HTTP 409. The authorized visitor sent one
+acknowledged movement in each direction; the topic-home browser test
+also passed. The same candidate package on Raspberry Pi 5 Broadcom
+V3D in Livianos returned to the same porch position with the same
+0.78° heading error, with two acknowledged moves and no uncaught page
+errors. GitHub test-build passed. Reloading and opening the emitted hash
+in software each retained the porch position and showed a remaining
+89.84° camera error. The saved view work remains open independently
+of automatic return.
+[Paired house return #112](https://github.com/AlterMundi/holodeck/pull/112)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
