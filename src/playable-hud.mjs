@@ -6,10 +6,16 @@ export class PlayableHUD {
  update(position){
   if(!this.holder)return;
   const candidates=position?Object.values(this.nodes).filter(node=>!node.deleted&&node.play&&node.position).map(node=>({node,distance:Math.hypot(node.position.x-position.x,node.position.z-position.z)})).filter(v=>v.distance<=8).sort((a,b)=>a.distance-b.distance||a.node.id.localeCompare(b.node.id)):[];
-  const node=candidates[0]?.node;this.holder.hidden=!node;if(!node){this.selected=null;return;}
-  if(this.edit)this.edit.hidden=!this.canEdit||node.owner!==this.actorRef;
+  const node=candidates[0]?.node;
+  if(this.holder.hidden!==!node)this.holder.hidden=!node;
+  if(!node){this.selected=null;return;}
+  const hideEdit=!this.canEdit||node.owner!==this.actorRef;
+  if(this.edit&&this.edit.hidden!==hideEdit)this.edit.hidden=hideEdit;
   if(this.selected!==node.id){this.holder.open=false;this.selected=node.id;}
-  const set=(element,value)=>{if(element&&element.textContent!==value)element.textContent=value;};
+  const set=(element,value)=>{
+   const text=String(value??'');
+   if(element&&element.textContent!==text)element.textContent=text;
+  };
   set(this.title,node.title);set(this.status,node.status);set(this.instruction,node.instruction);
  }
 }

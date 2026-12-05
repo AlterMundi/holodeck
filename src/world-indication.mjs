@@ -2,6 +2,9 @@ import {PerspectiveCamera,Raycaster,Vector2,BoxHelper} from 'three';
 import {firstMatterHit} from './matter-contact.mjs';
 import {entityLabel} from './focus.mjs';
 const unconfirmedTarget=Symbol('unconfirmed world target');
+const setHidden=(element,hidden)=>{if(element.hidden!==hidden)element.hidden=hidden;};
+const setText=(element,text)=>{if(element.textContent!==text)element.textContent=text;};
+
 const visible=object=>{for(let p=object;p;p=p.parent)if(!p.visible)return false;return true;};
 const visibleHit=hit=>(hit.object.isMesh||hit.object.isSprite)&&visible(hit.object)&&
   [hit.object.material].flat().some(material=>material?.visible&&material.opacity>0&&
@@ -144,13 +147,16 @@ export class WorldIndication{
   if(this.outline){this.outline.visible=current&&!shared;if(this.outline.visible)this.outline.update();}
   const content=this.document.querySelector('#content-visit');
   const busyPanel=!this.document.querySelector('#conversation-panel').hidden||!this.document.querySelector('#creator').hidden||(content&&!content.hidden&&!content.classList.contains('is-walking'));
-  this.panel.hidden=(!selected&&!own)||busyPanel;
+  setHidden(this.panel,(!selected&&!own)||Boolean(busyPanel));
   const message=selected&&!shared?(current?`Elegiste ${selectionLabel(selected.target,state)}.`:'El objeto cambió. Volvé a elegirlo.'):
    own?(own.status==='current'?`Compartiste ${selectionLabel(own.target,state)} como referencia.`:own.status==='deleted'?'El objeto que señalaste fue retirado.':'El objeto que señalaste cambió.'):'';
-  this.document.querySelector('#point-label').textContent=message;this.send.hidden=!selected||!current||shared;this.cancel.textContent=own?'Dejar de señalar':'Cancelar';
-  if(this.editButton)this.editButton.hidden=!this.editable();
-  if(this.visitButton)this.visitButton.hidden=!this.visitable();
-  this.send.classList.toggle('primary',!this.visitable());
+  setText(this.document.querySelector('#point-label'),message);
+  setHidden(this.send,!selected||!current||shared);
+  setText(this.cancel,own?'Dejar de señalar':'Cancelar');
+  if(this.editButton)setHidden(this.editButton,!this.editable());
+  const visitable=this.visitable();
+  if(this.visitButton)setHidden(this.visitButton,!visitable);
+  this.send.classList.toggle('primary',!visitable);
   const active=this.document.activeElement;if((this.panel.hidden&&this.panel.contains(active))||(this.send.hidden&&active===this.send))active?.blur();
   if(state&&selected&&state.run!==selected.run){this.selected=null;this.removeOutline();}
  }
