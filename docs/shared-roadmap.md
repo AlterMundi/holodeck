@@ -410,6 +410,64 @@ world run, and edition matched the pre-release readback. The anonymous
 HTTPS entry redirects to authentication. The receiver retains the exact
 prior package `1c60a80a78bc` for rollback.
 
+
+### Exterior first-use graphics on release 70413fc15977
+
+Two stationary runs used the exact published client on Pi 5 V3D in the
+ordinary Lightweight route with no Moia requests. The second started
+Chrome tracing before navigation. The 1.54 MB trace reported no loss,
+and the clock marks agreed within 0.072 ms. Frame callbacks observed at
+21.233 and 34.904 s bracketed 13.643 s inside a renderer animation callback.
+Ten WebGL waits above the probe threshold occupied 13.434 s inside that
+interval. The largest reported waits came from program queries for the
+Navegante bronze, glass and cape, the Explorer palette, cloth and hair,
+and the Navegante visor. These are durations in WebGL calls, which include
+queued driver work. The trace does not establish when a frame reached the
+display or measure input response.
+
+The first run separately observed a 1.30 s 4096×2048 image upload. It started
+tracing late, so its GPU slices could not be aligned to that upload. The
+second run showed a 1.71 s WebGL command-buffer initialization before the
+longest callback. A Chromium program census kept the porch light hidden
+throughout the retired-residence fixture, so a late porch light did not
+account for the duplicated Explorer programs on this route. The first
+Explorer material set used no fog, and a second set used the world fog.
+
+Pinned MML eagerly calls `getColors()` for the local rig. This draws the
+rig to a 512 × 512 target in a separate renderer, reads the pixels and
+samples its palette. Holodeck supplies the loading palette through both
+presence routes and sends refreshed colors when the avatar choice changes.
+The candidate skips the eager call and preserves the on-demand method.
+The exact candidate `c0e31b7` (`48c1af69…`) compiled five fog-enabled
+Explorer programs in the main renderer in Chromium on software and on
+Pi 5 V3D. The live bundle compiled those same five and five additional
+variants without fog in a fourth WebGL context. It also read 512 × 512
+pixels from that extra context. The candidate used three contexts and
+made no pixel readback. The browser console recorded no page errors. The
+focused avatar and motion suite passed 34 tests, and GitHub test-build
+passed. [Lazy avatar palette candidate #109](https://github.com/AlterMundi/holodeck/pull/109)
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
+
+The two ordinary Lightweight Pi pairs used reversed order and fresh
+profiles. Within each pair the first camera and spawn were identical.
+The largest intervals overlapping the first 20 s after reveal were
+20.84 and 20.70 s on the live client, and 6.22 and 6.33 s on the candidate.
+Summing the full intervals over 1 s in those windows gives 22.97 and
+22.90 s live, and 21.04 and 20.65 s on the candidate. Arrival-to-first
+movement was 19.24 and 18.91 s live, and 19.62 and 23.74 s on the candidate.
+None sustained a full second with frame intervals at or below 100 ms
+inside that window. The candidate removes the color capture and shortens
+individual stalls. Time to first movement was slower in these pairs.
+
+The synthetic route fixture also checked direct orientation and exterior
+hull, bookmarked arrival, access denial, ordinary distance and approach,
+and return to the antechamber. The live release remains `70413fc15977`.
+The candidate awaits the exact review, the Normal profile comparison and
+real visitor acceptance. Prioritize the remaining first-use pauses and
+the slow initial movement before describing the candidate as a startup
+speedup.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
