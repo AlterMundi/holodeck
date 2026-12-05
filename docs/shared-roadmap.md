@@ -305,6 +305,44 @@ arrived 6.19 s later, with no matching long-task entry covering the gap.
 The draw callback confirms submission for the companion mesh. Browser
 presentation time and the cause of the later gap remain unverified.
 
+### Browser and GPU trace of exterior frame gaps
+
+The first browser-wide trace exceeded the 32 MiB export bound on the Pi 5.
+It ended at 79.85 °C and closed its temporary browser, profile and forwards.
+The narrower capture used Chrome's GPU, Viz, page-timing and timeline
+categories, with a compressed stream. Its first physical result was 367 KB
+with no reported trace loss and 0.031 ms spread between clock-alignment
+marks. The companion preparation deadline expired in this run, so its
+capture cannot date the prepared companion's first visible draw.
+
+The narrow trace covered a later 6.21 s gap between observed page frame
+callbacks. The union of recorded WebGL slices on Chrome's GPU main
+thread covered 6.11 s in that interval. Five recorded link calls on
+the same thread accounted for about 0.50 s. Viz continued to emit timer
+ticks and logged one draw-and-swap near the end of the gap. No presentation
+feedback was identified. This locates work in the graphics process without
+attributing every wait to shader linking or proving display scan-out.
+
+A second narrow trace started before the prepared companion's submission
+and held the camera still. The alignment marks bracketed the gap and
+agreed within 0.055 ms. The trace recorded the companion's main-camera draw
+at 19.69 s. The following recorded frame interval was 7.90 s, including
+a 5.55 s renderer animation callback. An instrumented `texSubImage2D`
+call in that callback took 5.54 s, spanning several command-buffer waits
+on the renderer and corresponding work on GPU main. This measures wait
+inside the upload call, including previously queued work. A separate
+6.27 s frame interval followed, with timed program-info queries for the
+Explorer's palette, cloth and hair. The trace therefore provides separate
+graphics wait sites for the texture upload and avatar first use. It does
+not establish that the companion's submitted frame reached the display.
+
+A follow-up captured upload arguments and source-mapped stacks for calls
+that took at least 200 ms. Its 4096×2048 sky atlas upload took 0.36 s via
+Three.js's texture uploader. The 5.54 s upload from the traced visit did
+not recur in that form, so the earlier wait cannot be assigned to the
+atlas from this evidence. Keep upload identity and queued graphics work
+in the same capture before changing the texture asset. [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
