@@ -41,7 +41,7 @@ import {LoadingProgressManager,RemoteDocumentWrapper} from '@mml-io/mml-web';
 import {RoomSceneCache,roomArtURL} from './room-scene-cache.mjs';
 import {bindInteriorHeadroom} from './avatar-headroom.mjs';
 import {CharacterReviewFlight,matterInspectionCamera} from './character-review-camera.mjs';
-import {bindMatterFlight,bindMatterHologram} from './matter-flight.mjs';
+import {bindMatterFlight,bindMatterHologram,setMatterFlightBounds} from './matter-flight.mjs';
 import {matterInspectionNear} from './matter-contact.mjs';
 import {constrainInteriorCamera} from './interior-camera.mjs';
 import {bindAvatarFraming,bindCloseAvatar} from './avatar-camera.mjs';
@@ -60,7 +60,7 @@ import {projectRoomSurface} from '../art/collection/appearance-study/viewer/surf
 import {nearestCreationPosition} from './world-layout.mjs';
 import { Networked3dWebExperienceClient, DefaultVirtualJoystickPlugin } from '@mml-io/3d-web-experience-client';
 import { ThreeJSWorldRenderer } from '@mml-io/3d-web-threejs';
-import { Color, DirectionalLight, PCFShadowMap, SpotLight, Vector3 } from 'three';
+import {Box3, Color, DirectionalLight, PCFShadowMap, SpotLight, Vector3 } from 'three';
 import { WORKSHOP, workshopColour } from './workshop.mjs';
 import { saveIntent, loadIntent, archiveIntent, sameActor, nativeRetryRoute } from './client-intents.mjs';
 import { NativeAvatarLayer } from './native-avatar.mjs';
@@ -1420,11 +1420,18 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       eko:ekoEdition(activeSpace.ekoCompanion)?activeSpace.ekoCompanion:null});
     const peerCompanions=new Map();
     const peerAnchor=new Vector3();
+    const peerTable={active:true,bounds:new Box3()};
     function updatePeerCompanions({position,presentationSeconds,colliders,connected,visible}){
       const entries=activeSpace.peerCompanions;
       const pairs=connected&&Array.isArray(entries)?entries.slice(0,2):[];
       const active=new Set();
       const states=visible&&position&&pairs.length?client.getCharacterStates():null;
+      const tableObject=activeSpace.id===CHARACTER_STUDIO?characterWorktable.id:
+        activeSpace.collectionShelves?'worktable':null;
+      const bench=states&&tableObject&&remoteScene?.isConnected?
+        activeSpace.objects?.find(object=>object.id===tableObject)?.position:null;
+      const seated=bench?tabletopPlayers():null;
+      if(bench)setMatterFlightBounds(peerTable.bounds,bench);
       for(const pair of pairs){
         if(!pair||typeof pair.participant!=='string'||
            !(pair.kind==='eko'?ekoEdition(pair.model):['mosaic','navegante'].includes(pair.kind)))continue;
@@ -1432,10 +1439,21 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         let item=peerCompanions.get(pair.participant);
         const peer=states&&[...states.values()].find(actor=>!actor.isLocal&&actor.userId===pair.participant);
         const pose=peer&&poses.peers.get(peer.connectionId);
-        if(!peer||pose==='table'||peerAnchor.copy(peer.position).distanceToSquared(position)>900){
-          item?.avatar.update({visible:false});
+        if(peer)peerAnchor.copy(peer.position);
+        const atTable=Boolean(peer&&seated?.has(peer.connectionId));
+        // Position and mode travel on separate streams. Keep a miniature
+        // hidden until its position and the mounted table agree, allowing
+        // for small rounding at the boundaries of the pad.
+        const overPad=Boolean(peer&&bench&&peerTable.bounds.distanceToPoint(peerAnchor)<=.02);
+        if(!peer||peerAnchor.distanceToSquared(position)>900||
+           (atTable||pose==='table')&&!(atTable&&overPad)||!pose&&!atTable&&overPad){
+          if(item){
+            item.tracking=false;
+            item.avatar.update({visible:false});
+          }
           continue;
         }
+        if(atTable)peerTable.bounds.clampPoint(peerAnchor,peerAnchor);
         if(item?.connection!==peer.connectionId){
           item?.avatar.dispose();
           const avatar=new CompanionAvatar({scene:companionScene,document,base,
@@ -1443,12 +1461,16 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           item={avatar,connection:peer.connectionId,previous:peerAnchor.clone(),yaw:0};
           peerCompanions.set(pair.participant,item);
         }
-        const dx=peerAnchor.x-item.previous.x,dz=peerAnchor.z-item.previous.z;
-        if(dx*dx+dz*dz>.001)item.yaw=Math.atan2(dx,dz);
+        if(item.tracking&&item.atTable===atTable){
+          const dx=peerAnchor.x-item.previous.x,dz=peerAnchor.z-item.previous.z;
+          if(dx*dx+dz*dz>(atTable?.00004:.001))item.yaw=Math.atan2(dx,dz);
+        }
         item.previous.copy(peerAnchor);
-        const flying=pose==='fly'||pose==='fly-fast';
-        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor:outsideRing(),colliders,
-          explicitFlight:flying,grounded:!flying,visible:pair.kind!=='eko'||
+        item.atTable=atTable;
+        item.tracking=true;
+        const flying=!atTable&&(pose==='fly'||pose==='fly-fast');
+        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor:!atTable&&outsideRing(),colliders,
+          table:atTable?peerTable:null,explicitFlight:flying,grounded:!atTable&&!flying,visible:pair.kind!=='eko'||
             item.avatar.figure?.root.name==='Eko companion',seconds:presentationSeconds});
       }
       // Dropping the room or its selection drops all associated resources.

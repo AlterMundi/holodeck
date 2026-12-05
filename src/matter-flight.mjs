@@ -9,6 +9,12 @@ const signedAngle=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 const permittedSpeed=(requested,actual)=>Math.sign(requested)*Math.max(0,
   Math.min(Math.abs(requested),actual*Math.sign(requested)));
 
+export function setMatterFlightBounds(bounds,bench){
+  // Leave room to circle the workpiece at either edge of the pad.
+  bounds.min.set(bench.x-1.38,bench.y+.045,bench.z-.78);
+  bounds.max.set(bench.x+1.38,bench.y+1.12,bench.z+.78);
+}
+
 export class MatterFlight{
   constructor(camera){
     this.camera=camera;
@@ -27,9 +33,7 @@ export class MatterFlight{
     this.yaw=Math.atan2(2*(quaternion.w*quaternion.y+quaternion.x*quaternion.z),
       1-2*(quaternion.x**2+quaternion.y**2));
     this.velocity.set(0,0,0);
-    // The pad is 2.42 × 1.30 m. Leave room to circle models at its edges.
-    this.bounds.min.set(bench.x-1.38,bench.y+.045,bench.z-.78);
-    this.bounds.max.set(bench.x+1.38,bench.y+1.12,bench.z+.78);
+    setMatterFlightBounds(this.bounds,bench);
     this.bounds.clampPoint(this.point.set(position.x,bench.y+.27,position.z),this.point);
     position.copy(this.point);
     controller.characterVelocity.set(0,0,0);
