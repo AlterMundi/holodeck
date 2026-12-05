@@ -3,7 +3,6 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {createHolodeck} from '../src/server.mjs';
 import {RoomStore} from '../src/room-store.mjs';
 import {houseId} from '../src/houses.mjs';
 import {saiEkoHall,saiEkoLayout} from '../src/sai-eko-house.mjs';
@@ -14,6 +13,12 @@ const childSource=process.env.HOLODECK_CONVERSATION_SURFACE;
 test('the paired house has a public shell, a private hall and independently authorized topic doors',
  {skip:!browserModule||!childSource},async t=>{
   const {chromium}=await import(browserModule);
+  const stage=process.env.HOLODECK_STAGE;
+  if(stage){
+    process.env.HOLODECK_JSDOM_HELPERS=join(stage,'runtime/jsdom/lib/jsdom/living/helpers');
+    process.env.HOLODECK_XHR_WORKER=join(stage,'src/xhr-sync-worker.mjs');
+  }
+  const {createHolodeck}=await import(stage?join(stage,'src/server.mjs'):'../src/server.mjs');
   const actorRef='human:topic-home-fixture',origin='https://conversation.test';
   const binding='a'.repeat(64),beingRef='dm:being:v1:'+'b'.repeat(43);
   const rooms=[
@@ -95,6 +100,36 @@ test('the paired house has a public shell, a private hall and independently auth
   await guest.close();
   assert.ok(outside.exteriors.some(row=>row.house==='topic-home'&&row.starter));
   const button=name=>page.getByRole('button',{name,exact:true}).and(page.locator('button:enabled')).last();
+  const launcher=page.getByRole('button',{name:'Topics',exact:true});
+  const topics=page.getByRole('group',{name:'Explorar topics',exact:true});
+  const browserErrors=[];
+  page.on('pageerror',error=>browserErrors.push(error.message));
+  await launcher.tap();
+  const choice=topics.getByRole('combobox',{name:'Elegí un topic'});
+  await choice.waitFor();
+  await choice.selectOption(rooms[1].room);
+  const enter=topics.getByRole('button',{name:'Entrar a la sala'});
+  await enter.waitFor();
+  const attempted=[];
+  page.on('request',request=>{
+    if(request.method()==='POST'&&request.url().endsWith('/api/topic-space'))attempted.push(request.postDataJSON());
+  });
+  await enter.press('Enter');
+  await topics.getByText('No pude confirmar la entrada a la sala.').waitFor({timeout:9000}).catch(async error=>{
+    console.log({text:await topics.textContent().catch(()=>null),attempted,browserErrors});
+    throw error;
+  });
+  assert.deepEqual(attempted.map(value=>value.topic),[rooms[1].room]);
+  assert.equal((await readSpace()).id,'outside');
+  await page.setViewportSize({width:320,height:600});
+  const fallback=page.getByRole('dialog',{name:'Explorar topics'});
+  await fallback.getByRole('button',{name:'Entrar a la sala'}).waitFor();
+  assert.equal(await fallback.getByRole('heading',{name:rooms[1].title}).textContent(),rooms[1].title);
+  await fallback.getByRole('button',{name:'Cerrar'}).press('Escape');
+  await fallback.waitFor({state:'hidden'});
+  assert.equal(await launcher.evaluate(element=>element===document.activeElement),true);
+  assert.deepEqual(browserErrors,[]);
+  await page.setViewportSize({width:390,height:700});
   await button('Herramientas').press('Enter');
   await button('Teletransporte').press('Enter');
   await button('Casas').press('Enter');
@@ -123,4 +158,16 @@ test('the paired house has a public shell, a private hall and independently auth
   },{from:visit.id,to:saiEkoHall});
   assert.equal(returned.id,saiEkoHall);
   assert.equal(returned.arrival?.x,-8);
+  await page.evaluate(()=>localStorage.setItem('holodeck.hudTheme','light'));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.holodeckDevelopment?.client.getLocalCharacterState()?.position);
+  assert.equal(await page.locator('body').getAttribute('data-hud-theme'),'light');
+  const beforeEntry=attempted.length;
+  await launcher.press('Enter');
+  await choice.selectOption(rooms[1].room);
+  await enter.press('Enter');
+  await topics.waitFor({state:'hidden'});
+  await page.waitForFunction(topic=>fetch('api/space?live=1').then(r=>r.json()).then(space=>space.topic===topic),rooms[1].room);
+  assert.equal(attempted.length,beforeEntry+1);
+  assert.deepEqual(attempted.at(-1),{from:saiEkoHall,topic:rooms[1].room});
 });
