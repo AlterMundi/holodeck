@@ -232,8 +232,49 @@ while it still lacked a decode mark. A completed download and a missed
 load deadline occurred in the same run. The hull results differ in scene
 completion, so the entry timings alone cannot establish a complete-scene
 speedup. Device temperatures before and after the visits were 66.65–72.70 °C.
-The isolated browser, profile and forwards closed after each run. Ordinary
-arrival on the exact build, sustained play and two live visitors remain open.
+The isolated browser, profile and forwards closed after each run.
+
+The exact builds also ran the ordinary exterior arrival in Lightweight on
+the Pi 5 with fresh browser profiles, control first. The initial camera
+and position matched. Entry was 21.98 s on main and 15.99 s with the gate.
+The overlay cleared at 25.72 and 19.48 s, and the first observed forward
+movement was at 34.73 and 22.63 s respectively. The largest frame intervals
+in the first 20 s after reveal were 7.97 and 7.96 s, with neither arm
+sustaining a full second at frame intervals of 100 ms or less. Both
+visits requested and decoded the distant Moia hull without attaching it.
+This is one pair and the route still includes authorized background asset
+work. Sustained play and a live two-visitor trial remain open.
+
+The next Lightweight diagnostic used the exact branch at the same ordinary
+arrival with no Moia ship configured. No Moia fetch, decode or attach marks
+appeared. A long task still lasted 18.89 s after reveal. Inside that task,
+timed `getProgramInfoLog` calls on first use included the companion's
+ceramic shell, bronze, optical glass, and woven cape, followed by the
+Explorer's palette, cloth and hair cards. Individual calls waited up to
+1.81 s in this capture; the earlier atlas upload call took 0.37 s. These
+are native-call wall times from a single instrumented diagnostic run.
+They can include earlier queued GPU work. Use the unchanged-harness pair
+for entry timings. The ship cannot account for this stall because it was
+absent from the fixture. Test precompiling the authored avatar materials
+with the actual exterior lights and renderer, keeping the existing pose,
+collision and material appearance. Check for new program links on the
+first visible avatar frame before relying on the warm-up.
+
+A fixture-only companion experiment called Three.js `compileAsync` at
+entry, against the exterior scene and camera, and kept the placeholder
+until preparation resolved. On V3D the preparation marks ran from 12.35
+to 16.16 s. A 3.74 s main-thread task overlapped that preparation window.
+After the full companion attached, the next measured window still
+included an approximately 5.85 s task with bronze, glass, cape and visor
+program queries. Foreground input still encountered multi-second gaps.
+A follow-up recorded WebGL program identity at link and at the later info
+query. The four slow queries reused the same bronze, glass, cape and visor
+programs linked during preparation. Those queries still waited 1.64, 1.69,
+1.59 and 0.64 s respectively. The trace distinguishes program reuse from
+absence of a stall. It does not isolate which queued driver work each query
+waited on. The prototype remains in the fixture. Keep the authored asset
+and lifecycle intact while checking which first-draw work the renderer
+can move out of the foreground draw.
 
 ## Intended experience
 
