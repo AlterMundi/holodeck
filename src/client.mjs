@@ -285,12 +285,23 @@ function presentWorldFrame(){
 }
 
 class HolodeckExperienceClient extends Networked3dWebExperienceClient {
+  constructor(element,config,entrySpawn){
+    super(element,config);
+    this.entrySpawn=entrySpawn;
+  }
+
   updateConfig(config){
     // MML opens its socket before constructing the renderer. A queued world
     // configuration can arrive after a failed renderer constructor.
     if(!this.getRenderer()){
       this.getWorldConnection().stop();
       return;
+    }
+    // The exterior config can arrive before the first avatar is rendered.
+    // Keep its respawn limits and the authorized deep-link starting pose.
+    if(this.entrySpawn&&config.spawnConfiguration&&config.mmlDocuments?.workshop){
+      config={...config,spawnConfiguration:{...config.spawnConfiguration,...this.entrySpawn}};
+      this.entrySpawn=null;
     }
     return super.updateConfig(config);
   }
@@ -336,13 +347,23 @@ function entryRoomReady(root,model=root?.querySelector('m-model#room-art[src]'))
     Array.from(root.querySelectorAll('m-model[data-owner-room-art]')).every(part=>part.modelGraphics?.hasLoadedModel()===true);
 }
 
+function arrivalHeading({x,y,z,yaw,facing,lookAt},onRing){
+  if(!onRing||!lookAt)return yaw??facing*90;
+  const {u,v}=terrainCoordinates([x,y,z]);
+  const {alongRing,aroundTube}=terrainFrame(u,v);
+  const offset=new Vector3(lookAt.x-x,lookAt.y-y,lookAt.z-z);
+  return Math.atan2(offset.dot(new Vector3(...alongRing)),offset.dot(new Vector3(...aroundTube)))*180/Math.PI;
+}
+
 const entryLocation=new AbortController();
 const entryDeadline=setTimeout(()=>entryLocation.abort(),30000);
 let activeSpace,pendingBook,pendingSignal=null,pendingSerial=0;
-try{activeSpace=await readSpace(entryLocation.signal);}
+const entryPage=new URL(location.href);
+const directMoia=entryPage.searchParams.get('lugar')==='moia-trek'&&!entryPage.hash;
+try{activeSpace=await readSpace(entryLocation.signal,directMoia?'moia-trek':undefined);}
 finally{clearTimeout(entryDeadline);}
 if(activeSpace.id!=='outside'&&activeSpace.live!==1)startInterior(activeSpace);
-else startWorld(activeSpace);
+else startWorld(activeSpace,directMoia&&!location.hash?activeSpace.entryArrival:undefined);
 
 function startInterior(space){
   document.body.classList.add('inside-house');
@@ -473,7 +494,7 @@ function benchControls(){
   });
 }
 
-function startWorld(activeSpace){
+function startWorld(activeSpace,entryArrival){
 const $=selector=>document.querySelector(selector);
 const worldView=new WorldViewCapture(document);
 const beaconControls=benchControls();
@@ -503,12 +524,16 @@ const hot=activeSpace?.live===1;
 const sceneCache=hot?new RoomSceneCache(activeSpace.actorRef):null;
 let inside=hot&&activeSpace.id!=='outside';
 const outsideRing=()=>!inside&&activeSpace.outdoorTerrain===TOROIDAL_TERRAIN.id;
+const entrySpawn=entryArrival&&activeSpace.id==='outside'?{
+  spawnPosition:{x:entryArrival.x,y:entryArrival.y,z:entryArrival.z},
+  spawnYRotation:-arrivalHeading(entryArrival,outsideRing()),
+}:undefined;
 // Capture the fresh entry before MML initializes or writes a location hash.
 // Arrival frames a nearby parcel door. The palace and its portals have their own site.
 const houseEntrances=space=>space?.entrances?.filter(entrance=>!entrance.portal&&!entrance.landmark)??[];
 const nearbyHouseDoors=houseEntrances(activeSpace).filter(({door})=>
   Math.hypot(door.x-TOROIDAL_SPAWN.x,door.z-TOROIDAL_SPAWN.z)<12);
-let firstExteriorDoor=outsideRing()&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
+let firstExteriorDoor=outsideRing()&&!entrySpawn&&!location.hash&&nearbyHouseDoors.length===1?nearbyHouseDoors[0].door:null;
 let cinemaMode=false;
 let flightEnabled=false,firstJumpPending=false,doubleJumpPending=false,trickStarted=-Infinity,radialMovementMode='ground',radialBoosting=false;
 const verticalHelp=document.getElementById('world-vertical-help');
@@ -849,14 +874,8 @@ function canFinishMove(){
   awaitingScope=false;
   if(inside?(!entryRoomReady(remoteScene,roomModel)||!moiaReady()):!outdoorReady())return false;
   if(arrival){
-    const {x,y,z,yaw,facing,resumeExterior,lookAt}=arrival;
-    let heading=yaw??facing*90;
-    if(outsideRing()&&lookAt){
-      const {u,v}=terrainCoordinates([x,y,z]);
-      const {alongRing,aroundTube}=terrainFrame(u,v);
-      const offset=new Vector3(lookAt.x-x,lookAt.y-y,lookAt.z-z);
-      heading=Math.atan2(offset.dot(new Vector3(...alongRing)),offset.dot(new Vector3(...aroundTube)))*180/Math.PI;
-    }
+    const {x,y,z,resumeExterior,lookAt}=arrival;
+    const heading=arrivalHeading(arrival,outsideRing());
     client.updateConfig({spawnConfiguration:{spawnPosition:{x,y,z},spawnYRotation:-heading,
       ...(outsideRing()?{respawnTrigger:{minY:-2500}}:{})}});
     client.respawn();
@@ -1057,6 +1076,7 @@ let pointView=null;
 const worldNotice=new WorldNotice(document.querySelector('#notice'));
 function concurrentRoomDoors(){return inside&&!matchMedia('(pointer: coarse)').matches;}
 const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createFullscreenHolder(),{
+  ...(entrySpawn?{spawnConfiguration:entrySpawn}:{}),
   sessionToken:window.SESSION_TOKEN,userNetworkAddress:socket(hot?'active/network':'network'),waitForWorldConfig:true,
   onServerBroadcast:message=>{
     poses.receive(message);
@@ -2039,8 +2059,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     return renderer;
   },
   animationConfig:animations,
-  loadingScreen:{title:'Holodeck',subtitle:'Abriendo la plaza',background:'#20464c',color:'#f4e8cd'},
-});
+  loadingScreen:{title:'Holodeck',subtitle:entrySpawn?'Abriendo Moia Trek':'Abriendo la plaza',background:'#20464c',color:'#f4e8cd'},
+},entrySpawn);
 client.update();
 const worldAudio=new WorldAudio({onChange:()=>updateSoundButton()});
 let soundBusy=false;
@@ -2142,12 +2162,6 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
   }
 });
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
-if(new URL(location.href).searchParams.get('lugar')==='moia-trek'){
-  window.addEventListener('holodeck:entered',()=>{
-    if(activeSpace.moiaShip?.scene!=='exterior')return;
-    void updateDoor.teleport?.({id:'moia-trek',to:'outside'});
-  },{once:true});
-}
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
   const response=await fetch(url(`api/${path}`),{method:body===undefined?'GET':'POST',credentials:'same-origin',
