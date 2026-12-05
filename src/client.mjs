@@ -1445,8 +1445,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         // hidden until its position and the mounted table agree, allowing
         // for small rounding at the boundaries of the pad.
         const overPad=Boolean(peer&&bench&&peerTable.bounds.distanceToPoint(peerAnchor)<=.02);
-        if(!peer||peerAnchor.distanceToSquared(position)>900||
-           (atTable||pose==='table')&&!(atTable&&overPad)||!pose&&!atTable&&overPad){
+        const awaitingTable=atTable!==overPad||pose==='table'&&!atTable;
+        if(!peer||peerAnchor.distanceToSquared(position)>900||awaitingTable){
           if(item){
             item.tracking=false;
             item.avatar.update({visible:false});
