@@ -23,7 +23,7 @@ const video = [
   choice('quality', 'Gráficos'),
   {id: 'sensitivity', component: 'HudRange', label: 'Sensibilidad (%)', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
-  {id: 'exposure', component: 'HudRange', label: 'Luz del cielo (%)', min: 25, max: 400, step: 25,
+  {id: 'exposure', component: 'HudRange', label: 'Cielo (%)', min: 25, max: 400, step: 25,
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
   button('fullscreen', path('fullscreenLabel'), {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive')}),
   button('diagnostics','Rendimiento'),
