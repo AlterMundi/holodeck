@@ -1448,8 +1448,8 @@ export class MatterWorktableHud{
       this.place(this.collection.group,'collectionPlacement',viewport,left+scale*(collectionHudWidth+.06)/2,top,scale);
     }
     if(this.settings.group){
-      const releaseHud=this.document.getElementById('release-hud').getBoundingClientRect();
-      const settingsTop=Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top);
+      const releaseHud=this.document.getElementById('release-hud')?.getBoundingClientRect();
+      const settingsTop=releaseHud?Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top):top;
       const insets={left,right,top:settingsTop,bottom:height-dockTop};
       const available=height-insets.top-insets.bottom;
       const pageSize=available<250?2:available<470?3:5;

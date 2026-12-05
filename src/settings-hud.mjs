@@ -18,9 +18,8 @@ const panel = (label, children) => [
   button('close', 'Cerrar'),
 ];
 const video = [
-  ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'toggles', 'utilities', 'storage', 'storageStatus', 'status']),
+  ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'toggles', 'shortcut', 'diagnostics', 'storage', 'storageStatus', 'status']),
   row('toggles', ['sound', 'fullscreen']),
-  row('utilities', ['diagnostics', 'shortcut']),
   button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
   choice('quality', 'Gráficos'),
   {id: 'sensitivity', component: 'HudRange', label: 'Giro (%)', min: 30, max: 240, step: 5,
@@ -29,7 +28,7 @@ const video = [
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
   button('fullscreen', 'Pantalla completa', {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive'), weight: 1.2}),
   button('diagnostics','Rendimiento'),
-  text('shortcut', 'Ctrl + Alt + F', {style: 'status', visible: path('showShortcut')}),
+  text('shortcut', 'Pantalla completa · Ctrl + Alt + F', {style: 'status', visible: path('showShortcut')}),
   button('storage', path('storageLabel'), {disabled: path('storageDisabled'), pressed: path('storageActive'), visible: path('storageVisible')}),
   text('storageStatus', path('storageStatus'), {style: 'status', visible: path('hasStorageStatus')}),
   text('status', path('status'), {style: 'status', visible: path('hasStatus')}),
