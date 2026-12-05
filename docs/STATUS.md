@@ -4657,7 +4657,25 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `b9a42d1bafdb` from `e9e91bc` with
+The protected world serves `83c41006b0a0` from `43d4826` with
+`b9a42d1bafdb` retained for rollback.
+[Arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
+separates compacted earth, dusty shoulders and the grassy verge using
+the existing terrain material. Matched Pi 5 Normal captures at midday,
+dusk and night showed a darker tread and clearer shoulders. At night,
+display luma in the sampled tread, shoulder and grass crops was 43.7,
+55.2 and 28.6 on a 0–255 scale. The ten-metre Normal rerun measured a
+50.0 ms median and 50.1 ms p95 in both packages with no active throttle
+flags. Livianos measured a 16.7 ms median and 33.4 ms p95 in both packages.
+Matched approach frames kept the same draws, triangles and buffer size
+within each profile. The sampled Livianos meadow crop away from the work
+was pixel-identical. The 103 installed members, both client encodings and
+health matched. The receiving configuration, room run and edition and
+protected sign-in were verified. Independent human acceptance remains open.
+
+### Preceding arrival verge release
+
+The protected world previously served `b9a42d1bafdb` from `e9e91bc` with
 `4e077fceef6c` retained for rollback.
 [Arrival trail verge #134](https://github.com/AlterMundi/holodeck/pull/134)
 restores the authored ferns, reed grass and pumice on the shared path.

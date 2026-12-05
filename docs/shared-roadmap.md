@@ -23,8 +23,15 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [arrival trail verge #134](https://github.com/AlterMundi/holodeck/pull/134)
-serves in `b9a42d1bafdb` with `4e077fceef6c` retained for rollback.
+The [arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
+serves in `83c41006b0a0` with `b9a42d1bafdb` retained for rollback.
+Matched Pi 5 Normal and Livianos views show compacted earth toward the
+middle, dust on the shoulders and legible separation from the grassy verge
+after dark. The broader landscape comparison remains under
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The preceding [arrival trail verge #134](https://github.com/AlterMundi/holodeck/pull/134)
+first served in `b9a42d1bafdb`.
 Pi 5 Normal confirmed the fourteen original verge instances at matched
 day, dusk and night poses and walked the existing path. Pi 5 Livianos
 walked the same route without fetching the optional models. Continue the
