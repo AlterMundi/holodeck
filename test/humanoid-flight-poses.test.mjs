@@ -231,6 +231,8 @@ test('a peer leans out along the flight path and stands upright in hover',()=>{
   assert.ok(tilt()<.65);
   move(0,0,0);
   assert.ok(tilt()<.1);
+  move(0,0,.11);
+  assert.ok(tilt()>1.40);
   position.z+=10;
   move(0,0,0,1);
   assert.ok(tilt()<.1);
