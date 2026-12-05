@@ -21,8 +21,7 @@ const clumps=[
 ];
 
 function approachDoor(door){
-  if(!door||![door.x,door.z].every(Number.isFinite)||Math.abs(door.facing)!==1)return null;
-  return Math.abs(door.x-TOROIDAL_TERRAIN.majorRadius)<=8&&door.z>=8&&door.z<=37?door:null;
+  return door&&Number.isFinite(door.x)&&Number.isFinite(door.z)?door:null;
 }
 
 export function sand3dTrailPlacement(entrance,groundCover){
@@ -31,12 +30,15 @@ export function sand3dTrailPlacement(entrance,groundCover){
     const {u,v}=approachCoordinates(x,z);
     const clearance=scale*.55;
     if(terrainTrail(u,v)>.22)return [];
-    if(door){
-      const along=(x+TOROIDAL_TERRAIN.majorRadius-door.x)*door.facing;
-      if(along>-4.8-clearance&&along<1.25+clearance&&Math.abs(z-door.z)<2.8+clearance)return [];
+    if(door&&Math.abs(z-door.z)<2.8+clearance){
+      const offset=x+TOROIDAL_TERRAIN.majorRadius-door.x;
+      const along=offset*door.facing;
+      const inApron=Math.abs(door.facing)===1?
+        along>-4.8-clearance&&along<1.25+clearance:Math.abs(offset)<4.8+clearance;
+      if(inApron)return [];
     }
     const cover=groundCover?.(u,v,clearance)??1;
-    return cover>.05?[{name,u,v,scale:scale*cover,yaw}]:[];
+    return cover>0?[{name,u,v,scale,yaw}]:[];
   });
 }
 

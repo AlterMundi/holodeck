@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {Matrix4,Scene,Vector3} from 'three';
 import {approachCover,grassBesideStones,ToroidalScenery} from '../src/toroidal-scenery.mjs';
 import {meadowBankPlants,shortMeadowPlants} from '../src/toroidal-meadow-banks.mjs';
-import {TOROIDAL_TERRAIN,terrainFrame,terrainPosition,terrainTrail,TOROIDAL_SPAWN,TOROIDAL_OVERLOOK} from '../src/toroidal-terrain.mjs';
+import {TOROIDAL_TERRAIN,linternaGrassCover,terrainFrame,terrainPosition,terrainTrail,TOROIDAL_SPAWN,TOROIDAL_OVERLOOK} from '../src/toroidal-terrain.mjs';
 import {approachCoordinates} from '../src/sand3d-trail.mjs';
 
 test('stone contact uses the wrapped footprint at each root and leaves distant grass alone',()=>{
@@ -193,8 +193,13 @@ test('Sand3D batches admit only the composed verge outside the route and flagsto
   assert.equal(placed.length,14);
   const openVerge=sand3dTrailPlacement(null);
   assert.equal(openVerge.length,14);
-  assert.deepEqual(sand3dTrailPlacement({x:1855,z:-289.78,facing:1}),openVerge);
+  const distantDoor={x:1855,z:-289.78,yaw:0};
+  assert.deepEqual(sand3dTrailPlacement(distantDoor),openVerge);
+  assert.deepEqual(sand3dTrailPlacement(distantDoor,linternaGrassCover),openVerge);
+  assert.deepEqual(sand3dTrailPlacement(null,()=>.2),openVerge);
   assert.equal(sand3dTrailPlacement({x:1801,z:22,facing:1}).length,10);
+  assert.ok(sand3dTrailPlacement({x:1801,z:22,yaw:45}).length<openVerge.length);
+  assert.ok(sand3dTrailPlacement({x:1809,z:29,facing:1}).length<openVerge.length);
   assert.ok(openVerge.every(plant=>terrainTrail(plant.u,plant.v)<=.22));
   assert.deepEqual(sand3dTrailPlacement(null,()=>0),[]);
   assert.deepEqual(sand3dTrailPlacement(door),placed);
