@@ -7,6 +7,7 @@ const cameraFields=['minDistance','maxDistance','distance','targetDistance','des
 export class MatterFlight{
   constructor(camera){
     this.camera=camera;
+    this.active=false;
     this.bounds=new Box3();
     this.point=new Vector3();
     this.capsule=new Line3();
@@ -102,46 +103,79 @@ export function bindMatterFlight(manager,camera,flight,inputAllowed,onLost){
   };
 }
 
-export function bindMatterHologram(manager,flight){
+export function bindMatterHologram(manager,flight,tabletopPlayers=()=>[]){
   const update=manager.update;
-  let saved,appearance=[];
-  const restore=()=>{
-    if(!saved)return;
-    saved.character.scale.copy(saved.scale);
-    for(const {mesh,source,materials,shadow} of appearance){
-      if(mesh.material===materials)mesh.material=source;
-      mesh.castShadow=shadow;
-      for(const material of Array.isArray(materials)?materials:[materials])material.dispose();
+  const saved=new Map();
+
+  function restore(id){
+    const {character,scale,appearance}=saved.get(id);
+    character.scale.copy(scale);
+    for(const [mesh,entry] of appearance)restoreMesh(mesh,entry);
+    saved.delete(id);
+  }
+
+  function restoreMesh(mesh,{source,materials,shadow}){
+    if(mesh.material===materials)mesh.material=source;
+    mesh.castShadow=shadow;
+    for(const material of Array.isArray(materials)?materials:[materials])material.dispose();
+  }
+
+  function syncMeshes({root,appearance}){
+    const current=new Set();
+    root.traverse(mesh=>{
+      if(!mesh.isMesh||!mesh.material)return;
+      current.add(mesh);
+      const previous=appearance.get(mesh);
+      if(mesh.material===previous?.materials)return;
+      if(previous)restoreMesh(mesh,previous);
+      const source=mesh.material;
+      const translucent=material=>{
+        const clone=new MeshStandardMaterial().copy(material);
+        clone.transparent=true;
+        clone.opacity*=.55;
+        clone.depthWrite=false;
+        return clone;
+      };
+      const materials=Array.isArray(source)?source.map(translucent):translucent(source);
+      appearance.set(mesh,{source,materials,shadow:mesh.castShadow});
+      mesh.material=materials;
+      mesh.castShadow=false;
+    });
+    for(const [mesh,entry] of appearance){
+      if(current.has(mesh))continue;
+      restoreMesh(mesh,entry);
+      appearance.delete(mesh);
     }
-    saved=null;
-    appearance=[];
-  };
+  }
+
   function draw(state,...args){
     const result=update.call(this,state,...args);
-    const character=flight.active&&manager.loadedCharacters.get(state.localCharacterId)?.character;
-    const root=character?.getMesh();
-    if(saved&&(saved.character!==character||saved.root!==root))restore();
-    if(root&&!saved){
-      saved={character,root,scale:character.scale.clone()};
-      character.scale.multiplyScalar(matterAvatarScale);
-      root.traverse(mesh=>{
-        if(!mesh.isMesh||!mesh.material)return;
-        const source=mesh.material;
-        const translucent=material=>{
-          const clone=new MeshStandardMaterial().copy(material);
-          clone.transparent=true;
-          clone.opacity*=.55;
-          clone.depthWrite=false;
-          return clone;
-        };
-        const materials=Array.isArray(source)?source.map(translucent):translucent(source);
-        appearance.push({mesh,source,materials,shadow:mesh.castShadow});
-        mesh.material=materials;
-        mesh.castShadow=false;
-      });
+    const players=new Set(tabletopPlayers());
+    players.delete(state.localCharacterId);
+    if(flight.active)players.add(state.localCharacterId);
+    for(const [id,{character,root}] of saved){
+      const loaded=manager.loadedCharacters.get(id)?.character;
+      if(!players.has(id)||loaded!==character||loaded.getMesh()!==root)restore(id);
+    }
+    const now=performance.now();
+    for(const id of players){
+      let entry=saved.get(id);
+      if(!entry){
+        const character=manager.loadedCharacters.get(id)?.character;
+        const root=character?.getMesh();
+        if(!root)continue;
+        entry={character,root,appearance:new Map(),scale:character.scale.clone(),nextScan:now};
+        saved.set(id,entry);
+        character.scale.multiplyScalar(matterAvatarScale);
+      }
+      // The SDK can attach or replace a model after admitting its empty root.
+      if(!entry.appearance.size||now>=entry.nextScan){
+        syncMeshes(entry);
+        entry.nextScan=now+125;
+      }
     }
     return result;
   }
   manager.update=draw;
-  return ()=>{restore();if(manager.update===draw)manager.update=update;};
+  return ()=>{for(const id of saved.keys())restore(id);if(manager.update===draw)manager.update=update;};
 }
