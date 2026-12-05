@@ -116,12 +116,24 @@ draft only.
 
 Design separately profiled a packaged session and reported that launching
 with the Moia link first built the normal arrival, followed by a jump to the
-ship. The current client confirms the order: it waits for the first
+ship. The previous client confirms the order: it waits for the first
 `holodeck:entered` event, then requests the normal authorized teleport.
 Its browser trace assigns significant startup time to the broader world's
 shader compilation and sky image processing. Treat those timings as
 Design's software-rendered observation. A direct authenticated arrival is
 a separate path to qualify without weakening existing destination checks.
+
+[Direct Moia arrival #105](https://github.com/AlterMundi/holodeck/pull/105)
+isolates that change from all walkthrough drafts. The actor-filtered initial
+space read returns the same landing point and heading as Teleport. The first
+presence connection uses that point and the exterior respawn limits. Existing
+position bookmarks and saved indoor visits use the ordinary entry path.
+Chromium qualified both the published hull layout and the separate
+walkthrough preview in loopback. The first outdoor player pose matched the
+landing point, faced the ship and walked forward in the same exterior scope.
+An ineligible fixture visitor started at the plaza and received neither the
+ship nor the launch point. The positive launch used one presence connection
+and no startup jump request. These are software-rendered fixture results.
 
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
