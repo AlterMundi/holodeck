@@ -867,6 +867,18 @@ independently signed-in human visitors remain open. Production remains
 `70413fc15977` with `1c60a80a78bc` retained.
 [House encounter #12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7441107473)
 
+The packaged day/night fixture also followed the exact URL after an
+exterior return. A reload and a separate same-context navigation to
+that bookmark both restored the porch position within a millimeter.
+The observed camera changed from 84.4° off the outward +Z direction
+after the move to 169.9° after either entry through the hash. The visitor
+did not send another room-move request. The exterior-return camera
+aligns 0.99983 with the torus's cross-tube tangent at this porch, while
+the approach and return direction runs along the ring tangent. The
+captured hash contains the settled world-camera position, so the scope
+includes restoration of the actual saved pose as well as automatic
+return placement.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
