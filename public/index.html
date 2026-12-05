@@ -836,9 +836,12 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
   function showRetry(text){status.textContent=text;entry.hidden=false;}
   const deadline=setTimeout(()=>showRetry('La conexión sigue en curso.'),12000);
   window.addEventListener('holodeck:entered',()=>{entered=true;clearTimeout(deadline);entry.hidden=true;},{once:true});
-  window.addEventListener('holodeck:entry-failed',()=>{
+  window.addEventListener('holodeck:entry-failed',event=>{
     clearTimeout(deadline);
-    showRetry(entered?'Se interrumpió la conexión con el mundo.':'No se pudo abrir el mundo.');
+    const graphicsUnavailable=event.detail?.reason==='graphics-unavailable';
+    graphics.hidden=graphicsUnavailable;
+    showRetry(graphicsUnavailable?'El navegador no pudo iniciar los gráficos 3D. Revisá que WebGL esté habilitado y volvé a intentar.':
+      entered?'Se interrumpió la conexión con el mundo.':'No se pudo abrir el mundo.');
   });
   retry.onclick=()=>location.reload();
   const passageRetry=document.querySelector('#room-passage-retry');
@@ -852,7 +855,11 @@ const client=new URL('./client/client.js',document.baseURI);
 if(/^[a-f0-9]{12}$/.test(version))client.searchParams.set('client',version);
 import(client.href).catch(error=>{
   console.error('Holodeck entry failed',error);
-  window.dispatchEvent(new Event('holodeck:entry-failed'));
-  window.dispatchEvent(new Event('holodeck:bundle-failed'));
+  const graphicsUnavailable=error?.message==='Error creating WebGL context.'||
+    error?.message==='Error creating WebGL context with your selected attributes.';
+  window.dispatchEvent(new CustomEvent('holodeck:entry-failed',{
+    detail:graphicsUnavailable?{reason:'graphics-unavailable'}:undefined,
+  }));
+  if(!graphicsUnavailable)window.dispatchEvent(new Event('holodeck:bundle-failed'));
 });
 </script></body></html>
