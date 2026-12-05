@@ -33,15 +33,15 @@ export function createShoreCaustics(){
 
 export const shoreCaustics=waterLevel=>`
   float holoWaterDepth=${waterLevel.toFixed(4)}-vHoloHeight;
-  if(holoWaterDepth>.025&&holoWaterDepth<2.2&&holodeckDaylight>.05){
-    vec2 chart=ringTextureCoords(vHoloWorld)*.63;
+  if(holoWaterDepth>.025&&holoWaterDepth<2.8&&holodeckDaylight>.05){
+    vec2 chart=vHoloWorld.xz*.14;
     float seconds=holodeckCausticsSeconds;
     float webA=texture(holodeckCaustics,chart+vec2(.047,-.022)*seconds).r;
     float webB=texture(holodeckCaustics,chart*.86+vec2(-.029,.043)*seconds).g;
     float overlap=webA*webB;
-    float glow=.42*step(.24,overlap)+.58*step(.61,overlap);
-    float fade=smoothstep(.025,.16,holoWaterDepth)*(1.0-smoothstep(.70,2.2,holoWaterDepth));
-    fade*=1.0-smoothstep(14.0,30.0,length(vViewPosition));
-    outgoingLight+=vec3(.18,.30,.25)*glow*fade*holodeckDaylight;
+    float glow=.52*smoothstep(.22,.41,overlap)+.48*smoothstep(.58,.72,overlap);
+    float fade=smoothstep(.025,.16,holoWaterDepth)*(1.0-smoothstep(.95,2.8,holoWaterDepth));
+    fade*=1.0-smoothstep(18.0,38.0,length(vViewPosition));
+    outgoingLight+=vec3(.22,.38,.30)*glow*fade*holodeckDaylight;
   }
 `;

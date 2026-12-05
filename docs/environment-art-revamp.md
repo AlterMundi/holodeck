@@ -994,11 +994,13 @@ facade. 401 Node tests passed with two optional skips. The new regression
 asserts that the overlook collider is registered and disposed with
 terrain detail still pending.
 
-### Shallow-water caustics trial
+### Shallow-water caustics
 
-The optional `?causticas=voronoi` preset projects two scrolling 128 × 128
-Voronoi masks on the shallow lake bed using one two-channel texture. Their
-overlap selects two light strengths. The light fades with depth, distance
-and daylight. Keep the current depth optics, contact strip and reflection.
-The default rendering path does not allocate or sample the trial texture.
+Two scrolling 128 × 128 Voronoi masks share one texture and project light
+onto the lakebed. The pattern uses world-space metres and starts fading at
+0.95 m of depth, reaching zero by 2.8 m. Distance and daylight also fade
+the effect. Use `?causticas=off` to compare the same view without the
+caustics texture. The water surface retains its depth optics, contact strip
+and reflection.
+
 The source technique is [Stalwart Fox's water note](https://www.youtube.com/shorts/lF_oc6Tq0iU).
