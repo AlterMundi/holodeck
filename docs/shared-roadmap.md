@@ -248,9 +248,11 @@ after the first Bridge submission and the player walked into the hall on the
 same network connection. A first-attempt 503 for the Bridge geometry kept the
 player at the same boundary. In separate runs, keyboard and pointer retry
 each made one new request, opened the hatch and allowed the same continuous
-walk. A first-request hull 503 showed the normal ship failure and created
-neither hatch nor Bridge request. Local renders confirm that the closed leaf
-stays behind the exterior trim. This remains a fixture-only candidate,
+walk. A first-request hull 503 and a hull with the threshold anchor removed
+both showed the normal ship failure without creating the hatch or requesting
+the Bridge. The final trace distinguishes collision release from the first
+submitted frame without the hatch. Local renders confirm that the closed
+leaf stays behind the exterior trim. This remains a fixture-only candidate,
 with participant and device acceptance open.
 
 ## First shared habitation iteration
