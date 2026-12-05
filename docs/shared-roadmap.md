@@ -56,12 +56,20 @@ to the antechamber and loaded that model. A second fixture identity received
 no ship or entrance. Its requests for the protected ship model and visit
 returned 404 and 409, respectively.
 
-In that cold Chromium run with SwiftShader and lightweight graphics requested,
-the loader recorded receipt of the hull at 3.0 seconds, decode at 23.3 seconds
-and attachment to the scene at 24.7 seconds from navigation. The interior
-request started at 16.0 seconds. Measure the overlap in a controlled comparison
-before assigning a cause. These timings describe one software-rendered fixture
-run.
+Four cold runs of the same fixture alternated immediate, delayed, delayed and
+immediate interior requests using Chromium with SwiftShader and requesting
+lightweight graphics. With immediate requests, hull attachment was
+at 21.1 and 24.3 seconds from navigation. Holding the interior network request
+until hull attachment gave 21.5 and 21.9 seconds. The delayed requests then
+completed and decoded. The ranges overlap under host load. The roughly
+21-second delay persisted when the interior could not compete for download or
+decode, so profile the hull and concurrent world work before changing prefetch.
+
+The current separated exterior and interior each embed the same four KTX2
+images, verified by hashing the image payloads in both GLBs. The four images
+total 225,914 bytes in each GLB. For the next art revision, measure shared atlas
+delivery and reuse against the embedded version while preserving the protected
+asset audience, texture quality and independent hull loading.
 
 ## First shared habitation iteration
 
