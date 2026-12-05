@@ -104,6 +104,53 @@ test('a pilot keeps facing the view: lies out ahead, leans into a strafe, stands
   assert.ok(seen['strafe-after-back'].upright>.6&&seen['strafe-after-back'].lean>.2,note);
 });
 
+for(const fps of [30,60])test(`the pilot keeps its cruise inclination into descent at ${fps} fps`,async()=>{
+  const route=[
+    ['run',1.4,{forward:1,sprint:true}],
+    ['launch',1.2,{forward:1,flight:true,vertical:1,pitch:.15}],
+    ['cruise',1.4,{forward:1,flight:true,pitch:.15}],
+    ['descend',4,{forward:1},state=>state.grounded],
+    ['land-run',1,{forward:1,sprint:true}],
+  ];
+  let previous,cruiseTilt,firstChange,endTilt;
+  await runSequence({file:explorer,fps,pilot:true,route,start:{u:.002,v:.245,cameraSteering:true},
+    onFrame({name,root,motion}){
+      const bodyUp=new Vector3(0,1,0).applyQuaternion(root.quaternion);
+      const radialUp=new Vector3(0,1,0).applyQuaternion(toroidalRotation(root.position,0));
+      const tilt=radialUp.angleTo(bodyUp);
+      if(name==='cruise')cruiseTilt=tilt;
+      if(name==='descend'&&previous?.name==='cruise')firstChange=Math.abs(tilt-previous.tilt);
+      if(name==='descend'&&motion.grounded)endTilt=tilt;
+      previous={name,tilt};
+    }});
+  assert.ok(cruiseTilt>1,String(cruiseTilt));
+  assert.ok(firstChange<.16,String(firstChange));
+  assert.ok(endTilt<.14,String(endTilt));
+});
+
+test('a low flight releases its torso before returning to a running stride',async()=>{
+  const route=[
+    ['start',.35,{}],
+    ['lift',.36,{flight:true,vertical:1,pitch:0}],
+    ['cruise',.9,{flight:true,forward:1,pitch:0}],
+    ['lower',.4,{flight:true,forward:1,vertical:-1,pitch:0}],
+    ['drop',2.5,{forward:1},state=>state.grounded],
+    ['run',.4,{forward:1,sprint:true}],
+  ];
+  let previous,firstChange,landTilt;
+  await runSequence({file:explorer,fps:30,pilot:true,route,start:{u:.002,v:.245,cameraSteering:true},
+    onFrame({name,root,motion}){
+      const bodyUp=new Vector3(0,1,0).applyQuaternion(root.quaternion);
+      const radialUp=new Vector3(0,1,0).applyQuaternion(toroidalRotation(root.position,0));
+      const tilt=radialUp.angleTo(bodyUp);
+      if(name==='drop'&&previous?.name==='lower')firstChange=Math.abs(tilt-previous.tilt);
+      if(name==='drop'&&motion.grounded)landTilt=tilt;
+      previous={name,tilt};
+    }});
+  assert.ok(firstChange<.19,String(firstChange));
+  assert.ok(landTilt<.35,String(landTilt));
+});
+
 test('a submerged strafe stays upright while a forward stroke lies out',async()=>{
   const start={u:.005,v:.325,height:-11,cameraSteering:true};
   const route=[['forward',2,{forward:1}],['strafe',2.5,{right:1}]];
