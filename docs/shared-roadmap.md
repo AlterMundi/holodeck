@@ -104,6 +104,25 @@ and there are no new lights or shadow maps. The built preview rendered with
 the tint and completed an additional grounded, continuous walk. The result is
 still a lighting candidate timed outside physical hardware.
 
+[Design's comparison](https://compaii.dmn.homes/access/sso/start?return=%2Fview%2Ffff7fd9da57d405ba4049878f075ed26%3Fdisplay%3Dwork)
+uses plates 01–02 for the exterior, 07–08 for the chosen presentation, and
+09 for the Bridge. Its published progress report names four matched
+player-height views in day and night. The third model revision in that report
+has the same SHA-256 as the GLB used by the local walkthrough tests. The
+exterior still needs the fuller hull silhouette, crossing bands, observation
+window and readable night materials. The current production edition continues
+using its portal. The local preview provides integration evidence for the
+draft only.
+
+Design separately profiled a packaged session and reported that launching
+with the Moia link first built the normal arrival, followed by a jump to the
+ship. The current client confirms the order: it waits for the first
+`holodeck:entered` event, then requests the normal authorized teleport.
+Its browser trace assigns significant startup time to the broader world's
+shader compilation and sky image processing. Treat those timings as
+Design's software-rendered observation. A direct authenticated arrival is
+a separate path to qualify without weakening existing destination checks.
+
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous
@@ -215,6 +234,24 @@ still absent, and its first frame submitted 9.34 s after the crossing.
 Keeping the walkable collision is necessary, but a release also needs an
 entrance that presents a complete scene during a delay and an explicit way
 to retry after a failure.
+
+A detached hatch prototype recesses an arched leaf behind the existing trim.
+Its collision stays at the authored threshold, along with the original ramp
+and hull colliders. The hatch leaves only after the Bridge frame is submitted
+and the exterior scope stays connected. Proyección supplies the retry action
+and its keyboard-accessible projection. A Bridge failure keeps the hull and
+blocks the entrance. It does not show the hull's failure notice.
+
+With a 17 s delay, a software-rendered player holding forward stopped about
+0.54 m before the threshold while the Bridge was missing. The hatch opened
+after the first Bridge submission and the player walked into the hall on the
+same network connection. A first-attempt 503 for the Bridge geometry kept the
+player at the same boundary. In separate runs, keyboard and pointer retry
+each made one new request, opened the hatch and allowed the same continuous
+walk. A first-request hull 503 showed the normal ship failure and created
+neither hatch nor Bridge request. Local renders confirm that the closed leaf
+stays behind the exterior trim. This remains a fixture-only candidate,
+with participant and device acceptance open.
 
 ## First shared habitation iteration
 
