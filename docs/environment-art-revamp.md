@@ -1085,3 +1085,11 @@ p99.9 fell from 0.3181 to 0.3023 and that count fell from 1,916 to
 1,833. The rare-pixel probe explains the largest cases without
 identifying every pixel in the tail. The active acceptance remains
 legibility in motion and in the room as a whole.
+
+The protected runtime selected this package as `89100baece06`, retaining
+`9a1f300b0bd4` for rollback. Desktop software Chromium and a physical Pi 5
+V3D visitor rendered the archive in two scoped fixture sessions and both
+returned to the exterior. A fresh long timing pair was stopped after the
+Pi reached 81 °C. The earlier matched frame-interval measurements remain
+separate evidence. Desktop GPU and participant validation stay open.
+[Receiving checks](STATUS.md#selected-receiving-release)

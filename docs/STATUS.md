@@ -4657,7 +4657,29 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `9a1f300b0bd4` from `98b22f0` with
+The protected world serves `89100baece06` from `e3cf7e8` with
+`9a1f300b0bd4` retained for rollback.
+[Matter glazing #116](https://github.com/AlterMundi/holodeck/pull/116)
+filters the authored fixture reflections in the Orbital Layered finish.
+The installed archive and both client encodings matched across the 103
+members. Receiving configuration, world run and edition were preserved,
+and anonymous HTTPS still redirects to the selected sign-in.
+
+The exact package completed the matched room, archive, grazing and
+service-window views in desktop Chromium / SwiftShader. Two separate
+fixture identities entered Matter and returned to the exterior. The
+second visitor rendered the archive on a physical Pi 5 V3D. The latest
+Pi 5 comparison in Normal and Livianos reproduced the high-luminance
+cabinet-edge transitions with the glazing color output disabled.
+Earlier physical motion timing on the same shader showed matching median
+and p95 in both profiles. The latest extended timing run reached 81 °C
+before a comparable pair completed. Physical desktop and signed-in
+participant acceptance remain open.
+[Optics attribution](environment-art-revamp.md#current-package-attribution)
+
+### Preceding avatar entry release
+
+The protected world previously served `9a1f300b0bd4` from `98b22f0` with
 `88fd679e7984` retained for rollback.
 [Lazy palette sampling #109](https://github.com/AlterMundi/holodeck/pull/109)
 removes the eagerly sampled palette during local rig initialization. Both
