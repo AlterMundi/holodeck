@@ -1052,4 +1052,3 @@ The matched Normal path on the same GPU and buffer gave 0.0353 to
 Its maximum moving sample went from 0.2420 to 0.2888. Static variation
 under Normal is part of the measured floor. The physical desktop GPU
 check remains open.
-
