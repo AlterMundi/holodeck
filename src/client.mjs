@@ -1647,7 +1647,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     };
     const waterOptions=new URLSearchParams(location.search);
     const bankReflection=waterOptions.get('reflejos')==='orilla';
-    const voronoiCaustics=waterOptions.get('causticas')==='voronoi';
+    const voronoiCaustics=waterOptions.get('causticas')!=='off';
     const houseProjected=()=>Boolean(document.querySelector('#workshop #ring-house')?.isConnected);
     outdoorArrivalReady=()=>outsideRing()?ring?.group.children.length>0:Boolean(geometryProbe?.snapshot());
     outdoorReady=()=>outdoorArrivalReady()&&(!outsideRing()||houseProjected());

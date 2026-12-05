@@ -48,9 +48,14 @@ test('the selected owner alone can publish and read back a house appearance',asy
       page.on('console',msg=>{
         if(msg.text().includes('Shader Error'))t.diagnostic(msg.text());
       });
-      await page.goto(origin+'?graficos=livianos&causticas=voronoi');
-      await page.waitForFunction(()=>window.holodeckDevelopment?.client.getRenderer()?.composer.renderer.info.programs
-        .some(program=>program.cacheKey.includes('terrain-voronoi')&&program.diagnostics?.runnable!==false));
+      await page.goto(origin+'?graficos=livianos');
+      await page.waitForFunction(()=>{
+        const renderer=window.holodeckDevelopment?.client.getRenderer()?.composer.renderer;
+        const program=renderer?.info.programs.find(program=>program.cacheKey.includes('terrain-voronoi'));
+        if(!program?.program)return false;
+        const gl=renderer.getContext();
+        return gl.getProgramParameter(program.program,gl.LINK_STATUS);
+      });
     }catch(error){await browser.close();throw error;}
     t.after(()=>browser.close());
   }
