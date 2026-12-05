@@ -191,7 +191,12 @@ test('Sand3D batches admit only the composed verge outside the route and flagsto
   const door={x:1797.925,y:498.11,z:15.5,facing:-1};
   const placed=sand3dTrailPlacement(door);
   assert.equal(placed.length,14);
-  assert.deepEqual(sand3dTrailPlacement(null),[]);
+  const openVerge=sand3dTrailPlacement(null);
+  assert.equal(openVerge.length,14);
+  assert.deepEqual(sand3dTrailPlacement({x:1855,z:-289.78,facing:1}),openVerge);
+  assert.equal(sand3dTrailPlacement({x:1801,z:22,facing:1}).length,10);
+  assert.ok(openVerge.every(plant=>terrainTrail(plant.u,plant.v)<=.22));
+  assert.deepEqual(sand3dTrailPlacement(null,()=>0),[]);
   assert.deepEqual(sand3dTrailPlacement(door),placed);
   assert.equal(placed.filter(({name})=>name==='feather-reed-grass').length,6);
   const tau=2*Math.PI;
@@ -214,9 +219,12 @@ test('lightweight and distant approaches do not start optional trail downloads',
   cover.load=()=>{requests++;};
   cover.update(position,true,door);
   cover.update(new Vector3(1799,498,100),false,door);
-  cover.update(position,false,null);
+  const covered=new Sand3DTrail(scene,cover.base,position.toArray(),()=>{},{value:1},()=>0);
+  covered.load=()=>{requests++;};
+  covered.update(position,false,null);
   assert.equal(requests,0);
-  cover.update(position,false,door);
+  covered.dispose();
+  cover.update(position,false,null);
   cover.update(position,false,door);
   assert.equal(requests,3);
   cover.update(new Vector3(1799,498,72),false,door);
@@ -263,6 +271,11 @@ test('a transient Sand3D failure preserves verified siblings and recovers only t
     assert.equal(requests.length,4);
     assert.equal(cover.groups.size,3);
     assert.equal([...cover.groups.values()].reduce((sum,batch)=>sum+batch.count,0),14);
+    cover.update(position,false,{x:1801,z:22,facing:1},retry);
+    assert.equal([...cover.groups.values()].reduce((sum,batch)=>sum+batch.count,0),10);
+    cover.update(position,false,null,retry);
+    assert.equal([...cover.groups.values()].reduce((sum,batch)=>sum+batch.count,0),14);
+    assert.equal(requests.length,4);
   }finally{cover.dispose();}
   assert.equal(scene.children.length,0);
 });
