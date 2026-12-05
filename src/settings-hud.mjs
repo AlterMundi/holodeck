@@ -21,7 +21,7 @@ const video = [
   ...panel('Ajustes', ['sound', 'quality', 'sensitivity', 'exposure', 'fullscreen', 'diagnostics', 'shortcut', 'storage', 'storageStatus', 'status']),
   button('sound', path('soundLabel'), {disabled:path('soundDisabled'),pressed:path('soundActive')}),
   choice('quality', 'Gráficos'),
-  {id: 'sensitivity', component: 'HudRange', label: 'Sensibilidad (%)', min: 30, max: 240, step: 5,
+  {id: 'sensitivity', component: 'HudRange', label: 'Giro (%)', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
   {id: 'exposure', component: 'HudRange', label: 'Cielo (%)', min: 25, max: 400, step: 25,
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
