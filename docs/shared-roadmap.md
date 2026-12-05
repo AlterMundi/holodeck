@@ -748,8 +748,8 @@ canvas at 1120 × 700 and at 390 × 844. Synthetic Chromium opened the dock
 by desktop pointer and emulated touch, and exercised Map and Settings
 through their keyboard projections. Touching the visible mobile labels
 also opened each matching panel without page errors. The 22 focused
-tests passed. The
-candidate is in draft pending Opus review. Production remains
+tests and GitHub test-build passed on the candidate, which remains in
+draft pending Opus review. Production remains
 `70413fc15977`. [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
 [Holodeck HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
 
