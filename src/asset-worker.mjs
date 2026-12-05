@@ -9,8 +9,9 @@
 // (304). A refusal removes the copy. Pages, API state and live connections are
 // never handled here. Any failure falls back to the ordinary network request.
 //
-// The function below runs inside the worker; it must not use outer bindings.
-function holodeckAssetWorker(self,{basePath,cacheName,cachePrefix,revalidated,maxIdleMs,manifestTtlMs}){
+// The worker program is kept as text so bundling (identifier compaction and
+// keepNames helpers) cannot change it. It must not use outer bindings.
+const WORKER_PROGRAM=String.raw`function holodeckAssetWorker(self,{basePath,cacheName,cachePrefix,revalidated,maxIdleMs,manifestTtlMs}){
   const origin=self.location.origin;
   const scope=new URL(basePath,origin).pathname;
   const prefixes=revalidated.map(path=>scope+path);
@@ -146,7 +147,7 @@ function holodeckAssetWorker(self,{basePath,cacheName,cachePrefix,revalidated,ma
     if(!handled(new URL(request.url)))return;
     event.respondWith(answer(request).catch(()=>fetch(request)));
   });
-}
+}`;
 
 export const ASSET_CACHE_PREFIX='holodeck-assets-';
 export const ASSET_WORKER_REVALIDATED=Object.freeze(['assets/','client/','api/space/moia-trek/','api/space/exteriors/',
@@ -155,7 +156,6 @@ export const ASSET_WORKER_REVALIDATED=Object.freeze(['assets/','client/','api/sp
 export function assetWorkerSource({basePath}){
   const config={basePath,cacheName:ASSET_CACHE_PREFIX+'v1',cachePrefix:ASSET_CACHE_PREFIX,
     revalidated:ASSET_WORKER_REVALIDATED,maxIdleMs:30*24*60*60*1000,manifestTtlMs:60*1000};
-  return '('+holodeckAssetWorker.toString()+')(self,'+JSON.stringify(config)+');\n';
+  return '('+WORKER_PROGRAM+')(self,'+JSON.stringify(config)+');\n';
 }
 
-export {holodeckAssetWorker};
