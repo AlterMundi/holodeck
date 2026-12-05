@@ -373,6 +373,43 @@ previous package for rollback. The serial unit run passed 672 tests with
 7 skipped, and GitHub's `test-build` passed. The physical visits used the
 fixture; a shared visit with two real participants remains unverified.
 
+
+### First exterior draw against the nearby hull release
+
+PR #107 (`f8f0d4b`) skips the hidden exterior draw until the local
+character has a position. The first visible frame uses the lighting
+for that position. In Chromium, delaying presence left the scene hidden
+for all 16 observed checks without a world draw. The candidate then
+showed the sky at the expected position. The separate route fixture
+verified the distant and approaching hull request counts, direct arrival
+and hull attachment, camera orientation, one presence connection, explicit
+bookmark, guest denial, and the antechamber route. GitHub test-build passed.
+
+The exact live and candidate bundles (`50d94ece…` and `e4b4c5cc…`) ran
+in fresh Chromium profiles on Pi 5 V3D. A synthetic user started each
+visit and the browser delivered trusted movement input.
+
+| Arrival | Live reveal | Candidate reveal | Live movement | Candidate movement |
+| --- | ---: | ---: | ---: | ---: |
+| Moia direct, Normal | 37.88 s | 16.86 s | 39.58 s | 26.02 s |
+| Ordinary, Lightweight | 30.96 s | 21.49 s | 31.94 s | 22.73 s |
+
+The direct first camera transforms matched. Neither physical direct
+run showed the attached hull during its observation window, though the
+candidate decoded it after 40.92 s. The ordinary runs used the same spawn
+and view heading and requested no Moia assets. Normal direct arrival
+still had a gap of about 10.3 s between frames in each run. These were
+single pairs per route and do not establish continuous play or a field
+trial with two independent visitors.
+[First exterior draw #107](https://github.com/AlterMundi/holodeck/pull/107)
+
+Release `70413fc15977` is active and healthy. Its package differed from
+`1c60a80a78bc` only at `runtime/client.js.br`. The exact served client,
+installed server and index matched the archive. The receiving settings,
+world run, and edition matched the pre-release readback. The anonymous
+HTTPS entry redirects to authentication. The receiver retains the exact
+prior package `1c60a80a78bc` for rollback.
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
