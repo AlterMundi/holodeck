@@ -512,7 +512,10 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       // hovering and climbing in place it stands tall, fist to the sky.
       const aerobatic=isLocal&&floating&&Number.isFinite(loopPitch);
       const pilot=isLocal&&explicitFlight&&aerobatic;
-      const outstretched=glanceMotion?entry.outstretched.update(aerobatic&&mode==='hover'?clamp((Math.max(entry.planarSpeed,entry.flightSpeed)-.6)/2.4)*clamp(ahead):0,step):
+      const peerCruise=!isLocal&&explicitFlight&&outdoor&&!atTable&&!wet&&continuous;
+      const extensionSpeed=aerobatic?Math.max(entry.planarSpeed,entry.flightSpeed):entry.planarSpeed;
+      const extending=(aerobatic||peerCruise)&&mode==='hover';
+      const outstretched=glanceMotion?entry.outstretched.update(extending?clamp((extensionSpeed-.6)/2.4)*clamp(ahead):0,step):
         entry.outstretched.reset(aerobatic&&mode==='hover'?1:0).value;
       // Gather, drive and hold the surge body, leaning only with the move.
       const trickProgress=trick?trickAge/TRICK_SECONDS:0;
@@ -520,7 +523,11 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const flip=trick?entry.trick.lean*smooth((trickProgress-.10)/.25)*smooth((1-trickProgress)/.30):0;
       // The camera's pitch steers only the forward part of the travel.
       // Backing away, the pilot stands up and leans back instead of lying out.
-      const piloted=aerobatic?Math.PI/2-loopPitch*Math.cos(headFirst):pitchValue;
+      // Remote avatars have a flight cue and a path but no spectator-visible
+      // camera input. Use the smoothed radial and planar rates of that path.
+      const peerExtension=!isLocal&&outstretched>.001;
+      const piloted=aerobatic?Math.PI/2-loopPitch*Math.cos(headFirst):
+        peerExtension?Math.PI/2-Math.atan2(entry.rise,Math.max(.6,entry.planarSpeed)):pitchValue;
       pitch.setFromAxisAngle(pitchAxis,pitchValue+(piloted-pitchValue)*outstretched+flip);
       entry.rotation=character.quaternion;
       entry.unpitched.copy(entry.rotation);
@@ -532,7 +539,10 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       }
       // Lean into a sideways travel about the body's own forward axis.
       tilt.setFromAxisAngle(rollAxis,-sideLean).multiply(pitch);
-      if(bankValue)tilt.multiply(roll.setFromAxisAngle(pilot?yawAxis:rollAxis,bankValue));
+      if(bankValue){
+        const bankAxis=pilot?yawAxis:peerExtension?localAxis.copy(rollAxis).lerp(yawAxis,outstretched).normalize():rollAxis;
+        tilt.multiply(roll.setFromAxisAngle(bankAxis,bankValue));
+      }
       entry.rotation.multiply(tilt);
       entry.applied.copy(entry.rotation);
       if(entry.airRig&&(lift>.002||sink>.002||trick)){

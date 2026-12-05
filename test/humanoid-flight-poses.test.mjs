@@ -5,6 +5,7 @@ import {Bone,Group,Matrix4,Quaternion,Skeleton,SkinnedMesh,Vector3} from 'three'
 import {bindHumanoidCrouch} from '../src/humanoid-crouch.mjs';
 import {bindFlightAvatarAnimation} from '../src/flight-avatar-animation.mjs';
 import {bindHumanoidFlightRig} from '../src/humanoid-flight-poses.mjs';
+import {terrainElevation,terrainPosition} from '../src/toroidal-terrain.mjs';
 
 function avatar(file){
   const bytes=readFileSync(new URL('../public/assets/'+file,import.meta.url));
@@ -198,6 +199,44 @@ test('a peer follows scoped crouch and flight cues and releases them on the base
   peer.animationState=5;
   frames(100);
   assert.ok(arm.quaternion.equals(stockArm));
+  release();
+});
+
+test('a peer leans out along the flight path and stands upright in hover',()=>{
+  const {root,mesh}=avatar('avatar-2-bodyB-skin03.glb');
+  root.getMesh=()=>mesh;
+  const position=new Vector3().fromArray(terrainPosition(0,.25,terrainElevation(0,.25)+12));
+  const state={characters:new Map([[7,{position,animationState:4}]]),localCharacterId:1};
+  const manager={loadedCharacters:new Map([[7,{character:root}]]),update(){}};
+  const peerPoses=new Map([[7,'fly']]);
+  const release=bindFlightAvatarAnimation(manager,()=>({outdoor:true,flying:false,peerPoses}));
+  const tilt=()=>new Vector3(0,1,0).applyQuaternion(root.quaternion).angleTo(new Vector3(0,1,0));
+  const move=(x,y,z,count=150)=>{
+    for(let frame=0;frame<count;frame++){
+      position.x+=x;
+      position.y+=y;
+      position.z+=z;
+      manager.update(state,1/60);
+    }
+  };
+  move(0,0,0);
+  assert.ok(tilt()<.1);
+  move(0,0,.11);
+  const cruise=tilt();
+  assert.ok(cruise>1.40,`forward cruise inclination was ${cruise} radians`);
+  move(0,.055,.11);
+  const climb=tilt();
+  assert.ok(climb>.85&&climb<cruise-.25);
+  move(.11,0,0);
+  assert.ok(tilt()<.65);
+  move(0,0,0);
+  assert.ok(tilt()<.1);
+  position.z+=10;
+  move(0,0,0,1);
+  assert.ok(tilt()<.1);
+  peerPoses.clear();
+  move(0,0,.11);
+  assert.ok(tilt()<.1);
   release();
 });
 

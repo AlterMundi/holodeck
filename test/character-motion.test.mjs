@@ -191,7 +191,7 @@ for(const [file,peer,fps] of [['avatar-1-bodyA-skin01.glb',false,60],['avatar-2-
     const note=JSON.stringify({worstHand,peakBank,peakPitch,lowestHip,submergedPitch,worstStep,wadeHand,duckedRobot,cost:result.cost});
     assert.ok(worstHand<0&&swum>3,note);
     assert.ok(peakBank>.26&&peakBank<.57,note);
-    assert.ok(peakPitch>.35&&peakPitch<.9,note);
+    assert.ok(peer?peakPitch>1.4&&peakPitch<1.64:peakPitch>.35&&peakPitch<.9,note);
     assert.ok(submergedPitch>.9,note);
     assert.ok(lowestHip<.90,note);
     assert.ok(worstStep<9,note);
