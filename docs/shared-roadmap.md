@@ -536,6 +536,44 @@ before choosing a production scheduling change. All trials used synthetic
 visitors and the protected deployment remains `70413fc15977`.
 [Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
 
+
+### Early download of Moia's Basis dependencies
+
+The fixture added fetch preload links for the exact JavaScript and WASM
+already requested by the published client. It used the same `e4b4c5cc…`
+bundle, initial pose, and ship assets in each Normal pair. Both early
+responses returned HTTP 200 with the expected lengths. The browser
+reported only the two preload transfers in each early arm. This tests
+download timing. It does not start Three's transcode workers early.
+
+| Device and arm | Basis available | Overlay clear | Forward movement | Hull attached | Largest frame interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pi 5 V3D, ordinary | 18.88 s | 17.04 s | 26.09 s | 42.33 s | 10.31 s |
+| Pi 5 V3D, preload | 1.72 s | 19.62 s | 21.15 s | 45.47 s | 10.44 s |
+| Software, ordinary | 3.39 s | 4.54 s | 17.81 s | 28.93 s | 11.03 s |
+| Software, preload | 0.20 s | 4.48 s | 19.88 s | 24.27 s | 8.90 s |
+
+In the Pi pair the interval from the combined exterior and catalog
+read to hull attachment was 25.39 s with ordinary download and 25.37 s
+with early download. The ship arrived earlier in the software pair and
+later in the physical pair. These are single cold pairs, and the workers
+were uninstrumented for the comparisons. The highest physical device
+reading was 72.70 °C. The trial provides no reproducible hull arrival
+improvement for the early links.
+
+A separate software diagnostic captured the window after download. The
+Basis bytes finished at 0.15 s, the combined exterior and catalog read
+finished at 2.63 s, and the application sent messages to initialize the
+two transcode workers at 22.69 s. The first worker result was observed at
+30.99 s, and the hull was attached at 33.03 s. The first worker result
+includes worker scheduling, initialization and transcoding time. The
+messages recorded nine compressed texture submissions. Each of the four
+identical KTX2 image byte lengths occurred twice and the cyan image
+occurred once, consistent with both GLBs transcoding their embedded
+copies. The next diagnostic can isolate worker startup and repeated
+submissions separately from transfer. No production changes were made.
+[Material and lighting performance #20](https://github.com/AlterMundi/holodeck/issues/20)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
