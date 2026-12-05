@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Quaternion, Vector3} from 'three';
 import {ToroidalLocomotion, toroidalRotation} from '../src/toroidal-locomotion.mjs';
-import {steerToroidalFlight} from '../src/toroidal-mml.mjs';
+import {readToroidalCameraBookmark, restoreToroidalCameraBookmark, steerToroidalFlight} from '../src/toroidal-mml.mjs';
 import {bindWorldOrbitInput} from '../src/world-orbit-input.mjs';
 import {
   TOROIDAL_OVERLOOK, TOROIDAL_TERRAIN, terrainElevation, terrainFrame, terrainPosition, terrainWaterDepth, toroidalSpurPoint,
@@ -14,6 +14,45 @@ function simulate(motion, seconds, rate, input) {
   for (let i = 0; i < seconds * rate; i += 1) motion.update(1 / rate, input);
   return motion.pose();
 }
+
+test('camera bookmarks use the existing MML world position format', () => {
+  const bookmark = readToroidalCameraBookmark('#1855,498,-181,0,0,0,1,1855.2,500,-184,0,0,0,1');
+  assert.deepEqual(bookmark.avatar.toArray(),[1855,498,-181]);
+  assert.deepEqual(bookmark.eye.toArray(),[1855.2,500,-184]);
+  for (const hash of ['', '#outside', '#1855,498,-181,0,0,0,1,,500,-184,0,0,0,1',
+    '#1855,498,-181,0,0,0,1,1855.2,500,Infinity,0,0,0,1']) {
+    assert.equal(readToroidalCameraBookmark(hash),null);
+  }
+});
+
+test('a saved world eye restores the local orbit after the avatar settles', () => {
+  const avatar = new Vector3(...terrainPosition(.37,.3,0));
+  const radialFrame = toroidalRotation(avatar,0);
+  const head = new Vector3(0,1.75,0).applyQuaternion(radialFrame);
+  const desired = new Vector3(1.6,.8,-2.5);
+  const eye = desired.clone().applyQuaternion(radialFrame).add(avatar).add(head);
+  const anchor = avatar.clone().add(new Vector3(0,.13,-.07));
+  const target = anchor.clone().add(head);
+  const rotation = new Quaternion();
+  let restored;
+  const camera = {
+    target, minDistance:.1, maxDistance:5, minPolarAngle:.01, maxPolarAngle:Math.PI-.01,
+    hasActiveInput:()=>false, isFlyCameraOn:()=>false,
+    getMainCameraState:()=>({rotation}),
+    reverseUpdateFromPositions(position,suppliedRotation){
+      assert.equal(suppliedRotation,rotation);
+      restored = position.clone().sub(target);
+      this.phi = restored.angleTo(new Vector3(0,1,0));
+    },
+  };
+
+  restoreToroidalCameraBookmark(camera,{avatar,eye},anchor);
+  assert.ok(restored.distanceTo(desired)<.001);
+  assert.equal(camera.targetPhi,camera.phi);
+  restored = undefined;
+  restoreToroidalCameraBookmark(camera,{avatar,eye},anchor.clone().addScalar(.3));
+  assert.equal(restored,undefined);
+});
 
 test('locomotion crosses both terrain seams on the seeded surface', () => {
   const motion = new ToroidalLocomotion({u: .9999, v: .9999});
