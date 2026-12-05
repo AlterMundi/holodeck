@@ -26,7 +26,7 @@ export class TopicExplorer{
   fallback(){
     if(!this.native)return;
     this.native=false;
-    this.onChange(this.selected&&this.enterRoom&&!this.entering?'enter':'close');
+    this.onChange(this.canEnter&&!this.busy?'enter':'close');
   }
 
   get busy(){return Boolean(this.pending);}
@@ -53,7 +53,6 @@ export class TopicExplorer{
   async load(room){
     const epoch=++this.epoch;
     this.pending=epoch;
-    this.entering=false;
     this.details=Boolean(room);
     this.rooms=[];
     this.selected=null;
@@ -93,7 +92,6 @@ export class TopicExplorer{
     if(!this.opened||this.busy||!this.canEnter)return;
     const epoch=++this.epoch;
     this.pending=this.activeEntry=epoch;
-    this.entering=true;
     this.status='Entrando a la sala…';
     this.onChange();
     try{
@@ -102,8 +100,7 @@ export class TopicExplorer{
     }catch(error){
       if(this.pending!==epoch)return;
       this.pending=null;
-      this.entering=false;
-      this.status=error.message||'No pude confirmar la entrada a la sala.';
+        this.status=error?.message||'No pude confirmar la entrada a la sala.';
     }finally{
       this.activeEntry=null;
       if(this.opened)this.onChange(this.epoch===epoch?'enter':undefined);
