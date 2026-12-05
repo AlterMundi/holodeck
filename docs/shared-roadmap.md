@@ -23,8 +23,16 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [arrival meadow material](STATUS.md#selected-receiving-release) serves
-in `76679319441a` with `2b7eebd7cbf8` retained for rollback.
+The [pine crown update](STATUS.md#selected-receiving-release) serves in
+`016531a5f419` with `76679319441a` retained for rollback.
+The adjacent pine meshes share more silhouette area and the same rooted
+tree crossed both ways between the near and middle tiers. Both Pi 5 profiles
+retained their measured arrival walk cadence. Keep the remaining distance
+transitions and independent acceptance open in
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [arrival meadow material](https://github.com/AlterMundi/holodeck/pull/141)
+previously served in `76679319441a`.
 The existing ground detail and vertex placement carry distinct short
 cover into the pine edge. The final shader recovered the matched Normal
 daylight pacing and both profiles retained their measured walk cadence in
