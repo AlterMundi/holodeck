@@ -140,6 +140,14 @@ arrival at 15.29 s and 16.47 s. The direct client reached it at 3.77 s and
 none. Those timings measure the software-rendered loopback fixture rather
 than the physical or deployed experience.
 
+The direct launch merged as `df617bda2f1f` and is selected in the Holodeck
+receiver as package `dd5b2a6cd7eb`. Package `a6842f1880a7` is the immediate
+rollback. Before selection, the archive comparison confirmed that the ship,
+world artwork and dependency notices matched the previous package. Receiver
+readback confirmed the served client, installed server, running world and
+edition, and access configuration. The protected deep link remains behind
+the same Home sign-in. Device timing and participant acceptance remain open.
+
 The [initial integration](https://github.com/AlterMundi/holodeck/pull/97)
 uses the antechamber as a separate first visit. It exercised traversal through
 that portal. The redesign requires an aperture in the hull and a continuous
