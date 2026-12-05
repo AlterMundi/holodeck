@@ -4657,9 +4657,27 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The current protected release is `7afbffc91713` at `3c284ae` with
-`3c16ba534112` retained as the immediate compatible rollback. See the latest entry at the top of
-this record for the current receiver checks. Earlier releases follow.
+The protected torus serves `50afaf1a3c45` at `dbda295` with
+`70413fc15977` retained for immediate rollback. The release combines
+[spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110),
+[toolbelt labels #111](https://github.com/AlterMundi/holodeck/pull/111) and
+[paired-house outward return #112](https://github.com/AlterMundi/holodeck/pull/112).
+All 102 installed files matched the qualified inventory. The receiving
+configuration, world run and edition matched the predecessor. Protected
+HTTPS still redirects to shared sign-in.
+
+On the exact release package, the synthetic visitor's automatic exit
+from the paired hall faced 0.78° from the outward path. A separate
+loopback visitor had no hall entrance and its direct passage was denied.
+The tested 320 CSS-pixel touch viewport opened Settings, Teleport and
+Map and applied the sky value through the native A2UI range. The
+earlier component checks exercised the same return and compact HUD
+on Raspberry Pi 5 Broadcom V3D. The particular saved return URL still
+restores the porch with a sideways camera. Phone and independent
+signed-in visitor acceptance are separate.
+
+Earlier releases follow. `7afbffc91713` at `3c284ae` retained
+`3c16ba534112` as its immediate compatible rollback.
 
 The protected playtest now selects package `601108cb255e` at source
 `43c39e0`. It includes Proyección PR #7 (`a8e5afc`) for display-density
