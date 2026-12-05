@@ -84,6 +84,7 @@ export async function runSequence({file='avatar-1-bodyA-skin01.glb',fps=60,reduc
   const release=bindFlightAvatarAnimation(manager,()=>({outdoor:true,flying:Boolean(input.flight),grounded:motion.grounded,
     crouch:Boolean(input.crouch&&motion.grounded),peerPoses,glanceMotion:!reduced,
     boosting:pilot&&Boolean(input.flight&&input.sprint),loopPitch:pilot&&input.flight?(input.pitch??0):null,
+    steeringFlight:pilot&&Boolean(input.flight&&(input.steering??(!input.vertical&&(input.forward||input.right)))),
     trickAge:pilot?(clockTime-trickAt)/1000:Infinity,wake:pilot?wakeProbe:null}),{clock:()=>clockTime});
   let time=0;
   const cost={human:0,companion:0,frames:0};

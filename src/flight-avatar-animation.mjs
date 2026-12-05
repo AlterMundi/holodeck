@@ -123,7 +123,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   function animatedUpdate(state,dt){
     // Remove last frame's extra limb rotations before the base mixer runs.
     for(const entry of actors.values())restore(entry);
-    const {outdoor,flying,boosting,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,gestures,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true}=context();
+    const {outdoor,flying,boosting,steeringFlight,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,gestures,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true}=context();
     const now=clock?.();
     const elapsed=now!==undefined&&previousTime!==undefined?(now-previousTime)/1000:dt;
     previousTime=now;
@@ -217,6 +217,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const vertical=displacement.dot(up);
       // A local pilot travels in the pitched flight frame even at a pole.
       const piloting=isLocal&&explicitFlight&&outdoor&&!atTable&&Number.isFinite(loopPitch);
+      const viewDriven=piloting&&steeringFlight;
       // Local physics caps its catch-up steps. A delayed render with only a
       // small advance is still the same maneuver, not a new airborne pose.
       const continuous=displacement.lengthSq()<(atTable?1:5)**2&&(piloting||elapsed<=.35);
@@ -225,11 +226,11 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const travel=displacement.length();
       // Where the body travels relative to where it faces, smoothed so a
       // single uneven packet does not swing the legs.
-      if(continuous&&(piloting?travel3:travel)>(atTable?.002:.004)){
+      if(continuous&&(viewDriven?travel3:travel)>(atTable?.002:.004)){
         facing.copy(rollAxis).applyQuaternion(character.quaternion);
         right.copy(pitchAxis).applyQuaternion(character.quaternion);
         let along,across;
-        if(piloting){
+        if(viewDriven){
           // Flight direction: the facing pitched by the camera toward up.
           const c=Math.cos(loopPitch),s=Math.sin(loopPitch);
           const ahead3=(displacement.dot(facing)*c+vertical*s)/travel3;
@@ -246,8 +247,9 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const heading=travelAngle(entry.travelRight,entry.travelForward);
       const moved=travel<(atTable?.65:3);
       const speed=moved&&continuous?Math.min(atTable?9:18,travel/Math.max(elapsed*factor,.001)):0;
-      // Full flight speed, vertical included, for a pilot's posture.
-      entry.flightSpeed+=((continuous&&piloting?Math.min(30,travel3/Math.max(Math.min(elapsed,.1),.001)):0)-entry.flightSpeed)*ease(step,8);
+      // Only view-steered flight treats radial travel as forward cruise.
+      // Dedicated ascent or descent also stays out of cruise on release.
+      entry.flightSpeed+=((continuous&&viewDriven?Math.min(30,travel3/Math.max(Math.min(elapsed,.1),.001)):0)-entry.flightSpeed)*ease(step,8);
       const fade=ease(step,8);
       if(!continuous)resetMotion(entry);
 
@@ -515,8 +517,9 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const peerCruise=!isLocal&&explicitFlight&&outdoor&&!atTable&&!wet&&continuous;
       const extensionSpeed=aerobatic?Math.max(entry.planarSpeed,entry.flightSpeed):entry.planarSpeed;
       const extending=(aerobatic||peerCruise)&&mode==='hover';
-      const outstretched=glanceMotion?entry.outstretched.update(extending?clamp((extensionSpeed-.6)/2.4)*clamp(ahead):0,step):
-        entry.outstretched.reset(aerobatic&&mode==='hover'?1:0).value;
+      const extensionTarget=extending?clamp((extensionSpeed-.6)/2.4)*clamp(ahead):0;
+      const outstretched=glanceMotion?entry.outstretched.update(extensionTarget,step):
+        entry.outstretched.reset(aerobatic?extensionTarget:0).value;
       // Gather, drive and hold the surge body, leaning only with the move.
       const trickProgress=trick?trickAge/TRICK_SECONDS:0;
       const tuck=trick?smooth(trickProgress/.12)*smooth((1-trickProgress)/.25):0;
