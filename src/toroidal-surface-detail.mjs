@@ -14,10 +14,10 @@ export function createMeadowCoverTexture(){
     const x=random()*size,y=random()*size;
     const angle=random()*Math.PI*2;
     const dx=Math.cos(angle),dy=Math.sin(angle);
-    const length=3+random()*8;
-    const bend=random()*2-1;
-    const tip=153+random()*65;
-    const shade=59+random()*45;
+    const length=3+random()*10;
+    const bend=random()*2.6-1.3;
+    const tip=159+random()*67;
+    const shade=53+random()*44;
     for(let i=0;i<=length;i++){
       const t=i/length;
       const px=Math.round(x+dx*i-dy*bend*t*t)&mask;
