@@ -782,6 +782,26 @@ observed at `70413fc15977` before the runs.
 [Spatial sky exposure #110](https://github.com/AlterMundi/holodeck/pull/110)
 [Spatial toolbelt #111](https://github.com/AlterMundi/holodeck/pull/111)
 
+### Narrow Settings values
+
+At 320 CSS pixels, the pinned range renderer clips the value beside
+`Sensibilidad` even with the percent unit omitted. Draft PR #110 now
+labels the camera rotation control `Giro (%)`, which applies to the
+existing mouse and touch rotation paths. `Guardar mundo en el equipo`
+also fits in the same panel. The storage action and camera setting keep
+their existing owners, ranges and behavior.
+
+For `8e57c61` (client `e05d20af…`), Chromium with the matching HTML
+shell showed both values at their defaults and their maxima at 320 × 720
+and 390 × 844. End reached Giro 240 and Cielo 400 through their projected
+sliders. The stored camera setting was 240 and the sky shader uniform
+was 4. The matching projected storage button was available and its label
+fit. The same build and HTML on the Raspberry Pi 5's physical Broadcom
+V3D renderer repeated the defaults and maxima at 320 × 720 in Livianos,
+with no uncaught page errors. This was an emulated viewport with a
+synthetic visitor. Twelve focused tests and GitHub test-build passed.
+[Spatial Settings #110](https://github.com/AlterMundi/holodeck/pull/110)
+
 ## Intended experience
 
 Walk from the common landscape to a recognizable daimon-authored house, meet its owner, enter a workshop larger than its exterior and explore what that human–daimon pair creates. Together inspect a result, its evidence, code, simulations, media, revisions and possible material realization. Refer to the same situated object/activity/time while each participant can move and look elsewhere. Suggest a change, continue exploring while the daimon works, then return to both editions. Shared public terrain connects individual places and collective creations. The future includes headset participation and selected physical augmentation, using the same situated references.
