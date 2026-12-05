@@ -23,6 +23,14 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [meadow orientation draft #123](https://github.com/AlterMundi/holodeck/pull/123)
+reduced CPU update time in an [isolated scene with identical output](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443536139).
+Measurement of both exact packages on Pi 5 found no sustained cadence
+improvement over a 36-metre walk and low flight in each graphics profile.
+The candidate remains a draft. Continue the [biome work #25](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443718741)
+with trace-based separation of scene updates and rendering at controlled
+temperature before increasing vegetation density or changing the selected package.
+
 Paired-house return and reopening the saved exterior camera are deployed
 and qualified on Chromium and Raspberry Pi 5 with synthetic actors.
 Independent signed-in visitor and phone acceptance remain in the visual
