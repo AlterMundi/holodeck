@@ -103,7 +103,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   }
   function resetMotion(entry){
     Object.assign(entry,{weight:0,hoverWeight:0,lowWeight:0,planarSpeed:0,flightSpeed:0,airWeight:0,
-      boost:0,boostRelease:0,lowerWeight:0,airTime:0,rise:0,flightAge:0,poseTime:0,observedFlight:false,
+      boost:0,boostRelease:0,lowerWeight:0,airTime:0,rise:0,flightAge:0,poseTime:0,observedFlight:false,extensionPitch:null,
       mode:null,poseMode:null,idleDwell:0,idleTime:0,idleWeight:0,
       medium:null,loopTime:0,strokeTime:1.40,wadeWeight:0,washCarry:0,phase:0,
       gaitPhase:null,gaitBackward:false,flightBackward:false,travelRight:0,travelForward:1,unsupported:0,fall:0,landingAge:Infinity,absorbAge:Infinity,absorb:0,brakeAge:Infinity,brake:0,lastSpeed:0});
@@ -518,7 +518,9 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const extensionSpeed=aerobatic?Math.max(entry.planarSpeed,entry.flightSpeed):entry.planarSpeed;
       const extending=(aerobatic||peerCruise)&&mode==='hover';
       const extensionTarget=extending?clamp((extensionSpeed-.6)/2.4)*clamp(ahead):0;
-      const outstretched=glanceMotion?entry.outstretched.update(extensionTarget,step):
+      const nearGround=mode==='descend'&&sample?smooth(1-(sample.feet-sample.ground)/1.3):0;
+      const extensionRate=isLocal?(mode==='descend'?12+14*nearGround:standing?26:5):5;
+      const outstretched=glanceMotion?entry.outstretched.update(extensionTarget,step,extensionRate):
         entry.outstretched.reset(aerobatic?extensionTarget:0).value;
       // Gather, drive and hold the surge body, leaning only with the move.
       const trickProgress=trick?trickAge/TRICK_SECONDS:0;
@@ -529,12 +531,18 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       // Remote avatars have a flight cue and a path but no spectator-visible
       // camera input. Use the smoothed radial and planar rates of that path.
       const peerExtension=!isLocal&&outstretched>.001;
-      const piloted=aerobatic?Math.PI/2-loopPitch*Math.cos(headFirst):
-        peerExtension?Math.PI/2-Math.atan2(entry.rise,Math.max(.6,entry.planarSpeed)):pitchValue;
+      // Releasing flight clears the local camera's pitch before the body has
+      // stood up. Keep that last pose target while the extension fades.
+      if(aerobatic)entry.extensionPitch=Math.PI/2-loopPitch*Math.cos(headFirst);
+      else if(outstretched<=.001)entry.extensionPitch=null;
+      const releasingExtension=isLocal&&!aerobatic&&entry.extensionPitch!==null;
+      const piloted=entry.extensionPitch??(peerExtension?
+        Math.PI/2-Math.atan2(entry.rise,Math.max(.6,entry.planarSpeed)):pitchValue);
       pitch.setFromAxisAngle(pitchAxis,pitchValue+(piloted-pitchValue)*outstretched+flip);
       entry.rotation=character.quaternion;
       entry.unpitched.copy(entry.rotation);
-      if(airYaw&&!pilot)entry.rotation.multiply(yaw.setFromAxisAngle(yawAxis,airYaw));
+      if(airYaw&&!pilot)entry.rotation.multiply(yaw.setFromAxisAngle(yawAxis,
+        airYaw*(releasingExtension?1-outstretched:1)));
       if(headFirst)entry.rotation.multiply(yaw.setFromAxisAngle(yawAxis,headFirst));
       if(entry.lowWeight>0||entry.hoverWeight>0||w>0){
         character.getWorldQuaternion(bodyFacing);
@@ -543,7 +551,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       // Lean into a sideways travel about the body's own forward axis.
       tilt.setFromAxisAngle(rollAxis,-sideLean).multiply(pitch);
       if(bankValue){
-        const bankAxis=pilot?yawAxis:peerExtension?localAxis.copy(rollAxis).lerp(yawAxis,outstretched).normalize():rollAxis;
+        const bankAxis=pilot?yawAxis:peerExtension||releasingExtension?localAxis.copy(rollAxis).lerp(yawAxis,outstretched).normalize():rollAxis;
         tilt.multiply(roll.setFromAxisAngle(bankAxis,bankValue));
       }
       entry.rotation.multiply(tilt);
