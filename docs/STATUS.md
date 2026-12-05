@@ -4657,7 +4657,23 @@ and a scripted native worker.
 
 ## Selected receiving release
 
-The protected world serves `de50084dd361` from `7a0af2e` with
+The protected world serves `620a7724ef97` from `cde286f` with
+`de50084dd361` retained for rollback.
+[Shared flight posture #129](https://github.com/AlterMundi/holodeck/pull/129)
+uses the existing flight cue and observed travel to lean a remote avatar
+into its path and bank with its turn. A Pi 5 pilot and a second fixture
+client completed the outdoor walk, takeoff, hover, forward flight and
+landing. In the Livianos comparison the observing client's median tilt in
+the second half of cruise moved from 11° to 77°. In the exact package with
+a Normal pilot and Livianos observer, both reached approximately 87° in
+cruise and ended upright after landing. These runs qualify pose behavior.
+Independent signed-in participant acceptance remains open. All 103
+installed members and both client encodings matched, and the deployment
+preserved the receiving configuration, world run, edition and sign-in.
+
+### Preceding HUD release
+
+The protected world previously served `de50084dd361` from `7a0af2e` with
 `89100baece06` retained for rollback.
 [HUD no-op updates #127](https://github.com/AlterMundi/holodeck/pull/127)
 removes repeated attribute and text writes in pointing, visit, play and
