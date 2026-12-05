@@ -20,6 +20,7 @@ test('the paired house has a public shell, a private hall and independently auth
   }
   const {createHolodeck}=await import(stage?join(stage,'src/server.mjs'):'../src/server.mjs');
   const actorRef='human:topic-home-fixture',origin='https://conversation.test';
+  const explorerRef='human:topic-explorer-fixture';
   const binding='a'.repeat(64),beingRef='dm:being:v1:'+'b'.repeat(43);
   const rooms=[
     {room:'6'.repeat(64),title:'General',general:true,direct_available:true},
@@ -40,18 +41,20 @@ test('the paired house has a public shell, a private hall and independently auth
     topicHome:{actorRef,title:'Casa de prueba',parcel:'parcel-east-2',layout:saiEkoLayout},
     conversationOrigins:[origin],
     identityResolver:async req=>{
-      const id=req.headers.cookie?.includes('fixture-guest=1')?'human:other-house-fixture':actorRef;
+      const cookies=req.headers.cookie??'';
+      const id=cookies.includes('fixture-guest=1')?'human:other-house-fixture':
+        cookies.includes('fixture-explorer=1')?explorerRef:actorRef;
       return {id,ref:id,kind:'human',rights:['observe']};
     },
     nativeFactory:()=>({availability:async()=>({available:true}),contexts:{},
-      conversationSurface:async()=>({schema:'holodeck.conversation-surface/v1',actorRef,binding,beingRef,
+      conversationSurface:async actor=>({schema:'holodeck.conversation-surface/v1',actorRef:actor.ref,binding,beingRef,
         homeRef:'home:'+'c'.repeat(32),url:origin+'/interaction/'}),
       async topicRoom(actor,room){
-        assert.equal(actor.ref,actorRef);
+        assert.ok([actorRef,explorerRef].includes(actor.ref));
         if(!receiverReady)throw Object.assign(Error('Unknown operation'),{code:'operation'});
         const selected=rooms.find(row=>row.room===room);
         if(!selected)throw Object.assign(Error('Unavailable'),{code:'topic-room-unavailable'});
-        return {schema:'holodeck.topic-room/v1',actorRef,...selected};
+        return {schema:'holodeck.topic-room/v1',actorRef:actor.ref,...selected};
       },
     }),
   });
@@ -69,7 +72,7 @@ test('the paired house has a public shell, a private hall and independently auth
   t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width:390,height:700},isMobile:true,hasTouch:true});
   const protocol=await readFile(childSource,'utf8');
-  await page.route(url=>url.origin===origin,route=>{
+  const installConversation=(browserPage,actor=actorRef)=>browserPage.route(url=>url.origin===origin,route=>{
     const address=new URL(route.request().url());
     return route.fulfill({contentType:'text/html',body:`<!doctype html><html><body><script>${protocol}
       document.documentElement.dataset.surfaceParent=${JSON.stringify(address.searchParams.get('surface_parent'))};
@@ -78,9 +81,10 @@ test('the paired house has a public shell, a private hall and independently auth
       const surface=ConversationSurface.create({
         readTopics:async room=>({schema:'daimon.topic-rooms/v1',rooms:room?rooms.filter(row=>row.room===room):rooms})
       });
-      surface.identity(${JSON.stringify(actorRef)});surface.bind(${JSON.stringify(binding)});
+      surface.identity(${JSON.stringify(actor)});surface.bind(${JSON.stringify(binding)});
     </script></body></html>`});
   });
+  await installConversation(page);
   await page.goto('http://127.0.0.1:'+server.address().port+'/?graficos=livianos');
   await page.waitForFunction(()=>window.holodeckDevelopment?.client.getLocalCharacterState()?.position);
   const readSpace=()=>page.evaluate(()=>fetch('api/space?live=1').then(r=>r.json()));
@@ -158,16 +162,24 @@ test('the paired house has a public shell, a private hall and independently auth
   },{from:visit.id,to:saiEkoHall});
   assert.equal(returned.id,saiEkoHall);
   assert.equal(returned.arrival?.x,-8);
-  await page.evaluate(()=>localStorage.setItem('holodeck.hudTheme','light'));
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.holodeckDevelopment?.client.getLocalCharacterState()?.position);
-  assert.equal(await page.locator('body').getAttribute('data-hud-theme'),'light');
-  const beforeEntry=attempted.length;
-  await launcher.press('Enter');
-  await choice.selectOption(rooms[1].room);
-  await enter.press('Enter');
-  await topics.waitFor({state:'hidden'});
-  await page.waitForFunction(topic=>fetch('api/space?live=1').then(r=>r.json()).then(space=>space.topic===topic),rooms[1].room);
-  assert.equal(attempted.length,beforeEntry+1);
-  assert.deepEqual(attempted.at(-1),{from:saiEkoHall,topic:rooms[1].room});
+  const visitor=await browser.newPage({viewport:{width:820,height:600}});
+  await visitor.context().addCookies([{name:'fixture-explorer',value:'1',url:originURL}]);
+  await installConversation(visitor,explorerRef);
+  await visitor.addInitScript(()=>localStorage.setItem('holodeck.hudTheme','light'));
+  await visitor.goto(originURL+'/?graficos=livianos');
+  await visitor.waitForFunction(()=>document.body.hasAttribute('data-a2ui-toolbelt'));
+  assert.equal(await visitor.locator('body').getAttribute('data-hud-theme'),'light');
+  const received=[];
+  visitor.on('request',request=>{
+    if(request.method()==='POST'&&request.url().endsWith('/api/topic-space'))received.push(request.postDataJSON());
+  });
+  const lightLauncher=visitor.getByRole('button',{name:'Topics',exact:true});
+  await lightLauncher.waitFor();
+  await lightLauncher.press('Enter');
+  const lightTopics=visitor.getByRole('group',{name:'Explorar topics',exact:true});
+  await lightTopics.getByRole('combobox',{name:'Elegí un topic'}).selectOption(rooms[1].room);
+  await lightTopics.getByRole('button',{name:'Entrar a la sala'}).press('Enter');
+  await lightTopics.waitFor({state:'hidden'});
+  await visitor.waitForFunction(topic=>fetch('api/space?live=1').then(r=>r.json()).then(space=>space.topic===topic),rooms[1].room);
+  assert.deepEqual(received,[{from:'outside',topic:rooms[1].room}]);
 });
