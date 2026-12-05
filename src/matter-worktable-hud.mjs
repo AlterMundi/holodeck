@@ -238,7 +238,16 @@ export class MatterWorktableHud{
     document.body.append(this.a11y,this.toolInset);
     this.map=new WorldMapHud({...navigation,send:(type,content,id)=>this.send(type,content,id),
       focusBearing:()=>this.hud.focusAccessibleControl(worldBearingId,'dismiss'),
-      focusLauncher:()=>{this.syncSettingsInput();this.focusWorld();},invalidate:this.layer.invalidate});
+      currentFocus:()=>{
+        if(!this.ownsAccessibleInput(this.document.activeElement))return;
+        const focus=this.hud.currentFocus();
+        if(focus?.surfaceId===worldMapId)return focus.instanceId;
+      },
+      restoreFocus:name=>{
+        if(this.document.activeElement===this.document.body&&!this.hud.focusAccessibleControl(worldMapId,name))this.focusMap();
+      },
+      focusLauncher:()=>{this.syncSettingsInput();if(!this.focusTool('map'))this.focusWorld();},
+      invalidate:this.layer.invalidate});
     const finePointer=this.document.defaultView.matchMedia('(pointer: fine)');
     this.coarsePointer=this.document.defaultView.matchMedia('(pointer: coarse)');
     this.door=new DoorPromptHud({...navigation.door,send:(type,content,id)=>this.send(type,content,id),
@@ -1409,18 +1418,26 @@ export class MatterWorktableHud{
       this.place(this.status.controlsGroup,'controlsPlacement',viewport,
         width-right-12-scale*(worldControlsWidth+.06)/2,Math.max(top,18),scale);
     }
+    let instrumentTop=top;
+    if(this.settings.group||this.map.group&&this.map.compact){
+      const releaseHud=this.document.getElementById('release-hud')?.getBoundingClientRect();
+      if(releaseHud)instrumentTop=Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top);
+    }
     if(this.map.group){
-      if(this.mapPlacement?.group!==this.map.group||this.mapPlacement?.layout!==this.map.layout)this.hud.update();
+      if(this.mapPlacement?.group!==this.map.group||this.mapPlacement?.layout!==this.map.layout){
+        this.hud.update();
+        this.map.restoreLayoutFocus();
+      }
       if(splitMap){
         const scale=Math.max(1,Math.min(220,(mapWidth-16)/1.28,(height-top-bottom-106)/1.82));
         this.place(this.map.group,'mapPlacement',{...viewport,insets:{left:sharedSpace.start,right:width-sharedSpace.start-mapWidth,top,bottom}},
           sharedSpace.start+mapWidth/2,Math.max(top+26,74),scale);
       }else if(this.map.compact){
-        const view={...viewport,insets:{left,right,top,bottom},
+        const view={...viewport,insets:{left,right,top:instrumentTop,bottom:height-dockTop},
           ...(!this.map.landscape?{placementVariant:'portrait'}:{})};
         const bounds=this.hud.getSurfaceBounds(worldMapId);
         if(bounds){
-          const centerX=(width+left-right)/2,centerY=(height+top-bottom)/2;
+          const centerX=(width+left-right)/2,centerY=(instrumentTop+dockTop)/2;
           const {scale}=placeHudWindow(view,bounds,{x:centerX,y:centerY,scale:toolScale});
           this.place(this.map.group,'mapPlacement',view,centerX,centerY+(bounds.top+bounds.bottom)*scale/2,scale);
         }
@@ -1449,9 +1466,7 @@ export class MatterWorktableHud{
       this.place(this.collection.group,'collectionPlacement',viewport,left+scale*(collectionHudWidth+.06)/2,top,scale);
     }
     if(this.settings.group){
-      const releaseHud=this.document.getElementById('release-hud')?.getBoundingClientRect();
-      const settingsTop=releaseHud?Math.max(top,releaseHud.bottom-this.canvas.getBoundingClientRect().top):top;
-      const insets={left,right,top:settingsTop,bottom:height-dockTop};
+      const insets={left,right,top:instrumentTop,bottom:height-dockTop};
       const available=height-insets.top-insets.bottom;
       const pageSize=available<250?2:available<470?3:5;
       if(this.settingsPageSize!==pageSize||this.settingsPlacedGroup!==this.settings.group){
@@ -1465,7 +1480,7 @@ export class MatterWorktableHud{
       if(bounds){
         const view={...viewport,insets};
         const x=(width+left-right)/2;
-        const centerY=settingsTop+available/2;
+        const centerY=instrumentTop+available/2;
         const {scale}=placeHudWindow(view,bounds,{x,y:centerY,scale:178});
         this.place(this.settings.group,'settingsPlacement',view,
           x,centerY+(bounds.top+bounds.bottom)*scale/2,scale);

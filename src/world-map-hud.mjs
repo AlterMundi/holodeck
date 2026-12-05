@@ -12,7 +12,7 @@ const components=[
   {id:'root',component:'HudPanel',label:'Mapa del lugar',width:1.16,gap:.025,
     children:['heading','map','format','navigation','pagination','exit']},
   row('heading',['title','close']),
-  label('title','Mapa'),button('close','Cerrar',{},scope()),
+  {...label('title','Mapa'),style:'title'},button('close','Cerrar',{},scope()),
   {id:'map',component:'HudMap',label:path('mapLabel'),marks:path('marks'),viewer:path('viewer'),
     selected:path('selected'),bounds:path('bounds')},
   button('format',path('formatLabel'),{visible:path('hasTerrain')},scope()),
@@ -27,9 +27,11 @@ const components=[
 const landscapeComponents=[
   {...components[0],width:1.54,children:['body']},
   {...row('body',['map','controls']),gap:.04},
-  {id:'controls',component:'HudColumn',weight:.82,gap:.018,
-    children:['heading','format','navigation','pagination','exit']},
-  ...components.slice(1).map(component=>component.id==='map'?{...component,weight:.68}:component),
+  {id:'controls',component:'HudColumn',weight:.70,gap:.018,
+    children:['close','format','navigation','pagination','exit']},
+  ...components.slice(1)
+    .filter(({id})=>id!=='heading'&&id!=='title')
+    .map(component=>component.id==='map'?{...component,weight:.80}:component),
 ];
 
 const portraitComponents=[
@@ -59,8 +61,8 @@ const bearingComponents=[
 ];
 
 export class WorldMapHud{
-  constructor({send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,invalidate}){
-    Object.assign(this,{send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,invalidate,scope:0,bearingEpoch:0,index:0,circular:false});
+  constructor({send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate}){
+    Object.assign(this,{send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate,scope:0,bearingEpoch:0,index:0,circular:false});
   }
 
   message(type,content){
@@ -77,6 +79,7 @@ export class WorldMapHud{
     this.mesh=null;
     this.signature=null;
     this.layout=null;
+    this.layoutFocus=null;
     this.index=0;
     this.scope++;
     delete this.panel.dataset.nativeMap;
@@ -101,6 +104,7 @@ export class WorldMapHud{
     if(this.mapScope!==scope){this.reset();this.mapScope=scope;}
     if(!this.group)this.message('createSurface',{catalogId:spatialHudCatalog.id});
     if(this.layout!==layout||!this.signature){
+      this.layoutFocus=this.currentFocus?.();
       this.layout=layout;
       const schema=layout==='portrait-short'?shortPortraitComponents:
         layout==='portrait'?portraitComponents:layout==='landscape'?landscapeComponents:components;
@@ -126,6 +130,12 @@ export class WorldMapHud{
     }
   }
 
+  restoreLayoutFocus(){
+    const focused=this.layoutFocus;
+    this.layoutFocus=null;
+    if(focused)this.restoreFocus?.(focused);
+  }
+
   updatePeek(visible){
     if(visible===Boolean(this.peeking))return;
     this.peeking=visible;
@@ -133,8 +143,8 @@ export class WorldMapHud{
       this.send('createSurface',{catalogId:spatialHudCatalog.id},terrainPeekId);
       this.send('updateComponents',{components:peekComponents},terrainPeekId);
     }else{
-      this.send('deleteSurface',{},terrainPeekId);
       this.releaseTerrain('peekMesh');
+      this.send('deleteSurface',{},terrainPeekId);
       this.peekGroup=null;
     }
   }
@@ -171,13 +181,21 @@ export class WorldMapHud{
     if(!mesh){
       mesh=new Mesh(this.terrainGeometry(circular),new MeshBasicMaterial({map:this.texture,toneMapped:false}));
       this[key]=mesh;
-      mesh.position.z=.07;
-      frame.add(mesh);
-    }else if(mesh.userData.circular!==circular){
+      // The raster belongs to the map owner. A layout change can replace the
+      // renderer's map leaf and dispose its descendants.
+      group.add(mesh);
+    }
+    const changedShape=mesh.userData.circular!==circular;
+    if(changedShape&&mesh.userData.circular!==undefined){
       mesh.geometry.dispose();
       mesh.geometry=this.terrainGeometry(circular);
-    }else return;
+    }
     mesh.userData.circular=circular;
+    const {x,y,z}=frame.position;
+    const depth=z+.07*frame.scale.z;
+    if(!changedShape&&mesh.position.x===x&&mesh.position.y===y&&mesh.position.z===depth&&mesh.scale.equals(frame.scale))return;
+    mesh.position.set(x,y,depth);
+    mesh.scale.copy(frame.scale);
     this.invalidate();
   }
 

@@ -2018,7 +2018,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const {left:statusLeft,right:statusRight}=matterHud.toolInsets();
       const compactConversation=!conversation.hidden&&conversationFirst.matches;
       conversation.toggleAttribute('data-compact-priority',compactConversation);
-      const suppressNotice=worldNotice.temporary&&(compactConversation||(settingsOpen&&conversationFirst.matches));
+      const compactMapOpen=Boolean(compactMap)&&workspace.visible('map');
+      const suppressNotice=worldNotice.temporary&&(compactConversation||compactMapOpen||(settingsOpen&&conversationFirst.matches));
       worldNotice.element.toggleAttribute('data-compact-suppressed',suppressNotice);
       matterHud.pending.update(pendingBook,!entering&&drawWorld&&!opaqueVisit&&!settingsOpen&&
         (!toolModal||pendingBook?.dialog.open),worldCanvas.clientWidth>=650&&worldCanvas.clientHeight>=445);
@@ -2932,7 +2933,7 @@ mapPanel.addEventListener('toggle',()=>{
   if(changed)workspace.set('map',mapPanel.open);
   mapTool.setAttribute('aria-expanded',String(mapPanel.open));
   syncWorkspace();
-  if(changed&&!mapPanel.open)focusWorkspace();
+  if(changed&&!mapPanel.open&&(workspace.foreground()||!matterHud?.focusTool('map')))focusWorkspace();
 });
 
 async function captureConversationView(){
