@@ -1,4 +1,4 @@
-import {BoxGeometry,CanvasTexture,CircleGeometry,Group,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,SRGBColorSpace,Vector3} from 'three';
+import {BoxGeometry,CanvasTexture,CircleGeometry,Group,InstancedMesh,MathUtils,Matrix4,Mesh,MeshBasicMaterial,SRGBColorSpace,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -20,6 +20,20 @@ async function getAsset(base,name,signal){
 
 const mark=name=>globalThis.performance?.mark?.('holodeck:moia:'+name);
 const hidden=new MeshBasicMaterial({visible:false});
+
+// Approximate bounce from the amber vault after the stock environment
+// contribution and before ambient-occlusion modulation.
+const bridgeBounceFragment=`
+  if(holodeckBridgeNight>0.0){
+    vec3 bridgeUp=viewMatrix[1].xyz;
+    vec3 bridgeDirection=reflect(-geometryViewDir,geometryNormal);
+    float bridgeDiffuse=dot(geometryNormal,bridgeUp)*.5+.5;
+    float bridgeSpecular=dot(mix(bridgeDirection,geometryNormal,material.roughness),bridgeUp)*.5+.5;
+    vec3 bridgeAmber=vec3(.155,.105,.056)*holodeckBridgeNight;
+    reflectedLight.indirectDiffuse+=material.diffuseContribution*bridgeAmber*bridgeDiffuse;
+    reflectedLight.indirectSpecular+=material.specularColorBlended*bridgeAmber*bridgeSpecular;
+  }
+`;
 
 // The Bridge's map: the terrain relief around the ship on the map table.
 function bridgeMap(origin,[x,y,z]){
@@ -48,9 +62,11 @@ export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
     this.parts=new Map();
+    this.bridgeNight={value:0};
   }
 
-  update(selected,position,arrival){
+  update(selected,position,arrival,daylight=1){
+    this.bridgeNight.value=1-MathUtils.smoothstep(daylight,.05,.60);
     if(this.path!==selected?.path){
       this.dispose();
       this.path=selected?.path;
@@ -191,7 +207,11 @@ export class MoiaShipView {
     const ship=this.ship,bridge=selected.bridge;
     const model=this.parts.get(bridge.part)?.model;
     if(model&&ship.bridge!==model){
-      if(!model.userData.moiaPrepared){model.userData.moiaColliders=this.prepare(model,this.materials);model.userData.moiaPrepared=true;}
+      if(!model.userData.moiaPrepared){
+        model.userData.moiaColliders=this.prepare(model,this.materials);
+        this.finishBridge(model);
+        model.userData.moiaPrepared=true;
+      }
       model.name='Moia Trek: Bridge';
       ship.group.add(model);
       model.updateMatrixWorld(true);
@@ -210,6 +230,26 @@ export class MoiaShipView {
       ship.group.add(ship.pilot);
       mark('shown:pilot');
     }
+  }
+
+  finishBridge(model){
+    const finishes=new Map();
+    model.traverse(part=>{
+      const material=part.material;
+      if(!part.isMesh||!material?.isMeshStandardMaterial||material.name!=='Moia Surface')return;
+      if(!finishes.has(material)){
+        const finish=material.clone();
+        finish.customProgramCacheKey=()=>'holodeck-moia-bridge-bounce';
+        finish.onBeforeCompile=shader=>{
+          shader.uniforms.holodeckBridgeNight=this.bridgeNight;
+          shader.fragmentShader=shader.fragmentShader
+            .replace('#include <common>','#include <common>\n uniform float holodeckBridgeNight;')
+            .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+bridgeBounceFragment);
+        };
+        finishes.set(material,finish);
+      }
+      part.material=finishes.get(material);
+    });
   }
 
   hideBridge(){

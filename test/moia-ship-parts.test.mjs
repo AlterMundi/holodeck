@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {Group} from 'three';
+import {BoxGeometry,Group,Mesh,MeshStandardMaterial,ShaderChunk,ShaderLib,Texture} from 'three';
 import {splitShip} from '../src/moia-ship-parts.mjs';
 import {SHIP_PARTS,WALK_IN_PARTS,shipPartFor,shipPlacements} from '../src/moia-ship-layout.mjs';
 import {MoiaShipView} from '../src/moia-ship-view.mjs';
@@ -69,4 +69,60 @@ test('the hull part carries only the exterior and interiors never place it',{ski
   const inside=ids(parts[SHIP_PARTS.interior]);
   for(const scene of ['ante','bridge','cabina'])
     for(const {asset} of shipPlacements(kit,profile,scene))assert.ok(inside.has(asset),scene+' needs '+asset);
+});
+
+test('the Bridge bounce stays on its fittings and is released with the view',()=>{
+  const scene=new Group();
+  const view=new MoiaShipView({scene,colliders:{addCollider(){},removeCollider(){}}});
+  view.request=()=>{};
+  const origin={x:0,y:0,z:0};
+  const shell={path:'/moia/',scene:'exterior',origin,part:WALK_IN_PARTS.shell};
+  const owner={...shell,bridge:{part:WALK_IN_PARTS.bridge,crew:WALK_IN_PARTS.crew,map:[0,2.4,0]}};
+  const material=new MeshStandardMaterial({
+    name:'Moia Surface',envMap:new Texture(),map:new Texture(),envMapIntensity:.62,roughness:.34,metalness:.72,
+  });
+  const add=(model,name,material)=>{
+    const mesh=new Mesh(new BoxGeometry(),material);
+    mesh.name=name;
+    model.add(mesh);
+  };
+  const hull=new Group(),bridge=new Group();
+  add(hull,'hull',material);
+  add(bridge,'station',material);
+  add(bridge,'table',material);
+
+  view.update(shell,{x:300,y:0,z:0});
+  view.parts.set(shell.part,{model:hull});
+  view.parts.set(owner.bridge.part,{model:bridge});
+  view.update(shell,origin);
+  assert.equal(view.bridgeReady(),false);
+  view.update(owner,origin,undefined,0);
+  const finish=bridge.getObjectByName('station').material;
+  assert.equal(finish,bridge.getObjectByName('table').material);
+  const hullSurface=hull.getObjectByName('hull').material;
+  assert.equal(hullSurface,material);
+  assert.notEqual(finish,hullSurface);
+  assert.notEqual(finish.customProgramCacheKey(),hullSurface.customProgramCacheKey());
+  for(const property of ['map','envMap','envMapIntensity','roughness','metalness'])
+    assert.equal(finish[property],hullSurface[property]);
+  assert.match(ShaderChunk.lights_physical_pars_fragment,/vec3 diffuseContribution;/);
+  assert.match(ShaderChunk.lights_physical_pars_fragment,/vec3 specularColorBlended;/);
+  assert.match(ShaderChunk.lights_fragment_begin,/vec3 geometryNormal/);
+  assert.match(ShaderChunk.lights_fragment_begin,/vec3 geometryViewDir/);
+  const shader={uniforms:{},fragmentShader:ShaderLib.standard.fragmentShader};
+  finish.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/uniform float holodeckBridgeNight;/);
+  assert.match(shader.fragmentShader,/indirectSpecular\+=material.specularColorBlended/);
+  assert.equal(shader.uniforms.holodeckBridgeNight.value,1);
+  view.update(owner,origin,undefined,1);
+  assert.equal(shader.uniforms.holodeckBridgeNight.value,0);
+
+  view.update(shell,origin);
+  assert.equal(bridge.parent,null);
+  assert.equal(hull.getObjectByName('hull').material,hullSurface);
+  let disposed=0;
+  finish.addEventListener('dispose',()=>{disposed++;});
+  view.dispose();
+  assert.equal(disposed,1);
+  material.envMap.dispose();
 });
