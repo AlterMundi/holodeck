@@ -1033,6 +1033,49 @@ Independent signed-in use is still pending. The former worktop route
 remains evidence for the reusable Matter lighting, and the current playable
 route is tracked in [#12](https://github.com/AlterMundi/holodeck/issues/12).
 
+## Night detail on the Moia Bridge fittings
+
+Plate 09 places warm bronze fittings under the amber vault and separates
+them from the cyan controls. On the installed walk-in scene, the console
+bases and chair structure were difficult to separate at night. The first
+art trial replaced the existing environment map on those fittings and
+made the sampled bronze darker in both lighting conditions. The selected
+source keeps the existing environment and adds a bounded amber bounce
+to the private material's diffuse and specular terms. It fades out in
+daylight and follows the existing ambient-occlusion modulation. The
+public hall and its deck retain the stock materials.
+
+On a physical Pi 5 with Broadcom V3D, matching the hall camera in both
+profiles gave the following mean display luma on the 0–255 scale.
+
+| Night crop | Normal before → candidate | Livianos before → candidate |
+| --- | ---: | ---: |
+| Bronze console base | 25.72 → 32.13 | 31.17 → 37.53 |
+| Bronze chair | 32.73 → 37.49 | 36.25 → 40.57 |
+| Cyan display | 35.99 → 36.02 | 38.93 → 38.93 |
+
+The night captures kept the foot of the bronze furniture visible at
+the deck. The daytime console base crop changed by under 0.01 mean
+absolute RGB levels per channel in each profile. The exact candidate
+used one additional compiled program and matched the texture and draw
+counts at the same camera. The dome, body frame, floor and topic
+navigation use their existing projections.
+
+In a second stationary Normal comparison at the same camera and 473 × 286
+buffer, both passes cooled to 77.4 °C before resuming. Over 88 frame
+intervals, median/p95 changed from 44.1/78.1 ms to 44.0/77.3 ms.
+The baseline ended at 85.1 °C with V3D at 500 MHz, and the candidate
+ended at 84.0 °C with V3D at 960 MHz. The runs remain thermally distinct.
+This measures the prewarmed scene. Cold entry combines assembly and
+Pilot decoding, and the observed timings do not isolate a shader cost.
+
+The paired human and admitted guest fixtures both walked in from the
+ramp and returned to the outside without a passage action. The guest
+saw the public hall and deck and made no automatic request for the
+private Bridge or crew files. Explicit checks from that fixture
+returned 404 for both files. An independent real signed-in visit
+remains open.
+
 ## Moia Trek topic cabin enclosure
 
 The Blender-authored lining covers the 9.6 × 7.2 m cabin floor with a ceramic

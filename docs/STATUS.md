@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Moia Bridge fittings at night · 2026-12-06
+
+Protected release `5e8a354a647f` serves
+[#250](https://github.com/AlterMundi/holodeck/pull/250) from main `ffdb5c8`.
+The browser revision is `dee4161f10c5` and the installed rollback is
+`3ee9a1357bd5`. All 105 installed archive members and the exact served
+client matched. The receiving configuration, world run and edition, and
+protected HTTPS sign-in were verified.
+
+The [physical Normal and Livianos comparisons](environment-art-revamp.md#night-detail-on-the-moia-bridge-fittings)
+show more bronze detail at night and retain the cyan screens and public
+hall. Both browser fixture identities walked the ramp without a passage
+action. The guest received the public hall and was denied the private
+Bridge and crew assets. Independent signed-in visitor acceptance remains
+open. GitHub CI passed the build and 728 tests with 11 optional skips.
+
 ## Low night sky and lake reflection · 2026-12-06
 
 Protected release `3ee9a1357bd5` serves
