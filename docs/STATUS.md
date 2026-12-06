@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Topic map marking and return · 2026-12-06
+
+Protected release `3945d7dbe5d5` serves
+[#226](https://github.com/AlterMundi/holodeck/pull/226) from main `7ab6507`.
+Installed rollback is `0690d4dae3a8`. Only the browser client and its archive
+inventory entry changed. All 105 installed members matched and the receiving
+configuration, world run and edition stayed the same. Protected HTTPS still
+uses shared sign-in.
+
+“Marcar salida” marks the exit in the topic map. “Volver al lugar anterior”
+travels back. The exact client candidate on Pi 5 V3D Livianos and Chromium
+SwiftShader preserved keyboard focus and the marked exit through loss and
+restoration of both WebGL contexts. The return made one confirmed passage.
+Independent signed-in acceptance and the
+[Topics overlap at narrow sizes](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7457077217)
+remain open.
+
 ## Public Moia Trek ramp arrival · 2026-12-06
 
 Protected release `0690d4dae3a8` serves
