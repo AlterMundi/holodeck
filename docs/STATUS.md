@@ -1,5 +1,26 @@
 # Current MVP work
 
+## Confirmed passage arrival · 2026-12-06
+
+Protected release `1f9eeb8fc31a` serves the browser-only source `49f67b1`.
+It applies the same passage changes as [#172](https://github.com/AlterMundi/holodeck/pull/172)
+on the installed landscape-map base. The exact preceding package
+`7de4526ab182` remains installed for rollback. All 103 files and both
+served client encodings matched. The receiving configuration, world run
+and edition were retained.
+
+The passage shows the waiting status, followed by the destination after
+the server confirms the move. The browser status remains available if the
+3D overlay loses its frame. Exact package checks used Pi 5 V3D Normal
+and Livianos with reduced motion, two separate browser visitors and a
+separate mounted Conversation fixture with its draft and focus retained.
+Direct participant acceptance remains open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+The separately verified package with the street-lot update remains a
+candidate. Its receiver selection and production checks remain with
+[#171](https://github.com/AlterMundi/holodeck/pull/171).
+
 ## Landscape map launcher · 2026-12-06
 
 Protected release `7de4526ab182` serves source `205cf0d`. Release
