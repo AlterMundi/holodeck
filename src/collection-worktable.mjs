@@ -100,7 +100,8 @@ export function worktableDisplayBounds(model,target){
   const include=mesh=>{
     // A glTF scene can include authored invisible pieces and use several
     // materials per mesh. The CAD proxies belong to picking, not the view.
-    if(!mesh.isMesh||![mesh.material].flat().some(material=>material?.visible&&material.opacity>0))return;
+    if(!mesh.isMesh||![mesh.material].flat().some(material=>material?.visible&&
+      (!material.transparent||material.opacity>0)))return;
     const owner=mesh.boundingBox===undefined?mesh.geometry:mesh;
     if(!owner.boundingBox)owner.computeBoundingBox();
     if(!owner.boundingBox||owner.boundingBox.isEmpty())return;
