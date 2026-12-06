@@ -1,5 +1,31 @@
 # Current MVP work
 
+## Matter exhibit nameplates · 2026-12-06
+
+Protected release `89f293f001f0` serves source `19eab83`. The shared miniature
+release `6909c59dc2ec` remains installed for rollback. All 103 archive
+members and the served client matched. Receiving configuration, world run
+and edition remained the same.
+
+The graphite labels and bronze-colored mounts now sit against the existing
+shelf noses and the archive cabinet. The archive label is below the display
+deck so the exhibited object stays visible. The existing label remains the
+selection surface. A browser fixture in the authored Matter room clicked
+the shelf label and observed the expected edition on the worktable.
+
+The same 860 × 560 Pi 5 V3D views covered the aisle, shelf face and archive
+in Normal and Livianos. The fixture rendered two shelf labels and one
+archive label. The mounts add up to 14 small meshes for six shelves and
+the archive, with 168 triangles, no added lights and no asset fetches.
+The 60-frame Livianos pan measured 22.7 ms median and 23.9 ms p95 before,
+then 22.8 ms median and 24.7 ms p95 after. Normal varied across runs. A
+reversed-order repeat at the same 731 × 476 buffer and 71.05 °C starting
+temperature measured 29.5 ms median and 38.3 ms p95 before, then 30.8 ms
+median and 37.6 ms p95 after. These are device screens for this aisle,
+with two shelf editions populated. Node checks passed 690 with eight
+skips. Participant approval remains open in
+[world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
 ## Shared tabletop companions · 2026-12-06
 
 Protected release `6909c59dc2ec` serves source `a947d8b`. The mobile flight
