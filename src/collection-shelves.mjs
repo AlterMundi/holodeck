@@ -3,6 +3,7 @@ import {disposeModel,placeGalleryModel} from './gallery-models.mjs';
 import {CollectionArchive} from './collection-archive.mjs';
 import {CollectionWorktable} from './collection-worktable.mjs';
 import {CollectionContactShadow} from './collection-contact-shadow.mjs';
+import {collectionPlate} from './collection-plate.mjs';
 import {staticModelLevels,wantsDetailedModel} from './static-model-lod.mjs';
 
 const REFRESH_MS=12000;
@@ -174,16 +175,12 @@ export class CollectionShelves {
         continue;
       }
       if(existing)this.remove(existing);
-      const label=this.root.ownerDocument.createElement('m-label');
-      const title=Array.from(edition.title);
-      const values={content:title.length>31?title.slice(0,30).join('')+'…':edition.title,
+      const {mount,label}=collectionPlate(this.root.ownerDocument,{title:edition.title,
         x:project.anchor.x+.39,y:project.anchor.y-.09,z:project.anchor.z,ry:90,
-        width:1.58,height:.135,'font-size':9,padding:3,alignment:'center',color:'#19332f','font-color':'#fff0cc',
-        collide:'false'};
-      for(const [name,value] of Object.entries(values))label.setAttribute(name,String(value));
+        width:1.58,height:.135,fontSize:9,padding:3,limit:31});
       label.setAttribute('data-collection-project',project.id);
-      this.root.append(label);
-      this.items.set(project.id,{project,edition,editions,key,label});
+      this.root.append(mount);
+      this.items.set(project.id,{project,edition,editions,key,mount,label});
     }
     for(const [id,item] of this.items)if(!current.has(id))this.remove(item);
   }
@@ -327,7 +324,7 @@ export class CollectionShelves {
 
   remove(item){
     this.removeMesh(item);
-    item.label.remove();
+    item.mount.remove();
     this.items.delete(item.project.id);
   }
 
