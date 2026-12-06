@@ -10,6 +10,7 @@ import {DoorPromptHud,compactDoorPromptWidth,doorPromptId} from './door-prompt-h
 import {CollectionHud,collectionHudId,collectionHudWidth} from './collection-hud.mjs';
 import {WorldStatusHud,worldNoticeId,worldControlsId,worldControlsWidth} from './world-status-hud.mjs';
 import {RecoveryHud,recoveryHudId} from './recovery-hud.mjs';
+import {ReleaseFlagHud,releaseFlagId,releaseFlagControl} from './release-flag-hud.mjs';
 import {CreationHud,creationHudId} from './creation-hud.mjs';
 import {BeaconHud,beaconStationId,beaconViewerId,beaconStationWidth,beaconViewerWidth} from './beacon-hud.mjs';
 import {SettingsHud,settingsId} from './settings-hud.mjs';
@@ -220,6 +221,7 @@ export class MatterWorktableHud{
       this.collection?.presented(false);
       this.status?.present(worldNoticeId,false);
       this.status?.present(worldControlsId,false);
+      this.releaseFlag?.fallback();
       this.recovery?.clear();
       this.creation?.clear();
       this.beacon?.present(false,false);
@@ -284,6 +286,9 @@ export class MatterWorktableHud{
         if(focus?.surfaceId===collectionHudId)return focus.instanceId;
       }});
     this.status=new WorldStatusHud({document,send:(type,content,id)=>this.send(type,content,id),invalidate:this.layer.invalidate});
+    this.releaseFlag=new ReleaseFlagHud({document,send:(...args)=>this.send(...args),invalidate:this.layer.invalidate,
+      focus:()=>this.hud.focusAccessibleControl(releaseFlagId,releaseFlagControl),
+      hasFocus:()=>this.ownsAccessibleInput(document.activeElement)&&this.hud.currentFocus()?.surfaceId===releaseFlagId});
     this.pending=new PendingBookHud((type,content,id)=>this.send(type,content,id));
     this.recovery=new RecoveryHud({document,send:(type,content,id)=>this.send(type,content,id),
       focus:name=>this.hud.focusAccessibleControl(recoveryHudId,name),invalidate:this.layer.invalidate,
@@ -384,6 +389,7 @@ export class MatterWorktableHud{
         else if(id===visitHudId)this.visit.viewerGroup=group;
         else if(id===worldNoticeId)this.status.noticeGroup=group;
         else if(id===worldControlsId)this.status.controlsGroup=group;
+        else if(id===releaseFlagId)this.releaseFlag.group=group;
         else if(id===recoveryHudId)this.recovery.group=group;
         else if(id===creationHudId)this.creation.group=group;
         else if(id===beaconStationId)this.beacon.stationGroup=group;
@@ -395,6 +401,7 @@ export class MatterWorktableHud{
         if(!requested)return;
         if(isActionWheelSurface(requested.surfaceId))return;
         if(requested.surfaceId===toolbeltId)this.handleTool(requested);
+        else if(requested.surfaceId===releaseFlagId)this.releaseFlag.activate(requested.name);
         else if(requested.surfaceId===worldMapId)this.map.activate(requested);
         else if(requested.surfaceId===worldBearingId)this.map.activateBearing(requested);
         else if(requested.surfaceId===doorPromptId)this.door.activate(requested);
@@ -1235,6 +1242,7 @@ export class MatterWorktableHud{
 
   beginPassage(){
     if(this.passage.active)return;
+    this.releaseFlag.fallback();
     this.priorInert??=this.a11y.inert;
     this.a11y.inert=true;
     try{
@@ -1299,6 +1307,8 @@ export class MatterWorktableHud{
     const compactTopics=this.compactTopicLayout;
     this.topics.update(compactTopics);
     this.syncSettingsInput();
+    const flagSlot=this.releaseFlag.update(this.layer.canRender&&!this.modalScope&&
+      !this.document.body.hasAttribute('data-world-starting')&&!this.document.querySelector('dialog[open]'));
     const recoveryTop=Math.max(top+100,width<700?146:152);
     const recoveryReserve=bottom+Math.max(88,(this.toolLayout?.height??0)*toolScale+20);
     const outside=!this.document.body.classList.contains('inside-house')&&!this.document.body.classList.contains('room-transition');
@@ -1310,7 +1320,7 @@ export class MatterWorktableHud{
       !this.webgl.getContext().isContextLost()&&!this.document.querySelector(
         'dialog[open],#signal-editor:not([hidden]),#conversation-panel:not([hidden]),#content-visit:not([hidden]):not(.is-walking)');
     this.creation.update({visible:createClear,width:width-left-right-40,maxHeight:height-createTop-recoveryReserve});
-    if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.noticeGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size&&!additional){
+    if(!flagSlot&&!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.noticeGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size&&!additional){
       this.releaseHudOverrides();
       this.presentToolbelt(false);
       this.windows.end();
@@ -1668,6 +1678,11 @@ export class MatterWorktableHud{
       this.place(this.diagnostics.group,'diagnosticsPlacement',viewport,left+16+diagnosticsWidth*scale/2,top+58,scale);
     }
     this.hud.update();
+    if(flagSlot&&this.releaseFlag.group){
+      const canvas=this.canvas.getBoundingClientRect();
+      this.place(this.releaseFlag.group,'releaseFlagPlacement',viewport,flagSlot.left-canvas.left+flagSlot.width/2,
+        flagSlot.top-canvas.top-1,290);
+    }
     if(this.teleport.group&&this.teleportModels.animate(this.teleportMode==='workspace'?this.teleportWorkspace.camera:this.camera))this.layer.invalidate();
     if(this.teleportMode==='workspace')this.teleportWorkspace.place.updateMatrixWorld(true);
     this.windows.end();
@@ -1700,6 +1715,7 @@ export class MatterWorktableHud{
     let painted=false;
     try{painted=this.layer.draw(this.scene,this.camera,additional);}
     finally{
+      this.releaseFlag.paint(Boolean(painted&&flagSlot&&this.releaseFlag.group&&this.hud.getSurfaceBounds(releaseFlagId)));
       if(painted&&this.mapPresented&&this.hud.getSurfaceBounds(worldMapId))this.map.markPresented(true);
       else if(!this.layer.canRender||!this.map.presented)this.map.markPresented(false);
       this.map.markBearingPresented(Boolean(painted&&this.map.bearingGroup&&this.hud.getSurfaceBounds(worldBearingId)));
@@ -1754,6 +1770,7 @@ export class MatterWorktableHud{
     this.door.update(false);
     this.collection.reset();
     this.status.dispose();
+    this.releaseFlag.fallback();
     this.recovery.clear();
     this.creation.clear(false);
     this.beacon.dispose();
