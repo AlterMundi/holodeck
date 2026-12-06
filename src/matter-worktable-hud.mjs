@@ -216,6 +216,7 @@ export class MatterWorktableHud{
       if(!this.layer.canRender){
         const focus=this.hud?.currentFocus();
         this.presentWorktable(false);
+        this.presentTeleport(false);
         syncSettingsAvailability();
         this.presentToolbelt(false);
         this.syncMapRendererAvailability(false);
@@ -319,10 +320,10 @@ export class MatterWorktableHud{
       if(type==='deleteSurface')this.teleportModels.detach();
       this.send(type,content,id);
     },
-      prepare:()=>this.teleportModels.prepare(),travelMotion:()=>this.teleportModels.playTravel(),
+      prepare:()=>Boolean(this.teleportModels.parts)||this.layer.canRender&&this.teleportModels.prepare(),
+      travelMotion:()=>this.teleportModels.parts&&!this.teleport.fallback?this.teleportModels.playTravel():0,
       onWarm:catalog=>this.teleportModels.warm(catalog,this.webgl,this.camera),
-      focus:name=>this.hud.focusAccessibleControl(this.teleport.physical&&name==='close'?teleportViewId:teleportHudId,
-        this.teleport.physical&&name==='close'?'exit':name),
+      focus:name=>this.focusTeleport(name),
       onViewData:state=>{
         const immersive=this.teleportMode==='workspace';
         this.send('updateDataModel',{value:{...state,mode:immersive?'Vista HUD':'Explorar instrumento',immersive,station:this.teleport.physical,
@@ -334,9 +335,11 @@ export class MatterWorktableHud{
         let mode='workspace';
         try{if(teleport.storage.getItem('holodeck:teleport:view')==='camera')mode='camera';}catch{}
         this.setTeleportMode(mode);
+        if(!this.layer.canRender)this.presentTeleport(false);
         this.syncSettingsInput();this.layer.invalidate();teleport.onOpen();
       },
       onClose:()=>{
+        this.a11y.removeAttribute('data-teleport-recovery');
         this.clearTeleportPointer();
         this.worktableNavigation.unmount(this.teleportWorkspace);
         this.teleportMode=null;
@@ -431,7 +434,7 @@ export class MatterWorktableHud{
           this.teleport.activate(requested);
         }
         else if(requested.surfaceId===teleportViewId){
-          if(!this.teleport.group)return;
+          if(!this.teleport.group||this.teleport.fallback)return;
           if(requested.name==='exit')this.teleport.close();
           if(requested.name==='front'&&this.teleportMode==='workspace')this.teleportWorkspace.reset();
           if(requested.name==='switch')this.setTeleportMode(this.teleportMode==='workspace'?'camera':'workspace',true);
@@ -547,7 +550,7 @@ export class MatterWorktableHud{
   }
 
   handleTeleportPointer(event){
-    if(this.teleportMode!=='workspace')return;
+    if(this.teleportMode!=='workspace'||this.teleport.fallback)return;
     const workspace=this.teleportWorkspace;
     if(event.type==='pointerdown'){
       if(workspace.drag||event.button!==0&&event.button!==2)return;
@@ -573,6 +576,33 @@ export class MatterWorktableHud{
     const view=teleportViewActions.has(id);
     const camera=!view&&this.teleportMode==='workspace'?this.teleportWorkspace.camera:this.camera;
     return this.hud.getControlViewportBounds(view?teleportViewId:teleportHudId,id,camera,this.canvas.getBoundingClientRect());
+  }
+
+  focusTeleport(name){
+    if(!this.teleport.fallback&&this.teleport.physical){
+      const control=name==='close'?'exit':name;
+      if(teleportViewActions.has(control)&&this.hud.focusAccessibleControl(teleportViewId,control))return true;
+    }
+    return this.hud.focusAccessibleControl(teleportHudId,name);
+  }
+
+  presentTeleport(painted){
+    if(!this.teleport?.group)return;
+    const fallback=!painted;
+    if(Boolean(this.teleport.fallback)===fallback)return;
+    const focused=this.document.activeElement;
+    const prior=this.ownsAccessibleInput(focused)?this.hud.currentFocus():null;
+    const owned=prior?.surfaceId===teleportHudId||prior?.surfaceId===teleportViewId;
+    if(fallback){
+      this.clearTeleportPointer();
+      this.teleportWorkspace?.clearInput();
+    }
+    this.teleport.presentFallback(fallback);
+    this.a11y.toggleAttribute('data-teleport-recovery',fallback);
+    if(owned||fallback&&(focused===this.canvas||focused===this.document.body)){
+      const name=prior?.instanceId==='exit'?'close':prior?.instanceId??'close';
+      if(!this.focusTeleport(name))this.focusTeleport('close');
+    }
   }
 
   rayForPointer(event){
@@ -869,6 +899,7 @@ export class MatterWorktableHud{
 
   presentToolbelt(painted){
     const body=this.document.body;
+    this.a11y.toggleAttribute('data-teleport-launcher',Boolean(!painted&&!this.layer.canRender&&this.toolGroup));
     const fallingBack=!painted&&this.pendingToolFocus==='topics';
     if(fallingBack)this.pendingToolFocus=null;
     if(body.hasAttribute('data-a2ui-toolbelt')===painted&&!fallingBack)return;
@@ -1156,6 +1187,20 @@ export class MatterWorktableHud{
     const surface=this.teleport.group?teleportHudId:history?.native?activityHudId:this.visit.indexActive?exhibitionHudId:visit?visitHudId:this.topics.opened?topicHudId:settingsId;
     if(event.defaultPrevented)return false;
     if(this.teleport.group){
+      if(this.teleport.fallback){
+        if(event.key==='Escape'){if(!event.repeat)this.teleport.close();return true;}
+        if(event.key==='Tab'){
+          const controls=[...this.a11y.querySelectorAll('[aria-label="Teletransporte"] button:not(:disabled)')];
+          if(!controls.length)return true;
+          const index=controls.indexOf(this.document.activeElement);
+          controls[index<0?(event.shiftKey?controls.length-1:0):
+            (index+(event.shiftKey?-1:1)+controls.length)%controls.length]?.focus();
+          return true;
+        }
+        if(event.target?.closest?.('[aria-label="Teletransporte"] button')&&
+            (event.key==='Enter'||event.key===' '))return event.repeat;
+        return movement.has(event.code);
+      }
       if(this.worktableNavigation.escape(this.teleportWorkspace,event,()=>this.teleport.close()))return true;
       if(event.key==='Escape'){if(!event.repeat)this.teleport.close();return true;}
       if(this.teleportMode==='workspace'&&!(event.code==='Space'&&this.ownsAccessibleInput(event.target))&&
@@ -1391,7 +1436,7 @@ export class MatterWorktableHud{
       this.layer.hide();
       return;
     }
-    if(!width||!height){this.presentWorktable(false,true);this.releaseHudOverrides();this.windows.end();return;}
+    if(!width||!height){this.presentWorktable(false,true);this.presentTeleport(false);this.releaseHudOverrides();this.windows.end();return;}
     const viewport={width,height};
     this.actionWheel.layout(viewport);
     if(this.cockpit&&this.camera.aspect!==width/height){
@@ -1779,6 +1824,8 @@ export class MatterWorktableHud{
     let painted=false;
     try{painted=this.layer.draw(this.scene,this.camera,additional);}
     finally{
+      const teleportSurface=this.teleport.physical?teleportViewId:teleportHudId;
+      this.presentTeleport(Boolean(painted&&this.hud.getSurfaceBounds(teleportSurface)));
       this.presentWorktable(Boolean(painted&&this.table===this.collectionTable&&this.tablePresented&&
         this.group&&this.hud.getSurfaceBounds(surfaceId)),true);
       this.releaseFlag.paint(Boolean(painted&&flagSlot&&this.releaseFlag.group&&this.hud.getSurfaceBounds(releaseFlagId)));
