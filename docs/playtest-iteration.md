@@ -2587,3 +2587,31 @@ orientation, projection, draw count and triangle count matched
 within each before/after pair. The uncut preview screen sampled
 frame times in separate short runs. These samples do not measure
 a frame-time delta for the colour-only change.
+
+## Conversation above an overlaid mobile keyboard
+
+The shared Holodeck panel uses the focused, unzoomed visual viewport
+when the virtual keyboard covers the layout viewport. The contained
+canonical iframe remains mounted. The host keeps the context control
+beside the title and temporarily releases the descriptive context
+space to the composer. Closing the keyboard restores the preferred
+position and prior context presentation. Layout changes cannot save
+a keyboard-clamped window size.
+
+The exact installed predecessor `704d6aa00a03` was compared with
+`e11f767605f7` using the same canonical assets, a 390 × 780 layout
+viewport and an emulated visible height of 360 CSS pixels. In the
+default panel the Send button ended at y=381 before and y=303 after.
+When the visual viewport then scrolled by 54 CSS pixels, the corrected
+composer followed it and Send still passed a hit test. The default and
+moved panel recover their previous bounds. Focus, draft text, selection
+direction and iframe identity survive both kinds of viewport changes.
+Pinch zoom stays outside the keyboard fit, and no original is sent.
+
+The physical Pi 5 V3D fixture passes at 360 × 780 in Normal and
+390 × 780 in Livianos. With the keyboard fitted, Send ends at y=259
+and at y=313 after scrolling in both profiles. The context and minimize
+buttons remain separate from the title and each other. Tests emulate
+visual viewport changes. Acceptance in the real Android
+keyboard and Telegram WebView remains open under [HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
+and [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
