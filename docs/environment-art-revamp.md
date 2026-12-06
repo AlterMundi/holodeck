@@ -249,9 +249,11 @@ terrain was still streaming and is excluded from that comparison.
 Each profile walked about 12 m through the ridge at night. Livianos
 p95 was 36.2 ms before and 35.8 ms with the candidate. Normal was
 83.0 and 89.5 ms. The Pi reported current thermal flags at the end of
-all four runs and the starting temperatures differed. These are frame
-intervals from short walks with the packed app. They leave sustained
-Normal throughput and participant validation open.
+all four runs and the starting temperatures differed. A shorter repeat in
+Normal measured 69.8 ms for the baseline and 109.1 ms for the trial. Its
+starting temperatures were 77.7 °C and 81.0 °C. Only the trial reported a
+current thermal flag at the end of this repeat. These short walks leave
+Normal throughput unresolved and the trial stays unpromoted.
 
 The reconstructed baseline client matched the served package byte for
 byte before applying the terrain patch. Trial package `cb3ebbc84fdb`
