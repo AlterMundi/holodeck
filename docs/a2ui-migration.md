@@ -66,6 +66,14 @@ recovery and independent participant checks remain in
 
 ## Room map during renderer recovery
 
+While the map is visible, it owns the pointer and temporarily suppresses
+the separate floating Topics launcher. The decision follows workspace
+visibility through the spatial and browser-map presentations. A compact
+suspended map gives priority back to the foreground panel. The ordinary
+floating launcher still belongs to the A2UI migration inventory. The
+[receiver record](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
+covers the pointer and recovery checks.
+
 The room map keeps the same destination selection and map session during
 graphics recovery. The spatial HUD continues to draw when one renderer
 survives. When both WebGL contexts are lost the existing browser map

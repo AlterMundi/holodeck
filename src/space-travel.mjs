@@ -60,7 +60,8 @@ export function showSpaceLinks(space,{canLeave=()=>true,onError,onMoved,onArriva
     ? [...space.exits.map(exit=>({...exit,mapTitle:exit.title,title:(exit.kind==='portal'?'Cruzar portal · ':
         exit.kind==='stair'?(exit.rise<0?'Bajar · ':'Subir · '):'Ir a · ')+exit.title})),
         ...(space.exitDoor?[space.topic
-          ? {to:space.returnTo,mapTitle:'Volver al lugar anterior',title:'Volver al lugar anterior',door:space.exitDoor}
+          ? {to:space.returnTo,mapTitle:'Volver al lugar anterior',mapActionLabel:'Marcar salida',
+            title:'Volver al lugar anterior',door:space.exitDoor}
           : {to:'outside',mapTitle:space.residenceExit?'Residencia':'Salida al exterior',
             title:space.residenceExit?'Volver a la Residencia':'Salir al exterior',door:space.exitDoor}]:[])]
     : space.entrances.map(entrance=>({to:entrance.id,title:'Entrar · '+entrance.title,door:entrance.door}));

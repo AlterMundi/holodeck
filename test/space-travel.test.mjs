@@ -127,6 +127,20 @@ test('the room map follows the actor and only highlights authorized physical doo
     assert.equal(mapButtons().length,0);
     assert.equal(travel.querySelector('nav button').textContent,'Volver al exterior');
     assert.doesNotMatch(travel.textContent,/Torre/);
+    update.dispose();
+    update=show({id:'topic-cabin',topic:'fixture-topic',returnTo:'outside',exits:[],
+      exitDoor:{x:0,y:.1,z:2}});
+    travel.open=true;
+    const cabin=update.navigation();
+    const [marker]=mapButtons();
+    const exit=travel.querySelector('nav button');
+    assert.equal(cabin.exitLabel,'Volver al lugar anterior');
+    assert.equal(exit.textContent,cabin.exitLabel);
+    assert.equal(cabin.map.destinations[0].title,'Marcar salida');
+    assert.equal(marker.textContent,cabin.map.destinations[0].title);
+    assert.equal(marker.getAttribute('aria-label'),marker.textContent);
+    update.mapSelect(cabin.map.destinations[0].id);
+    assert.equal(marker.getAttribute('aria-pressed'),'true');
   }finally{
     update.dispose();
     globalThis.document=prior;
