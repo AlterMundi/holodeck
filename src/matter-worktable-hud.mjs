@@ -17,7 +17,7 @@ import {TeleportWorkspace} from './teleport-workspace.mjs';
 import {TeleportModels} from './teleport-models.mjs';
 import {TeleportHud,teleportHudId,teleportHudWidth} from './teleport-hud.mjs';
 import {HudRenderLayer} from './hud-render-layer.mjs';
-import {TopicHud,topicHudId,topicHudWidth} from './topic-hud.mjs';
+import {TopicHud,topicHudId,topicHudWidth,compactTopicHudWidth,compactTopicScale,compactTopicHeight} from './topic-hud.mjs';
 import {WorldActivityHud,activityHudId,activityHudWidth} from './world-activity-hud.mjs';
 import {VisitHud,exhibitionHudId,visitHudId,exhibitionHudWidth,visitHudWidth} from './visit-hud.mjs';
 import {placeHudWindow,SpatialHudWindows} from './spatial-hud-windows.mjs';
@@ -1028,8 +1028,9 @@ export class MatterWorktableHud{
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
     const mapOwnsDock=focusedSurface===worldMapId&&this.map.layout==='portrait-short';
     const moveDockFocus=mapOwnsDock&&!this.mapOwnsDock&&this.hud.currentFocus()?.surfaceId===toolbeltId;
-    if(this.toolGroup&&this.toolGroup.visible===mapOwnsDock){
-      this.toolGroup.visible=!mapOwnsDock;
+    const hideDock=mapOwnsDock||focusedSurface===topicHudId&&this.compactTopicLayout;
+    if(this.toolGroup&&this.toolGroup.visible===hideDock){
+      this.toolGroup.visible=!hideDock;
       this.layer.invalidate();
     }
     if(focusedSurface===this.modalScope&&mapOwnsDock===this.mapOwnsDock)return;
@@ -1269,6 +1270,13 @@ export class MatterWorktableHud{
       !this.document.querySelector('dialog[open],#conversation-panel:not([hidden]),.room-transition #beacon-station');
   }
 
+  get compactTopicLayout(){
+    const {clientWidth:width,clientHeight:height}=this.canvas;
+    return width<=480&&width<height;
+  }
+
+  get compactTopicsOpen(){return this.topics.opened&&this.compactTopicLayout;}
+
   canOpenTopics(){
     return Boolean(this.layer.overlay&&!this.layer.lost&&!this.active&&!this.modalScope&&!this.map.group&&
       this.document.getElementById('conversation-panel').hidden&&this.canvas.clientWidth>=340&&this.canvas.clientHeight>=370);
@@ -1278,11 +1286,13 @@ export class MatterWorktableHud{
     this.windows.begin();
     this.syncMapRendererAvailability(this.layer.canRender);
     this.inspectionLayout=null;
-    this.activity.update();this.visit.update();this.topics.update();
+    this.activity.update();this.visit.update();
     this.beacon.update(this.nearbyBeaconAvailable);
-    this.syncSettingsInput();
     const {clientWidth:width,clientHeight:height}=this.canvas;
     const {left,right,top,bottom}=this.toolInsets();
+    const compactTopics=this.compactTopicLayout;
+    this.topics.update(compactTopics);
+    this.syncSettingsInput();
     const recoveryTop=Math.max(top+100,width<700?146:152);
     const recoveryReserve=bottom+Math.max(88,(this.toolLayout?.height??0)*toolScale+20);
     const outside=!this.document.body.classList.contains('inside-house')&&!this.document.body.classList.contains('room-transition');
@@ -1581,12 +1591,17 @@ export class MatterWorktableHud{
     }
     let topicsPlaced=false;
     if(this.topics.group){
-      this.hud.setChoicePresentation(topicHudId,'overlay');
-      this.hud.setChoicePageSize(topicHudId,height<540?3:5);
-      const scale=Math.min(170,(width-left-right-24)/topicHudWidth,(height-top-bottom-20)/1.98);
-      if(scale>=128){
-        this.place(this.topics.group,'topicPlacement',viewport,(width+left-right)/2,
-          Math.max(top+10,(height-1.83*scale)/2),scale);
+      this.hud.setChoicePresentation(topicHudId,compactTopics?'inline':'overlay');
+      this.hud.setChoicePageSize(topicHudId,compactTopics||height<540?3:5);
+      const availableHeight=height-top-bottom;
+      const availableWidth=width-left-right;
+      const scale=compactTopics?compactTopicScale:Math.min(170,(availableWidth-24)/topicHudWidth,(availableHeight-20)/1.98);
+      const fits=compactTopics?
+        (compactTopicHudWidth+.12)*scale+16<=availableWidth&&compactTopicHeight+20<=availableHeight:
+        scale>=128;
+      if(fits){
+        const y=compactTopics?top+(availableHeight-compactTopicHeight)/2:Math.max(top+10,(height-1.83*scale)/2);
+        this.place(this.topics.group,'topicPlacement',viewport,(width+left-right)/2,y,scale);
         topicsPlaced=true;
       }else{
         this.topics.present(false);

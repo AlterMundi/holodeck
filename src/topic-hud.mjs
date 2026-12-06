@@ -1,7 +1,11 @@
 import {spatialHudCatalog} from 'proyeccion/spatial-hud';
 import {topicAvailability,topicTitle} from './topic-explorer.mjs';
 
-export const topicHudId='world-topics',topicHudWidth=2.45;
+export const topicHudId='world-topics',topicHudWidth=2.45,compactTopicHudWidth=.94;
+export const compactTopicScale=286;
+// Heading, selector, three options and two in-list page buttons, server pager
+// and Proyección panel padding. A stable lane keeps controls still as data loads.
+export const compactTopicHeight=1.62*compactTopicScale;
 const path=key=>({'@path':'/'+key});
 const action=(name,context={})=>({event:{name,context:{epoch:path('epoch'),...context}}});
 const button=(id,label,fields={})=>({id,component:'HudButton',label,action:action(id),...fields});
@@ -24,6 +28,13 @@ const components=[
   text('status',path('status'),{visible:path('hasStatus'),style:'status',lines:2}),
 ];
 
+const compactComponents=components.map(component=>{
+  if(component.id==='root')return {...component,width:compactTopicHudWidth};
+  if(component.id==='title')return {...component,weight:2.1};
+  if(component.id==='room'||component.id==='status')return {...component,lines:3};
+  return component;
+});
+
 export class TopicHud{
   constructor({owner,send,focus}){
     Object.assign(this,{owner,send,focus});
@@ -33,18 +44,20 @@ export class TopicHud{
 
   get opened(){return this.owner()?.native===true;}
 
-  update(){
+  update(compact=false){
     const explorer=this.owner();
     if(!this.opened){
       if(this.group)this.message('deleteSurface',{});
       this.group=this.signature=null;
+      this.compact=undefined;
       this.focusEpoch=undefined;
       this.firstPaint=false;
       return;
     }
-    if(!this.group){
-      this.message('createSurface',{catalogId:spatialHudCatalog.id});
-      this.message('updateComponents',{components});
+    if(!this.group)this.message('createSurface',{catalogId:spatialHudCatalog.id});
+    if(this.compact!==compact){
+      this.compact=compact;
+      this.message('updateComponents',{components:compact?compactComponents:components});
     }
     const {epoch,selected,busy,details,hasPrevious,hasNext,status}=explorer;
     const value={epoch,busy,status,hasStatus:Boolean(status),selection:'',
