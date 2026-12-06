@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Quaternion, Vector3} from 'three';
-import {ToroidalLocomotion, toroidalRotation} from '../src/toroidal-locomotion.mjs';
+import {ToroidalLocomotion, toroidalRotation, toroidalTravelYaw} from '../src/toroidal-locomotion.mjs';
 import {readToroidalCameraBookmark, restoreToroidalCameraBookmark, steerToroidalFlight} from '../src/toroidal-mml.mjs';
 import {bindWorldOrbitInput} from '../src/world-orbit-input.mjs';
 import {
@@ -14,6 +14,25 @@ function simulate(motion, seconds, rate, input) {
   for (let i = 0; i < seconds * rate; i += 1) motion.update(1 / rate, input);
   return motion.pose();
 }
+
+test('remote companion travel uses terrain tangents across the torus', () => {
+  for (const [u, v] of [[0, .25], [.31, .49], [.998, .999]]) {
+    const position = new Vector3(...terrainPosition(u, v, 4));
+    const frame = toroidalRotation(position, 0);
+    const yaw = local => toroidalTravelYaw(position, ...new Vector3(...local).applyQuaternion(frame).toArray());
+    assert.ok(Math.abs(yaw([0, .42, .2])) < EPS);
+    assert.ok(Math.abs(yaw([.2, -.1, 0]) - Math.PI / 2) < EPS);
+    assert.equal(yaw([0, .2, 0]), undefined);
+    assert.equal(yaw([0, .2, .01]), undefined);
+  }
+  for (const [u, v, du, dv, expected] of [[.0001, .25, .0002, 0, Math.PI / 2],
+    [.6, .0001, 0, .0002, 0]]) {
+    const position = new Vector3(...terrainPosition(u, v, 4));
+    const previous = new Vector3(...terrainPosition(u - du, v - dv, 4));
+    const step = position.clone().sub(previous);
+    assert.ok(Math.abs(toroidalTravelYaw(position, ...step.toArray()) - expected) < .001);
+  }
+});
 
 test('camera bookmarks use the existing MML world position format', () => {
   const bookmark = readToroidalCameraBookmark('#1855,498,-181,0,0,0,1,1855.2,500,-184,0,0,0,1');

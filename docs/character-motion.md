@@ -397,3 +397,17 @@ surface-contact frame on the previous package and 0.9° over 16.6 ms on the
 candidate. These whole-avatar observations are distinct from the fixed rig
 comparison. The [protected deployment](STATUS.md#arm-motion-from-flight-to-surface-swimming--2026-12-06)
 keeps the existing world and access.
+
+## How companions follow remote players on the torus
+
+The receiver computes the peer companion's heading from the observed player's
+successive world positions. On the torus it projects that movement onto the
+same two terrain tangents used to place the companion. A jump or climb along
+the local vertical preserves the last heading. The existing headings and
+movement thresholds still apply inside rooms and at worktables, and a sample
+from one coordinate frame is never differenced against another.
+
+The focused regression compares both tangent directions to the avatar's
+toroidal rotation, checks motion across both seams, and checks that vertical
+travel and sub-threshold movement preserve heading. Track independent Home
+account playtesting in [#22](https://github.com/AlterMundi/holodeck/issues/22).
