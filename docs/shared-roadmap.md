@@ -232,9 +232,11 @@ confirmed that the real companion draws can reuse prewarmed programs in
 Normal and Livianos. Twelve first-use diagnostic calls still blocked
 1.56–1.74 s apiece after the completion check reported ready. Both
 held-forward fixtures reached the hall, with substantial gaps between
-frames. The treatment remains experimental. Isolate GPU queue waits from
-the actual first program queries before changing runtime startup or
-authoring a lower-cost material variant. Production and independent
+frames. The treatment remains experimental. The [native synchronization comparison](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458830784)
+moved the cold 4.9 s wait into a framebuffer read, with almost unchanged
+combined cost. The same-profile reload made those queries inexpensive.
+Keep readback as a diagnostic and measure total time to correctly drawn
+avatars and accepted movement before changing startup or materials. Production and independent
 participant acceptance stay separate.
 
 The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
