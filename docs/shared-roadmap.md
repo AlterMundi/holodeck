@@ -23,6 +23,19 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [confirmed arrival status](https://github.com/AlterMundi/holodeck/pull/172)
+is merged and awaiting deployment. It uses the existing 3D HUD for ordinary
+passages when available, with the accessible browser lane as a fallback.
+The destination name appears after the move is confirmed. A fixture with
+two independent visitors completed the round trip. A separate Conversation
+fixture preserved the mounted composer, its draft, and focus during the move.
+Raspberry Pi 5 V3D in Livianos displayed the native status with reduced
+motion. Candidate `4543ebfe8782` includes the street-lot update and differs
+from its package only in the browser bundle and manifest. Qualify deployment
+against the receiver's selected street-lot release to preserve its configuration
+and rollback. Participant acceptance stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [passage status and recovery lane](STATUS.md#selected-receiving-release)
 first served in `7160f636b5e2` with `5dfc343f3eaf` retained for rollback. It keeps the
 original astral art and the mounted chat readable alongside a slow
