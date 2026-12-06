@@ -124,6 +124,12 @@ reference clock. The full reference-art review and signed-in acceptance
 remain open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
 [#25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [Matter worktop cue](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
+keeps the inspection light from jumping on a slow frame while a piece is
+loaded. The same room and worktop states still use the authored light
+endpoints. Continue the matched material, bloom and physical walkthrough
+comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
+
 The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
 repeated the approach, woodland edge and inner lookout in both physical
 Pi 5 profiles. After dark, the nearby tree material retains more texture
