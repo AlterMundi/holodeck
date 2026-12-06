@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Moia Trek public ramp at night · 2026-12-06
+
+Protected release `28eba2215c0e` serves
+[#253](https://github.com/AlterMundi/holodeck/pull/253) from main `b6bbed2`.
+The browser revision is `54468f2e7e83` and the installed rollback is
+`5e8a354a647f`. All 105 installed archive members and the served
+client matched. The receiving configuration, world run and edition, and
+protected HTTPS sign-in were verified. CI passed the build and 729 tests
+with 11 optional skips.
+
+The [public ramp comparison](environment-art-revamp.md#amber-light-on-the-public-moia-trek-ramp)
+records the warm transition in Normal and Livianos on Pi 5 V3D,
+controlled frame timings and the two browser roles. Both roles walked
+in and out under their existing permissions. Independent signed-in
+visitor acceptance remains open.
+
 ## Moia Bridge fittings at night · 2026-12-06
 
 Protected release `5e8a354a647f` serves

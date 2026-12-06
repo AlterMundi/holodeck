@@ -1076,6 +1076,46 @@ private Bridge or crew files. Explicit checks from that fixture
 returned 404 for both files. An independent real signed-in visit
 remains open.
 
+## Amber light on the public Moia Trek ramp
+
+The night exterior reference in plate 02 carries light from the mouth
+down the ramp. In the running world the amber ribs and vault read from
+the approach, but the ramp surface was almost flat in luma. The ramp
+now receives a local amber reflection strongest near the mouth and
+fading toward the terrain. Transverse highlights fade below their
+screen footprint. This uses the v10 frame's existing PBR maps and ramp
+surface. The ground, hull, rails and public hall deck keep their
+finishes, and the night term fades out during the day.
+
+In the admitted guest's matched arrival pose on SwiftShader, the
+upper ramp crop rose from 31.17 to 49.81 mean luma and the lower crop
+from 29.84 to 31.15 on the 0–255 scale. The daytime ramp crops matched
+exactly, as did the night hull and vault crops. On Pi 5 in Normal,
+the upper ramp crop rose from 28.76 to 47.66 and the lower crop from
+26.98 to 28.43. In Livianos, the upper crop rose from 31.07 to 49.73
+and the lower crop from 29.71 to 31.04. At the arrival viewpoint
+draw and texture counts matched in each profile.
+
+During the inward ramp crossings, median/p95 frame intervals were
+38.0/62.0 ms before and 48.5/65.0 ms with the change in Normal.
+Livianos went from 27.5/50.0 ms to 37.0/55.0 ms. These are single
+runs with different thermal conditions and V3D clocks. For example,
+the Normal baseline started at 75.2 °C and the candidate at 82.9 °C.
+The first exterior scene marker was 32.13/30.58 s in Normal and
+33.08/27.84 s in Livianos, with download and decode timings varying.
+A fixed Normal camera in the candidate alternated the ramp bounce
+off and on for 176 intervals in each condition. The median/p95
+was 49.45/104.60 ms off and 46.80/107.80 ms on. This isolates the
+running night term in a prewarmed view and leaves first shader
+compilation and cold arrival outside that comparison.
+
+The owner and guest fixtures both entered the mouth and walked back
+without a passage action. The owner received the private Bridge and
+crew files and the guest received 404 for the same requests. The
+guest's walk-in hull was public in each profile. The lighting uses
+the selected public GLB and existing colliders and access rules.
+An independent signed-in visit remains open.
+
 ## Moia Trek topic cabin enclosure
 
 The Blender-authored lining covers the 9.6 × 7.2 m cabin floor with a ceramic
