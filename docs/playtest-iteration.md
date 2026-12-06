@@ -2615,3 +2615,37 @@ buttons remain separate from the title and each other. Tests emulate
 visual viewport changes. Acceptance in the real Android
 keyboard and Telegram WebView remains open under [HUD #16](https://github.com/AlterMundi/holodeck/issues/16)
 and [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+
+## Opposed touch altitude controls while steering
+
+The touch movement provider reports a deliberate vertical zero while
+Subir and Bajar are held together. Holodeck gives that gesture the same
+priority as opposed keyboard altitude controls. With both held, a
+pitched camera leaves the vertical axis neutral while the joystick
+keeps translating the player. Camera-pitched steering is available
+again without either button. One button on its own climbs or descends.
+
+The exact before and after browser fixture uses native touch hit areas
+at 667 × 375, a 1.15 radian camera polar angle, and identical spawn points
+over the deep-water crossing and beneath its surface. It reads the
+player's radial altitude in the torus at the start and end of each
+gesture. It also exercises each single button and joystick-only pitch.
+In the Chromium Livianos comparison, the both-held descent went from
+0.53 m to 0 m underwater and from 6.47 m to 0 m in flight. The corrected
+joystick still moved the player horizontally in both cases.
+
+The physical Pi 5 V3D uses emulated touch in Chromium. Independently
+authenticated visitor acceptance and Android touch hardware remain
+separate in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
+In a separate Chromium Livianos case, the same avatar and touch HUD
+moved from −15 m under water to its floating height of −9.96 m. Volar
+was toggled at that position and Subir carried the avatar to −6.46 m,
+above the local water line. The change of mode used the existing
+controls without a new spawn or room transition.
+
+With both buttons held in the Pi 5 Normal fixture, the original
+vertical changes of −1.33 m swimming and −12.59 m flying became zero.
+In Livianos the original −1.27 m and −12.25 m became zero. The joystick
+still translated the avatar in each comparison. These are displacements
+over the sampled gestures, with no cross-device speed comparison.
