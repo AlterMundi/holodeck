@@ -388,3 +388,12 @@ In the fixed 60 Hz raised-arm case, the first shoulder step went from about
 frames instead of dropping about 69 cm in one frame. Both elbows, a settled
 swim, a mid-entry reversal, initial swim and wading are exercised at 20, 60
 and 120 Hz on those rigs. This measurement excludes body and camera travel.
+
+The packed browser check switched off flight over open water, settled at the
+ordinary swim height, then took off again using touch without repositioning.
+The exact candidate passed in software Chromium and on Pi 5 V3D in Normal
+and Livianos. In Livianos, the shoulder rotated 24.1° over the 16.4 ms
+surface-contact frame on the previous package and 0.9° over 16.6 ms on the
+candidate. These whole-avatar observations are distinct from the fixed rig
+comparison. The [protected deployment](STATUS.md#arm-motion-from-flight-to-surface-swimming--2026-12-06)
+keeps the existing world and access.

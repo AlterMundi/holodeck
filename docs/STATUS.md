@@ -1,5 +1,18 @@
 # Current MVP work
 
+## Arm motion from flight to surface swimming · 2026-12-06
+
+Protected release `3f5f95541f42` applies
+[#198](https://github.com/AlterMundi/holodeck/pull/198). Its rollback
+`4d63648b6aa5` is installed. All 103 installed members, both encodings of
+the served client and the review worker matched. The receiving configuration,
+room run and edition matched, and HTTPS still uses shared sign-in.
+
+The [waterline entry blend](character-motion.md#entering-surface-swim-from-flight)
+passed a touch landing and takeoff in the packed Chromium fixture and on a
+physical Raspberry Pi 5 with both graphics profiles. Real-phone and independent
+signed-in visitor validation remain under [#21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## Arm motion from surface swimming to flight · 2026-12-06
 
 Protected release `4d63648b6aa5` applies
