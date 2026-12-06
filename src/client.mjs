@@ -51,6 +51,7 @@ import {constrainInteriorCamera} from './interior-camera.mjs';
 import {bindAvatarFraming,bindCloseAvatar} from './avatar-camera.mjs';
 import {WorktableNavigation} from './worktable-navigation.mjs';
 import {WorktableFraming} from './worktable-framing.mjs';
+import {worktableDisplayBounds} from './collection-worktable.mjs';
 import {capWorldPixelRatio,usesLightGraphics} from './render-pixel-budget.mjs';
 import {bindVideoSettings} from './video-settings.mjs';
 import {BackgroundFocus} from './background-focus.mjs';
@@ -1605,7 +1606,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     renderer.composer.render=()=>{
       const tableModel=collectionShelves.worktable.model,layout=drawWorld?matterHud.inspectionLayout:null;
       worktableFraming.update(mainCamera,{active:Boolean(tableFlight.inspectParts&&tableFlight.active),
-        model:tableModel?.group,layout:layout?.model===tableModel?layout:null,now:performance.now(),
+        model:tableModel,revision:tableModel?.frameRevision,readBounds:worktableDisplayBounds,
+        layout:layout?.model===tableModel?layout:null,now:performance.now(),
         reducedMotion:reducedFraming.matches});
       if(!drawWorld){
         if(moving)matterHud.drawPassage();

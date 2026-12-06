@@ -92,6 +92,30 @@ export function makeModel(review,anchor){
   }catch(error){disposeModel(group);throw error;}
 }
 
+export function worktableDisplayBounds(model,target){
+  target.makeEmpty();
+  if(!model?.group.visible)return target;
+  model.group.updateWorldMatrix(true,true);
+  const bounds=new Box3();
+  const include=mesh=>{
+    // A glTF scene can include authored invisible pieces and use several
+    // materials per mesh. The CAD proxies belong to picking, not the view.
+    if(!mesh.isMesh||![mesh.material].flat().some(material=>material?.visible&&
+      (!material.transparent||material.opacity>0)))return;
+    const owner=mesh.boundingBox===undefined?mesh.geometry:mesh;
+    if(!owner.boundingBox)owner.computeBoundingBox();
+    if(!owner.boundingBox||owner.boundingBox.isEmpty())return;
+    bounds.copy(owner.boundingBox).applyMatrix4(mesh.matrixWorld);
+    // CAD sections use one horizontal world plane. The glTF presentation is
+    // drawn in full even if its selection proxies are cut.
+    if(!model.presentation)bounds.max.y=Math.min(bounds.max.y,model.cutHeight??Infinity);
+    if(!bounds.isEmpty())target.union(bounds);
+  };
+  if(model.presentation)model.presentation.traverseVisible(include);
+  else for(const mesh of model.parts.values())if(mesh.visible)include(mesh);
+  return target;
+}
+
 function options(select,rows){
   const prior=select.value;
   select.replaceChildren(...rows.map(({id,title})=>{
@@ -410,18 +434,23 @@ export class CollectionWorktable{
     if(!this.model)return;
     const {group,parts,height}=this.model;
     this.model.shadowRevision=(this.model.shadowRevision??0)+1;
-    group.rotation.y=this.yaw;
     const fraction=Number(this.section.value)/100;
     const clipping=fraction<1;
+    const cutHeight=clipping?group.position.y+height*fraction:null;
+    let frameChanged=group.rotation.y!==this.yaw||this.model.cutHeight!==cutHeight;
+    group.rotation.y=this.yaw;
+    this.model.cutHeight=cutHeight;
     this.webgl.localClippingEnabled=clipping;
-    const plane=clipping?[new Plane(new Vector3(0,-1,0),group.position.y+height*fraction)]:null;
+    const plane=clipping?[new Plane(new Vector3(0,-1,0),cutHeight)]:null;
     if(this.model.presentation){
       // Hiding a part of a skinned model is not meaningful; keep the whole figure
       // and show the selection as a translucent highlight over its proxy.
       this.model.presentation.visible=true;
     }
     for(const [id,mesh] of parts){
-      mesh.visible=!this.hidden.has(id);
+      const visible=!this.hidden.has(id);
+      frameChanged||=mesh.visible!==visible;
+      mesh.visible=visible;
       const selected=id===this.part.value;
       if(mesh.userData.matterProxy)mesh.material.opacity=selected?.35:0;
       mesh.material.color.copy(mesh.userData.matterColour).multiplyScalar(selected?1.22:1);
@@ -429,6 +458,7 @@ export class CollectionWorktable{
       // The inspection cut opens the mesh. It still casts from the remaining faces.
       mesh.material.shadowSide=clipping?DoubleSide:null;
     }
+    if(frameChanged)this.model.frameRevision=(this.model.frameRevision??0)+1;
     this.discuss.textContent=this.part.value?'Conversar sobre esta pieza':'Conversar sobre este modelo';
     this.visibility.disabled=!this.part.value;
     this.visibility.textContent=this.hidden.has(this.part.value)?'Mostrar pieza':'Ocultar pieza';

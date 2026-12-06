@@ -91,3 +91,26 @@ test('framing does not cross the eye or use a viewport covered by controls',()=>
   const area=worktableViewArea({...desktop,chat:{left:0,right:218,top:0,bottom:560}});
   assert.ok(area.left>218&&area.right<450);
 });
+
+test('visible geometry changes refit only after settling and leave a manually owned view alone',()=>{
+  const camera=new PerspectiveCamera(52,860/560,.01,100),framer=new WorktableFraming();
+  const model={};
+  let reads=0;
+  const readBounds=(_model,target)=>{
+    reads++;
+    return target.copy(box);
+  };
+  const draw=(revision,now)=>framer.update(camera,{active:true,model,revision,readBounds,layout:desktop,now,reducedMotion:true});
+  draw(1,0);draw(1,120);draw(1,150);
+  assert.equal(reads,1);
+  draw(2,180);draw(3,250);draw(3,370);
+  assert.equal(reads,2);
+  framer.takeControl();
+  draw(4,400);draw(4,525);
+  assert.equal(reads,2);
+  assert.equal(camera.view.enabled,false);
+  framer.request();
+  draw(4,550);draw(4,670);
+  assert.equal(reads,3);
+  assert.equal(camera.view.enabled,true);
+});

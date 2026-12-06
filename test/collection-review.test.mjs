@@ -81,3 +81,41 @@ test('a scene can carry its exact complete model, which the worktable animates o
   assert.ok(table.presentation.position.x>.05,'the chosen clip plays');
   assert.deepEqual(table.clips,['other','hero_idle']);
 });
+
+test('worktable framing bounds exclude hidden and fully sectioned CAD parts',async()=>{
+  const {Box3,BoxGeometry,Group,Mesh,MeshStandardMaterial}=await import('three');
+  const {worktableDisplayBounds}=await import('../src/collection-worktable.mjs');
+  const group=new Group(),geometry=new BoxGeometry(2,2,2),material=new MeshStandardMaterial();
+  const block=new Mesh(geometry,material),hidden=new Mesh(geometry,material),upper=new Mesh(geometry,material);
+  group.add(block,hidden,upper);
+  block.position.y=1;
+  hidden.position.x=20;hidden.visible=false;
+  upper.position.set(-20,5,0);
+  const model={group,parts:new Map([['block',block],['hidden',hidden],['upper',upper]]),cutHeight:1.2};
+  const box=worktableDisplayBounds(model,new Box3());
+  assert.deepEqual(box.min.toArray(),[-1,0,-1]);
+  assert.deepEqual(box.max.toArray(),[1,1.2,1]);
+  model.cutHeight=-.1;
+  assert.ok(worktableDisplayBounds(model,box).isEmpty());
+  geometry.dispose();material.dispose();
+});
+
+test('worktable framing keeps visible glTF meshes and ignores their selection proxies',async()=>{
+  const {Box3,BoxGeometry,Group,Mesh,MeshStandardMaterial}=await import('three');
+  const {worktableDisplayBounds}=await import('../src/collection-worktable.mjs');
+  const group=new Group(),presentation=new Group(),concealed=new Group();
+  group.add(presentation);presentation.add(concealed);
+  concealed.visible=false;
+  const geometry=new BoxGeometry(2,2,2),material=new MeshStandardMaterial({opacity:0});
+  const transparent=new MeshStandardMaterial({opacity:0,transparent:true});
+  const shown=new Mesh(geometry,material),underHiddenParent=new Mesh(geometry,material),proxy=new Mesh(geometry,material);
+  const invisible=new Mesh(geometry,transparent);
+  presentation.add(shown);concealed.add(underHiddenParent);group.add(proxy);
+  presentation.add(invisible);
+  underHiddenParent.position.x=20;proxy.position.x=-20;invisible.position.x=40;
+  const model={group,presentation,parts:new Map([['proxy',proxy]]),cutHeight:0};
+  const box=worktableDisplayBounds(model,new Box3());
+  assert.deepEqual(box.min.toArray(),[-1,-1,-1]);
+  assert.deepEqual(box.max.toArray(),[1,1,1]);
+  geometry.dispose();material.dispose();transparent.dispose();
+});
