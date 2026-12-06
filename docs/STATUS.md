@@ -1,5 +1,28 @@
 # Current MVP work
 
+## Matter return door · 2026-12-06
+
+Protected release `e9c2e627d30b` serves source `f8c6e34`. The shelf
+practicals release `d5a2ac60406d` remains installed for rollback.
+All 103 archive members and the protected client matched. Receiving
+configuration, world run and edition were retained.
+
+The existing Matter exit has a steel leaf, bronze hardware, a threshold
+seated on the floor and slim warm vertical guides. The sign moved to the
+door leaf, where it stays in view approaching head-on or from the aisle.
+The finish uses four merged meshes and no new textures or lights.
+The existing MML marker, collision and server-confirmed return own travel.
+
+At matched 860 × 560 camera captures on Pi 5 V3D, the 60-frame pan in
+Livianos used a 473 × 308 render buffer and a median interval of 22.8 → 22.9 ms.
+Normal used adaptive buffers of 473 × 308 → 602 × 392, with median intervals of
+34.5 → 30.5 ms. That Normal observation is at different internal
+resolutions and cannot isolate the cost of the finish. In both profiles,
+the authorized fixture returned to the exterior through the actual E
+action. Separate protected fixture identities exercised the same client
+and return. Independent signed-in visual acceptance remains open in
+[world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
 ## Matter shelf practicals · 2026-12-06
 
 Protected release `d5a2ac60406d` serves source `2131ef3`. The nameplate
