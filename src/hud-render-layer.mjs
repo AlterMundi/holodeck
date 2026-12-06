@@ -3,9 +3,10 @@ import {WebGLRenderer} from 'three';
 // CSS coordinates, hit tests and the scene renderer remain independent of the
 // HUD framebuffer. Retain the Three.js presentation if a second context fails.
 export class HudRenderLayer {
-  constructor(world, {onLoss, viewport = world?.domElement, mount = viewport.ownerDocument.body} = {}) {
+  constructor(world, {onLoss, onRestore, viewport = world?.domElement, mount = viewport.ownerDocument.body} = {}) {
     this.world=world;
     this.onLoss=onLoss;
+    this.onRestore=onRestore;
     this.viewport=viewport;
     this.mount=mount;
     this.canvas=world?.domElement??viewport;
@@ -30,7 +31,7 @@ export class HudRenderLayer {
     this.overlay=canvas;
     this.renderer.setClearColor(0,0);
     this.onLost=event=>{event.preventDefault();this.lost=true;this.hide();this.onLoss?.();};
-    this.onRestored=()=>{this.lost=false;this.invalidate();};
+    this.onRestored=()=>{this.lost=false;this.invalidate();this.onRestore?.();};
     canvas.addEventListener('webglcontextlost',this.onLost);
     canvas.addEventListener('webglcontextrestored',this.onRestored);
     this.mount.append(canvas);
@@ -40,10 +41,18 @@ export class HudRenderLayer {
     return Math.min(2,Math.max(1,this.window.devicePixelRatio||1));
   }
 
+  get canRender(){
+    return Boolean(this.overlayReady||this.world&&!this.world.getContext().isContextLost());
+  }
+
+  get overlayReady(){
+    return Boolean(this.renderer&&!this.lost&&!this.renderer.getContext().isContextLost());
+  }
+
   draw(scene,camera,additional) {
     this.start();
     const {renderer,overlay}=this;
-    if(!renderer||this.lost){
+    if(!this.overlayReady){
       if(!this.world||this.world.getContext().isContextLost())return false;
       const autoClear=this.world.autoClear;
       this.world.autoClear=false;
