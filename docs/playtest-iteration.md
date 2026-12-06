@@ -2459,3 +2459,19 @@ verified the preview left the room unchanged, and returned outside.
 The deployment dry run passed. The protected selector and the shared
 world stayed in place while the game was in use. A production cutover
 and independently authenticated visitor acceptance remain pending.
+
+## Keeping advice off the inspected part
+
+The browser fixture entered the worktable with E, loaded a CAD project and
+selected its terracotta part through the native controls. On the protected
+`2d563ebe5574` package the first-use storage suggestion covered the center of
+the part in Livianos. Both profiles retained the worktable controls and the
+part; the two fixed-camera frames showed a usable silhouette against the
+blue surface on the exposed side. That contrast check covers one material at
+one view. The controls still cover part of the silhouette at this framing.
+
+The candidate removes visible storage advice on entry to the worktable and
+defers a pending first offer until an eligible world gesture. Retry feedback
+and durable notices keep their priority. Settings still offers the browser
+storage grant. Comparing shading and framing across the wider collection
+requires additional matched captures.

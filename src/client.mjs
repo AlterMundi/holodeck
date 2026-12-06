@@ -1371,6 +1371,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         });
       },
       onActive:active=>{
+        if(active)worldNotice.clearAdvice();
         workspace.set('table',active);
         syncWorkspace();
         document.body.classList.toggle('is-operating-matter',active);
@@ -2226,13 +2227,27 @@ function say(text,options){
   else if(!$('#creator').hidden){$('#preview-hint').textContent=text;worldNotice.clear();}
   else worldNotice.show(text,options);
 }
-// One suggestion, after the visitor's first action, to keep the world on this device.
-for(const type of ['pointerdown','keydown'])window.addEventListener(type,async function suggestStorage(){
-  for(const name of ['pointerdown','keydown'])window.removeEventListener(name,suggestStorage,true);
-  await worldStorage.refresh();
-  let local=null;try{local=window.localStorage;}catch{}
-  if(worldStorage.offer(local))say('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.',{hint:true});
-},true);
+// Offer local storage once from the world, away from focused worktable controls.
+let checkingStorageAdvice=false;
+const storageAdviceEvents=['pointerdown','keydown'];
+const storageAdviceCanAppear=()=>!matterHud?.active&&!worldNotice.element.textContent&&!worldHistory?.opened&&$('#creator').hidden;
+const stopStorageAdvice=()=>storageAdviceEvents.forEach(type=>window.removeEventListener(type,suggestStorage,true));
+async function suggestStorage(){
+  if(checkingStorageAdvice||!storageAdviceCanAppear())return;
+  checkingStorageAdvice=true;
+  try{
+    // Let the current gesture open its surface before considering the advice.
+    await new Promise(resolve=>setTimeout(resolve,0));
+    if(!storageAdviceCanAppear())return;
+    await worldStorage.refresh();
+    if(!storageAdviceCanAppear())return;
+    stopStorageAdvice();
+    let local=null;try{local=window.localStorage;}catch{}
+    if(worldStorage.offer(local))worldNotice.show('Para que la próxima visita abra más rápido, guardá el mundo desde Ajustes.',{advice:true});
+  }catch{stopStorageAdvice();}
+  finally{checkingStorageAdvice=false;}
+}
+for(const type of storageAdviceEvents)window.addEventListener(type,suggestStorage,true);
 const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),async(name,signal)=>{
   if(name!=='saveAppearance'||!activeSpace.pairedHall)return;
   const id=activeSpace.id;

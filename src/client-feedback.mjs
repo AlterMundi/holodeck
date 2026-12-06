@@ -11,13 +11,18 @@ export class WorldNotice {
   return Math.max(0,Math.min(1,(this.expires-this.clock())/hintFade));
  }
  get temporary(){return this.timer!==null;}
+ clearAdvice(){
+  if(this.advice)this.clear();
+ }
  clear(){
-  this.serial++;if(this.timer!==null)this.cancel(this.timer);this.timer=null;this.expires=undefined;
+  this.serial++;if(this.timer!==null)this.cancel(this.timer);this.timer=null;this.expires=undefined;this.advice=false;
   this.animation?.cancel();this.animation=null;this.element.textContent='';
  }
- show(text,{transient=false,hint=false}={}){
+ show(text,{transient=false,hint=false,advice=false}={}){
+  if(advice&&this.element.textContent)return;
+  hint=hint||advice;
   if(hint&&this.element.textContent&&this.timer===null)return;
-  this.clear();this.element.textContent=text;
+  this.clear();this.advice=advice;this.element.textContent=text;
   if(!transient&&!hint)return;
   if(hint){
    this.expires=this.clock()+hintDuration;
