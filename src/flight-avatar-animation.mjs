@@ -3,7 +3,7 @@ import {HighFiveContact} from './high-five-contact.mjs';
 import {FootfallDetector} from './footfall.mjs';
 import {bindFootPlacement} from './foot-placement.mjs';
 import {terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
-import {Euler,Quaternion,Vector3} from 'three';
+import {Euler,Matrix3,Quaternion,Vector3} from 'three';
 import {matterAvatarScale} from './matter-flight.mjs';
 import {TabletopGlance} from './tabletop-attention.mjs';
 import {FLIGHT_STYLES,HOVER_STYLES,TREAD_STYLES,bindHumanoidFlightRig} from './humanoid-flight-poses.mjs';
@@ -63,6 +63,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   const pivot=new Vector3(),shift=new Vector3(),tilt=new Quaternion();
   const water={up:new Vector3(),point:new Vector3()};
   const washPoint=new Vector3(),washDirection=new Vector3(),plantPoint=new Vector3();
+  const terrainToWorld=new Matrix3();
 
   // The physical yaw already answered the input. This eases only what the body shows.
   function followHeading(entry,rotation,step,rate,ground){
@@ -112,7 +113,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       boost:0,boostRelease:0,lowerWeight:0,airTime:0,rise:0,flightAge:0,poseTime:0,observedFlight:false,extensionPitch:null,
       mode:null,poseMode:null,idleDwell:0,idleTime:0,idleWeight:0,
       medium:null,loopTime:0,strokeTime:1.40,wadeWeight:0,washCarry:0,phase:0,
-      gaitPhase:null,gaitBackward:false,flightBackward:false,travelRight:0,travelForward:1,unsupported:0,fall:0,landingAge:Infinity,absorbAge:Infinity,absorb:0,brakeAge:Infinity,brake:0,lastSpeed:0});
+      gaitPhase:null,gaitBackward:false,flightBackward:false,travelRight:0,travelForward:1,unsupported:0,fall:0,landingAge:Infinity,contactAge:Infinity,absorbAge:Infinity,absorb:0,brakeAge:Infinity,brake:0,lastSpeed:0});
     for(const follower of [entry.turn,entry.pitch,entry.bank,entry.lift,entry.sink,
       entry.thrust,entry.lean,entry.sway,entry.lead,entry.aim,entry.hips,entry.headFirst,entry.ahead,entry.sideLean,entry.outstretched,entry.restAmount])follower.reset();
     entry.heading.set(0,0,0);
@@ -129,7 +130,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   function animatedUpdate(state,dt){
     // Remove last frame's extra limb rotations before the base mixer runs.
     for(const entry of actors.values())restore(entry);
-    const {outdoor,flying,boosting,steeringFlight,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,gestures,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true}=context();
+    const {outdoor,flying,boosting,steeringFlight,grounded:localGrounded,table,crouch,gaze,peerGaze,peerPoses,gestures,glanceMotion=true,tabletopPlayers=[],microphoneLevel=null,wake=null,splash=null,waterWake=null,trample=null,aimPitch=null,loopPitch=null,trickAge=Infinity,footPlacement=true,hasColliderSupport}=context();
     const now=clock?.();
     const elapsed=now!==undefined&&previousTime!==undefined?(now-previousTime)/1000:dt;
     previousTime=now;
@@ -360,6 +361,11 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
 
       // Contact absorbs with the planted legs. Depth follows the fall speed.
       const standing=grounded===true&&!floating;
+      const terrainContact=footPlacement&&entry.landing&&standing&&sample&&continuous&&!atTable&&
+        entry.medium==='ground'&&Math.abs(sample.feet-sample.ground)<.04;
+      if(!terrainContact)entry.contactAge=Infinity;
+      else if(touchedDown||entry.unsupported>.16)entry.contactAge=0;
+      entry.contactAge+=step;
       if(grounded===false||floating){
         entry.unsupported+=step;
         entry.fall=Math.max(entry.fall*(1-ease(step,3)),-rising);
@@ -642,20 +648,43 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       if(!entry||!character||entry.mesh!==character.getMesh())continue;
       const target=entry.plant?1-clamp((entry.plantSpeed-1.5)/3.5):0;
       entry.plantWeight=(entry.plantWeight??0)+(target-(entry.plantWeight??0))*ease(step,8);
-      if(entry.plantWeight<.01||!entry.plant)continue;
-      if(entry.feet===undefined)entry.feet=bindFootPlacement(entry.mesh);
-      if(!entry.feet)continue;
-      const ground=entry.plant.ground,parent=character.parent;
-      up.set(0,1,0).applyQuaternion(character.quaternion);
-      // Only where the body stands along the terrain's own up.
-      const [nx,ny,nz]=terrainFrame(entry.plant.u,entry.plant.v).up;
-      if(up.x*nx+up.y*ny+up.z*nz<.97)continue;
-      right.copy(pitchAxis).applyQuaternion(character.quaternion);
-      entry.feet.apply(character,up,right,point=>{
-        const local=parent?parent.worldToLocal(plantPoint.copy(point)):plantPoint.copy(point);
-        const {u,v}=terrainCoordinates([local.x,local.y,local.z]);
-        return terrainElevation(u,v)-ground;
-      },entry.plantWeight);
+      if((!entry.plant||entry.plantWeight<.01)&&entry.contactAge>=.54)continue;
+      const parent=character.parent;
+      if(parent)terrainToWorld.setFromMatrix4(parent.matrixWorld);
+      const localPoint=point=>parent?parent.worldToLocal(plantPoint.copy(point)):plantPoint.copy(point);
+      if(entry.plant&&entry.plantWeight>=.01){
+        if(entry.feet===undefined)entry.feet=bindFootPlacement(entry.mesh);
+        const ground=entry.plant.ground;
+        up.set(0,1,0).applyQuaternion(character.quaternion);
+        // Only where the body stands along the terrain's own up.
+        const [nx,ny,nz]=terrainFrame(entry.plant.u,entry.plant.v).up;
+        if(up.x*nx+up.y*ny+up.z*nz>=.97){
+          right.copy(pitchAxis).applyQuaternion(character.quaternion);
+          if(parent){
+            up.applyMatrix3(terrainToWorld);
+            right.applyMatrix3(terrainToWorld);
+          }
+          entry.feet?.apply(character,up,right,point=>{
+            const {u,v}=terrainCoordinates(localPoint(point).toArray());
+            return terrainElevation(u,v)-ground;
+          },entry.plantWeight);
+        }
+      }
+      if(entry.contactAge<.54){
+        const {u,v}=terrainCoordinates(actor.position.toArray());
+        up.fromArray(terrainFrame(u,v).up);
+        if(hasColliderSupport?.(actor.position,up)){
+          entry.contactAge=Infinity;
+          continue;
+        }
+        // Clearance is measured in terrain metres. Keep the radial vector's
+        // world length per metre when the containing scene is scaled.
+        if(parent)up.applyMatrix3(terrainToWorld);
+        entry.landing.settleOnTerrain(up,point=>{
+          const {u,v,height}=terrainCoordinates(localPoint(point).toArray());
+          return height-terrainElevation(u,v);
+        },entry.contactAge,entry.plantSpeed);
+      }
     }
     for(const [id,gesture] of gestures??[]){
       const elapsed=((now??performance.now())-gesture.started)/1000;

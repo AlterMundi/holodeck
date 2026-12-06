@@ -1,9 +1,56 @@
-import {Quaternion,Vector3} from 'three';
+import {Matrix4,Quaternion,Vector3} from 'three';
 import {clamp,smooth} from './avatar-motion-curves.mjs';
 
 export function landingBlendWeight(age,duration,speed,gaitWeight,entrySeconds=.09){
   const travel=Math.max(clamp(speed/4.5),clamp(gaitWeight));
   return smooth(age/entrySeconds)*smooth((duration-age)/.23)*(1-travel*.96*smooth(age/.28));
+}
+
+// Fit the underside of the footwear once from the loaded edition's bind pose.
+// Each low point follows the foot or toe bone that carries most of its weight.
+function bindSoles(mesh,feet){
+  const probes=feet.map(bone=>({bone,points:[]}));
+  const point=new Vector3(),local=new Vector3();
+  const directions=[[-.55,-1],[-.55,1],[0,-1],[0,0],[0,1],[.55,-1],[.55,1]];
+  mesh.traverse(skin=>{
+    if(!skin.isSkinnedMesh)return;
+    const {position,skinIndex,skinWeight}=skin.geometry.attributes;
+    if(!position||!skinIndex||!skinWeight)return;
+    const joints=new Map();
+    for(const {bone,points} of probes){
+      const joint=skin.skeleton.bones.indexOf(bone);
+      if(joint===-1)continue;
+      const bindToBone=new Matrix4().multiplyMatrices(skin.skeleton.boneInverses[joint],skin.bindMatrix);
+      const best=directions.map(()=>({value:Infinity,vertex:-1,point:new Vector3()}));
+      joints.set(joint,{points,bindToBone,best});
+    }
+    if(!joints.size)return;
+    for(let vertex=0;vertex<position.count;vertex++){
+      let component=0;
+      while(component<4&&skinWeight.getComponent(vertex,component)<=.5)component++;
+      if(component===4)continue;
+      const joint=joints.get(skinIndex.getComponent(vertex,component));
+      if(!joint)continue;
+      point.fromBufferAttribute(position,vertex);
+      local.copy(point).applyMatrix4(joint.bindToBone);
+      for(const [index,[x,z]] of directions.entries()){
+        const value=point.y+x*point.x+z*point.z;
+        if(value>=joint.best[index].value)continue;
+        joint.best[index].value=value;
+        joint.best[index].vertex=vertex;
+        joint.best[index].point.copy(local);
+      }
+    }
+    for(const {points,best} of joints.values()){
+      const vertices=new Set();
+      for(const sample of best){
+        if(sample.vertex<0||vertices.has(sample.vertex))continue;
+        vertices.add(sample.vertex);
+        points.push(sample.point);
+      }
+    }
+  });
+  return probes.filter(({points})=>points.length);
 }
 
 export function bindPersonalAvatarLanding(mesh){
@@ -30,10 +77,21 @@ export function bindPersonalAvatarLanding(mesh){
   if(!channels.length)return;
   const feet=['foot_l','foot_r','ball_l','ball_r']
     .map(name=>mesh.getObjectByName(name)).filter(bone=>bone?.isBone);
-  const up=new Vector3(),world=new Vector3(),localOrigin=new Vector3(),offset=new Vector3();
+  const up=new Vector3(),world=new Vector3(),localOrigin=new Vector3(),offset=new Vector3(),
+    delta=new Vector3(),probe=new Vector3();
   const lowestSupport=()=>Math.min(...feet.map(foot=>foot.getWorldPosition(world).dot(up)));
+  const soles=bindSoles(mesh,feet);
   let support=null;
   let applied=false;
+  function moveMesh(direction,correction){
+    const parent=mesh.parent;
+    if(!parent)return;
+    localOrigin.copy(parent.getWorldPosition(world));
+    delta.copy(direction).multiplyScalar(correction).add(world);
+    parent.worldToLocal(delta).sub(parent.worldToLocal(localOrigin));
+    offset.add(delta);
+    mesh.position.add(delta);
+  }
   return {
     duration:clip.duration,
     captureSupport(character){
@@ -44,11 +102,9 @@ export function bindPersonalAvatarLanding(mesh){
       support=lowestSupport();
     },
     restore(){
-      if(support!==null){
-        mesh.position.sub(offset);
-        offset.set(0,0,0);
-        support=null;
-      }
+      mesh.position.sub(offset);
+      offset.set(0,0,0);
+      support=null;
       if(!applied)return;
       for(const channel of channels)channel.target.copy(channel.rest);
       applied=false;
@@ -66,12 +122,25 @@ export function bindPersonalAvatarLanding(mesh){
       if(support===null)return;
       // Convert the world-normal correction into the mesh's parent frame.
       // The collision body and camera still follow the original locomotion.
-      const correction=support-lowestSupport();
-      const parent=mesh.parent;
-      localOrigin.copy(parent.getWorldPosition(world));
-      offset.copy(up).multiplyScalar(correction).add(world);
-      parent.worldToLocal(offset).sub(parent.worldToLocal(localOrigin));
-      mesh.position.add(offset);
+      moveMesh(up,support-lowestSupport());
+    },
+    settleOnTerrain(direction,clearanceAt,age,speed){
+      const weight=(.72+.28*smooth(age/.055))*smooth((.54-age)/.34);
+      if(weight<=0||!soles.length)return;
+      let clearance=Infinity;
+      for(const {bone,points} of soles){
+        bone.updateWorldMatrix(true,false);
+        for(const point of points){
+          probe.copy(point).applyMatrix4(bone.matrixWorld);
+          clearance=Math.min(clearance,clearanceAt(probe));
+        }
+      }
+      // Follow the first support through the compression. As gait returns,
+      // leave upward foot lift to the locomotion clips.
+      if(!Number.isFinite(clearance))return;
+      const lower=1-clamp(speed/5)*smooth(age/.15);
+      const correction=clamp(.005-clearance,-.22,.12);
+      moveMesh(direction,correction*weight*(correction<0?lower:1));
     },
   };
 }

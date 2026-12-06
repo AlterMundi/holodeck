@@ -586,8 +586,8 @@ matched on the recorded routes.
 In both builds the Explorer's ankle joints were about 0.34 m above
 the local terrain on the first supported frame of the longer drop,
 compared with 0.11 m at the sampled standing beat. This is a joint
-height on the mixer route. The boot sole contact and time to plant
-remain open and need a dedicated terrain comparison.
+height on the mixer route. The [boot sole comparison](#explorer-boot-sole-contact)
+uses lower surface vertices from the shipped GLB.
 
 The rig regression exercises direct contact and descent before
 contact at 20, 60 and 120 Hz, including leg equivalence and settling
@@ -606,6 +606,26 @@ and 22.8/50.0 ms. The profiles ran at differing temperatures, GPU
 clocks and flight heights. These whole-scene samples do not isolate
 the animation cost or resolve the joint-level measurements above.
 Independently signed-in acceptance remains open.
+
+## Explorer boot sole contact
+
+Dry outdoor touchdowns use low points fitted from the loaded boot geometry
+in its bind pose. The landing pose and terrain leg solve run first. A short
+visual shift then follows the lowest sole through compression and fades as
+the ground gait resumes. The capsule stays on its physics path. The visual
+shift skips authored collision surfaces, interior floors, tables and water.
+Reduced motion keeps the support correction without the authored brace.
+
+In the 60 Hz toroidal replay, the closest sole started 20.8, 21.9 and
+16.1 cm above the ground on local low, long and moving drops. With the
+correction it started 5.0, 5.3 and 4.2 cm up and was within 1.5 cm by the
+third supported frame. The peer replay reached the same third-frame bound.
+The comparison samples weighted surface vertices from the shipped Explorer
+GLB. The in-engine correction uses a small bone-local approximation.
+On a separate slope of about 44%, the local closest sole began 3.0 to
+4.0 cm from the terrain and was within 1.8 cm by the sixth supported
+frame, including the transition to walking. Each probe samples the ground
+directly beneath it so slope changes across a boot affect contact.
 
 ## How companions follow remote players on the torus
 

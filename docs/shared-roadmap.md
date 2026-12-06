@@ -23,6 +23,10 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [Explorer boot sole comparison](character-motion.md#explorer-boot-sole-contact)
+tracks dry touchdown, the handoff to ground gait and the physical device
+and participant checks in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
 rollback. In isolated visits on the exact package, the
 [map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)

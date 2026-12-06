@@ -3,7 +3,7 @@
 // be drawn. Usage: node sequence.mjs [avatar.glb] [out.json] [fps]
 import {writeFileSync} from 'node:fs';
 import {Matrix4,Quaternion,Vector3} from 'three';
-import {humanAvatar,loadCompanion,presentation,stockLocomotion} from './rig.mjs';
+import {humanAvatar,loadCompanion,presentation,skinnedHumanAvatar,stockLocomotion} from './rig.mjs';
 import {bindFlightAvatarAnimation} from '../../src/flight-avatar-animation.mjs';
 import {ToroidalLocomotion,toroidalRotation} from '../../src/toroidal-locomotion.mjs';
 import {TOROIDAL_TERRAIN,terrainCoordinates,terrainElevation,terrainPosition,terrainWaterDepth} from '../../src/toroidal-terrain.mjs';
@@ -39,8 +39,8 @@ export const ROUTE=[
   ['ashore',2,{yaw:0}],
 ];
 
-export async function runSequence({file='avatar-1-bodyA-skin01.glb',fps=60,reduced=false,start={u:.002,v:.245},onFrame=()=>{},peer=false,route=ROUTE,pilot=false}={}){
-  const {root,mesh}=humanAvatar(file);
+export async function runSequence({file='avatar-1-bodyA-skin01.glb',fps=60,reduced=false,start={u:.002,v:.245},onFrame=()=>{},peer=false,route=ROUTE,pilot=false,geometry=false,hasColliderSupport}={}){
+  const {root,mesh}=geometry?await skinnedHumanAvatar(file):humanAvatar(file);
   const {mixer,clips}=await stockLocomotion(mesh);
   mesh.animations=clips.authored??[];
   const document=presentation({reduced});
@@ -81,7 +81,7 @@ export async function runSequence({file='avatar-1-bodyA-skin01.glb',fps=60,reduc
   let clockTime=0,trickAt=-Infinity,jumps=0;
   const wakeProbe={bursts:0,observe(){},burst(){this.bursts++;}};
   // A pilot is the local explorer: the camera's pitch steers its flight.
-  const release=bindFlightAvatarAnimation(manager,()=>({outdoor:true,flying:Boolean(input.flight),grounded:motion.grounded,
+  const release=bindFlightAvatarAnimation(manager,()=>({outdoor:true,flying:Boolean(input.flight),grounded:motion.grounded,hasColliderSupport,
     crouch:Boolean(input.crouch&&motion.grounded),peerPoses,glanceMotion:!reduced,
     boosting:pilot&&Boolean(input.flight&&input.sprint),loopPitch:pilot&&input.flight?(input.pitch??0):null,
     steeringFlight:pilot&&Boolean(input.flight&&(input.steering??(!input.vertical&&(input.forward||input.right)))),
