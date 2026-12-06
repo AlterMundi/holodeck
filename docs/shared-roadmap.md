@@ -33,14 +33,25 @@ stay local and Escape restores the world controls. A
 can time out reading a successful response. Its internal ready mark can
 precede usable targets in other openings. The instrument also snapshots
 [Reduce Motion](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455888714)
-at page load. These remain open under HUD #16.
+at page load. A [change with Teleport open](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456532143)
+still left roughly 1.2 s between confirmation and the travel request,
+including on Pi 5 Livianos when the change reached the page before
+confirmation. Chromium also reproduced the wait when the preference
+changed after confirmation. Escape cancelled the queued travel and
+restored canvas focus in the browser fixture. These regressions remain
+open under HUD #16.
 
 [Two-viewer motion](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455772659)
 shows takeoff and landing at full world scale on the physical Pi 5
 observer in Normal and Livianos. The
 [crouch and companion check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455720439)
-uses a fixed Livianos observer camera. These runs used separate fixture
-identities. Actual signed-in participant and phone checks remain open.
+uses a fixed Livianos observer camera. The
+[current microphone check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7456483795)
+used the served Conversation assets and generated PCM. Explorer's mouth
+moved and settled after discard in the local view, and the same avatar
+stayed at rest in the other fixture view. These runs used separate fixture
+identities. Independently signed-in visits, physical microphone and
+phone checks, and the authorized remote voice path remain open.
 
 The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
 first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
@@ -180,7 +191,27 @@ confirmed independent camera effects in the same exterior. The candidate
 remains a draft pending Opus review and signed-in participant checks.
 The [Moia ramp at night](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7455943958)
 remains walkable in both physical graphics profiles. Its illuminated
-hatch reads farther away than the dark foot of the ramp.
+hatch reads farther away than the dark foot of the ramp. The
+[continuous day and night walks](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456596918)
+completed eight Pi 5 rounds from the public arrival through the hall and
+back. The guest fixture was denied the protected Bridge and crew assets.
+The device warmed between profiles, so those runs do not isolate their
+relative rendering cost.
+
+The [Pi startup trace](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456670505)
+places much of the cold delay in synchronous GPU program queries before
+the shell is drawn. The [draw attribution](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456739798)
+identifies expensive avatar, loading placeholder and Navegante programs,
+and a separate first-draw cost for the real hull. In
+[controlled variants](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456817579)
+disabling Three.js shader diagnostics left the wait in the first query
+for active uniforms. The
+[readiness check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456847582)
+found pending programs in the production package on Pi 5 V3D and cheap
+readiness queries through `KHR_parallel_shader_compile`. The SwiftShader
+fixture lacked that extension. World art #3 owns startup qualification
+and the ramp cue. These results are from controlled fixture visits.
+Startup changes and independently signed-in visits remain unqualified.
 
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
