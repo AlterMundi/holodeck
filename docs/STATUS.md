@@ -1,5 +1,29 @@
 # Current MVP work
 
+## Teleport catalog on a cold opening · 2026-12-06
+
+Protected release `467f44320c94` serves
+[#266](https://github.com/AlterMundi/holodeck/pull/266) from main `a8a46a8`.
+Browser revision is `a99927925582`. The installed rollback is `f4f906202e5b`.
+The served client and 105 installed package members matched. The receiving
+configuration, world run, edition, and protected HTTPS sign-in stayed intact.
+
+The predecessor reproduced the empty catalog on the physical Pi 5. Resource
+timing showed the responses arriving within 0.9 s of dispatch, while the
+browser resumed the fetch callbacks at 13.5 and 17.6 s. Both HTTP 200 responses
+lost their bodies to the same deadline. The catalog now opens while the
+station warms. A compact touch opening keeps the existing A2UI controls
+with 44 px minimum targets until close. The next opening uses the warmed
+spatial instrument.
+
+The exact bundle passed touch and reopening on Pi 5 V3D in Normal and
+Livianos, with a fixture holding back the station models. Two separately
+authenticated desktop fixture visitors verified pointer selection and
+independent state. Another touch fixture confirmed one server-accepted
+jump. Independent signed-in visits and actual phone operation remain open.
+Cold rendering stalls and projected pointer readiness remain tracked in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7464812194).
+
 ## Teleport recovery during WebGL loss · 2026-12-06
 
 Protected release `f4f906202e5b` serves

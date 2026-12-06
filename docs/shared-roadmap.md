@@ -41,6 +41,13 @@ is served in `f4f906202e5b` with `4319d665c318` installed for rollback.
 The catalog and touch toolbelt action remain usable under dual WebGL loss.
 The [qualification record](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7464550706) tracks participant acceptance.
 
+The [cold Teleport catalog update](STATUS.md#teleport-catalog-on-a-cold-opening--2026-12-06)
+is served in `467f44320c94` with `f4f906202e5b` installed for rollback.
+The destination list can open while the station warms. Compact touch
+keeps 44 px targets until close. The
+[qualification record](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7464812194) tracks exact-package checks,
+actual phone acceptance, and separate cold rendering performance work.
+
 The earlier comparison build is `0690d4dae3a8` with `c23604b6b84f` installed for
 rollback. In isolated visits on the exact package, the
 [map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
@@ -48,15 +55,15 @@ retain their own theme across reload in both Pi 5 graphics profiles.
 [Teleport camera and input](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456136983)
 stay local and Escape restores the world controls. A
 [cold catalog](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456238448)
-can time out reading a successful response. Its internal ready mark can
-precede usable targets in other openings. The instrument also snapshots
+could time out reading a successful response on that historical build.
+The internal ready mark can precede usable targets in other openings. The instrument also snapshots
 [Reduce Motion](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455888714)
 at page load. A [change with Teleport open](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456532143)
 still left roughly 1.2 s between confirmation and the travel request,
 including on Pi 5 Livianos when the change reached the page before
 confirmation. Chromium also reproduced the wait when the preference
 changed after confirmation. Escape cancelled the queued travel and
-restored canvas focus in the browser fixture. These regressions remain
+restored canvas focus in the browser fixture. The reduced-motion and pointer readiness regressions remain
 open under HUD #16.
 
 [Two-viewer motion](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455772659)
