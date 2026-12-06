@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Conversation keyboard viewport · 2026-12-06
+
+Protected release `e11f767605f7` applies
+[#192](https://github.com/AlterMundi/holodeck/pull/192). The installed
+rollback is `704d6aa00a03`. The receiver matched all 103 installed
+members, the served client and review worker, its previous access
+configuration, and the world run and edition. The HTTPS entry retains
+the existing sign-in. The archive length matches the predecessor.
+The HTML grew by 1,237 bytes and the Brotli client by 1,240 bytes.
+
+The mounted canonical composer fits above an emulated keyboard in
+Chromium and physical Pi 5 V3D at 360 CSS pixels in Normal and
+390 in Livianos. Send remains within the iframe and passes a hit test
+with the keyboard open and with a scrolled visual viewport. The frame,
+focus, draft, selection and saved panel placement survive. The
+[comparison](playtest-iteration.md#conversation-above-an-overlaid-mobile-keyboard)
+records device results. Actual Android keyboard and Telegram WebView
+acceptance remain separate in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Materializer cut-face colour · 2026-12-06
 
 Protected release `704d6aa00a03` applies

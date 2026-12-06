@@ -894,6 +894,14 @@ frame shows the admitted player, current terrain, and current controls.
 Optional arrival art loads after the plaza is playable. A slow connection
 uses a compact retry notice, and denied access still stops entry.
 
+The [keyboard viewport release](STATUS.md#conversation-keyboard-viewport--2026-12-06)
+fits the same mounted Conversation above the on-screen keyboard
+and keeps its send control reachable while the visual viewport
+scrolls. The [fixture](playtest-iteration.md#conversation-above-an-overlaid-mobile-keyboard)
+checks the default and moved placement, unsent draft, selection and
+focus at 360 and 390 CSS pixels. Actual Android keyboard and Telegram
+WebView acceptance remain open.
+
 The November 25 portrait capture in Telegram Android shows the title panel,
 an object-identification notice, square movement panels and a wrapped
 three-row dock covering much of the world. The screenshot remains in the
