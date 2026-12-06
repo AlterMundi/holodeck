@@ -55,7 +55,8 @@ test('open, tangent and expired sections do not invent a surface',()=>{
   mesh.geometry.dispose();mesh.material.dispose();
 });
 
-test('the preview waits for a settled cut and clears when the model or cut changes',()=>{
+test('the preview waits for a settled cut and clears when the model or cut changes',t=>{
+  t.mock.method(performance,'now',()=>0);
   const preview=new MatterSectionSurface();
   const create=()=>{
     const mesh=solid([{size:[2,2,2]}]),group=new Group();
