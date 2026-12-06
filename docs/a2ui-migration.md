@@ -74,8 +74,15 @@ destination control keeps its focus through the handoff. The spatial
 controls return after their first painted frame. Focus outside the map
 belongs to its current owner.
 
-The protected package `a07f694cdaf4` reproduced a room map that stayed
-open but invisible during dual loss. The fix remains a candidate under
+Protected package `a07f694cdaf4` reproduced a room map that stayed open
+but invisible during dual loss. Package `82ff4e4dbd19` passed the map
+handoff in both graphics profiles on a physical Pi 5 with V3D and a
+compact touch-enabled viewport. The checks covered either context
+failing first, opening the map during an outage, changing a destination
+through the browser map and preserving world focus on recovery. Two
+software Chromium fixture identities kept independent destinations in
+the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
+has the fix. Participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 ## Passage feedback and recovery
