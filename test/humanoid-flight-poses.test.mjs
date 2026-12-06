@@ -90,6 +90,8 @@ test('water can interrupt a partially weighted descent without reweighting the v
     const before=draw('descend',step);
     const after=draw('swim',0,{up,point});
     after.forEach((q,i)=>assert.ok(q.angleTo(before[i])<.055,file+' '+i+' '+q.angleTo(before[i])));
+    const resumed=draw('hover',0);
+    resumed.forEach((q,i)=>assert.ok(q.angleTo(after[i])<.055,file+' '+i+' '+q.angleTo(after[i])));
   }
 });
 
