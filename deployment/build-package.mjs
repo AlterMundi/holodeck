@@ -72,8 +72,10 @@ if(shipSource){
   const target=join(stage,'runtime/moia-trek');
   await mkdir(target,{recursive:true});
   for(const [source,name] of [
-    ['assets/moia-kit.glb','ship.glb'],['assets/kit.json','kit.json'],['placement.json','placement.json'],
+    ['assets/kit.json','kit.json'],['placement.json','placement.json'],
   ])await copyFile(join(shipSource,source),join(target,name));
+  const shipKit=await readFile(join(shipSource,'assets/moia-kit.glb'));
+  await writeFile(join(target,'ship.glb.br'),brotliCompressSync(shipKit));
   for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])
     await copyFile(join(root,'node_modules/three/examples/jsm/libs/basis',name),join(target,name));
   await copyFile(join(shipSource,'NOTICE.md'),join(target,'NOTICE.md'));

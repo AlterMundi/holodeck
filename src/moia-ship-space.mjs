@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {brotliDecompressSync} from 'node:zlib';
 import {TOROIDAL_HOUSE_PLOTS,toroidalParcelPoint} from './toroidal-terrain.mjs';
 import {crewPart,splitWalkIn} from './moia-ship-parts.mjs';
 import {frameFootprint} from './moia-frame-footprint.mjs';
@@ -38,7 +39,12 @@ const round=value=>Math.round(value*1000)/1000;
 
 async function readAssets(directory){
   const entries=await Promise.all(Object.entries({...files,...basis}).map(async ([name,[type,size,digest]])=>{
-    const bytes=await readFile(new URL(name,directory));
+    const bytes=await readFile(new URL(name,directory)).catch(async error=>{
+      if(error.code!=='ENOENT'||name!=='ship.glb')throw error;
+      const packed=await readFile(new URL('ship.glb.br',directory));
+      if(packed.length>size)throw Error('Packed Moia Trek kit exceeds its selected size');
+      return brotliDecompressSync(packed,{maxOutputLength:size});
+    });
     if(digest?(bytes.length!==size||createHash('sha256').update(bytes).digest('hex')!==digest):
       (!bytes.length||bytes.length>size))throw Error('Moia Trek asset differs from its selected edition: '+name);
     return [name,{type,bytes}];

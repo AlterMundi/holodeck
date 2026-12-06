@@ -615,6 +615,10 @@ loads. For the ship's audience the Bridge and crew parts follow within 60 m.
 
 ## Reproducible package
 
+The packaged Moia Trek handoff keeps the original kit as `ship.glb.br`.
+Startup checks the restored length and SHA-256 before deriving the restricted
+crew and cabin asset. Source fixtures can still supply the original GLB.
+
 Install the lockfile-selected Proyección package in the build checkout.
 A directory linked from another Holodeck worktree can contain an older
 renderer and silently remove its optical controls. The client build checks
