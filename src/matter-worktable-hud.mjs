@@ -645,6 +645,7 @@ export class MatterWorktableHud{
   }
 
   leave(){
+    this.pendingToolFocus=null;
     this.setMode(this.table.available&&!this.blocked?'enter':null);
     this.syncToolbelt(this.toolsVisible);
     this.focusWorld();
@@ -780,7 +781,11 @@ export class MatterWorktableHud{
 
   focusMap(){return this.hud.focusAccessibleControl(worldMapId,'close');}
 
-  focusTool(name){
+  focusTool(name,{afterPaint=false}={}){
+    if(afterPaint){
+      this.pendingToolFocus=name;
+      return true;
+    }
     const visible=this.toolLayout?.rows.some(row=>row.ids.includes(name));
     const target=visible?name:!this.toolAvailability?.toggle.pressed?'toggle':this.toolOverflow?'more':name;
     return this.hud.focusAccessibleControl(toolbeltId,target);
@@ -1637,6 +1642,11 @@ export class MatterWorktableHud{
       }
     }
     if(this.toolGroup)this.document.body.dataset.a2uiToolbelt='';
+    if(painted&&this.toolGroup&&this.pendingToolFocus){
+      const name=this.pendingToolFocus;
+      this.pendingToolFocus=null;
+      if(!this.focusTool(name))this.focusWorld();
+    }
   }
 
   dispose(){

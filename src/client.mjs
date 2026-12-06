@@ -1981,7 +1981,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         options.coreCameraManager.getCameraState(),renderer.composer.renderer.domElement.clientHeight,inspectionMix);
       const opaqueVisit=contentVisitor?.frame&&!contentVisitor.panel.classList.contains('is-walking');
       const settingsOpen=Boolean(matterHud.teleport.group||document.querySelector('#appearance-dialog[open],#video-dialog[open]'));
-      const toolModal=Boolean(worldHistory?.opened||contentVisitor?.index?.opened||document.querySelector('dialog[open]:not([data-native-settings])'));
+      const topicsDialogOpen=$('#topic-explorer').open;
+      const otherToolModal=Boolean(worldHistory?.opened||contentVisitor?.index?.opened||
+        document.querySelector('dialog[open]:not([data-native-settings],#topic-explorer)'));
+      const toolModal=otherToolModal||topicsDialogOpen;
       if(settingsOpen!==settingsInputCaptured){
         settingsInputCaptured=settingsOpen;
         touchControls.pause(settingsOpen);
@@ -2012,7 +2015,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       matterComposerHadFocus=matterComposerFocused;
       matterHud.update((!collectionRoom&&!characterRoom)||needsSync||
-        opaqueVisit||toolModal||settingsOpen,!entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
+        opaqueVisit||otherToolModal||topicsDialogOpen&&!matterHud.active||settingsOpen,
+        !entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
       if(matterHud.actionWheel.active&&!favoriteWheelAvailable())matterHud.actionWheel.close();
       characterTable.render(tableNow);
       garden.update(inside&&!moving&&activeSpace.playableInterior?activeSpace.id:null);gardenMarkers();
@@ -2876,9 +2880,8 @@ topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().read
   canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
   releaseInput:()=>releaseBeaconInput(client),
   restoreLauncherFocus:()=>{
-    if(!document.body.matches('.is-operating-matter[data-a2ui-toolbelt]'))return false;
-    if(!matterHud?.focusTool('topics'))focusWorkspace();
-    return true;
+    if(!matterHud?.active)return false;
+    return matterHud.focusTool('topics',{afterPaint:true});
   },
 });
 async function paintGeneralCompanion(host){
