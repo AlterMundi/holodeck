@@ -111,10 +111,18 @@ meadow walk. The broader landscape comparison remains under
 
 The [continuous flight to the inner woodland](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
 checked one rooted crown across the skyline switch on physical Normal
-and Livianos at Argentine day and night. The [Cine correction](https://github.com/AlterMundi/holodeck/pull/209)
+and Livianos at local twilight and night. The [Cine correction](https://github.com/AlterMundi/holodeck/pull/209)
 retains the same horizon as the regular player camera. Wider visual and
 independently signed-in acceptance continue in [#3](https://github.com/AlterMundi/holodeck/issues/3)
 and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [skyline light calibration](environment-art-revamp.md#low-sun-balance-at-the-woodland-handoff)
+reduces the material step in the measured night crowns and retains the
+previous distant and daytime colour. The physical comparison records
+both canopy forms and separates local solar daylight from the Argentine
+reference clock. The full reference-art review and signed-in acceptance
+remain open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
 
 The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
 repeated the approach, woodland edge and inner lookout in both physical
