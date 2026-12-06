@@ -490,6 +490,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         entry.repertoire?.apply(character,Math.max(entry.idleDwell,entry.idleTime),entry.idleWeight,entry.idlePhase);
       };
       if(settled){
+        entry.airRig?.clearWaterRelease();
         idle();
         playLanding();
         entry.glance?.apply(character,entry.head,glanceTarget,dt);
@@ -589,7 +590,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
           // Reach overhead only once the body lies along the surface.
           stroke:mode==='swim'?smooth((pitchValue-.45)/.5):0,strokeTime:entry.strokeTime,
           water:surface&&!wading?water:null});
-      }
+      }else entry.airRig?.clearWaterRelease();
       idle();
       // Standing in the air the head follows the view, up and down.
       const viewPitch=pilot&&Number.isFinite(loopPitch)?clamp(-loopPitch*.75,-.7,.6)*(1-outstretched):0;
