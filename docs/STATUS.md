@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Map and Topics pointer ownership · 2026-12-06
+
+Protected release `fa31ea61b8fd` serves
+[#228](https://github.com/AlterMundi/holodeck/pull/228) from main `ac4a2cc`.
+Installed rollback is `3945d7dbe5d5`. The browser client and HTML changed.
+All 105 installed members matched. The receiving configuration, world run,
+edition and protected HTTPS sign-in stayed the same.
+
+The visible map has priority over the floating Topics launcher, which
+reappears when the map closes. The exact client passed ten mouse or
+touch-emulated viewport/input combinations on Pi 5 V3D. It also
+preserved the marked exit and focus through dual WebGL loss, with one
+confirmed return. A separate Chromium SwiftShader fixture checked compact
+Conversation suspension, restoration and a reload with the map open.
+Independent signed-in participant and physical handset acceptance remain open.
+
 ## Topic map marking and return · 2026-12-06
 
 Protected release `3945d7dbe5d5` serves

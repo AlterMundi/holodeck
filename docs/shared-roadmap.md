@@ -212,6 +212,13 @@ readiness queries through `KHR_parallel_shader_compile`. The SwiftShader
 fixture lacked that extension. World art #3 owns startup qualification
 and the ramp cue. These results are from controlled fixture visits.
 Startup changes and independently signed-in visits remain unqualified.
+The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
+separate an early hull from a settled ramp. The candidate draws the hull
+much earlier, while the complete scene improves by only one to two seconds.
+[Bounded terrain batches](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457732957)
+bring the settled frame forward modestly without changing terrain, water
+or collision. The work remains experimental while the first coherent
+frame and optional render stalls are qualified.
 
 The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
 measured about 27–29 s to attach the hull on the first visit and 4–5 s
@@ -229,7 +236,9 @@ Independent signed-in acceptance remains open.
 
 The [topic map labels](STATUS.md#topic-map-marking-and-return--2026-12-06)
 are live. Fixture recovery preserved keyboard focus and the marked exit.
-The Topics overlap remains with [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7457077217).
+The [Topics overlap fix](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
+is live. The spatial and browser maps keep pointer priority while visible.
+The ordinary floating Topics launcher stays in the A2UI migration inventory.
 
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
