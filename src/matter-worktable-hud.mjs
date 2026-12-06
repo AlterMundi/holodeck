@@ -209,7 +209,7 @@ export class MatterWorktableHud{
       if(!this.layer.canRender){
         const focus=this.hud?.currentFocus();
         syncSettingsAvailability();
-        delete this.document.body.dataset.a2uiToolbelt;
+        this.presentToolbelt(false);
         this.syncMapRendererAvailability(false);
         this.settings?.fallback(focus?.surfaceId===settingsId?focus.instanceId:undefined);
       }
@@ -797,6 +797,36 @@ export class MatterWorktableHud{
 
   focusMap(){return this.hud.focusAccessibleControl(worldMapId,'close');}
 
+  presentToolbelt(painted){
+    const body=this.document.body;
+    const fallingBack=!painted&&this.pendingToolFocus==='topics';
+    if(fallingBack)this.pendingToolFocus=null;
+    if(body.hasAttribute('data-a2ui-toolbelt')===painted&&!fallingBack)return;
+    const launcher=this.document.getElementById('topics-open');
+    const focused=this.document.activeElement;
+    const transferFocus=painted?focused===launcher:this.topicLauncherFocused()||
+      (fallingBack&&(focused===body||focused===this.canvas));
+    body.toggleAttribute('data-a2ui-toolbelt',painted);
+    if(!transferFocus)return;
+    if(painted){
+      if(!this.focusTool('topics'))this.focusWorld();
+    }else{
+      launcher.focus({preventScroll:true});
+      if(this.document.activeElement!==launcher)this.focusWorld();
+    }
+  }
+
+  topicLauncherFocused(){
+    if(!this.hud?.ownsAccessibleInput(this.document.activeElement))return false;
+    const focus=this.hud.currentFocus();
+    return focus?.surfaceId===toolbeltId&&focus.instanceId==='topics';
+  }
+
+  restoreTopicsFocus(){
+    if(!this.layer.canRender||!this.toolGroup||!this.toolAvailability?.topics?.visible)return false;
+    return this.focusTool('topics',{afterPaint:true});
+  }
+
   focusTool(name,{afterPaint=false}={}){
     if(afterPaint){
       this.pendingToolFocus=name;
@@ -1131,6 +1161,11 @@ export class MatterWorktableHud{
     if(this.tablePresented&&this.worktableNavigation.escape(this.fixedNavigation,event,()=>this.leave()))return true;
     if(this.creation.isFocused()&&event.key==='Escape'&&!event.defaultPrevented&&this.creation.cancel())return true;
     if(this.ownsAccessibleInput(event.target)){
+      if(!event.defaultPrevented&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
+        (event.key==='Enter'||event.key===' ')&&this.topicLauncherFocused()){
+        if(!event.repeat)event.target.click();
+        return true;
+      }
       return event.repeat&&(event.key==='Enter'||event.key===' ')&&this.hud.currentFocus()?.surfaceId===doorPromptId;
     }
     const modifier=event.altKey||event.metaKey||event.ctrlKey;
@@ -1261,6 +1296,7 @@ export class MatterWorktableHud{
     this.creation.update({visible:createClear,width:width-left-right-40,maxHeight:height-createTop-recoveryReserve});
     if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.noticeGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size&&!additional){
       this.releaseHudOverrides();
+      this.presentToolbelt(false);
       this.windows.end();
       this.layer.hide();
       return;
@@ -1674,7 +1710,7 @@ export class MatterWorktableHud{
         this.syncMovement(false);
       }
     }
-    this.document.body.toggleAttribute('data-a2ui-toolbelt',Boolean(painted&&this.toolGroup));
+    this.presentToolbelt(Boolean(painted&&this.toolGroup));
     if(painted&&this.toolGroup&&this.pendingToolFocus){
       const name=this.pendingToolFocus;
       this.pendingToolFocus=null;

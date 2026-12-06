@@ -497,7 +497,8 @@ body:not([data-tools-expanded]) :is(#view-tools,#activity-open),body[data-a2ui-t
 #topic-projects-return{margin-bottom:12px}
 #topic-projects-list section button{width:100%;text-align:left;overflow-wrap:anywhere}
 #topic-projects-dialog nav:has(button:not([hidden])){margin-top:12px}
-body.is-operating-matter[data-a2ui-toolbelt] #topics-open,
+body:not([data-a2ui-toolbelt]) [data-spatial-hud-accessibility] [aria-label="Herramientas de Holodeck"],
+body[data-a2ui-toolbelt] #topics-open,
 body[data-map-visible] #topics-open,
 body:has(#conversation-panel:not([hidden])) #topics-open,body:has(#content-visit:not([hidden]):not(.is-walking)) #topics-open{display:none}
 #appearance-dialog h2{margin:0 0 18px}
