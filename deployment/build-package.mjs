@@ -19,6 +19,9 @@ const stage=process.argv[2]&&resolve(process.argv[2]);
 if(!stage || !stage.startsWith(root+'/.state/'))throw Error('Stage must be task-owned .state subdirectory');
 const ownerCache=process.argv[3]&&resolve(process.argv[3]);
 const shipSource=process.argv[4]&&resolve(process.argv[4]);
+// The selected Moia Trek v10 walk-in frame; the 1.1 handoff still supplies the Pilot and cabin.
+const walkInFrame=process.argv[5]&&resolve(process.argv[5]);
+if(shipSource&&!walkInFrame)throw Error('Pass the selected Moia Trek v10 frame after the 1.1 handoff');
 const omitArchivedResidence=process.env.HOLODECK_OMIT_ARCHIVED_RESIDENCE==='1';
 process.chdir(root);
 await import('../tools/build.mjs');
@@ -74,6 +77,7 @@ if(shipSource){
   for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])
     await copyFile(join(root,'node_modules/three/examples/jsm/libs/basis',name),join(target,name));
   await copyFile(join(shipSource,'NOTICE.md'),join(target,'NOTICE.md'));
+  await copyFile(walkInFrame,join(target,'moia-v10.glb'));
 }
 // Preserve the qualified bytes and their existing URLs with one disk representation.
 const deeplyPackedArt=new Set([
