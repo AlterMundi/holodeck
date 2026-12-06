@@ -1,9 +1,26 @@
 # Current MVP work
 
+## Moia Trek topic cabin enclosure · 2026-12-06
+
+Protected release `c23604b6b84f` serves
+[#218](https://github.com/AlterMundi/holodeck/pull/218) from main `9f67503`.
+Installed rollback is `6002334be0ae`. The 41,594,880-byte archive adds
+the 88,148-byte cabin lining and updates the server, browser and
+inventory. All 105 installed members and both served client encodings
+matched. Receiving configuration and the world run and edition matched.
+
+[The matched cabin comparison](environment-art-revamp.md#moia-trek-topic-cabin-enclosure)
+covers the workstation-facing arrival, satin finishes, return hatch,
+temporary lining failure and the scoped asset denial. The Pi 5 fixture
+was sampled in Normal and Livianos. Chromium followed the active door
+and returned to the Bridge. GitHub CI passed and local Node 24 had
+727 passes and seven optional skips. Independent signed-in participant
+checks remain open.
+
 ## Active Moia Trek route evidence · 2026-12-06
 
-The selected package remains `6002334be0ae` with `f3cce77623b1` installed
-for rollback. [Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+This route check used `6002334be0ae` with `f3cce77623b1` as its rollback.
+[Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
 covers the desktop cabin round trip and the Pi 5 Normal walk with a
 paired-human fixture. The physical guest walk and visits with independent
 signed-in participants remain open.

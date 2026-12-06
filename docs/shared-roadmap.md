@@ -130,8 +130,9 @@ loaded. The same room and worktop states still use the authored light
 endpoints in a fixture with Matter mounted. The selected receiver archives
 the Residencia and its former Matter route. The
 [active Moia Trek arrival](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
-leads to its Bridge and authorized topic cabins. Keep the cabin enclosure
-and the physical guest approach in the active visual review.
+leads to its Bridge and
+[enclosed topic cabins](environment-art-revamp.md#moia-trek-topic-cabin-enclosure).
+The physical guest approach remains in the active visual review.
 Keep the playable-workshop requirement in [#12](https://github.com/AlterMundi/holodeck/issues/12)
 and the material comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
 

@@ -886,16 +886,54 @@ remains open. A desktop guest fixture completed the walk on the preceding
 release `f3cce77623b1`. This release's desktop walk used the paired-human
 fixture.
 
-The cabin visit also exposes a distinct visual gap. Its current kit
-composes a floor, two jambs and workstation furniture. The enclosure is
-an invisible collision boundary, leaving exterior sky visible around the
-furniture. The archived kit's widest visible shell panel measures
-5.714 × 3.695 × 2.400 m. The cabin floor is 9.6 × 7.2 m. Use the verified
-entry and return poses to compare an enclosure fitted to that footprint.
+In the baseline, the cabin had a floor, two jambs and workstation furniture
+within an invisible collision boundary. The station and worktable appeared
+against outdoor sky. The active [cabin enclosure](#moia-trek-topic-cabin-enclosure)
+uses the same topic route.
 
 Independent signed-in use is still pending. The former worktop route
 remains evidence for the reusable Matter lighting, and the current playable
 route is tracked in [#12](https://github.com/AlterMundi/holodeck/issues/12).
+
+## Moia Trek topic cabin enclosure
+
+The Blender-authored lining covers the 9.6 × 7.2 m cabin floor with a ceramic
+vault, bronze ribs, low wall panels and teal hatch leaves. It is the exact
+88,148-byte GLB selected in [#218](https://github.com/AlterMundi/holodeck/pull/218).
+The camera enters facing the workstation. The return stays at the selected
+door in the Bridge. The original room bounds own collision. The new light
+keys the table, and its deck and work surface use a cabin-local satin
+finish. The existing kit colour and trim remain visible.
+
+The matched entry, bench and return views use the same camera coordinates
+and FOV in Chromium and on the Pi 5 with V3D. The bright-blue sky proxy in
+the desktop entry's upper crop moved from 63.0% to 0.0%. The deck crop
+scored 203.3 mean luma in the polished enclosure trial and 73.4 in the
+selected satin version, on an 8-bit RGB-derived scale.
+
+| Pi 5 profile | Bench median / p95 before → selected | Median draws before → selected | Cabin visible after navigation before → selected |
+| --- | --- | --- | --- |
+| Normal | 21.4 / 39.9 ms → 30.6 / 48.0 ms | 33 → 39 | 15.40 s → 9.77 s |
+| Livianos | 16.4 / 16.7 ms → 16.3 / 16.7 ms | 10 → 18 | 12.11 s → 11.23 s |
+
+The frame samples include brief settled bench capture intervals. The
+navigation times are individual fixture samples with different cold-cache
+and rendering work. The lining decoded before the fittings in the two
+selected samples.
+
+The paired-human Chromium fixture walked into the Bridge, chose a topic,
+used its cabin door and returned. Both requests returned 200. The exact
+packed server served the lining while the fixture was in its authorized
+cabin. The guest, the paired daimon still outside and the returning human
+received 404 for the same asset. A simulated asset error retained the kit
+fittings on retry. Physical captures exercised both profiles with a
+server-confirmed fixture visit. Independent signed-in participant checks
+and the physical guest ramp approach remain in
+[#12](https://github.com/AlterMundi/holodeck/issues/12).
+
+Fable High reviewed the fit, lighting, entry camera and loading boundary.
+Opus 5.5 High reviewed the selected client and server changes, especially
+the scoped material disposal and asset delivery.
 
 ## Screening route
 
