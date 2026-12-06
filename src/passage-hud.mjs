@@ -152,12 +152,14 @@ export class PassageHud {
     layer.overlay.style.zIndex='41';
     this.lastPaint=this.window.performance.now();
     const {activeElement}=this.host.ownerDocument;
+    if(!this.presented)this.host.setAttribute('data-native-passage','');
     this.presented=true;
-    // The DOM status remains the live announcement in both presentations.
-    this.mirror.querySelector('p')?.setAttribute('aria-hidden','true');
-    this.mirror.inert=!retry;
-    this.mirror.hidden=!retry;
-    this.host.setAttribute('data-native-passage','');
+    if(this.mirror.hidden===retry){
+      // The DOM status remains the live announcement in both presentations.
+      if(retry)this.mirror.querySelector('p')?.setAttribute('aria-hidden','true');
+      this.mirror.inert=!retry;
+      this.mirror.hidden=!retry;
+    }
     if(retry&&!this.retryPresented&&(activeElement===this.host||activeElement===this.retry))
       this.hud.focusAccessibleControl(this.surface,'retry');
     this.retryPresented=retry;
