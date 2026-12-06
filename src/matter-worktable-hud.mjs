@@ -210,6 +210,7 @@ export class MatterWorktableHud{
         const focus=this.hud?.currentFocus();
         syncSettingsAvailability();
         delete this.document.body.dataset.a2uiToolbelt;
+        this.syncMapRendererAvailability(false);
         this.settings?.fallback(focus?.surfaceId===settingsId?focus.instanceId:undefined);
       }
       this.passage?.fallback(true);
@@ -257,8 +258,8 @@ export class MatterWorktableHud{
         const focus=this.hud.currentFocus();
         if(focus?.surfaceId===worldMapId)return focus.instanceId;
       },
-      restoreFocus:name=>{
-        if(this.document.activeElement===this.document.body&&!this.hud.focusAccessibleControl(worldMapId,name))this.focusMap();
+      restoreFocus:(name,fromBrowser)=>{
+        if((fromBrowser||this.document.activeElement===this.document.body)&&!this.hud.focusAccessibleControl(worldMapId,name))this.focusMap();
       },
       focusLauncher:()=>{this.syncSettingsInput();if(!this.focusTool('map'))this.focusWorld();},
       invalidate:this.layer.invalidate});
@@ -581,7 +582,7 @@ export class MatterWorktableHud{
 
   get active(){return this.mode==='work';}
   get tablePresented(){return this.active&&(!this.workspace||this.workspace.visible('table'));}
-  get mapPresented(){return Boolean(this.map.group&&this.map.presented!==false);}
+  get mapPresented(){return Boolean(this.map.group?.visible&&this.map.presented!==false);}
 
 
   ownsAccessibleInput(target){return this.hud.ownsAccessibleInput(target);}
@@ -984,7 +985,13 @@ export class MatterWorktableHud{
     }
   }
 
-  syncSettingsInput(){
+  syncMapRendererAvailability(available){
+    if(!this.map?.setRendererAvailable(available)||!this.hud)return;
+    this.syncSettingsInput(false);
+    this.hud.update();
+  }
+
+  syncSettingsInput(focusMapOnEntry=true){
     const scope=this.teleport.group?teleportHudId:this.beacon.viewerGroup?beaconViewerId:this.activity.owner()?.native?activityHudId:this.visit.indexActive?exhibitionHudId:
       this.visit.viewerGroup?visitHudId:this.topics.opened?topicHudId:this.settings.group?settingsId:null;
     const mapTakesFocus=this.mapPresented&&(this.workspace?.compact()||this.map.compact);
@@ -1006,7 +1013,8 @@ export class MatterWorktableHud{
         !mapOwnsDock&&[worldMapId,settingsId].includes(focusedSurface)?[focusedSurface,toolbeltId]:[focusedSurface],
       blockOutside:true,
     }:undefined);
-    if(enteringMap||moveDockFocus)this.hud.focusAccessibleControl(worldMapId,'close');
+    if(focusMapOnEntry&&!this.map.waitingForPaint&&(moveDockFocus||enteringMap)&&!this.map.panel.contains(this.document.activeElement))
+      this.hud.focusAccessibleControl(worldMapId,'close');
   }
 
   updateBearing(visible){
@@ -1233,6 +1241,7 @@ export class MatterWorktableHud{
 
   draw(additional){
     this.windows.begin();
+    this.syncMapRendererAvailability(this.layer.canRender);
     this.inspectionLayout=null;
     this.activity.update();this.visit.update();this.topics.update();
     this.beacon.update(this.nearbyBeaconAvailable);
@@ -1629,7 +1638,6 @@ export class MatterWorktableHud{
     this.lookPreview.draw(surfaceId,this.group,this.hud.getSurfaceBounds(surfaceId));
     if(!this.lookPreview.name||this.document.body.dataset.hudTheme==='light')this.lookPreview.draw(settingsId,this.settings.group,this.hud.getSurfaceBounds(settingsId));
     this.map.decoration();
-    if(this.map.group)this.map.panel.dataset.nativeMap='';
     if(Boolean(additional)!==this.composingAdditional){
       this.composingAdditional=Boolean(additional);
       this.layer.invalidate();
@@ -1637,6 +1645,8 @@ export class MatterWorktableHud{
     let painted=false;
     try{painted=this.layer.draw(this.scene,this.camera,additional);}
     finally{
+      if(painted&&this.mapPresented&&this.hud.getSurfaceBounds(worldMapId))this.map.markPresented(true);
+      else if(!this.layer.canRender||!this.map.presented)this.map.markPresented(false);
       this.map.markBearingPresented(Boolean(painted&&this.map.bearingGroup&&this.hud.getSurfaceBounds(worldBearingId)));
       this.door.presented(Boolean(painted&&this.door.group&&this.toolGroup&&this.hud.getSurfaceBounds(doorPromptId)));
       this.collection.presented(Boolean(painted&&this.collection.group&&this.hud.getSurfaceBounds(collectionHudId)));

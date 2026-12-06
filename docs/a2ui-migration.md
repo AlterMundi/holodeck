@@ -64,6 +64,20 @@ serves that package. Its server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+## Room map during renderer recovery
+
+The room map keeps the same destination selection and map session during
+graphics recovery. The spatial HUD continues to draw when one renderer
+survives. When both WebGL contexts are lost the existing browser map
+takes over, and only that projection offers map controls. An active
+destination control keeps its focus through the handoff. The spatial
+controls return after their first painted frame. Focus outside the map
+belongs to its current owner.
+
+The protected package `a07f694cdaf4` reproduced a room map that stayed
+open but invisible during dual loss. The fix remains a candidate under
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Passage feedback and recovery
 
 The transition uses the original astral backdrop and a reserved status lane.
