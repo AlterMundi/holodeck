@@ -8,9 +8,9 @@ client and 103 package members matched. Receiving configuration, world run
 and edition were retained.
 
 A passive sign on the existing worktable light identifies the bench from
-the aisle. The arriving avatar can cover the sign until the player moves. The native Residencia plaque now has the sole destination on the
-exterior return; the obsolete baked Vestíbulo letters are hidden without
-adding a portal, collider, or action target. Collection and archive plates
+the aisle. The arriving avatar can cover the sign until the player moves.
+Residencia is the sole destination shown on the exterior return. The
+obsolete baked Vestíbulo letters are hidden. Collection and archive plates
 keep their existing materials and selection actions.
 
 At the same 860 × 560 poses on Pi 5 V3D, the 60-frame pan measured median
