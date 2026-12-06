@@ -108,7 +108,7 @@ export class TopicExplorer{
   }
 }
 
-export function mountTopicExplorer(document, readRooms, enterRoom, {canOpenNative,releaseInput}={}){
+export function mountTopicExplorer(document, readRooms, enterRoom, {canOpenNative,releaseInput,restoreLauncherFocus}={}){
   const get=id=>document.getElementById(id);
   const launcher=get('topics-open'),dialog=get('topic-explorer'),status=get('topic-explorer-status');
   const list=get('topic-explorer-list'),back=get('topics-back'),next=get('topics-next');
@@ -117,7 +117,8 @@ export function mountTopicExplorer(document, readRooms, enterRoom, {canOpenNativ
   const model=new TopicExplorer({readRooms,enterRoom,onChange:focus=>{
     if(!model.opened||model.native){
       if(dialog.open)dialog.close();
-      if(focus==='launcher'&&!launcher.hidden)launcher.focus({preventScroll:true});
+      if(focus==='launcher'&&!restoreLauncherFocus?.()&&!launcher.hidden)
+        launcher.focus({preventScroll:true});
       return;
     }
     if(!dialog.open)dialog.showModal();
