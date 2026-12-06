@@ -362,3 +362,13 @@ about 1.4°. The hand moved less than 2 cm in the first frame, previously
 about 68 cm. This isolates the arm rig and excludes camera and body travel.
 Independent signed-in observations and a real phone trial remain in
 [#21](https://github.com/AlterMundi/holodeck/issues/21).
+
+The exact deployment candidate was exercised with native browser touch input,
+from deep swim to floating at the surface, then airborne without repositioning.
+Chromium with software graphics and a physical Pi 5 (V3D) both completed the
+sequence. In the Pi's Livianos profile, one sampled transition moved the
+displayed upper arm 10.2° in 16.4 ms before the change and 2.4° in 16.3 ms
+after it. The Normal candidate also completed takeoff. These are whole-avatar
+browser samples. The fixed-pose rig comparison above isolates the release.
+The [protected deployment](STATUS.md#arm-motion-from-surface-swimming-to-flight--2026-12-06)
+keeps the same world and sign-in.
