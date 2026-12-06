@@ -281,6 +281,13 @@ isolated about six seconds of first-draw cost in the regional color
 calculation. Limiting its GLSL scope left the timing unchanged. The
 [sky capture trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465537873)
 kept the trial client outside the release after mixed arrival timings.
+The [bounded noise lattice trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7466533962)
+measured one visit per variant and profile on Pi 5 V3D. The first coarse
+terrain draw was 0.48 s faster in Livianos and 0.69 s faster in Normal.
+The fixture could walk 13.0 s earlier in Livianos and 4.8 s later in Normal.
+In the numerical audit, 23 of 98,304 lattice samples differed from the GPU
+hash by more than 0.025. The trial stays outside the release while the
+matching visual and arrival checks remain open.
 
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull
