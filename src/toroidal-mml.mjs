@@ -123,7 +123,11 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
     const descend=keyInputManager.isKeyPressed('alt');
     const touchVertical=touch?.vertical??Number(Boolean(touch?.jump));
     const manual=ascend||descend?Number(ascend)-Number(descend):touchVertical;
-    const steerByView=freeVertical&&!ascend&&!descend&&!manual&&(!camera.isFlyCameraOn()||look?.cinema?.());
+    // Opposed touch buttons report zero while both are held. That is still a
+    // manual gesture, so it suppresses pitch steering just like Space + Alt.
+    const touchVerticalHeld=touch?.vertical!=null;
+    const steerByView=freeVertical&&!ascend&&!descend&&!touchVerticalHeld&&!manual&&
+      (!camera.isFlyCameraOn()||look?.cinema?.());
     const steer=steerByView?
       steerToroidalFlight(control?.direction,view.phi,!flying&&!motion.swimming&&wet,flying?view.phi-Math.PI/2:loopPitch()):
       {direction:control?.direction,forward:Number(moving),climb:0};
