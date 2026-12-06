@@ -171,6 +171,22 @@ export class SettingsHud {
     this.sync();
   }
 
+  fallback(control) {
+    const dialog = this.dialogs[this.current];
+    if (!dialog?.open || !dialog.hasAttribute('data-native-settings')) return;
+    const focused = {
+      quality: this.quality, sensitivity: this.sensitivity, exposure: this.exposure,
+      sound: this.sound, fullscreen: this.fullscreen, storage: this.storage,
+      theme: this.theme, room: this.room, avatar: this.avatar, save: this.save,
+    }[control];
+    // Keep the existing form and its values when neither renderer can paint it.
+    dialog.close();
+    dialog.removeAttribute('data-native-settings');
+    this.sync(false);
+    dialog.showModal();
+    (focused ?? dialog.querySelector('button[id$="-close"]'))?.focus();
+  }
+
   close(restoreFocus = true) {
     const active = this.current;
     if (!active) return false;

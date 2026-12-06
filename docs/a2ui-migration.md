@@ -45,6 +45,23 @@ manifest entry. Fable and Opus reviewed the integration including the
 old-HTML compatibility guard, focus handoff and the clipped pointer area.
 [Exact receiving evidence and rollback](STATUS.md#selected-receiving-release).
 
+## Settings during renderer recovery
+
+Settings and Appearance share their existing form state with the spatial
+HUD. If the overlay loses WebGL while the world renderer can still draw, its
+controls stay in the spatial HUD. If neither context can draw, the open form
+moves to the browser dialog with its value and keyboard focus. The dialog
+stays usable through restoration. The next opening uses the spatial HUD
+when it can draw again.
+
+The protected predecessor `3f5f95541f42` reproduced an invisible open
+Settings form under forced dual loss. The qualification package
+`a07f694cdaf4` verifies the fallback and return in Chromium on a physical
+Pi 5 with V3D, Livianos and a compact touch-enabled viewport. Its server
+and HTML match the predecessor. This package is a candidate. The broader
+recovery and independent participant checks remain in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Passage feedback and recovery
 
 The transition uses the original astral backdrop and a reserved status lane.

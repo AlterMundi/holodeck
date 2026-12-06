@@ -203,7 +203,15 @@ export class MatterWorktableHud{
     this.fixedNavigation=fixedNavigation;
     Object.assign(this,{document,webgl,table,workspace,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
     this.canvas=webgl.domElement;
+    const syncSettingsAvailability=()=>this.document.body.toggleAttribute('data-native-settings-available',
+      Boolean(this.toolsVisible&&this.layer.canRender));
     const releaseHudOverrides=()=>{
+      if(!this.layer.canRender){
+        const focus=this.hud?.currentFocus();
+        syncSettingsAvailability();
+        delete this.document.body.dataset.a2uiToolbelt;
+        this.settings?.fallback(focus?.surfaceId===settingsId?focus.instanceId:undefined);
+      }
       this.passage?.fallback(true);
       this.pending?.present(false,false);
       this.map?.markBearingPresented(false);
@@ -220,10 +228,11 @@ export class MatterWorktableHud{
       if(this.hud)this.syncMovement(false);
     };
     this.releaseHudOverrides=releaseHudOverrides;
-    this.layer=new HudRenderLayer(webgl,{onLoss:releaseHudOverrides});
+    this.layer=new HudRenderLayer(webgl,{onLoss:releaseHudOverrides,onRestore:syncSettingsAvailability});
     this.passage=new PassageHud({document,layer:this.layer,onError});
     this.events=new AbortController();
     this.canvas.addEventListener('webglcontextlost',releaseHudOverrides,{signal:this.events.signal});
+    this.canvas.addEventListener('webglcontextrestored',syncSettingsAvailability,{signal:this.events.signal});
     for(const event of ['pointerdown','pointermove','pointerup','pointercancel','keydown','focusin','focusout','input','click']){
       document.addEventListener(event,this.layer.invalidate,{capture:true,signal:this.events.signal});
     }
@@ -928,7 +937,7 @@ export class MatterWorktableHud{
     }
     this.toolDockSpan=dockSpan;
     this.toolAvailability=tools;
-    this.document.body.setAttribute('data-native-settings-available','');
+    this.document.body.toggleAttribute('data-native-settings-available',this.layer.canRender);
     if(!this.toolGroup)this.send('createSurface',{catalogId:spatialHudCatalog.id},toolbeltId);
 
     const layoutKey=JSON.stringify(layout);
@@ -1655,7 +1664,7 @@ export class MatterWorktableHud{
         this.syncMovement(false);
       }
     }
-    if(this.toolGroup)this.document.body.dataset.a2uiToolbelt='';
+    this.document.body.toggleAttribute('data-a2ui-toolbelt',Boolean(painted&&this.toolGroup));
     if(painted&&this.toolGroup&&this.pendingToolFocus){
       const name=this.pendingToolFocus;
       this.pendingToolFocus=null;

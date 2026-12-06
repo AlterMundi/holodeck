@@ -23,6 +23,12 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [Settings recovery candidate](a2ui-migration.md#settings-during-renderer-recovery)
+keeps the active form and focus usable during dual WebGL failure and returns to
+spatial controls on the next opening after restoration. The reproduced failure,
+qualification and remaining participant checks belong to
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [touch ground-turn release](STATUS.md#touch-ground-turn-handoff--2026-12-06)
 is served in `2d563ebe5574`. It keeps camera-relative movement immediate
 while easing the avatar's visual turn when the touch stick engages or
