@@ -2842,17 +2842,22 @@ function ensureSharedConversation(){
 function syncWorkspace(){
   const panel=document.getElementById('conversation-panel');
   const visible=workspace.visible('conversation');
+  const mapVisible=workspace.visible('map');
+  const moveTopicsFocus=mapVisible&&document.activeElement===$('#topics-open');
   if(workspaceReady&&activeSpace.actorRef){
     try{saveIntent(sessionStorage,workspaceKey,{actor:activeSpace.actorRef,
       panels:workspace.order.filter(panel=>restorablePanels.includes(panel)),
       composer:panel.hasAttribute('data-composer-only')},1024);}catch{}
   }
-  document.getElementById('space-travel').toggleAttribute('data-workspace-suspended',workspace.opened('map')&&!workspace.visible('map'));
+  document.getElementById('space-travel').toggleAttribute('data-workspace-suspended',workspace.opened('map')&&!mapVisible);
+  document.body.toggleAttribute('data-map-visible',mapVisible);
   document.body.toggleAttribute('data-compact-workspace',compactWorkspace.matches);
-  if(panel.hidden===!visible)return;
-  if(!visible&&panel.contains(document.activeElement))document.activeElement.blur();
-  panel.hidden=!visible;
-  fitConversationWorkspace();
+  if(panel.hidden===visible){
+    if(!visible&&panel.contains(document.activeElement))document.activeElement.blur();
+    panel.hidden=!visible;
+    fitConversationWorkspace();
+  }
+  if(moveTopicsFocus)focusWorkspace();
 }
 async function setTopicMode(room){
   if(changingTopicMode)return false;
@@ -2929,8 +2934,10 @@ topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().read
   canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
   releaseInput:()=>releaseBeaconInput(client),
   restoreLauncherFocus:()=>{
-    if(!matterHud?.active)return false;
-    return matterHud.focusTool('topics',{afterPaint:true});
+    if(matterHud?.active&&matterHud.focusTool('topics',{afterPaint:true}))return true;
+    if(!workspace.visible('map'))return false;
+    focusWorkspace();
+    return true;
   },
 });
 async function paintGeneralCompanion(host){
