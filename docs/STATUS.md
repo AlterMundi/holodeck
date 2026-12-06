@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Moia Trek walk-in release · 2026-12-06
+
+Protected release `f3cce77623b1` serves
+[#213](https://github.com/AlterMundi/holodeck/pull/213) from main `5564862`.
+The [Moia Trek arrival](https://compaii.dmn.homes/holodeck/?lugar=moia-trek)
+lands the selected audience by the ramp. Visitors in the shared world walk
+through the open mouth and hall on ordinary locomotion. The selected human and
+owning daimon receive the fitted Bridge and its controls. Other admitted
+visitors receive the hull and unfurnished hall. Cabin topics still require
+native authorization.
+
+The 41,512,960-byte package retains `2685718baffd` as its installed rollback.
+All 104 installed files and both served client encodings matched. Receiving
+configuration, world run and edition matched. Protected HTTPS continues to use
+shared sign-in. Local Node 24 passed 727 tests with seven skipped, and GitHub CI
+passed. The exact packaged server passed HTTP checks for the three simulated
+profiles. Chromium walked the ramp and hall without a passage request in the
+fixture. Independently signed-in participant checks remain open.
+
 ## Night skyline crown balance · 2026-12-06
 
 Protected release `2685718baffd` serves
