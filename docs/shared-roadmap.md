@@ -276,6 +276,10 @@ Protected `83185e4cd93e` retains `0f6c91d25e13` for rollback.
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
 Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
+The [low sky and lake comparison](environment-art-revamp.md#low-sky-colour-and-lake-reflection)
+extends the shared grading to near-horizon celestial light. It includes a
+deliberately aligned Galactic reflection, an upper-sky control, and a
+short physical camera sweep.
 The isolated Normal daytime walk recovered the preceding release's cadence
 after the daytime shader path was separated. Independent signed-in visual
 acceptance and the wider reference-art comparison remain open.
