@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Matter worktop light handoff · 2026-12-06
+
+Protected release `6002334be0ae` serves
+[#215](https://github.com/AlterMundi/holodeck/pull/215) from main `0827474`.
+Installed rollback is `f3cce77623b1`. The 41,512,960-byte archive changes
+only the Brotli client and its inventory entry. All 104 installed members
+and both served client encodings matched. Receiving configuration and world
+run and edition matched, and protected HTTPS still uses shared sign-in.
+
+On the physical Pi 5, the first visible step in Livianos went from the
+entire change to 14.3%. The candidate delivered the same settled key and
+returned to the room key in Normal and Livianos. See
+[the matched worktop comparisons](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
+for timings and scope checks. GitHub CI passed and local Node 24 had 723
+passes and 11 optional skips. Independent human sign-in and the continuous
+foyer-to-Matter route remain open.
+
 ## Moia Trek walk-in release · 2026-12-06
 
 Protected release `f3cce77623b1` serves

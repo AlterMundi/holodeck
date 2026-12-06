@@ -801,6 +801,48 @@ glare check. 487 tests passed with two optional skips. Protected serving
 matched the client, terrain worker, server, both chamber models and
 return leaf. 13 state files matched by hash. The room journal changed only for presence.
 
+## Matter worktop inspection light handoff
+
+The orbital Matter room shifts its existing key toward the piece when the
+worktop is active and the model is ready. On a slow frame the old cue used
+all elapsed time at once. In the selected Chromium SwiftShader fixture the
+first changed frame covered 82.0% of the cue, and leaving the table covered
+56.6% of the return in one frame.
+
+The updated cue limits one frame to 20.8% of the remaining difference.
+At 30 fps and above it retains the authored timing. It retains the cool
+46-unit room key and warmer 36-unit inspection key, the same positions and
+the 1.0 to 2.8 shadow radius. Three.js uses PCF shadows in the normal
+renderer. Sustained low frame rates play the cue over more wall time.
+In the SwiftShader comparison the approach to 98% took 0.53 s before and
+4.22 s after. At the settled piece, the matched desktop crop differed by
+0.01 mean absolute RGB levels.
+
+Fable 5.2 High selected the model-ready edge and the reversible frame-step
+probe. Opus 5.5 High checked the cap, normal cadence, reverse transition and
+room reset. The fixture visits Matter via the supported route, selects a
+project, holds the model on the table and leaves through the existing
+control. A separate admitted fixture visitor still outside received 404
+for the same scoped art URL that returned 200 inside Matter.
+
+The physical Pi 5 V3D comparison used the same worktable route, piece and
+407 × 253 draw buffer at the first model-ready sample. The first visible
+step is a percentage of the total cue. Time to 98% starts at that first
+sample. The median and p95 describe the short inspection interval, which
+includes adaptive resolution and cold-frame variation.
+
+| Profile | First step before → after | Time to 98% before → after | Median / p95 before → after |
+| --- | --- | --- | --- |
+| Normal | 22.5% → 20.8% | 0.53 s → 0.79 s | 16.4 / 21.8 ms → 16.6 / 35.1 ms |
+| Livianos | 100% → 14.3% | first sample → 0.98 s | 16.6 / 162.7 ms → 24.6 / 43.0 ms |
+
+Both updated profiles reached the same inspection endpoint and returned to
+the same room key. No change to rendering speed can be inferred from these
+short transition samples. The shader, meshes and authored room art are
+shared with the previous edition. Participant acceptance and the continuous
+foyer-to-Matter route remain open in [#20](https://github.com/AlterMundi/holodeck/issues/20)
+and [#3](https://github.com/AlterMundi/holodeck/issues/3).
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock
