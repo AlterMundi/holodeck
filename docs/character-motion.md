@@ -622,6 +622,10 @@ correction it started 5.0, 5.3 and 4.2 cm up and was within 1.5 cm by the
 third supported frame. The peer replay reached the same third-frame bound.
 The comparison samples weighted surface vertices from the shipped Explorer
 GLB. The in-engine correction uses a small bone-local approximation.
+On a separate slope of about 44%, the local closest sole began 3.0 to
+4.0 cm from the terrain and was within 1.8 cm by the sixth supported
+frame, including the transition to walking. Each probe samples the ground
+directly beneath it so slope changes across a boot affect contact.
 
 ## How companions follow remote players on the torus
 

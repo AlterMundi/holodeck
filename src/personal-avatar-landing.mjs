@@ -21,7 +21,7 @@ function bindSoles(mesh,feet){
       const joint=skin.skeleton.bones.indexOf(bone);
       if(joint===-1)continue;
       const bindToBone=new Matrix4().multiplyMatrices(skin.skeleton.boneInverses[joint],skin.bindMatrix);
-      const best=directions.map(()=>({value:Infinity,point:new Vector3()}));
+      const best=directions.map(()=>({value:Infinity,vertex:-1,point:new Vector3()}));
       joints.set(joint,{points,bindToBone,best});
     }
     if(!joints.size)return;
@@ -37,11 +37,17 @@ function bindSoles(mesh,feet){
         const value=point.y+x*point.x+z*point.z;
         if(value>=joint.best[index].value)continue;
         joint.best[index].value=value;
+        joint.best[index].vertex=vertex;
         joint.best[index].point.copy(local);
       }
     }
     for(const {points,best} of joints.values()){
-      for(const sample of best)if(Number.isFinite(sample.value))points.push(sample.point);
+      const vertices=new Set();
+      for(const sample of best){
+        if(sample.vertex<0||vertices.has(sample.vertex))continue;
+        vertices.add(sample.vertex);
+        points.push(sample.point);
+      }
     }
   });
   return probes.filter(({points})=>points.length);
@@ -72,7 +78,7 @@ export function bindPersonalAvatarLanding(mesh){
   const feet=['foot_l','foot_r','ball_l','ball_r']
     .map(name=>mesh.getObjectByName(name)).filter(bone=>bone?.isBone);
   const up=new Vector3(),world=new Vector3(),localOrigin=new Vector3(),offset=new Vector3(),
-    delta=new Vector3(),probe=new Vector3(),lowest=new Vector3();
+    delta=new Vector3(),probe=new Vector3();
   const lowestSupport=()=>Math.min(...feet.map(foot=>foot.getWorldPosition(world).dot(up)));
   const soles=bindSoles(mesh,feet);
   let support=null;
@@ -124,15 +130,10 @@ export function bindPersonalAvatarLanding(mesh){
       let clearance=Infinity;
       for(const {bone,points} of soles){
         bone.updateWorldMatrix(true,false);
-        let height=Infinity;
         for(const point of points){
           probe.copy(point).applyMatrix4(bone.matrixWorld);
-          const projected=probe.dot(direction);
-          if(projected>=height)continue;
-          height=projected;
-          lowest.copy(probe);
+          clearance=Math.min(clearance,clearanceAt(probe));
         }
-        clearance=Math.min(clearance,clearanceAt(lowest));
       }
       // Follow the first support through the compression. As gait returns,
       // leave upward foot lift to the locomotion clips.
