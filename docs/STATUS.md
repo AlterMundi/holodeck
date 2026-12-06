@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Night skyline crown balance · 2026-12-06
+
+Protected release `2685718baffd` serves
+[#211](https://github.com/AlterMundi/holodeck/pull/211) from main `c44f08d`.
+The installed rollback is `a597b5cdaa7c`. The 41,717,760 byte archive
+changes only the Brotli client and its inventory entry. All 103 installed
+members, both served client encodings and the review worker matched.
+Receiving configuration, world run and edition matched, and protected
+HTTPS still uses shared sign-in.
+
+The [skyline comparison](environment-art-revamp.md#low-sun-balance-at-the-woodland-handoff)
+covers both crown forms, two physical Pi 5 graphics profiles and the
+matched day and far-night controls. GitHub CI passed. The one local
+full-suite CPU duration assertion passed when isolated. The independently
+signed-in visual review stays open in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Exterior horizon in cinema · 2026-12-06
 
 Protected release `a597b5cdaa7c` serves
@@ -12,7 +29,7 @@ configuration, world run and edition matched, and protected HTTPS still
 uses shared sign-in.
 
 The [physical horizon and Cine checks](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
-followed the rooted skyline tree across the transition by day and night
+followed the rooted skyline tree across the transition at local twilight and night
 and verified the exact candidate with the native Cine control in Normal
 and Livianos. GitHub CI passed. The one local full-suite CPU duration
 assertion passed when rerun in isolation. Independent signed-in participant

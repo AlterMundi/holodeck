@@ -1170,11 +1170,13 @@ existing world and access state.
 
 Four continuous approaches on physical Pi 5 V3D used the deployed
 `dd5cbfcded45` game at 13:00 and 23:10 Argentina in Normal and Livianos.
+The solar model puts those inner-arc samples at local twilight and
+night, respectively.
 The pilot flew from 685 m to 470–472 m from the same rooted inner-arc
 tree. Its original distant canopy changed to the lit spreading tree
 between 531 and 528 m, with the same root and one instance in every
 sampled frame. The fixed 374 × 250 buffer recorded p95 intervals of
-19.0 / 33.3 ms in Livianos and 67.9 / 66.4 ms in Normal at night / day.
+19.0 / 33.3 ms in Livianos and 67.9 / 66.4 ms in Normal at night / twilight.
 These are short route observations. Thermal conditions varied across
 the passes, including present throttling in the Normal night run.
 
@@ -1205,3 +1207,43 @@ Restoring the player's horizon costs more than that clipped view. Independent
 signed-in testing, larger cinema sweeps and the shared art comparison
 stay open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
 [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+## Low-sun balance at the woodland handoff
+
+The fixed night camera inside the tree's hysteresis band isolated a
+brightness step between the skyline and lit meshes. Reducing the existing
+skyline material factor lowered the brightness of two canopy forms while
+the control slope stayed stable. A temporary silhouette mask also isolated
+146 pixels shared by both meshes of the spreading tree. There the mean
+display luma was 20.52 for the original skyline, 12.87 for the
+0.18 probe and 8.61 for the lit tree. The setting reduces the difference
+in both placements while preserving each model's silhouette.
+
+The selected shader uses the existing crown distance envelope. The
+adjustment is strongest at full night and fades away by local daylight
+0.24. At unchanged night lighting the original palette returns by 900 m.
+The switch distances, roots, terrain and draw passes stay the same.
+The final exact V3D Livianos capture reduced the crop difference between
+the two representations from 3.05 to 0.67 display-luma levels in the
+spreading tree view. The adjoining slope remained 12.26. The V3D Normal
+capture of a different canopy form showed a 0.11 level gap in the exact
+candidate. Its restored skyline crop varied by 0.26 levels from its
+first sample. These numbers describe the framed patches, including any
+other crowns that overlap them.
+
+The exact software Chromium match kept both observed crops pixel-identical
+at local full daylight and at night 970 m from the tree. Physical Livianos
+also rendered at local crepuscular daylight of about 0.345. The toroidal
+astronomy uses the viewer's mapped latitude and longitude. The older
+13:00 Argentina samples in the inner arc had local daylight 0.26–0.53,
+which puts those samples in twilight. The wider day/night art review,
+other woodland types and independently signed-in participants remain
+tracked in [#25](https://github.com/AlterMundi/holodeck/issues/25) and
+[#3](https://github.com/AlterMundi/holodeck/issues/3).
+
+The exact candidate also completed a continuous night flight on physical
+Pi 5 Livianos from 685 to 470 m from the root. All 502 sampled flight
+frames kept exactly one instance at that root. The representation switched
+between 529.53 and 528.43 m. The 38.9 ms p95 describes this warm flight
+and is not a matched performance comparison. The [protected release](STATUS.md#night-skyline-crown-balance--2026-12-06) retains the running world
+and the preceding rollback.
