@@ -770,10 +770,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const iconSource=new WeakMap();
   function teleportDestinations(actor){
     const destinations=[];
-    const publicPlace=(id,title,arrival)=>destinations.push({id,title,to:OUTSIDE,arrival});
+    const publicPlace=(id,title,arrival,iconRole)=>destinations.push({id,title,to:OUTSIDE,arrival,...(iconRole?{iconRole}:{})});
     const plaza=toroidal?TOROIDAL_SPAWN:{x:0,y:TERRACE_TOP+.001,z:6};
     publicPlace('terrain:arrival','Plaza de llegada',{...plaza,yaw:180});
-    if(ship?.allows(actor))publicPlace('moia-trek','Moia Trek',ship.arrival);
+    if(ship?.observes(actor))publicPlace('moia-trek','Moia Trek',ship.arrival,'ship');
     if(designedHome?spaces.allows(actor,saiEkoHall):topicHomeAvailable()&&actor.id===topicHome.actorRef&&native?.contexts&&native?.conversationSurface&&native?.topicRoom){
       destinations.push({id:'house:topics',house:'topics',houseTitle:homeTitle(),title:'Hall de entrada',
         ...(designedHome?{to:saiEkoHall,arrival:saiEkoEntry}:{}),

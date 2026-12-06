@@ -91,7 +91,7 @@ test('renaming a topic changes its icon key and emblem colour',async()=>{
 });
 
 test('every semantic motif builds a small fitted mesh',()=>{
-  for(const role of ['plaza','home','conversation','voice','music','viewer','print','archive','research','code','video','network','character','map','design','tools','output','project','topic']){
+  for(const role of ['plaza','ship','home','conversation','voice','music','viewer','print','archive','research','code','video','network','character','map','design','tools','output','project','topic']){
     const mesh=fitSemantic(semanticIcon({role,title:role}));
     assert.ok(mesh.indices.length/3>4&&mesh.indices.length/3<1400,role);
   }

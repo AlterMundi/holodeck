@@ -202,11 +202,22 @@ test('every admitted visitor walks through the public ship; only its audience se
   assert.equal(shell.status,200);
   assert.ok(Buffer.from(await shell.arrayBuffer()).equals(parts[WALK_IN_PARTS.shell]));
   assert.equal((await asset(other,'basis_transcoder.wasm')).status,200);
+  const guestPlaces=await (await request(other,'space/destinations')).json();
+  const ramp=guestPlaces.destinations.find(place=>place.id==='moia-trek');
+  assert.equal(ramp?.to,'outside');
+  assert.equal(ramp.iconRole,'ship');
+  const icon=await fetch(base+ramp.icon.replace(/^\//,''),{headers:other});
+  assert.equal(icon.status,200);
+  assert.equal(Buffer.from(await icon.arrayBuffer()).toString('ascii',0,4),'glTF');
+  const guestLaunch=await (await request(other,'space?live=1&lugar=moia-trek')).json();
+  const jump={from:'outside',to:'outside',node:'moia-trek',live:1};
+  assert.equal((await request({},'space/destinations')).status,401);
+  assert.equal((await request({'Content-Type':'application/json'},'space/jump',jump)).status,401);
+  const jumped=await request(other,'space/jump',jump);
+  assert.equal(jumped.status,200);
+  assert.deepEqual(await jumped.json(),{id:'outside',actorRef:guest,arrival:guestLaunch.entryArrival});
   for(const file of [WALK_IN_PARTS.bridge,WALK_IN_PARTS.crew,'kit.json','placement.json','ship.glb','moia-v10.glb','exterior.glb','interior.glb'])
     assert.equal((await asset(other,file)).status,404,file);
-  const guestPlaces=await (await request(other,'space/destinations')).json();
-  assert.ok(!guestPlaces.destinations.some(place=>place.id==='moia-trek'));
-  assert.equal((await (await request(other,'space?live=1&lugar=moia-trek')).json()).entryArrival,undefined);
   assert.equal((await request(other,'bridge-project?room='+topic)).status,404);
   assert.equal((await request(other,'topic-space',{from:'outside',door:0,topic})).status,409);
   assert.equal((await request(other,'space/scene?room=moia-cabina')).status,404);
@@ -241,6 +252,7 @@ test('every admitted visitor walks through the public ship; only its audience se
   const direct=await (await request(own,'space?live=1&lugar=moia-trek')).json();
   assert.equal(direct.id,'outside');
   assert.equal(direct.entryArrival.yaw,0);
+  assert.deepEqual(guestLaunch.entryArrival,direct.entryArrival);
 
   // A cabin door leads to the authorized topic cabin; the return lands at that
   // door inside the Bridge, in the exterior, facing into the hall.
