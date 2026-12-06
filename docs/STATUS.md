@@ -9,13 +9,16 @@ only the Brotli client and its inventory entry. All 104 installed members
 and both served client encodings matched. Receiving configuration and world
 run and edition matched, and protected HTTPS still uses shared sign-in.
 
-On the physical Pi 5, the first visible step in Livianos went from the
-entire change to 14.3%. The candidate delivered the same settled key and
-returned to the room key in Normal and Livianos. See
+In a physical Pi 5 fixture with the Matter room mounted, the first visible
+step in Livianos went from the entire change to 14.3%. The candidate
+retained both lighting endpoints in Normal and Livianos. See
 [the matched worktop comparisons](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
 for timings and scope checks. GitHub CI passed and local Node 24 had 723
-passes and 11 optional skips. Independent human sign-in and the continuous
-foyer-to-Matter route remain open.
+passes and 11 optional skips. The published client contains the correction.
+This receiver has retired the Residencia, including the former live
+foyer-to-Matter route. The exact package verifies the archive refusal.
+Qualification of a playable workshop route and independently signed-in
+visits still remains.
 
 ## Moia Trek walk-in release · 2026-12-06
 
