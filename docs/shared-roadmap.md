@@ -749,8 +749,10 @@ requires a measured source.
 The [Matter exhibit nameplate release](STATUS.md#matter-exhibit-nameplates--2026-12-06)
 moves the archive title off the display area and seats both collection and
 archive labels on their existing furniture. Matched physical Pi 5 checks
-covered both graphics profiles and the existing label action. Lighting
-of the inactive shelves and doorway remains part of the wider finish.
+covered both graphics profiles and the existing label action. The
+[shelf practicals release](STATUS.md#matter-shelf-practicals--2026-12-06)
+adds the warm cabinet wash and localized exhibit fill in both profiles.
+The doorway and independent signed-in visual acceptance remain open.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight
