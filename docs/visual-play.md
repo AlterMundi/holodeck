@@ -500,6 +500,17 @@ In the fresh Livianos profile, several Explorer and Navegante materials
 also waited for more than a second each. The samples use one authenticated
 fixture walker and the same daylight approach to the public ramp.
 
+A separate debugger pass inspected the object and material arguments
+from the exact browser bundle immediately after an expensive query
+returned. The first standard material belonged to `Water surface`
+in `Toroidal terrain`. The fogged basic material belonged to
+`Moia Trek: llegando`, the temporary translucent hull marker.
+Both graphics profiles returned the same objects at those two calls.
+Later Livianos queries reached the Navegante's patinated bronze, optical
+glass and cape, and the Explorer's clothing and hair. The pauses affect
+the rest of the trace. The Livianos debugger run hit the post-entry
+walking deadline. Use the unpaused runs above for elapsed movement time.
+
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
 uniform change invalidated it. The matched package changed only the browser

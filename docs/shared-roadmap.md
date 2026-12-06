@@ -270,8 +270,9 @@ longest startup task at 11.9 s and delayed Bridge and crew visibility.
 The [cold graphics program trace](visual-play.md#moia-trek-cold-graphics-program-trace)
 reproduced the initial wait in both graphics profiles on protected
 package `95ec7abfa3e3`. The first two program queries together waited
-about ten seconds in each cold visit. Source attribution remains open
-for the initiating objects and the queued graphics work. The
+about ten seconds in each cold visit. Debugger attribution located the
+water surface and the temporary ship marker at those calls. Cost
+separation for the queried programs and earlier graphics work remains open. The
 [sky capture trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465537873)
 kept the trial client outside the release after mixed arrival timings.
 
