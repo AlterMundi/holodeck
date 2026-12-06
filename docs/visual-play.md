@@ -553,6 +553,15 @@ The temporary hull marker's program linked in 5.27 ms in Livianos and
 variants within the draws remain open.
 [Chromium's GPU decoder](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc).
 
+The regional color calculation was moved into a function with the
+same formulas. Its first indexed draw still overlapped the first water
+query for 7.52 s in Livianos and 7.29 s in Normal. A separate control
+with constant outputs from that function reduced those overlaps to
+1.29 s and 1.27 s. The control kept PBR, terrain geometry, wetness,
+caustics, and radial lighting. Both trials stayed outside production.
+The control changed the scene colors and establishes how much startup
+work to target. [Regional terrain control](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7466339627).
+
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
 uniform change invalidated it. The matched package changed only the browser
