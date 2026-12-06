@@ -1,5 +1,29 @@
 # Current MVP work
 
+## Short portrait map destinations · 2026-12-06
+
+Protected release `433d53e82f1b` serves source `59891af`.
+Release `06227a90673d` remains installed for rollback. The live
+client, package index and 103 members matched. Receiving configuration,
+world run and edition remained intact.
+
+In short touch portrait, the modal map temporarily takes the space of the
+dock and room plaque. Closing the map restores the existing dock and
+launcher focus. Destination paging uses directional icons with accessible
+names. The portrait header shows the current position among destinations.
+The full destination label remains accessible when the visible button
+abbreviates it.
+
+At 320 × 410 on Raspberry Pi 5 V3D, in Normal and Livianos, pagination
+targets grew from 18.2 × 17.5 to 44.4 × 44.0 CSS px. The fixtures selected
+a real room destination with a simulated touch, kept selection and focus
+across rotation, moved to the previous item with the keyboard and restored
+Minimapa focus on Escape. The marked door still provided its bearing.
+Two authorized browser fixture identities had independent map selection.
+The exterior browser fixture also retained the topographic terrain, format
+and focus through short portrait and landscape. Direct phone and separate
+signed-in participant acceptance remain open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter wayfinding · 2026-12-06
 
 Protected release `06227a90673d` serves source `689bf99`. The return
