@@ -23,14 +23,33 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
+rollback. In isolated visits on the exact package, the
+[map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
+retain their own theme across reload in both Pi 5 graphics profiles.
+[Teleport camera and input](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456136983)
+stay local and Escape restores the world controls. A
+[cold catalog](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456238448)
+can time out reading a successful response. Its internal ready mark can
+precede usable targets in other openings. The instrument also snapshots
+[Reduce Motion](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455888714)
+at page load. These remain open under HUD #16.
+
+[Two-viewer motion](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455772659)
+shows takeoff and landing at full world scale on the physical Pi 5
+observer in Normal and Livianos. The
+[crouch and companion check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455720439)
+uses a fixed Livianos observer camera. These runs used separate fixture
+identities. Actual signed-in participant and phone checks remain open.
+
 The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
-serves in `82ff4e4dbd19` with `a07f694cdaf4` installed for rollback. It
+first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
 preserves the destination and existing focus owner when both WebGL
 contexts fail. Recovery remains tracked in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
-is served in `a07f694cdaf4` with `3f5f95541f42` installed for rollback. The
+first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
 active form and focus remain usable during dual WebGL failure and return to
 spatial controls on the next opening after restoration. Participant checks
 remain in
@@ -149,6 +168,19 @@ while the adjustment fades before the skyline switch.
 Continue the wider moving scene and independent participant acceptance
 through [world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [shoreline candidate](https://github.com/AlterMundi/holodeck/pull/222)
+`dbf537bf8ffb` keeps the treatment near the waterline and fades its new
+bank reflection as the camera submerges. The exact candidate matched the
+existing browser along the
+[touch swim and flight round trip](https://github.com/AlterMundi/holodeck/pull/222#issuecomment-7456333480)
+on Pi 5 Livianos. The
+[two-viewer depth check](https://github.com/AlterMundi/holodeck/pull/222#issuecomment-7456290076)
+confirmed independent camera effects in the same exterior. The candidate
+remains a draft pending Opus review and signed-in participant checks.
+The [Moia ramp at night](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7455943958)
+remains walkable in both physical graphics profiles. Its illuminated
+hatch reads farther away than the dark foot of the ramp.
 
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
@@ -899,6 +931,12 @@ in Livianos on Raspberry Pi 5. The December 6 browser regression screen
 kept all 14 placements and the walkable path on the served
 `7de4526ab182` and the street-lot and passage candidate `4543ebfe8782`.
 Both Normal runs used the same 84,010 encoded model bytes.
+The [current-build Pi 5 comparison](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7456006059)
+isolated three draw calls and 12,916 triangles from the same camera.
+The [cooled follow-up](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7456058009)
+found median GPU times within 0.41 ms across the three steady samples.
+The short fixed-camera result leaves sustained moving cost and wider
+placement open.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
