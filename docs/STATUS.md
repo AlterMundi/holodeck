@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Materializer horizontal cut faces · 2026-12-06
+
+Protected release `056320b68f87` applies the browser change from
+[#188](https://github.com/AlterMundi/holodeck/pull/188). Its rollback
+is `73df380ce82d`. All 103 installed files and the selected client
+and review worker matched. The package has the same length. The
+Brotli client grew by 1,620 bytes. The receiving configuration and
+world run and edition matched, and the HTTPS route uses the existing
+sign-in.
+
+The qualified blue prism and hollow bronze sleeve exercise normal
+entry at the Materializer and the 55% slider position. The exposed
+ring has 48 triangles, retains the hole, selects the source part on
+click, disappears when that part is hidden, and clears at 100%.
+The Chromium Livianos comparison and physical Pi 5 V3D checks in
+Normal and Livianos use the same controlled scene. Broader finishes and simultaneous live
+participant evidence remain in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
 ## Materializer CAD crease shading · 2026-12-06
 
 Protected release `73df380ce82d` applies [#186](https://github.com/AlterMundi/holodeck/pull/186).

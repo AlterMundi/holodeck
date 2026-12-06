@@ -810,6 +810,12 @@ contact faces still provide selection, clipping and semantic references.
 The [comparison](playtest-iteration.md#cad-edges-and-curved-surfaces) keeps
 the prism, cylinder and section checks attached to the workbench study.
 
+The [horizontal cut face change](STATUS.md#materializer-horizontal-cut-faces--2026-12-06)
+makes the exposed material legible on closed CAD workpieces. The
+[comparison](playtest-iteration.md#exposed-cad-surfaces-at-the-horizontal-cut)
+checks the same camera and section position, the open hole and local
+selection on the source part.
+
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight
 browser fixtures. The [section and shadow candidate](playtest-iteration.md#filtered-shadows-and-true-tabletop-sections)

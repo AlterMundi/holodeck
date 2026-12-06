@@ -2533,3 +2533,24 @@ deviation of byte luma in the same 116 × 24 crop on the prism's front
 face fell from 17.53 to 1.48. The cylinder's side normals remained smooth
 and its cap normals followed the planar face. Both workpieces kept all
 108 ordered triangles.
+
+## Exposed CAD surfaces at the horizontal cut
+
+In the Materializer, a horizontal cut through a watertight CAD part
+has a planar face derived from the existing contact index. Nested
+contours leave holes open and disconnected solids get separate faces.
+The workpiece's existing color contributes to a warm cut finish. A click
+on the visible end of the cut selects the same source part as a click
+on the original exterior. Open, animated and authored glTF geometry
+continue to use their existing presentation and clipping paths.
+
+At the same 860 × 560 Chromium Livianos pose and 55% cut, the previous
+package showed the clipped sides of the hollow bronze sleeve. The
+candidate makes the annular surface visible with one additional draw
+and 48 triangles. The original 192-triangle sleeve and the 12-triangle
+blue prism retain their geometry. The camera position, orientation and
+projection in the two section captures are identical. The comparison
+uses the normal table entry and controls, then clicks the annular face,
+hides the sleeve and clears the section. The Raspberry Pi 5 fixture passes in Normal and Livianos using Chromium
+with hardware V3D. Simultaneous signed-in acceptance remains open in
+[Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
