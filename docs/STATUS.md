@@ -1,5 +1,27 @@
 # Current MVP work
 
+## Night woodland detail · 2026-12-06
+
+Protected release `dd5cbfcded45` serves
+[#207](https://github.com/AlterMundi/holodeck/pull/207) from main `2e23030`.
+It starts from the installed street-lot release `01ea1b07e51a`, kept as
+rollback. Rebuilding that predecessor reproduced the installed browser
+client byte for byte. The 41,717,760 byte candidate changes only the
+Brotli client and its inventory entry. All 103 installed files, both
+client encodings and the review worker matched. Access configuration,
+world run and edition matched, and protected HTTPS still uses shared sign-in.
+
+The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
+records the exact V3D fixture results. At the fixed woodland edge in
+Livianos, bark mean display luma went from 4.90 to 9.00, the crown from
+12.45 to 15.38, and a neighbouring ground crop from 10.85 to 10.87 on
+a 0–255 scale. Both builds recorded 62 draw calls at that camera. An
+earlier exact candidate confirmed the change in Normal and Livianos
+at all three clock settings. GitHub CI passed. Independent signed-in
+playtesting and the continuous skyline route remain open in
+[world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Remote companion heading on the torus · 2026-12-06
 
 Protected release `4b3b3d979999` serves
