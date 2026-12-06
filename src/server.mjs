@@ -720,9 +720,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       ...(gardenRoom?(lightExercise?{playableInterior:true}:{gardenReceiptRecovery:true}):{}),
       ...(lightExercise&&gardenEditors.grant(actor,view.id)?{canDesignGarden:true}:{}),
       ...(activity?{activity}:{}),
-      ...(art?.lightRig?{indoorLighting:true}:{}),
+      ...(art?.lightRig||cabin?{indoorLighting:true}:{}),
       ...(outdoorSky?{outdoorSky}:{}),
-      ...(art?.keyLight?{keyLight:art.keyLight}:{}),
+      ...(cabin?{keyLight:ship.cabinKeyLight}:art?.keyLight?{keyLight:art.keyLight}:{}),
       ...(collection?.room===view.id&&art?.shelves?{collectionShelves:true}:{}),
       ...(exhibit?{exhibitRevision:exhibit.revision}:{})};
     if((ship||!retiredHouse)&&view.id===bridgeScope&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
@@ -1449,6 +1449,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     res.json(appearance(actor));
   });
   app.get(route('api/space/moia-trek/:revision/:file'),(req,res)=>{
+    if(req.params.file===ship?.cabinShellFile&&!shipTopic(req.actor))return res.sendStatus(404);
     const asset=ship?.asset(req.params.revision,req.params.file,req.actor);
     if(!asset)return res.sendStatus(404);
     res.set('Cache-Control',REVALIDATE).type(asset.type).send(asset.bytes);

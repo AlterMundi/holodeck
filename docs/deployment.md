@@ -554,6 +554,13 @@ and cabin parts. Those two, `kit.json` and `placement.json` answer 404 to
 anyone outside the ship's audience. The shared exterior world document carries
 no ship content; each browser installs the walk-in colliders from its own copy.
 
+For a Moia package, author the selected cabin lining export with
+`blender -b -t 2 -P art/moia-cabin/build.py`. The packaged copy is private
+runtime art. Startup checks its digest. The versioned cabin shell URL
+requires a current authorized topic-cabin visit. The exterior and Bridge
+continue to use the same parts and the browser requests the lining on
+arrival in a cabin.
+
 On a receiver that retired the CompAII residence, archive its obsolete Home
 DAC mount before applying the release if the mount still points to the
 retired house. Match its owner against that house and read the installed Home

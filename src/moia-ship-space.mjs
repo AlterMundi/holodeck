@@ -13,6 +13,8 @@ import {WALK_IN_PARTS,shipPlacements} from './moia-ship-layout.mjs';
 const house='house-'+createHash('sha256').update('holodeck:moia-trek').digest('hex');
 const cabin='moia-cabina';
 const WALK_IN={file:'moia-v10.glb',size:878712,sha256:'863ac18adaf3426792ed831fa556f433a1cd44fa90c7b31a1875ca0b79a4283b'};
+const cabinShellDigest='8c1a81adb34e93678b52ce54098348c2780463c2356ad10238b94b6d0229912e';
+const cabinShellFile='cabin-shell-'+cabinShellDigest.slice(0,12)+'.glb';
 const revision='10.0.0-walk-in.1';
 // The 1.1.0-integration.1 handoff still supplies the Pilot and the topic cabin.
 const files={
@@ -28,7 +30,7 @@ const basis={
 // Served to every admitted observer: the walk-in hull and hall and the
 // Basis transcoder its textures need. Everything else is the ship's audience's.
 const PUBLIC_FILES=new Set([WALK_IN_PARTS.shell,...Object.keys(basis)]);
-const PRIVATE_FILES=new Set([WALK_IN_PARTS.bridge,WALK_IN_PARTS.crew,'kit.json','placement.json']);
+const PRIVATE_FILES=new Set([WALK_IN_PARTS.bridge,WALK_IN_PARTS.crew,'kit.json','placement.json',cabinShellFile]);
 // The Pilot hangs above the Command dais between the two command chairs, clear
 // of a visitor's head; at full size its cradle would reach through the console
 // and the bow window.
@@ -49,7 +51,13 @@ async function readAssets(directory){
       (!bytes.length||bytes.length>size))throw Error('Moia Trek asset differs from its selected edition: '+name);
     return [name,{type,bytes}];
   }));
-  return new Map(entries);
+  const shell=await readFile(new URL('cabin-shell.glb',directory)).catch(error=>{
+    if(error.code!=='ENOENT')throw error;
+    return readFile(new URL('../art/moia-cabin/enclosure.glb',import.meta.url));
+  });
+  if(shell.length>128*1024||createHash('sha256').update(shell).digest('hex')!==cabinShellDigest)
+    throw Error('Moia Trek cabin shell differs from its selected edition');
+  return new Map([...entries,[cabinShellFile,{type:'model/gltf-binary',bytes:shell}]]);
 }
 
 const glbJson=bytes=>JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
@@ -149,9 +157,12 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
       return [Math.min(...values)-1.2,Math.max(...values)+1.2];
     });
   })();
+  // Leave room behind the player for the orbit and ahead for the workstation.
+  const [cabinX,cabinY,cabinZ]=profile.scenes.cabina.entryFeet;
+  const cabinArrival=point([cabinX,cabinY,cabinZ+1.15],0);
   const descriptor=(room,actor)=>{
     if(room!=='outside')return allows(actor)?{path,edition:'v10',scene:'cabina',bounds:cabinBounds,
-      resume:{...point(profile.scenes.cabina.entryFeet,0),doorway:true}}:null;
+      enclosure:cabinShellFile,resume:{...cabinArrival,doorway:true}}:null;
     if(!observes(actor))return null;
     const shell={path,edition:'v10',scene:'exterior',origin,part:WALK_IN_PARTS.shell,bounds};
     if(!allows(actor))return shell;
@@ -160,7 +171,8 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
       pilotTarget:outside(pilot.position,180),doors:doors.map(({door})=>door)};
   };
   return {
-    house,rooms:[],allows,observes,origin,cabin,
+    house,rooms:[],allows,observes,origin,cabin,cabinShellFile,
+    cabinKeyLight:{position:[-1.55,3.12,-.7],target:[0,.72,.31],color:'#ffe6c8',intensity:29},
     // Teleport and direct arrival land at the ramp foot, facing the mouth.
     arrival:{...outside([rampX,groundY,rampZ-4],0),lookAt:hatch},
     markup:new Map([[cabin,`<m-group id="${cabin}">${cabinCollision(cabinBounds)}</m-group>`]]),
@@ -172,7 +184,7 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
     descriptor,
     doorLanding:door=>doors[door]?.landing??null,
     topicExit:point(cabinPortal.return.plane,180),
-    topicArrival:point(profile.scenes.cabina.entryFeet,0),
+    topicArrival:cabinArrival,
   };
 }
 
