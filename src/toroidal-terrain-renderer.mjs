@@ -166,7 +166,21 @@ const terrainShading = {
       float dry = smoothstep(${glsl(TOROIDAL_TERRAIN.waterLevel+.08)},
         ${glsl(TOROIDAL_TERRAIN.waterLevel+.9)},vHoloHeight);
       float coverage = dry*(grove+outer);
-      float spur = coverage>.001?spurAt(vHoloWorld,across+${glsl(TOROIDAL_TERRAIN.majorRadius)})*coverage:0.0;
+      float spur = 0.0;
+      if(coverage>.001){
+        float horizontal = across+${glsl(TOROIDAL_TERRAIN.majorRadius)};
+        // The double-angle approximation only rejects fragments well clear
+        // of the track. The 11 m band allows for the clamped sector ends,
+        // the 3.6 m trail radius and conversion to world longitude.
+        vec2 radial = vec2(across,vHoloWorld.y)/${glsl(TOROIDAL_TERRAIN.tubeRadius)};
+        float radius2 = dot(radial,radial);
+        float arcScale = horizontal*6.28318530718;
+        float offset = (vHoloWorld.z-arcScale*${glsl(TOROIDAL_OVERLOOK.u)})*radius2
+          +.006*arcScale*radial.x*radial.y;
+        if(abs(offset)<11.0*radius2){
+          spur = spurAt(vHoloWorld,horizontal)*coverage;
+        }
+      }
       if(spur>.001){
         float continuation = outer/(grove+outer);
         float dust=ringNoise(approach*vec2(.51,.34)+vec2(8.0,5.0));
