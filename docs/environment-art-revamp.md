@@ -227,6 +227,132 @@ The material pass covers the western grove segment. A sustained
 thermal run, the rest of the spur and participant acceptance remain
 open.
 
+#### Dry coastal spur and inner lookout trial
+
+[Draft #200](https://github.com/AlterMundi/holodeck/pull/200) carries the
+worn route from the western grove onto the dry approach to the water and
+the climb on the other bank. The terrain evaluates the same toroidal track
+used by the existing vegetation and map. Mineral soil and a bounded cool
+skylight fill give the route a readable value difference. The colour change
+fades into the existing wet strip and stops above the waterline. This is one terrain material with no new maps,
+buffers, placements, collision or draw passes.
+
+Matched day and night captures cover the ridge, near bank, opposite bank
+and lookout on Pi 5 V3D. At the opposite bank by night, sampled trail
+lightness minus the two adjacent patches rose from 2.7 to 14.6 CIE L* in
+Livianos and from 3.4 to 15.7 in Normal. At the lookout it rose from
+1.7 to 10.8 and from −2.4 to 6.2, respectively. The near waterline
+has a smaller separation. Stable night poses retained matching draw
+and triangle counts. One early Normal daylight sample arrived while
+terrain was still streaming and is excluded from that comparison.
+
+Each profile walked about 12 m through the ridge at night. Livianos
+p95 was 36.2 ms before and 35.8 ms with the candidate. Normal was
+83.0 and 89.5 ms. The Pi reported current thermal flags at the end of
+all four runs and the starting temperatures differed. A shorter repeat in
+Normal measured 69.8 ms for the baseline and 109.1 ms for the trial. Its
+starting temperatures were 77.7 °C and 81.0 °C. Only the trial reported a
+current thermal flag at the end of this repeat. These short walks leave
+Normal throughput unresolved and the trial stays unpromoted.
+
+The reconstructed baseline client matched the served package byte for
+byte before applying the terrain patch. The trial stays out of production
+during the separate Moia Trek integration. No change of audience, world
+state or installed rollback was made by the trial.
+
+The follow-up keeps the fine spur calculation and rejects fragments
+outside a conservative 11 m band first. The band uses the double-angle
+identity in the upper half of the torus and allows for both track endpoints,
+the existing 3.6 m radius, and conversion to world longitude. The bound
+was 9.765 m and a dense numerical probe covered 89,945 positions. WebGL on
+physical Pi 5 V3D evaluated 109,610 positions, including 60,863 visible
+mask values, with zero differences. In Livianos, both camera poses
+matched exactly and two path-only night crops were pixel-identical to the
+first guard trial. The packaged follow-up completed the night walk at
+35.5 ms p95 with the same 87 draw calls.
+
+Automatic Normal varied the drawing buffer across runs. Stock measured
+55.2 ms p95 at 475 × 319 on entry. The optimized draft measured 66.7 ms
+p95 at 578 × 387 on entry. Treat those samples as observations of
+adaptive graphics, rather than a comparison of the shader at the same
+rendering resolution. The exact follow-up archive `c43af3babefa` changes
+only the browser bundle and its manifest against protected
+`3f5f95541f42`.
+
+A separate Normal fixture fixed the drawing buffer at 374 × 250
+throughout both 12 m walks. Both starts were 74.9 °C, both returned no
+current throttle flag and both ended the sample at 165 draw calls. With
+stock and the guarded trial, median frame intervals were 36.1 and
+32.4 ms, and p95 was 66.7 and 49.9 ms. A reduced fixed buffer makes the
+pair comparable but does not establish sustained throughput at the
+default adaptive resolution or show what independently signed-in
+visitors see.
+
+The sustained adaptive Normal trial used the exact protected and guarded
+archives on one physical Pi 5. Keyboard travel climbed from the opposite
+bank toward the lookout, turned and returned without repositioning.
+All four walks covered about 153 m and stayed within 3 cm of the track
+center. The endpoints and steering policy were the same. The table summarizes only
+moving frames after the entry warm-up and excludes the pause at the turn.
+
+| Order | Build | Start °C | Move s | Buffer during motion | Median / p95 / p99 ms |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | Protected | 72.2 | 32.6 | 374 × 250 throughout | 29.0 / 48.3 / 62.8 |
+| 2 | Guarded | 74.9 | 29.0 | 475 × 319 for 5.1 s, then 374 × 250 | 36.8 / 62.1 / 84.3 |
+| 3 | Guarded | 76.0 | 29.1 | 475 × 319 for 0.5 s, then 374 × 250 | 35.9 / 63.9 / 89.5 |
+| 4 | Protected | 74.9 | 28.8 | 374 × 250 throughout | 36.1 / 62.2 / 89.4 |
+
+A sensor sampled temperature and current flags every two seconds using
+the Pi clock. The host bracketed the Pi clock during the run. All four
+walks reached 85.35 °C and registered current limit flags. At the two
+74.9 °C starts (runs 2 and 4), p95 was nearly equal. The guarded run used
+about 11% more pixels on average over time, while its slowest 1% averaged
+128.2 ms against 104.1 ms on stock. Starting temperature alone does not
+match the thermal history or the scaler's pre-walk state. These are adaptive
+results under thermal load, separate from the fixed-buffer test. They
+leave sustained performance without thermal limits and independent
+participant acceptance open. The draft remains undeployed.
+
+The refreshed draft archive `cd1eefbcbd23` starts from protected
+`a07f694cdaf4` and retains its Settings recovery. Only the browser bundle
+and its manifest entry change. The earlier near-bank frame was 5.6 m above
+the first water level crossing and aimed toward the lake. New camera cuts
+look down and across the bank, then back uphill. In an oblique Pi 5 V3D
+Livianos night frame, mean CIE L* in a dry-path patch rose from 6.32 to
+13.61. Nearby grass and water patches changed by 0.03 and 0.12 L*,
+respectively. In the corresponding day frame the dry patch changed from
+56.31 to 55.17 L*. These are matched screen crops, not a luminance
+measurement of the entire bank. The camera positions, 374 × 250 drawing
+buffer and 78 draw calls matched at the oblique comparison. Software
+Chromium reproduced the local change. A separate registered western
+grove view in software Chromium kept its 100 × 26 path crop pixel
+identical in day and night. This checks one grove view alongside the
+existing physical mask comparison across both corridors.
+
+A separate day/night view on software Chromium and Pi 5 V3D Normal looks
+downhill from 1.65 m above water at the transition itself. The dry earth
+fades into the existing dark wet band. This checks the first crossing
+at both times of day. The Pi reached thermal limits in these captures,
+so the new comparison qualifies visual evidence only. The draft remains
+provisional pending a sustained Normal comparison without thermal limits
+and independent visitor validation.
+
+A follow-up on the same protected and draft packages kept the Pi 5's
+selected fanless 1.5 GHz profile. Browser lifecycle freeze alone left the
+renderer active. Suspending the fixture compositor and parking its tab
+lowered V3D to 500 MHz and let the prepared scene cool. The protected run
+resumed at 76.55 °C without current limit flags, then covered 153.08 m
+at 374 × 250 with no scaler transitions. The first current soft
+temperature limit was sampled 9.91 s into the walk. It reached 84.8 °C.
+Samples were at roughly 2 s intervals, so transient flags between samples
+remain possible.
+
+The draft did not meet the same initial cooldown criterion within the
+bounded run. There is no matched new frame-time pair. Keep the earlier
+fixed-buffer evidence separate. Sustained Normal qualification needs a
+physical run under adequate cooling, with both packages coming from the
+same graphics and thermal state. The measured fanless profile is retained.
+
 ### Air and light
 
 Link the horizon, the terrain's distant color and the low-angle sun.

@@ -1515,7 +1515,19 @@ uses the existing directional light to separate the figures, path and
 tree silhouettes after dark, with the warm porch retained. The tested
 departure from the first lighting pass is the higher side angle. Extend
 the night contrast work to the outer routes after matched longer
-movement and independent visitor checks.
+movement and independent visitor checks. The
+[dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
+improves night separation at the opposite bank and inner lookout on Pi 5.
+The optimized trial preserves the visible mask and passed a matched
+fixed-buffer walk. The sustained adaptive Normal route passed navigation on
+Pi 5 but reached thermal limits on both builds. The refreshed trial
+`cd1eefbcbd23` qualified the local dry-to-wet transition in matched
+Normal and Livianos views against protected `a07f694cdaf4`. Sustained
+performance without thermal limits and participant validation remain open.
+The follow-up confirmed a soft temperature limit on the protected build
+within the first 10 s under the selected fanless Pi profile. Use adequate
+cooling for the sustained throughput comparison and retain the fanless
+numbers separately.
 
 The [installed meadow colours](environment-art-revamp.md#installed-vertex-colours-for-the-arrival-meadow)
 use the existing terrain worker and RGB stream. The [installed grass
