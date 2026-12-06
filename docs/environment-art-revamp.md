@@ -313,6 +313,11 @@ results under thermal load, separate from the fixed-buffer test. They
 leave sustained performance without thermal limits and independent
 participant acceptance open. The draft remains undeployed.
 
+The [dry spur release](STATUS.md#dry-spur-readability--2026-12-06)
+subsequently qualified the bounded material change against the protected
+shore-contact build. The comparisons below retain their original trial
+baselines and thermal conditions.
+
 The refreshed draft archive `cd1eefbcbd23` starts from protected
 `a07f694cdaf4` and retains its Settings recovery. Only the browser bundle
 and its manifest entry change. The earlier near-bank frame was 5.6 m above
