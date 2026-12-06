@@ -1,5 +1,27 @@
 # Current MVP work
 
+## Shared tabletop companions · 2026-12-06
+
+Protected release `6909c59dc2ec` serves source `a947d8b`. The mobile flight
+release `8a2615f759af` is the installed rollback. All 103 archive members
+and the protected client matched. Receiving configuration, world run and
+edition remained the same.
+
+The peer view uses the table's authoritative participant roster and shared
+bounds. The human and paired companion share the miniature scale and
+translucency while the participant is at the table. The companion stays
+hidden while the two streams disagree and returns to its world scale when
+the participant leaves. The table stage continues to use each viewer's
+existing access and position.
+
+Two independent fixture identities exercised entry, ascent, delayed roster
+delivery and exit in Matter. The observing Pi 5 used its V3D GPU in Normal
+and Livianos. The operator used Chromium with SwiftShader. The final
+release kept the companion hidden when position arrived first. Both figures
+then appeared at scale 0.0475 with 0.55 opacity and the follower returned
+to scale 1 on exit. Independent Home account playtesting remains open.
+The merged source passed 688 Node tests with eight skips.
+
 ## Touch flight and camera steering · 2026-12-06
 
 Protected release `8a2615f759af` serves source `9ab1c96`. The previous
