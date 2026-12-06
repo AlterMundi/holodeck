@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Remote companion heading on the torus · 2026-12-06
+
+Protected release `4b3b3d979999` serves
+[#205](https://github.com/AlterMundi/holodeck/pull/205) from main `66426e1`.
+Installed rollback is `82ff4e4dbd19`. All 103 installed files, the two
+served client encodings and the review worker matched. The receiver
+configuration, world run and edition matched, and shared HTTPS sign-in
+remains in place. The archive is 41,707,520 bytes, the same length as the
+predecessor.
+
+The [remote heading comparison](character-motion.md#how-companions-follow-remote-players-on-the-torus)
+used two scoped fixture identities and a physical Pi 5 V3D observer in
+Livianos and Normal. Motion follow-up is tracked in [#21](https://github.com/AlterMundi/holodeck/issues/21) and
+[#22](https://github.com/AlterMundi/holodeck/issues/22). Independent signed-in
+playtesting remains open. GitHub CI passed. Two local full-run CPU duration
+assertions passed when rerun in isolation.
+
 ## Room map recovery during WebGL loss · 2026-12-06
 
 Protected release `82ff4e4dbd19` serves [#203](https://github.com/AlterMundi/holodeck/pull/203)
