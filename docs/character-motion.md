@@ -277,6 +277,51 @@ the public shell and was denied the Bridge fittings and Pilot. Keep
 the solver unchanged from this baseline. Matching slow-walk
 trajectories, stair treads and independently signed-in peers remain open.
 
+### Crouch cadence on the public Moia approach
+
+The [crouch cadence check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7460266680)
+walked Body B along the same public approach, ramp and hall in both
+directions on Pi 5 V3D. The exact deployed browser in
+`83185e4cd93e` ran a crouched pass at about 1.5–1.7 m/s in Normal
+and Livianos, and a jog control at 4.5–5.0 m/s in Livianos. No test
+used the door to travel. The guest received the walk-in shell and
+was denied the private fittings and Pilot.
+
+The 15 mm clearance window found no sustained moving ramp contacts.
+The static hall control recorded less than 0.4 mm drift for the
+right ball bone in the two crouch captures. An exploratory
+95 mm window found more low-ball motion relative to actor travel
+during crouch than during jog. This window can include swing.
+The crouch/jog speed difference, one repetition per condition,
+and the Pi reporting thermal limiting after the Normal run leave
+that comparison descriptive. The software Body A trace did not
+slow down with Alt and does not qualify as a crouch control.
+
+A loopback A/B isolated the visual crouch gate. Both bundles included
+the same temporary phase probe. Variant `407f474284de` enabled the
+existing travel clock while crouching. Control `1805416eefd8` retained
+the deployed behavior. Body B made one round trip per bundle in
+Livianos at 1.64 m/s in both. The control used the stock animation
+clock, corresponding to 0.87 cycles per metre. The variant recorded
+0.32 inward and 0.31 outward from pairs using the modeled phase. The variant applied the distance clock in 558 of 580
+grounded crouch frames. The median absolute fore-aft displacement
+of the low ball bone, divided by actor travel, went from 1.42–1.80
+to 0.05–0.13 across the four side-by-direction groups. Keep this
+result scoped to selected low-foot frame pairs on the ramp. The
+two bundles completed the route with the same denials, no
+navigation and no browser errors. The variant ran second and the Pi
+reported a soft thermal limit after the comparison. The temporary
+gate also enabled the clock for remote crouch. This trial measured
+only the local actor.
+
+This experiment reproduces a cadence mismatch and gives a source
+change to compare visually. It leaves the authored crouch posture
+and deployed solver unchanged. Compare the slower animated stride
+against the current silhouette, including starts, stops and peer
+playback, before promoting it. A larger sample with actual sole
+contact, another rig on physical hardware and independent signed-in
+participants is still open.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with
