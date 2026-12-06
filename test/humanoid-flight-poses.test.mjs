@@ -33,6 +33,45 @@ function avatar(file){
   return {root,mesh};
 }
 
+test('descent and contact continue each arm from the displayed pose on both rigs',()=>{
+  for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb'])for(const fps of [20,60,120]){
+    const step=1/fps;
+    function sequence(softLanding,direct){
+      const {root,mesh}=avatar(file);
+      root.rotateZ(.21);root.rotateY(1.37);
+      const rig=bindHumanoidFlightRig(mesh);
+      const arms=['upperarm_l','lowerarm_l','upperarm_r','lowerarm_r'].map(name=>mesh.getObjectByName(name));
+      const feet=['foot_l','foot_r'].map(name=>mesh.getObjectByName(name));
+      function draw(mode,time){
+        rig.restore();
+        rig.apply(root,{mode,time,step,weight:.92,lowerWeight:mode==='land'?0:1,forward:.88,
+          boost:mode==='hover'?1:0,softLanding});
+        return {arms:arms.map(bone=>bone.quaternion.clone()),feet:feet.map(bone=>bone.quaternion.clone())};
+      }
+      let next;
+      for(let i=0;i<fps;i++)next=draw('hover',i*step);
+      const changes=[];
+      for(const mode of direct?['land']:['descend','land']){
+        const from=next;
+        next=draw(mode,0);
+        changes.push(Math.max(...next.arms.map((q,i)=>q.angleTo(from.arms[i]))));
+        if(mode==='descend')for(let i=1;i<=Math.ceil(.3*fps);i++)next=draw(mode,i*step);
+      }
+      const contactFeet=next.feet;
+      for(let i=1;i<=Math.ceil(.4*fps);i++)next=draw('land',i*step);
+      return {changes,contactFeet,final:next.arms};
+    }
+    for(const direct of [true,false]){
+      const previous=sequence(false,direct),current=sequence(true,direct);
+      for(const [i,angle] of current.changes.entries()){
+        assert.ok(angle<previous.changes[i]*.35,JSON.stringify({file,fps,direct,i,angle,before:previous.changes[i]}));
+      }
+      assert.deepEqual(current.contactFeet,previous.contactFeet);
+      current.final.forEach((q,i)=>assert.ok(q.clone().normalize().angleTo(previous.final[i].clone().normalize())<1e-5));
+    }
+  }
+});
+
 for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb','avatar-3-bodyA-skin05.glb','avatar-4-bodyB-skin07.glb']){
   test('authored flight retargets and restores '+file,()=>{
     const {root,mesh}=avatar(file);
@@ -154,7 +193,7 @@ test('leaving a constrained surface stroke blends into flight without a hand jum
     draw(climb);
     assert.ok(height()>strokeHeight+.45,file+' no water pose after reset');
     for(let frame=0;frame<60;frame++)draw(stroke);
-    rig.clearWaterTransition();
+    rig.clearArmTransition();
     draw(climb);
     assert.ok(height()>strokeHeight+.45,file+' a suspended flight rig drops the old water pose');
 

@@ -377,7 +377,11 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         if(!entry.landing||entry.landingAge>=entry.landing.duration)return;
         entry.landingAge+=step;
         const gaitWeight=(actor.animationWeights?.[1]??0)+(actor.animationWeights?.[2]??0);
-        entry.landing.apply(entry.landingAge,landingBlendWeight(entry.landingAge,entry.landing.duration,speed,gaitWeight));
+        const weight=landingBlendWeight(entry.landingAge,entry.landing.duration,speed,gaitWeight);
+        // The Explorer's authored brace follows the explicit-flight arm
+        // release. Keep its leg and pelvis timing on the original contact.
+        const arms=mode==='land'?landingBlendWeight(entry.landingAge,entry.landing.duration,speed,gaitWeight,.18):weight;
+        entry.landing.apply(entry.landingAge,weight,arms);
         entry.landing.plant();
       };
       entry.absorbAge+=step;
@@ -496,7 +500,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         entry.repertoire?.apply(character,Math.max(entry.idleDwell,entry.idleTime),entry.idleWeight,entry.idlePhase);
       };
       if(settled){
-        entry.airRig?.clearWaterTransition();
+        entry.airRig?.clearArmTransition();
         idle();
         playLanding();
         entry.glance?.apply(character,entry.head,glanceTarget,dt);
@@ -595,8 +599,8 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
           climb:mode==='hover'?clamp((entry.rise-1)/2.5)*(1-w):0,rest:entry.rest,restAmount,
           // Reach overhead only once the body lies along the surface.
           stroke:mode==='swim'?smooth((pitchValue-.45)/.5):0,strokeTime:entry.strokeTime,
-          water:surface&&!wading?water:null});
-      }else entry.airRig?.clearWaterTransition();
+          water:surface&&!wading?water:null,softLanding:glanceMotion});
+      }else entry.airRig?.clearArmTransition();
       idle();
       // Standing in the air the head follows the view, up and down.
       const viewPitch=pilot&&Number.isFinite(loopPitch)?clamp(-loopPitch*.75,-.7,.6)*(1-outstretched):0;

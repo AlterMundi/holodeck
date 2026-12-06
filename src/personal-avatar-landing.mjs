@@ -1,9 +1,9 @@
 import {Quaternion,Vector3} from 'three';
 import {clamp,smooth} from './avatar-motion-curves.mjs';
 
-export function landingBlendWeight(age,duration,speed,gaitWeight){
+export function landingBlendWeight(age,duration,speed,gaitWeight,entrySeconds=.09){
   const travel=Math.max(clamp(speed/4.5),clamp(gaitWeight));
-  return smooth(age/.09)*smooth((duration-age)/.23)*(1-travel*.96*smooth(age/.28));
+  return smooth(age/entrySeconds)*smooth((duration-age)/.23)*(1-travel*.96*smooth(age/.28));
 }
 
 export function bindPersonalAvatarLanding(mesh){
@@ -20,6 +20,7 @@ export function bindPersonalAvatarLanding(mesh){
     const bone=mesh.getObjectByName(name);
     if(!bone?.isBone)continue;
     channels.push({
+      arm:/^(clavicle|upperarm|lowerarm|hand)_/.test(name),
       target:bone[property],
       sample:new Quaternion(),
       rest:bone[property].clone(),
@@ -52,12 +53,12 @@ export function bindPersonalAvatarLanding(mesh){
       for(const channel of channels)channel.target.copy(channel.rest);
       applied=false;
     },
-    apply(time,weight){
+    apply(time,weight,armWeight=weight){
       if(time>=clip.duration||weight<=0)return;
       for(const channel of channels){
         channel.rest.copy(channel.target);
         channel.sample.fromArray(channel.evaluate.evaluate(time));
-        channel.target.slerp(channel.sample,weight);
+        channel.target.slerp(channel.sample,channel.arm?armWeight:weight);
       }
       applied=true;
     },
