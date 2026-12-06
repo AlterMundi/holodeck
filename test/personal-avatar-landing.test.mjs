@@ -79,13 +79,14 @@ test('terrain contact follows the loaded sole and restores the prior mesh offset
   skin.bind(new Skeleton([foot]));
   const landing=bindPersonalAvatarLanding(mesh),point=new Vector3();
   const up=new Vector3(0,1,0).applyQuaternion(character.quaternion);
-  const clearance=()=>skin.localToWorld(skin.getVertexPosition(0,point)).dot(up);
-  landing.settleOnTerrain(up,p=>p.dot(up),.1,0);
+  const localHeight=p=>p.dot(up)/.7;
+  const clearance=()=>localHeight(skin.localToWorld(skin.getVertexPosition(0,point)));
+  landing.settleOnTerrain(up.clone().multiplyScalar(.7),localHeight,.1,0);
   character.updateMatrixWorld(true);
   assert.ok(Math.abs(clearance()-.005)<1e-7);
   landing.restore();
   character.updateMatrixWorld(true);
-  assert.ok(Math.abs(clearance()-.07)<1e-7);
+  assert.ok(Math.abs(clearance()-.1)<1e-7);
   assert.ok(mesh.position.length()<1e-9);
   assert.deepEqual(character.position.toArray(),[0,0,0]);
 });

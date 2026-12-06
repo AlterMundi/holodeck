@@ -3,7 +3,7 @@ import {HighFiveContact} from './high-five-contact.mjs';
 import {FootfallDetector} from './footfall.mjs';
 import {bindFootPlacement} from './foot-placement.mjs';
 import {terrainCoordinates,terrainElevation,terrainFrame} from './toroidal-terrain.mjs';
-import {Euler,Quaternion,Vector3} from 'three';
+import {Euler,Matrix3,Quaternion,Vector3} from 'three';
 import {matterAvatarScale} from './matter-flight.mjs';
 import {TabletopGlance} from './tabletop-attention.mjs';
 import {FLIGHT_STYLES,HOVER_STYLES,TREAD_STYLES,bindHumanoidFlightRig} from './humanoid-flight-poses.mjs';
@@ -63,6 +63,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   const pivot=new Vector3(),shift=new Vector3(),tilt=new Quaternion();
   const water={up:new Vector3(),point:new Vector3()};
   const washPoint=new Vector3(),washDirection=new Vector3(),plantPoint=new Vector3();
+  const terrainToWorld=new Matrix3();
 
   // The physical yaw already answered the input. This eases only what the body shows.
   function followHeading(entry,rotation,step,rate,ground){
@@ -670,7 +671,9 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
           entry.contactAge=Infinity;
           continue;
         }
-        if(parent)up.transformDirection(parent.matrixWorld);
+        // Clearance is measured in terrain metres. Keep the radial vector's
+        // world length per metre when the containing scene is scaled.
+        if(parent)up.applyMatrix3(terrainToWorld.setFromMatrix4(parent.matrixWorld));
         entry.landing.settleOnTerrain(up,point=>{
           const {u,v,height}=terrainCoordinates(localPoint(point).toArray());
           return height-terrainElevation(u,v);
