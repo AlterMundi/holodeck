@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Compact spatial Topics explorer · 2026-12-06
+
+Protected release `83185e4cd93e` serves
+[#237](https://github.com/AlterMundi/holodeck/pull/237) from main `903073e`, with
+`0f6c91d25e13` installed for rollback. Its 41,605,120-byte archive
+changes the compressed client and its inventory entry. All 105
+installed members and the served client matched. Receiving
+configuration, world run and edition, and protected HTTPS sign-in
+matched.
+
+At 360 × 640 the spatial explorer offers inline choices and controls
+at least 44 CSS pixels high. At 360 × 480 the browser dialog takes
+over. Chromium kept the selected topic through rotation and confirmed
+an authorized fixture entry. Pi 5 V3D exercised touch at 360 × 640
+in Livianos and at 390 × 760 in Normal. Local Node 24 passed 728
+tests with seven optional skips, and GitHub CI passed. Independent
+production participant and physical handset checks remain in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Spatial Topics launcher · 2026-12-06
 
 Protected release `0f6c91d25e13` serves

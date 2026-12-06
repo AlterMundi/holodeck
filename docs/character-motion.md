@@ -233,6 +233,23 @@ trace, with sparse downhill overlap and residual slip of 9.7% and
 12.3%. It remains a target for contact work. Fable reviewed the route
 design and Opus reviewed the actual samples and their limits.
 
+### Ground contact on the inner spur
+
+The [motion qualification](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7459746890)
+used protected package `0f6c91d25e13` unchanged in a fixture. Physical
+Pi 5 V3D covered uphill, crouched uphill and downhill in Normal and
+Livianos. The median uphill grades were 22.0% and 20.9%. Across the
+Normal uphill and crouched uphill samples, one ball bone was more than
+25 mm below the terrain. Livianos had none in either ascent. These
+frames sample bone clearance during both swing and stance. They leave
+visible sole contact and foot slip unverified.
+
+At a different slow walking pace, an offline Body A and Body B A/B
+showed more below-terrain ball samples with the existing foot solver
+enabled. That finding needs a matched rendered pass at the same pace.
+This qualification leaves the deployed motion unchanged. Stairs,
+mesh floors and independently authenticated peers remain open.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with
