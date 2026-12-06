@@ -22,6 +22,7 @@ const maxRange=640;
 const skylineRange=3900;
 const skylineTransitionRange=120;
 const skylineReturnMargin=8;
+const treeNightLightScale=.66;
 
 function sample(x,z,salt){
   let n=Math.imul(x,0x6d2b79f5)^Math.imul(z,0x85ebca6b)^TOROIDAL_TERRAIN.seed^salt;
@@ -535,9 +536,9 @@ export class ToroidalWoodland{
       ...[0,1,2].map(detail=>evergreenGeometry(detail,false,true)),
     ];
     this.material=new MeshStandardMaterial({vertexColors:true,roughness:.95});
-    useDaylight(this.material,daylight,.95);
+    useDaylight(this.material,daylight,.95,treeNightLightScale);
     this.nearMaterial=this.material.clone();
-    useDaylight(this.nearMaterial,daylight,.95);
+    useDaylight(this.nearMaterial,daylight,.95,treeNightLightScale);
     this.needles={value:null};
     usePineNeedles(this.nearMaterial,this.needles);
     this.bark={value:null};
