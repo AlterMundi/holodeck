@@ -1252,9 +1252,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       disabled:element.disabled,
       pressed:element.getAttribute(['fullscreen','mic','speaker'].includes(id)?'aria-pressed':'aria-expanded')==='true',
     }])),{topics:{label:$('#topics-open').textContent.trim(),
-      visible:operating&&!$('#topics-open').hidden&&$('#conversation-panel').hidden&&
+      visible:!$('#topics-open').hidden&&!workspace.visible('map')&&$('#conversation-panel').hidden&&
         !document.querySelector('#content-visit:not([hidden]):not(.is-walking)'),
-      disabled:moving||entering},
+      pinned:true,disabled:moving||entering},
       cinema:{label:'Cine',visible:!operating,disabled:moving||entering||renderer.composer.renderer.xr.isPresenting,pressed:cinemaMode},
       flight:{label:'Volar',visible:!operating&&touchFlightAvailable(),pinned:true,pressed:flightEnabled},
       teleport:{label:'Teletransporte',visible:!operating,disabled:moving||entering,
@@ -2843,7 +2843,7 @@ function syncWorkspace(){
   const panel=document.getElementById('conversation-panel');
   const visible=workspace.visible('conversation');
   const mapVisible=workspace.visible('map');
-  const moveTopicsFocus=mapVisible&&document.activeElement===$('#topics-open');
+  const moveTopicsFocus=mapVisible&&(document.activeElement===$('#topics-open')||matterHud?.topicLauncherFocused());
   if(workspaceReady&&activeSpace.actorRef){
     try{saveIntent(sessionStorage,workspaceKey,{actor:activeSpace.actorRef,
       panels:workspace.order.filter(panel=>restorablePanels.includes(panel)),
@@ -2934,10 +2934,11 @@ topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().read
   canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
   releaseInput:()=>releaseBeaconInput(client),
   restoreLauncherFocus:()=>{
-    if(matterHud?.active&&matterHud.focusTool('topics',{afterPaint:true}))return true;
-    if(!workspace.visible('map'))return false;
-    focusWorkspace();
-    return true;
+    if(workspace.visible('map')){
+      focusWorkspace();
+      return true;
+    }
+    return matterHud?.restoreTopicsFocus();
   },
 });
 async function paintGeneralCompanion(host){
