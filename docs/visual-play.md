@@ -482,3 +482,38 @@ A cold fixture withholding the Bridge, crew and Teleport models did
 not shorten the longest startup task. It delayed casting the full scene
 and introduced a 1.1 s task after the first movement sample. The test
 was not advanced to the runtime. [Exact-package evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465220120).
+
+### Moia Trek cold graphics program trace
+
+On the physical Pi 5 V3D, protected package `95ec7abfa3e3` and browser
+`6781f90ed96d` reached the same walking sample at 48.6 s (Livianos)
+and 55.5 s (Normal) in fresh profiles. The corresponding same-browser
+visits took 12.3 s and 16.8 s. The longest fresh task took 11.9 s in
+Livianos and 11.8 s in Normal.
+
+The first observed synchronous program queries for an environment-mapped
+standard material and a fogged basic material accounted for 7.7 + 2.5 s
+in Livianos and 7.5 + 2.6 s in Normal. These durations include previously
+queued graphics work. The probe identifies the call that waited and the
+program bound to it. Total time for a compiler stage remains unmeasured.
+In the fresh Livianos profile, several Explorer and Navegante materials
+also waited for more than a second each. The samples use one authenticated
+fixture walker and the same daylight approach to the public ramp.
+
+In a separate comparison, the trial client preserved the MML composer's
+initial sky capture and skipped its first scheduled refresh unless a
+uniform change invalidated it. The matched package changed only the browser
+bundle in the payload. The physical probe observed six draws of the stock
+sky into cube faces in each arm. The toroidal atmosphere hides that sky
+mesh for the outdoor view. An 8 × 8 HalfFloat sample from each of the six
+faces matched after movement. This comparison covers the sampled region
+of the daytime environment texture.
+
+Fresh Livianos reached movement at 51.1 s on the selected client and
+45.1 s on the trial. Same-browser re-entry took 13.7 s and 16.0 s.
+The longest task stayed at 11.9 s and the two initial program waits stayed
+at about 7.7 s and 2.5 s. Fresh Normal took 57.5 s and 57.2 s.
+Same-browser Normal re-entry took 11.7 s and 19.9 s. The Pi started the
+four fresh arms between 74.7 and 82.9 °C and reported its thermal soft
+limit in the hotter arms. A repeatable cold-entry gain remains unproven.
+The trial remains outside the release.
