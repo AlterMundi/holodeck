@@ -24,7 +24,7 @@ cross-device pass. Record trial access, human approval and device
 qualification separately.
 
 The [passage status and recovery lane](STATUS.md#selected-receiving-release)
-serves in `7160f636b5e2` with `5dfc343f3eaf` retained for rollback. It keeps the
+first served in `7160f636b5e2` with `5dfc343f3eaf` retained for rollback. It keeps the
 original astral art and the mounted chat readable alongside a slow
 passage. Native and browser recovery use the original committed move.
 The wider visual route and participant acceptance stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
@@ -745,6 +745,12 @@ Look at the route at dawn, noon and dusk, with the same camera for both
 builds and the terrain wrap checked on the map. Portal animation describes
 actual passage state. A loading ring can be indeterminate while a fraction
 requires a measured source.
+
+The [Matter exhibit nameplate release](STATUS.md#matter-exhibit-nameplates--2026-12-06)
+moves the archive title off the display area and seats both collection and
+archive labels on their existing furniture. Matched physical Pi 5 checks
+covered both graphics profiles and the existing label action. Lighting
+of the inactive shelves and doorway remains part of the wider finish.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight
