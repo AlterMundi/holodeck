@@ -2051,7 +2051,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       matterComposerHadFocus=matterComposerFocused;
       matterHud.update((!collectionRoom&&!characterRoom)||needsSync||
         opaqueVisit||otherToolModal||topicsDialogOpen&&!matterHud.active||settingsOpen,
-        !entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
+        !entering&&!moving&&drawWorld&&!opaqueVisit&&!otherToolModal,quietTouch&&!settingsOpen);
       if(matterHud.actionWheel.active&&!favoriteWheelAvailable())matterHud.actionWheel.close();
       characterTable.render(tableNow);
       garden.update(inside&&!moving&&activeSpace.playableInterior?activeSpace.id:null);gardenMarkers();
@@ -2063,7 +2063,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           ()=>options.coreCameraManager.getCameraState().rotation);
       }
       if(!conversation.hidden)fitConversationWindow();
-      const worldToolsVisible=!entering&&!moving&&!needsSync&&drawWorld&&!opaqueVisit&&!toolModal;
+      const worldToolsVisible=!entering&&!moving&&!needsSync&&drawWorld&&!opaqueVisit&&!toolModal&&!matterHud.compactTopicsOpen;
       const navigationVisible=worldToolsVisible&&!quietTouch&&!settingsOpen;
       if(activeSpace.residenceHome){
         const inReach=position&&residenceBridgeDistance(position)<RESIDENCE_BRIDGE.reach;
@@ -2120,7 +2120,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const compactConversation=!conversation.hidden&&conversationFirst.matches;
       conversation.toggleAttribute('data-compact-priority',compactConversation);
       const compactMapOpen=Boolean(compactMap)&&workspace.visible('map');
-      const suppressNotice=worldNotice.temporary&&(compactConversation||compactMapOpen||(settingsOpen&&conversationFirst.matches));
+      const suppressNotice=matterHud.compactTopicsOpen||worldNotice.temporary&&(compactConversation||compactMapOpen||(settingsOpen&&conversationFirst.matches));
       worldNotice.element.toggleAttribute('data-compact-suppressed',suppressNotice);
       matterHud.pending.update(pendingBook,!entering&&drawWorld&&!opaqueVisit&&!settingsOpen&&
         (!toolModal||pendingBook?.dialog.open),worldCanvas.clientWidth>=650&&worldCanvas.clientHeight>=445);

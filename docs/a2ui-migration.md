@@ -93,6 +93,19 @@ the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-
 has the fix. Participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+## Compact topic explorer
+
+The compact portrait candidate uses an inline topic choice inside the same
+spatial explorer. The heading and close action stay in place when the list
+expands. The touch scale gives the choice, entries and actions a 44 CSS px
+target height. Wide screens keep the existing explorer layout.
+
+Both layouts retain the active catalog page, selection, and authorized room
+entry. Camera and movement controls stay outside the compact modal. The
+existing browser dialog takes over when the safe viewport cannot fit or the
+HUD cannot paint. Qualification and receiving are tracked in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Passage feedback and recovery
 
 The transition uses the original astral backdrop and a reserved status lane.

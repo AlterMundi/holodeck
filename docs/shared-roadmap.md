@@ -268,7 +268,9 @@ is live. The spatial and browser maps keep pointer priority while visible.
 The [spatial Topics launcher](STATUS.md#spatial-topics-launcher--2026-12-06)
 is live. A topic cabin fixture confirmed the map and recovery handoffs.
 Physical handset and independent participant checks remain in
-[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16). The
+[compact portrait explorer candidate](a2ui-migration.md#compact-topic-explorer)
+keeps the same topic page and selected room while increasing touch targets.
 
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.

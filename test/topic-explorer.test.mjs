@@ -80,3 +80,35 @@ test('an unavailable room preserves return navigation and never attempts entry',
   assert.equal(explorer.details,false);
   assert.deepEqual(explorer.rooms,[room]);
 });
+
+test('the compact and desktop Topics panels share a single open explorer and selection',async()=>{
+  const reads=[];
+  const explorer=new TopicExplorer({async readRooms(query){
+    reads.push(query);
+    return {rooms:[room],next:null};
+  }});
+  const roots=[],focused=[];
+  const hud=new TopicHud({owner:()=>explorer,send(type,body){
+    if(type==='createSurface')hud.group={};
+    if(type==='updateComponents')roots.push(body.components[0]);
+  },focus:id=>focused.push(id)});
+  explorer.open(true);
+  await settle();
+  hud.update(true);
+  hud.present(true);
+  hud.update(true);
+  assert.deepEqual(roots.map(root=>root.width),[.94]);
+  assert.equal(focused.at(-1),'choice');
+
+  hud.activate({name:'choice',context:{epoch:explorer.epoch,id:room.room}});
+  await settle();
+  hud.update(false);
+  hud.present(true);
+  hud.update(true);
+  hud.present(true);
+  assert.deepEqual(roots.map(root=>root.width),[.94,2.45,.94]);
+  assert.equal(explorer.selected,room);
+  assert.equal(explorer.native,true);
+  assert.deepEqual(reads,[{after:undefined},{room:room.room}]);
+  assert.equal(focused.at(-1),'back');
+});
