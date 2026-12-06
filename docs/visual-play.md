@@ -511,6 +511,21 @@ glass and cape, and the Explorer's clothing and hair. The pauses affect
 the rest of the trace. The Livianos debugger run hit the post-entry
 walking deadline. Use the unpaused runs above for elapsed movement time.
 
+An unpaused Chromium process trace aligned the same WebGL query boundaries
+with `CrGpuMain` on one clock. Both traces reported zero loss.
+
+| Cold Pi 5 query | Renderer wait | Graphics thread CPU in the preceding WebGL task | Observed program link |
+| --- | ---: | ---: | ---: |
+| Livianos water | 7.71 s | 7.53 s | 127 ms |
+| Livianos hull marker | 2.53 s | 2.52 s | 5 ms |
+| Normal water | 7.46 s | 7.26 s | 139 ms |
+| Normal hull marker | 2.63 s | 2.61 s | 3 ms |
+
+The trace does not identify individual commands or driver functions
+inside those longer batches. The traced movement samples took 50.6 s
+and 82.4 s. Use the earlier untraced runs to compare ordinary visit
+latency. The captures trace one fixture walker per run.
+
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
 uniform change invalidated it. The matched package changed only the browser
