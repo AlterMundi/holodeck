@@ -47,8 +47,9 @@ export class CollectionArchive{
     this.edition=edition;
     this.status.textContent='';
     if(edition){
+      // The authored cabinet base is 1.40 m deep and reaches 0.839 m.
       const {mount,label}=collectionPlate(this.root.ownerDocument,{title:edition.label,
-        x:this.anchor.x,y:1.12,z:this.anchor.z+.75,width:2.01,height:.165,fontSize:12,padding:4,limit:35});
+        x:this.anchor.x,y:.72,z:this.anchor.z+.702,width:2.01,height:.165,fontSize:12,padding:4,limit:35});
       label.setAttribute('data-collection-archive','');
       this.root.append(mount);
       this.plate=mount;

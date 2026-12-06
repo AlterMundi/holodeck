@@ -176,7 +176,8 @@ export class CollectionShelves {
       }
       if(existing)this.remove(existing);
       const {mount,label}=collectionPlate(this.root.ownerDocument,{title:edition.title,
-        x:project.anchor.x+.39,y:project.anchor.y-.09,z:project.anchor.z,ry:90,
+        // The shelf nosing sits 0.253 m in front of its model anchor.
+        x:project.anchor.x+.26,y:project.anchor.y-.09,z:project.anchor.z,ry:90,
         width:1.58,height:.135,fontSize:9,padding:3,limit:31});
       label.setAttribute('data-collection-project',project.id);
       this.root.append(mount);
