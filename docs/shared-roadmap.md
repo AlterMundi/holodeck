@@ -267,6 +267,19 @@ A separate hold on Bridge, crew and Teleport model requests left the
 longest startup task at 11.9 s and delayed Bridge and crew visibility.
 [Follow-up evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465220120) tracks the remaining cold program cost.
 
+The [cold graphics program trace](visual-play.md#moia-trek-cold-graphics-program-trace)
+reproduced the initial wait in both graphics profiles on protected
+package `95ec7abfa3e3`. The first two blocking program queries together waited
+about ten seconds in each cold visit. Debugger attribution located the
+water surface and the temporary ship marker at those calls. The process
+trace puts most of the wait in CPU work on Chromium's graphics thread.
+The native samples show V3D shader compilation and register allocation
+in both intervals. Decoder timing and the submitted programs point to
+the first coarse terrain and water draws. Individual driver variants
+remain open. The
+[sky capture trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465537873)
+kept the trial client outside the release after mixed arrival timings.
+
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull
 much earlier, while the complete scene improves by only one to two seconds.
