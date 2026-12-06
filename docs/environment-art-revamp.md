@@ -1544,6 +1544,45 @@ and the endpoint-only temperature readings leave the sustained timing
 cost unresolved. The placement stays on this approach. A wider planting
 pass and a reference-quality art review remain open.
 
+### Receiving recheck after the Explorer landing update
+
+Protected package `7728a3bc3042` and browser `6fac6d0cf213` were
+confirmed at the receiver, with `ab7ce8ae1796` installed for rollback.
+A Pi 5 Broadcom V3D fixture used the exact packaged browser at
+473 × 286. Normal drew the same three batches and fourteen placements.
+Livianos walked out and back in a fresh profile with zero Sand3D model
+requests and zero batches. That check covered the placement and lazy
+loading through the current world client.
+
+The same Normal session measured eight single round trips with one
+discarded visible warmup and equal 18-second rendering pauses.
+The visible-minus-masked difference was three median draw calls
+in each of four comparisons with 36 matched direction and position
+bins per pair. Median frame-interval differences ranged from
+−0.05 to +4.83 ms in those pairs and −1.25 to +1.80 ms in same-mask
+repeat pairs. All eight arms showed live thermal limiting, with
+temperatures up to 85.9 °C and V3D readings between about 960 and
+500 MHz. The draw delta is stable in this route. The frame intervals
+leave incremental cost unresolved.
+
+In a separate cold-screen attempt, the page froze for 48 seconds before
+each planned arm. After resuming and setting the route, the launch
+measurements still showed live thermal limiting at 85.9–87 °C. All four
+arms were excluded before motion.
+
+Day and night images used the same path pose. The right verge changed
+by 1.085 mean absolute RGB levels by day and 0.471 at night (0–255),
+while the middle path patch changed by at most 0.010. The plants
+make a small contribution to the near silhouette and remain fainter
+at night. This is one in-game pose.
+
+A separate two-browser fixture observed the Normal avatar walk from
+9.50 to 18.41 m along the approach. The Livianos observer saw the moving
+avatar with zero Sand3D requests and no Sand3D batches. It used an
+independent test identity. A visit by an independently signed-in
+participant and a wider landscape review remain open in
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on

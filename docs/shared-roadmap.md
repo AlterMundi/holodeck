@@ -27,6 +27,11 @@ The [Explorer boot sole comparison](character-motion.md#explorer-boot-sole-conta
 tracks dry touchdown, the handoff to ground gait and the physical device
 and participant checks in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
 
+The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
+confirms the existing approach planting and the zero-download Livianos
+route on the current package. Track the thermally limited Normal cost and
+the remaining landscape review in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
 rollback. In isolated visits on the exact package, the
 [map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
