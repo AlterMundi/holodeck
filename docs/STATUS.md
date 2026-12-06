@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Opposed touch altitude controls · 2026-12-06
+
+Protected release `4d3f78e57e65` applies
+[#194](https://github.com/AlterMundi/holodeck/pull/194). The installed
+rollback is `e11f767605f7`. All 103 installed members, the served client
+and the review worker matched. The receiving configuration and world run
+and edition matched. The HTTPS entrance retains the existing sign-in.
+The archive is the same length, and the browser Brotli file is 688 bytes
+smaller.
+
+Holding Subir and Bajar together now keeps the vertical intent neutral
+while swimming or flying with the joystick active. One button and
+pitch-only steering preserve their own effects. The [matched gesture
+comparison](playtest-iteration.md#opposed-touch-altitude-controls-while-steering)
+covers Chromium and physical Pi 5 V3D in Normal and Livianos. A separate
+Chromium case follows the same avatar from submerged swim to takeoff at
+the waterline. Real Android input and simultaneous signed-in acceptance
+remain in [#21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## Conversation keyboard viewport · 2026-12-06
 
 Protected release `e11f767605f7` applies

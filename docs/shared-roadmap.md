@@ -1165,6 +1165,13 @@ profiles qualified the main controls. Its package composes the staged
 Character framing without changing published poses. The protected release
 is active and independently signed-in participant feedback remains open.
 
+The [opposed touch altitude release](STATUS.md#opposed-touch-altitude-controls--2026-12-06)
+preserves neutral altitude intent with both buttons held and the joystick
+active. The [matched gestures](playtest-iteration.md#opposed-touch-altitude-controls-while-steering)
+check descent and ascent separately and verify underwater pitch and flight.
+The Chromium transition from swimming to takeoff uses the same avatar and
+existing world controls.
+
 Track live human acceptance and shared vertical aim in [motion #21](https://github.com/AlterMundi/holodeck/issues/21)
 and [Character Studio #24](https://github.com/AlterMundi/holodeck/issues/24).
 
