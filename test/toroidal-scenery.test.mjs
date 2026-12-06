@@ -32,6 +32,22 @@ test('night lift applies to rooted tree meshes and leaves the understory scale a
   }finally{scenery.dispose();}
 });
 
+test('skyline night colour shares the crown envelope and retains the day endpoint',()=>{
+  const scene=new Scene(),scenery=new ToroidalScenery(scene);
+  try{
+    const {material}=scene.getObjectByName('Inner arc canopy');
+    const {vertexShader,fragmentShader}=ShaderLib.basic;
+    const shader={vertexShader,fragmentShader,uniforms:{}};
+    material.onBeforeCompile(shader);
+    assert.strictEqual(shader.uniforms.woodlandViewer,scenery.woodland.viewer);
+    assert.ok(shader.vertexShader.includes('nearCrown=1.0-smoothstep(640.0,900.0,distance(root,woodlandViewer))'));
+    assert.ok(shader.vertexShader.includes('dot(normalWorld,sun),nearCrown)'));
+    assert.ok(shader.fragmentShader.includes('night=1.0-smoothstep(0.0,.24,woodlandDaylight)'));
+    assert.ok(shader.fragmentShader.includes('nightBalance=mix(.28,.16,vWoodlandAir.w*night)'));
+    assert.ok(shader.fragmentShader.includes('mix(nightBalance,.94*sunlight,woodlandDaylight)'));
+  }finally{scenery.dispose();}
+});
+
 test('stone contact uses the wrapped footprint at each root and leaves distant grass alone',()=>{
   const stone={u:.99999,v:.25,size:.8,footprint:{along:11500,across:3100,cosine:1,sine:0}};
   const scale=(u,v=.25)=>grassBesideStones([stone],u,v);
