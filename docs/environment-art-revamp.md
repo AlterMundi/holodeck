@@ -1129,3 +1129,39 @@ participants remain separate checks.
 
 Only the browser bundle and its inventory entry differ in the package.
 [Selected release and recovery](STATUS.md#selected-receiving-release)
+
+## Woodland readability at night
+
+The selected exterior fixture used the exact package `4b3b3d979999` on
+a physical Pi 5 with Broadcom V3D. The approach, woodland edge and inner
+lookout used the same cameras in Normal and Livianos at 13:00 and 23:10
+Argentina. The two profiles rendered at 374 × 250 and each completed
+a dry ridge walk of about 12 m. Normal and Livianos recorded p95 frame
+intervals of 66.3 and 48.6 ms in these short runs. Board temperature
+and throttling varied, so these timings describe the runs rather than a
+performance difference between builds. Normal loaded the three existing
+Sand3D model files. Livianos loaded none. Their placement remains scoped to
+the previously qualified verge.
+
+The night path stayed readable. The trunk and lower crown at the woodland
+edge lost detail in both profiles. At that pose, a reversible probe altered
+only the existing material balance for the rooted trees. On physical
+Livianos, mean display-luma change in the trunk, crown and ground crops was
++4.09, +2.91 and +0.03 on a 0–255 scale. The restored trunk matched its
+repeat. At dusk the same crops changed by +1.66, +3.02 and −0.06. All
+daylight crop changes were under 0.01 levels in that probe.
+
+The tree material now keeps more of the existing illumination nearby.
+The adjustment fades from 160 to 440 m. The earliest existing skyline
+switch is 520 m. Foliage placement, understory materials, collision, lights,
+shadows and art assets keep their existing controls. An exact candidate
+rendered the woodland in Normal and Livianos on V3D with the same day,
+dusk and night poses. This exterior slice leaves the continuous
+first-bend and skyline walk, the inhabited house and the broader
+reference-art review open in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [protected release](STATUS.md#night-woodland-detail--2026-12-06)
+repeats the Livianos night comparison over the exact installed street-lot
+package. The new browser client keeps the other deployed files and the
+existing world and access state.

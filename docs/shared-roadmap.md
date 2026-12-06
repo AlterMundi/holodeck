@@ -109,6 +109,14 @@ the controlled trials. Two separate fixture visitors observed the same
 meadow walk. The broader landscape comparison remains under
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
+repeated the approach, woodland edge and inner lookout in both physical
+Pi 5 profiles. After dark, the nearby tree material retains more texture
+while the adjustment fades before the skyline switch.
+Continue the wider moving scene and independent participant acceptance
+through [world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
 Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
