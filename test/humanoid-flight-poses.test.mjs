@@ -154,10 +154,61 @@ test('leaving a constrained surface stroke blends into flight without a hand jum
     draw(climb);
     assert.ok(height()>strokeHeight+.45,file+' no water pose after reset');
     for(let frame=0;frame<60;frame++)draw(stroke);
-    rig.clearWaterRelease();
+    rig.clearWaterTransition();
     draw(climb);
     assert.ok(height()>strokeHeight+.45,file+' a suspended flight rig drops the old water pose');
 
+  }
+});
+
+test('a raised flight arm crosses into a settled surface swim without snapping',()=>{
+  for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb']){
+    for(const fps of [20,60,120]){
+      const step=1/fps;
+      const {root,mesh}=avatar(file);
+      root.rotateZ(.31);
+      root.rotateY(1.29);
+      const rig=bindHumanoidFlightRig(mesh);
+      const arms=['upperarm_l','lowerarm_l','upperarm_r','lowerarm_r'].map(name=>mesh.getObjectByName(name));
+      const up=new Vector3(0,1,0).applyQuaternion(root.quaternion);
+      const point=arms[0].getWorldPosition(new Vector3()).addScaledVector(up,-.06);
+      const water={up,point};
+      const hand=mesh.getObjectByName('hand_l');
+      const height=()=>hand.getWorldPosition(new Vector3()).sub(point).dot(up);
+      const pose=()=>arms.map(bone=>bone.getWorldQuaternion(new Quaternion()));
+      const draw=settings=>{
+        rig.restore();
+        rig.apply(root,{time:.25,weight:1,step,...settings});
+      };
+      const flight={mode:'hover',climb:1};
+      const swim={mode:'swim',water};
+      for(let frame=0;frame<fps;frame++)draw(flight);
+      assert.ok(height()>.45);
+      const before=pose();
+      draw(swim);
+      assert.ok(height()>.35,file+' hand crosses the plane over time at '+fps+' fps');
+      pose().forEach((rotation,index)=>assert.ok(rotation.angleTo(before[index])<.36,
+        file+' '+arms[index].name+' enters the water at '+fps+' fps'));
+      for(let frame=0;frame<Math.floor(.3*fps);frame++)draw(swim);
+      assert.ok(height()<-.10,file+' settled hand stays submerged');
+
+      for(let frame=0;frame<fps;frame++)draw(flight);
+      for(let frame=0;frame<Math.ceil(.10*fps);frame++)draw(swim);
+      const wetPose=pose();
+      draw(flight);
+      pose().forEach((rotation,index)=>assert.ok(rotation.angleTo(wetPose[index])<.36,
+        file+' '+arms[index].name+' reverses from the displayed pose at '+fps+' fps'));
+      for(let frame=0;frame<fps;frame++)draw(flight);
+      assert.ok(height()>.45,file+' resumes flight');
+
+      rig.reset();
+      draw(swim);
+      assert.ok(height()<-.10,file+' a rig initialized in the water submerges immediately');
+      for(let frame=0;frame<fps;frame++)draw(flight);
+      draw({mode:'wade'});
+      draw(swim);
+      assert.ok(height()<-.10,file+' wading does not trigger the aerial entry');
+    }
   }
 });
 
