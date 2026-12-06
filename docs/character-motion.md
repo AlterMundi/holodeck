@@ -250,6 +250,33 @@ enabled. That finding needs a matched rendered pass at the same pace.
 This qualification leaves the deployed motion unchanged. Stairs,
 mesh floors and independently authenticated peers remain open.
 
+
+### Moia ramp and hall support
+
+The [mesh-support fixture](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7460066208)
+ran the exact browser in protected `83185e4cd93e` through public
+Moia Trek. Keyboard travel crossed the approach, ramp, threshold and
+hall and returned without a passage request. Pi 5 V3D ran Body B in
+Normal and Livianos. A Chromium SwiftShader fixture sampled Body A.
+
+The existing terrain-height guard condition matched none of the 129
+grounded ramp frames on Pi. The same proxy matched all 1,591 grounded
+frames from the dry spur baseline with identical motion and terrain
+source. On the ship, the read-only rays used the current mesh support
+and ignored wall hits. Static sole calibration placed the ball bones
+about 35 mm above the local sole vertices in Body A and 26 mm in Body B.
+With those offsets, none of the 192 ramp probes or 154 hall probes on
+Pi measured more than 25 mm below the support. Those counts include
+swing frames. The offsets and a small number of consecutive near-floor
+samples leave planted stance and tangential slip unverified.
+
+Two concurrent fixture browsers rendered the guest locally and as a
+peer. The observer stayed at the approach and recorded 33 downward
+peer ray hits on the ramp and 45 on the hall floor. The guest received
+the public shell and was denied the Bridge fittings and Pilot. Keep
+the solver unchanged from this baseline. Matching slow-walk
+trajectories, stair treads and independently signed-in peers remain open.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with
