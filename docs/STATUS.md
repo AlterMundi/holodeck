@@ -19,8 +19,8 @@ checks remain open.
 
 ## Active Moia Trek route evidence · 2026-12-06
 
-The selected package remains `6002334be0ae` with `f3cce77623b1` installed
-for rollback. [Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+This route check used `6002334be0ae` with `f3cce77623b1` as its rollback.
+[Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
 covers the desktop cabin round trip and the Pi 5 Normal walk with a
 paired-human fixture. The physical guest walk and visits with independent
 signed-in participants remain open.
