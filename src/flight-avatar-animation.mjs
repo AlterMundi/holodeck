@@ -137,7 +137,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       const atTable=isLocal?table:tabletopPlayers.has?.(id)||tabletopPlayers.includes?.(id);
       const onGround=isLocal?localGrounded:actor.animationState>=0&&actor.animationState<=2||actor.animationState===5;
       const followTravel=glanceMotion&&onGround&&!atTable&&!entry.table&&
-        !(isLocal?crouch||flying:peerPose==='crouch'||peerPose==='fly'||peerPose==='fly-fast')&&
+        !(isLocal?flying:peerPose==='fly'||peerPose==='fly-fast')&&
         (!outdoor||entry.medium==='ground')&&elapsed<=.15;
       const character=this.loadedCharacters.get(id)?.character;
       if(character?.getMesh()!==entry.mesh||!actor.animationTimes||!actor.animationWeights){

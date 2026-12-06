@@ -301,6 +301,65 @@ test('a peer follows scoped crouch and flight cues and releases them on the base
   release();
 });
 
+test('local and peer crouch follow travel without restarting the stride',()=>{
+  const step=1/60,cycle=.7,stride=4.55*cycle;
+  const controls={grounded:true,crouch:false,peerPoses:new Map(),footPlacement:false};
+  const roots=[avatar('avatar-1-bodyA-skin01.glb'),avatar('avatar-2-bodyB-skin03.glb')];
+  const actors=new Map(roots.map((_,index)=>[index+1,{position:new Vector3(),
+    animationState:0,animationTimes:{1:.2,2:0},animationWeights:{1:0,2:0}}]));
+  const state={characters:actors,localCharacterId:1};
+  const rendered=new Map();
+  const manager={
+    loadedCharacters:new Map(roots.map(({root,mesh},index)=>{
+      root.getMesh=()=>mesh;
+      return [index+1,{character:root}];
+    })),
+    update(frame){
+      for(const [id,actor] of frame.characters)rendered.set(id,actor.animationTimes);
+    },
+  };
+  const release=bindFlightAvatarAnimation(manager,()=>controls);
+  const setCrouch=value=>{
+    controls.crouch=value;
+    if(value)controls.peerPoses.set(2,'crouch');
+    else controls.peerPoses.delete(2);
+  };
+  const frame=(speed,moving=true)=>{
+    for(const actor of actors.values()){
+      actor.position.z+=speed*step;
+      actor.animationState=moving?1:0;
+      actor.animationWeights={1:Number(moving),2:0};
+      actor.animationTimes={1:actor.animationTimes[1]+step,2:0};
+    }
+    manager.update(state,step);
+  };
+  const phases=()=>[...rendered.values()].map(times=>((times[1]+step)/cycle)%1);
+  const advance=(before,after)=>(after-before+1)%1;
+  const assertTravel=speed=>{
+    const before=phases();
+    frame(speed);
+    phases().forEach((after,index)=>{
+      assert.ok(Math.abs(advance(before[index],after)-speed*step/stride)<1e-8);
+      assert.notEqual(rendered.get(index+1),actors.get(index+1).animationTimes);
+    });
+  };
+  try {
+    setCrouch(true);
+    for(let i=0;i<25;i++)frame(0,false);
+    for(const [id,actor] of actors)assert.equal(rendered.get(id),actor.animationTimes);
+    frame(1.65);
+    assertTravel(1.65);
+    setCrouch(false);
+    assertTravel(5);
+    setCrouch(true);
+    assertTravel(1.65);
+    for(let i=0;i<40;i++)frame(0,false);
+    for(const [id,actor] of actors)assert.equal(rendered.get(id),actor.animationTimes);
+  } finally {
+    release();
+  }
+});
+
 test('a peer leans out along the flight path and stands upright in hover',()=>{
   const {root,mesh}=avatar('avatar-2-bodyB-skin03.glb');
   root.getMesh=()=>mesh;
