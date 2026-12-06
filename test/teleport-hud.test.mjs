@@ -140,7 +140,7 @@ test('renderer recovery keeps the selected destination and the same confirmation
   const trips=[];
   let state;
   const hud=new TeleportHud({
-    prepare:()=>true,read:async()=>({space:'outside',destinations:[plaza,ship]}),
+    physicalReady:()=>true,read:async()=>({space:'outside',destinations:[plaza,ship]}),
     send(type,{value}){if(type==='updateDataModel')state=value;},
     onOpen(){hud.group={};},onClose(){},focus(){},go(entry){trips.push(entry);},
     storage:{getItem:()=>null},
@@ -162,4 +162,29 @@ test('renderer recovery keeps the selected destination and the same confirmation
   assert.deepEqual(trips,[]);
   hud.activate({name:'go',context:{epoch,selected:ship.id}});
   assert.deepEqual(trips,[ship]);
+});
+
+test('a cold opening paints the catalog independently of the instrument warm-up', async()=>{
+  let completeAssetWarmup, model, reads=0, physical=false;
+  const plaza={id:'terrain:arrival',title:'Plaza'};
+  const hud=new TeleportHud({
+    physicalReady:()=>physical,
+    read:async()=>{reads++;return {space:'outside',destinations:[plaza]};},
+    send(type,{value}){if(type==='updateDataModel')model=value;},
+    onOpen(){hud.group={};},onClose(){},focus(){},storage:{getItem:()=>null},
+    onWarm:()=>new Promise(resolve=>{completeAssetWarmup=()=>{physical=true;resolve();};}),
+  });
+  const warm=hud.prewarm();
+  const opening=hud.open({id:'outside',actorRef:'visitor'});
+  assert.equal(model.loading,true);
+  await opening;
+  assert.equal(reads,1);
+  assert.equal(model.destination,plaza.id);
+  assert.equal(model.cameraMounted,true);
+  completeAssetWarmup();
+  await warm;
+  assert.equal(model.cameraMounted,true,'the current opening keeps its controls in place');
+  hud.close();
+  await hud.open({id:'outside',actorRef:'visitor'});
+  assert.equal(model.cameraMounted,false);
 });

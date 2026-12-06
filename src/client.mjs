@@ -83,6 +83,7 @@ import { MatterWorktableHud } from './matter-worktable-hud.mjs';
 import {CharacterWorktable} from './character-worktable.mjs';
 import { ConversationDisplay } from './conversation-display.mjs';
 import { bindHudPanelWindow, conversationTabShortcut, conversationVoiceShortcut } from './hud-panel-window.mjs';
+import {readTeleportCatalog} from './teleport-catalog.mjs';
 import { worldVoiceKey } from './world-voice-key.mjs';
 import { bindWorldOrbitInput } from './world-orbit-input.mjs';
 import { bindToroidalMinimap } from './toroidal-minimap.mjs';
@@ -980,7 +981,7 @@ function resetDoor(){
   }
 }
 function toggleTeleport(){
-  if(matterHud?.teleport.group||matterHud?.teleport.preparing){matterHud.teleport.close();return true;}
+  if(matterHud?.teleport.group){matterHud.teleport.close();return true;}
   globalThis.performance?.mark?.('holodeck:teleport:open');
   if(!matterHud||entering||moving||needsSync||matterHud.active||beaconControls.opened||
      signalEditor.active||contentVisitor?.index?.opened||worldHistory?.opened||
@@ -997,7 +998,7 @@ function beaconWorldAvailable(){
 function favoriteWheelAvailable(){
   return Boolean(matterHud&&networkScope===activeSpace.id&&client.getWorldConnection()?.isConnected()&&
     !entering&&!moving&&!needsSync&&!document.hidden&&!matterHud.active&&!matterHud.nearbyTableAvailable&&
-    !updateDoor.doorOffer?.()&&!beaconWorldAvailable()&&!matterHud.teleport.group&&!matterHud.teleport.preparing&&
+    !updateDoor.doorOffer?.()&&!beaconWorldAvailable()&&!matterHud.teleport.group&&
     !matterHud.settings.group&&!beaconControls.opened&&!atelierTable.opened&&!signalEditor.active&&
     !worldHistory?.opened&&!contentVisitor?.index?.opened&&
     !document.querySelector('dialog[open],#creator:not([hidden]),#content-visit:not([hidden]):not(.is-walking)'));
@@ -1308,12 +1309,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           if(forward.lengthSq()<.03)forward.set(1,0,0).projectOnPlane(up);
           return {feet,up,forward:forward.normalize(),colliders:options.coreCameraManager.collisionsManager};
         },
-        read:async()=>{
-          const response=await fetch(new URL('api/space/destinations',base),{credentials:'same-origin',
-            signal:AbortSignal.timeout(6000)});
-          if(!response.ok)throw Object.assign(Error('Location unavailable'),{status:response.status});
-          return response.json();
-        },
+        read:()=>readTeleportCatalog(new URL('api/space/destinations',base)),
         go:destination=>destination.id==='house:topics'&&!destination.to?void enterTopicHome().catch(error=>say(error.message)):
           void updateDoor.teleport?.(destination),
         onSelect:id=>{if(id&&navigator.userActivation?.isActive)worldAudio.playCue('teleport-select');},

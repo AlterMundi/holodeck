@@ -49,21 +49,16 @@ export function teleportModelId(id,landmark){
 }
 
 export class TeleportHud {
-  constructor({send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage,onWarm}){
-    Object.assign(this,{send,read,go,focus,onOpen,onClose,onSelect,onViewData,prepare,travelMotion,storage,onWarm,epoch:0});
+  constructor({send,read,go,focus,onOpen,onClose,onSelect,onViewData,physicalReady,travelMotion,storage,onWarm}){
+    Object.assign(this,{send,read,go,focus,onOpen,onClose,onSelect,onViewData,physicalReady,travelMotion,storage,onWarm,epoch:0});
   }
 
   message(type,content){this.send(type,content,teleportHudId);}
 
   async open(space){
-    if(this.group||this.preparing)return;
+    if(this.group)return;
     const epoch=++this.epoch;
-    if(this.prepare){
-      this.preparing=true;
-      this.physical=await this.prepare();
-      this.preparing=false;
-      if(epoch!==this.epoch)return;
-    }
+    this.physical=Boolean(this.physicalReady?.());
     this.key='holodeck:teleport:favorites:'+space.actorRef;
     this.favorites=new Set();
     try{
@@ -138,7 +133,6 @@ export class TeleportHud {
   async prewarm(){
     if(this.warm)return this.warm;
     this.warm=(async()=>{
-      try{await this.prepare?.();}catch{}
       try{await this.refresh();}catch{}
       try{await this.onWarm?.(this.cached);}catch{}
       globalThis.performance?.mark?.('holodeck:teleport:warm');
@@ -147,7 +141,6 @@ export class TeleportHud {
   }
 
   close(){
-    if(this.preparing){this.epoch++;return;}
     if(!this.group)return;
     clearTimeout(this.travelTimer);
     this.travelling=false;
