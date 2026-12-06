@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Exterior horizon in cinema · 2026-12-06
+
+Protected release `a597b5cdaa7c` serves
+[#209](https://github.com/AlterMundi/holodeck/pull/209) from main `7084414`.
+Installed rollback is `dd5cbfcded45`. Rebuilding the predecessor
+reproduced the served client exactly. The 41,717,760 byte package
+changes only the Brotli client and its inventory entry. All 103 installed
+members, both client encodings and the review worker matched. Access
+configuration, world run and edition matched, and protected HTTPS still
+uses shared sign-in.
+
+The [physical horizon and Cine checks](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
+followed the rooted skyline tree across the transition by day and night
+and verified the exact candidate with the native Cine control in Normal
+and Livianos. GitHub CI passed. The one local full-suite CPU duration
+assertion passed when rerun in isolation. Independent signed-in participant
+checks remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Night woodland detail · 2026-12-06
 
 Protected release `dd5cbfcded45` serves
