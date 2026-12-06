@@ -351,6 +351,32 @@ heading steps of up to 43° and 62° in the two Pi profiles. The
 candidate stays staged. The selected receiver is still
 `83185e4cd93e` with `0f6c91d25e13` for rollback.
 
+### Keyboard restart after a camera reversal
+
+In the exterior torus, keyboard travel now uses the same capped
+heading turn as touch. The travel direction still comes from the
+current view on the first step. The standing body holds its
+heading while the camera orbits. The adapter regression also
+covers starting to turn during a jump and releasing movement
+partway through. Aiming, powered flight and swimming retain their
+existing heading path.
+
+The [public Moia comparison](https://github.com/AlterMundi/holodeck/issues/21)
+used the served baseline `83185e4cd93e` and the loopback candidate
+`1cbf52d4c343` with the staged crouch cadence. Both Pi 5 V3D
+conditions crossed the threshold, held their position through a
+180° camera reversal and walked out. On Body B in Livianos the
+largest sampled body heading change at restart was 28.1° on the
+baseline and 24.4° on the candidate. On Body A in Normal it was
+43.0° and 42.3°, respectively. These are single browser traces
+at different frame intervals. The renderer was within 10° of its
+settled heading roughly 0.26 s after the first sampled 2 cm of
+travel in either baseline, and 0.46 s and 0.39 s in the candidate
+passes. These intervals do not measure response from key press.
+The browser sampling can skip updates. Unit coverage establishes
+the per-update budget and camera-relative first step. The measured
+Normal result leaves perceptual turn quality open.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with

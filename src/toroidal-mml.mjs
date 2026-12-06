@@ -133,9 +133,9 @@ export function bindToroidalMml(manager, camera, enabled, flight=()=>false, firs
       {direction:control?.direction,forward:Number(moving),climb:0};
     const travelYaw=moving?Math.PI/2-view.theta+steer.direction:motion.yaw;
     const aimed=aiming();
-    const touchStep=moving&&control===touch&&!freeVertical&&!aimed?seconds:undefined;
+    const turnStep=moving&&!freeVertical&&!aimed?seconds:undefined;
     const yaw=presentedYaw({moving,flying,aiming:aimed,cameraYaw:3*Math.PI/2-view.theta,travelYaw,
-      restingYaw:motion.yaw,touchStep});
+      restingYaw:motion.yaw,turnStep});
     const firstJump=wantsFirstJump();
     const jump=!flying&&!motion.swimming&&Boolean(firstJump||control?.jump||touch?.jump||(wet&&manual>0));
     const sprint=freeVertical?keyInputManager.getRun()||touch?.isSprinting:control?.isSprinting;
