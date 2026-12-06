@@ -81,8 +81,11 @@ phone checks, and the authorized remote voice path remain open.
 The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
 first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
 preserves the destination and existing focus owner when both WebGL
-contexts fail. Recovery remains tracked in
-[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+contexts fail. On package `95ec7abfa3e3`, cabin map focus, marking and the
+confirmed return still work after recovery. The cabin image remains blank
+after both contexts restore, including after closing the map. This was
+reproduced in Livianos on Pi 5 V3D and in SwiftShader. Visible scene
+recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
@@ -196,7 +199,11 @@ leads to its Bridge and
 The physical guest round trip passed in Normal and Livianos from the public
 ramp arrival. The paired-human fixture on the same package walked from the
 ramp to the Bridge, entered an authorized topic cabin and returned facing
-the hall. Independent signed-in participant checks remain open. The cabin
+the hall. The [current-package ramp recheck](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7467212580)
+records matched day and night views on physical Pi 5. The paired-human fixture
+in Normal received the Bridge and Pilot. The guest in Livianos walked the
+public hall with both assets denied. Neither traversal issued a passage
+request. Independent signed-in participant checks remain open. The cabin
 has a project station. The Materializador worktable and collection still
 belong to the archived room, and Taller Claymon belongs to a separate house.
 Track the reachable Materializador route and its exact project editions in
