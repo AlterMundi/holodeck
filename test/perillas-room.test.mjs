@@ -79,6 +79,8 @@ for(const [residence,retired] of [[false,false],[true,false],[true,true]])test(
     assert.deepEqual(outside.entrances,[]);
     assert.equal((await fetch(base+'api/places/'+COMPAII_HOUSE,{headers})).status,404);
     assert.equal((await fetch(base+'assets/residencia/residencia.glb',{headers})).status,404);
+    assert.equal((await fetch(base+'api/space/scene?room='+matter,{headers})).status,404);
+    assert.equal((await move('outside',matter)).status,409);
     assert.equal((await fetch(base+'api/space/scene?room='+PERILLAS_ROOM,{headers})).status,404);
     const {destinations}=await fetch(base+'api/space/destinations',{headers}).then(response=>response.json());
     assert.ok(destinations.some(item=>item.id==='terrain:arrival'));
@@ -104,6 +106,9 @@ for(const [residence,retired] of [[false,false],[true,false],[true,true]])test(
     assert.ok(destinations.destinations.some(item=>item.to===PERILLAS_ROOM));
     assert.ok(destinations.destinations.every(item=>item.to!==ATELIER_FOYER));
     assert.equal((await fetch(base+'api/space/scene?room='+ATELIER_FOYER,{headers})).status,404);
+    const matterScene=await fetch(base+'api/space/scene?room='+matter,{headers});
+    assert.equal(matterScene.status,200);
+    assert.equal((await matterScene.json()).id,matter);
     const started=await fetch(base+'api/topic-space',{headers,method:'POST',
       body:JSON.stringify({from:'outside',topic,hall:true})});
     assert.equal(started.status,200);

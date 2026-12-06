@@ -147,7 +147,7 @@ test('every admitted visitor walks through the public ship; only its audience se
   new RoomStore(join(stateDir,'houses')).save({schema:'holodeck.houses/v1',receipts:[],houses:[
     {id:house,owner:being,parcel:'parcel-west-1',revision:1,facade:{title:'Casa',color:'#4a746f',width:3,depth:1.5,height:2.5}}]});
   const runtime=await createHolodeck({stateDir,publicOrigin:'https://world.test',worldTerrain:'toroidal-terrain@1',retireResidence:true,
-    interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[],links:[]}],
+    interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[owner],links:[]}],
     matterCollection:{room:matter,projects:[{id:'fixture',resources:['a'.repeat(32)]}]},
     moiaShip:{actorRef:owner,parcel:'parcel-east-3'},moiaShipParcel:'parcel-west-1',releaseControllerRef:owner,
     worldSocketBeingRef:being,
@@ -175,6 +175,16 @@ test('every admitted visitor walks through the public ship; only its audience se
   const request=(headers,path,body)=>fetch(base+'api/'+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
   const own=await login('owner'),peer=await login('daimon'),other=await login('guest');
   const parts=await splitWalkIn(readFileSync(new URL('moia-v10.glb',kitDir)));
+
+  // The archived room stays closed to the old invitee, house owner and ordinary visitor.
+  for(const headers of [own,peer,other]){
+    const archivedVisit=await (await request(headers,'space?live=1')).json();
+    assert.ok(!archivedVisit.entrances.some(entrance=>entrance.id===matter));
+    const {destinations}=await (await request(headers,'space/destinations')).json();
+    assert.ok(!destinations.some(place=>place.to===matter));
+    assert.equal((await request(headers,'space/scene?room='+matter)).status,404);
+    assert.equal((await request(headers,'space',{from:'outside',to:matter,live:1})).status,409);
+  }
 
   // The guest: public hull, hall and colliders; nothing of the Bridge.
   const seen=await (await request(other,'space?live=1')).json();

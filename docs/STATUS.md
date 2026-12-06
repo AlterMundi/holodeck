@@ -1,5 +1,19 @@
 # Current MVP work
 
+## Active Moia Trek route evidence · 2026-12-06
+
+The selected package remains `6002334be0ae` with `f3cce77623b1` installed
+for rollback. [Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+covers the desktop cabin round trip and the Pi 5 Normal walk with a
+paired-human fixture. The physical guest walk and visits with independent
+signed-in participants remain open.
+
+The selected receiver keeps the Residencia and its former Matter route
+archived. The exact installed package refused their scene and travel
+requests. The Matter lighting measurements below used a fixture with
+Matter mounted. Qualification of an accessible workshop continues in
+[#12](https://github.com/AlterMundi/holodeck/issues/12).
+
 ## Matter worktop light handoff · 2026-12-06
 
 Protected release `6002334be0ae` serves
@@ -9,13 +23,12 @@ only the Brotli client and its inventory entry. All 104 installed members
 and both served client encodings matched. Receiving configuration and world
 run and edition matched, and protected HTTPS still uses shared sign-in.
 
-On the physical Pi 5, the first visible step in Livianos went from the
-entire change to 14.3%. The candidate delivered the same settled key and
-returned to the room key in Normal and Livianos. See
+In a physical Pi 5 fixture with the Matter room mounted, the first visible
+step in Livianos went from the entire change to 14.3%. The candidate
+retained both lighting endpoints in Normal and Livianos. See
 [the matched worktop comparisons](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
 for timings and scope checks. GitHub CI passed and local Node 24 had 723
-passes and 11 optional skips. Independent human sign-in and the continuous
-foyer-to-Matter route remain open.
+passes and 11 optional skips for that release.
 
 ## Moia Trek walk-in release · 2026-12-06
 

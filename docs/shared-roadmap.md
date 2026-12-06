@@ -127,8 +127,13 @@ remain open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
 The [Matter worktop cue](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
 keeps the inspection light from jumping on a slow frame while a piece is
 loaded. The same room and worktop states still use the authored light
-endpoints. Continue the matched material, bloom and physical walkthrough
-comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
+endpoints in a fixture with Matter mounted. The selected receiver archives
+the Residencia and its former Matter route. The
+[active Moia Trek arrival](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+leads to its Bridge and authorized topic cabins. Keep the cabin enclosure
+and the physical guest approach in the active visual review.
+Keep the playable-workshop requirement in [#12](https://github.com/AlterMundi/holodeck/issues/12)
+and the material comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
 
 The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
 repeated the approach, woodland edge and inner lookout in both physical

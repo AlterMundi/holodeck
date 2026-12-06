@@ -839,9 +839,63 @@ includes adaptive resolution and cold-frame variation.
 Both updated profiles reached the same inspection endpoint and returned to
 the same room key. No change to rendering speed can be inferred from these
 short transition samples. The shader, meshes and authored room art are
-shared with the previous edition. Participant acceptance and the continuous
-foyer-to-Matter route remain open in [#20](https://github.com/AlterMundi/holodeck/issues/20)
-and [#3](https://github.com/AlterMundi/holodeck/issues/3).
+shared with the previous edition. The selected receiver keeps the former
+foyer and Matter room archived with the Residencia. The worktop fixture
+mounts Matter to qualify the reusable lighting change. A playable
+workshop route and participant acceptance remain in
+[#12](https://github.com/AlterMundi/holodeck/issues/12),
+[#20](https://github.com/AlterMundi/holodeck/issues/20), and
+[#3](https://github.com/AlterMundi/holodeck/issues/3).
+
+## Active Moia Trek ramp and Bridge
+
+The selected receiver serves Moia Trek on the retired Residencia lot.
+The ordinary exterior scopes the ramp, hull and Bridge shell as one place.
+The human and owning daimon receive the installed Bridge fittings. An
+admitted visitor outside that pair receives the same walkable shell.
+
+On the exact served archive `6002334be0ae`, Chromium used the ramp from
+outdoor ground to the Bridge and back with locomotion. The paired-human
+fixture kept its exterior scope through the threshold. There were no
+navigation or passage requests during the walk. At a Bridge station the
+same fixture selected a project, used the cabin door and returned to the
+hall facing inward. Both cabin and return requests returned 200. In a
+separate Node 24 HTTP replay of the same archive, the former Matter room,
+Lab and foyer were absent from door and
+Teleport options. A paired-human fixture retaining an old guest grant
+received 404 for the archived scene and 409 for direct travel.
+
+On the fanless Pi 5 with V3D, the paired-human fixture walked the ramp and
+crossed the threshold in Normal, then turned and returned to ground.
+It recorded no page exceptions, navigation, passage requests or old
+palace asset loads. The hull first appeared at 41.0 s in the first cold
+run and at 7.1 s on the later warm run. The cold run supplied the ramp
+capture. The warm run supplied the full walk. These are individual samples
+and include terrain, art and browser work. In the warm run, 109 moving
+centreline samples measured 73.0 ms median and 138.5 ms p95 between
+browser frames. Both timings are baselines for further profiling. The
+fanless Pi reached 86.2 °C and reported its soft temperature limit at
+teardown, so these runs do not isolate the graphics-profile cost.
+
+The guest Livianos fixture drew the shell at the exterior start. It missed
+the ramp centreline twice under the scripted straight-ahead input, drifting
+about 2 m sideways before stopping at the jamb. The harness used a saved
+world pose for the guest and a server-selected facing for the paired
+human. Profile, identity and initial facing differ and the drift's cause
+remains open. A desktop guest fixture completed the walk on the preceding
+release `f3cce77623b1`. This release's desktop walk used the paired-human
+fixture.
+
+The cabin visit also exposes a distinct visual gap. Its current kit
+composes a floor, two jambs and workstation furniture. The enclosure is
+an invisible collision boundary, leaving exterior sky visible around the
+furniture. The archived kit's widest visible shell panel measures
+5.714 × 3.695 × 2.400 m. The cabin floor is 9.6 × 7.2 m. Use the verified
+entry and return poses to compare an enclosure fitted to that footprint.
+
+Independent signed-in use is still pending. The former worktop route
+remains evidence for the reusable Matter lighting, and the current playable
+route is tracked in [#12](https://github.com/AlterMundi/holodeck/issues/12).
 
 ## Screening route
 
