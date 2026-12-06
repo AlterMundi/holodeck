@@ -3,7 +3,14 @@
 // turning around; the animation then resolves the gait from the actual
 // displacement. Standing still, it keeps its last heading so orbiting the
 // camera around a resting body does not spin it.
-export function presentedYaw({moving=false,flying=false,aiming=false,cameraYaw,travelYaw,restingYaw}={}){
-  if(flying||aiming||moving)return Number.isFinite(cameraYaw)?cameraYaw:travelYaw;
+export function presentedYaw({moving=false,flying=false,aiming=false,cameraYaw,travelYaw,restingYaw,touchStep}={}){
+  if(flying||aiming||moving){
+    const target=Number.isFinite(cameraYaw)?cameraYaw:travelYaw;
+    if(!Number.isFinite(touchStep)||!Number.isFinite(restingYaw))return target;
+    const delta=Math.atan2(Math.sin(target-restingYaw),Math.cos(target-restingYaw));
+    // A long frame should never spend an entire turn budget at once.
+    const maxTurn=10*Math.max(0,Math.min(touchStep,.05));
+    return restingYaw+Math.max(-maxTurn,Math.min(maxTurn,delta));
+  }
   return Number.isFinite(restingYaw)?restingYaw:travelYaw;
 }
