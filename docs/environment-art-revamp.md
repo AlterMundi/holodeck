@@ -227,6 +227,39 @@ The material pass covers the western grove segment. A sustained
 thermal run, the rest of the spur and participant acceptance remain
 open.
 
+#### Dry coastal spur and inner lookout trial
+
+[Draft #200](https://github.com/AlterMundi/holodeck/pull/200) carries the
+worn route from the western grove onto the dry approach to the water and
+the climb on the other bank. The terrain evaluates the same toroidal track
+used by the existing vegetation and map. Mineral soil and a bounded cool
+skylight fill give the route a readable value difference. The colour change
+fades before the wet strip. This is one terrain material with no new maps,
+buffers, placements, collision or draw passes.
+
+Matched day and night captures cover the ridge, near bank, opposite bank
+and lookout on Pi 5 V3D. At the opposite bank by night, sampled trail
+lightness minus the two adjacent patches rose from 2.7 to 14.6 CIE L* in
+Livianos and from 3.4 to 15.7 in Normal. At the lookout it rose from
+1.7 to 10.8 and from −2.4 to 6.2, respectively. The near waterline
+has a smaller separation. Stable night poses retained matching draw
+and triangle counts. One early Normal daylight sample arrived while
+terrain was still streaming and is excluded from that comparison.
+
+Each profile walked about 12 m through the ridge at night. Livianos
+p95 was 36.2 ms before and 35.8 ms with the candidate. Normal was
+83.0 and 89.5 ms. The Pi reported current thermal flags at the end of
+all four runs and the starting temperatures differed. These are frame
+intervals from short walks with the packed app. They leave sustained
+Normal throughput and participant validation open.
+
+The reconstructed baseline client matched the served package byte for
+byte before applying the terrain patch. Trial package `cb3ebbc84fdb`
+changes only the browser bundle and its manifest against protected
+`3f5f95541f42`. The trial stays out of production during the separate
+Moia Trek integration. No change of audience, world state or installed
+rollback was made by the trial.
+
 ### Air and light
 
 Link the horizon, the terrain's distant color and the low-angle sun.

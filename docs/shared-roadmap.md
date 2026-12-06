@@ -1341,7 +1341,11 @@ uses the existing directional light to separate the figures, path and
 tree silhouettes after dark, with the warm porch retained. The tested
 departure from the first lighting pass is the higher side angle. Extend
 the night contrast work to the outer routes after matched longer
-movement and independent visitor checks.
+movement and independent visitor checks. The
+[dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
+improves night separation at the opposite bank and inner lookout on Pi 5.
+The near shoreline transition, sustained Normal throughput and participant
+validation remain open.
 
 The [installed meadow colours](environment-art-revamp.md#installed-vertex-colours-for-the-arrival-meadow)
 use the existing terrain worker and RGB stream. The [installed grass
