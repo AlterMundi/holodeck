@@ -823,7 +823,7 @@ export class MatterWorktableHud{
   }
 
   restoreTopicsFocus(){
-    if(!this.layer.canRender||!this.toolGroup||!this.toolAvailability?.topics?.visible)return false;
+    if(!this.layer.canRender)return false;
     return this.focusTool('topics',{afterPaint:true});
   }
 
