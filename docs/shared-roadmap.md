@@ -792,9 +792,11 @@ Livianos. The suggestion now stays outside active inspection while retry and
 error feedback retain priority. Matched physical comparisons still need parts
 with different colors and finishes and framing around the active controls.
 
-The [inspection framing candidate](playtest-iteration.md#framing-the-workpiece-beside-its-controls)
+The [released inspection framing change](STATUS.md#materializer-workpiece-framing--2026-12-06)
 uses the worktable and Conversation panel geometry to frame the local view.
-The existing miniature controls take over when the visitor moves.
+The existing miniature controls take over when the visitor moves. The
+[qualification record](playtest-iteration.md#framing-the-workpiece-beside-its-controls)
+retains the model and layout decisions for the wider material comparison.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight

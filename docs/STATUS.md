@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Materializer workpiece framing · 2026-12-06
+
+Protected release `7ce875e82f1d` applies the browser change from
+[#182](https://github.com/AlterMundi/holodeck/pull/182) to the previously
+installed client base. The exact rollback `fe8402125866` is installed.
+Readback matched all 103 archive members and both served client encodings,
+the existing receiving configuration, world run and edition, and the
+HTTPS redirect to the existing sign-in.
+
+The worktable frames the loaded piece beside the visible controls. Manual
+camera navigation takes over, and **Encuadrar** restores the assisted view.
+The exact candidate had zero CAD/HUD overlap for the matched terracotta
+fixture at 860 × 560. Part selection, manual camera handoff, reframe and
+exit passed on software Chromium and Pi 5 V3D in Normal and Livianos.
+This qualifies a controlled shape and device route. Multiple finishes,
+extreme close-ups and simultaneous signed-in participant acceptance remain
+in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
 ## Worktable inspection advice · 2026-12-06
 
 Protected release `fe8402125866` applies the browser change from
