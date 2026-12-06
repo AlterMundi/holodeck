@@ -59,7 +59,8 @@ Settings form under forced dual loss. The qualification package
 `a07f694cdaf4` verifies the fallback and return in Chromium on a physical
 Pi 5 with V3D, both graphics profiles and a compact touch-enabled viewport.
 Software Chromium also preserved the selected theme through Appearance
-recovery. The candidate server and HTML match the predecessor. The broader
+recovery. The [protected release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
+serves that package. Its server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
