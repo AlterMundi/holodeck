@@ -37,6 +37,22 @@ test('a retry hint fades on its own deadline and leaves durable feedback in plac
  assert.equal(notice.temporary,false);
 });
 
+test('focused work retracts storage advice without dismissing operational feedback',()=>{
+ const element={textContent:''},tasks=new Map();let id=0;
+ const notice=new WorldNotice(element,{setTimeout:fn=>{tasks.set(++id,fn);return id;},clearTimeout:key=>tasks.delete(key)});
+ notice.show('Guardá el mundo.',{advice:true});const expired=tasks.get(id);
+ notice.clearAdvice();
+ assert.equal(element.textContent,'');assert.equal(tasks.size,0);
+ notice.show('Probá de nuevo.',{hint:true});
+ notice.clearAdvice();expired();
+ assert.equal(element.textContent,'Probá de nuevo.');
+ notice.show('Guardá el mundo.',{advice:true});
+ assert.equal(element.textContent,'Probá de nuevo.');
+ notice.show('Estoy comprobando si el cambio llegó.');
+ notice.clearAdvice();
+ assert.equal(element.textContent,'Estoy comprobando si el cambio llegó.');
+});
+
 test('selection names come from the current public node, distinguishing game and result without raw identifiers',()=>{
  const id='node-private-looking-id',state={nodes:{[id]:{title:'Taller en revisión'}}};
  assert.equal(selectionLabel(id,state),'el contenido «Taller en revisión»');
