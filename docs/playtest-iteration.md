@@ -2491,3 +2491,21 @@ in the miniature controller. The fit prioritizes a readable overview.
 Very near geometry and views without a usable free area can use the
 ordinary local camera. The selected-movement and precise reframing flow
 still requires matched tests with more shapes and two signed-in participants.
+
+## Framing the visible workpiece
+
+A matched 860 × 560 comparison uses three controlled CAD scenes: a blue
+rail, a ceramic base with an oxide tower and bronze gauge, and an open
+graphite frame. Every scene loads through the existing Matter project
+and part controls. On the preceding protected package `7ce875e82f1d`,
+the hidden tower and gauge still influenced the frame. The ivory base
+spanned about 220 pixels after hiding them.
+
+The candidate uses visible mesh bounds. It intersects CAD bounds with
+the existing horizontal section, while visible glTF presentation meshes
+supply their own bounds instead of borrowing those of the selection
+proxies. A stable geometry revision triggers a refit only while the view
+is assisted. The 860 × 560 Chromium Livianos comparison measured about
+418 pixels across the unobstructed base at the same miniature pose.
+The unchanged full-assembly and uncut rail and frame provide
+separate comparisons for the existing framing.

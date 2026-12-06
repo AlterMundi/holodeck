@@ -68,7 +68,7 @@ export class WorktableFraming{
     this.requested=false;
   }
 
-  update(camera,{active,model,layout,now,reducedMotion}){
+  update(camera,{active,model,revision=0,readBounds,layout,now,reducedMotion}){
     if(!active){
       this.layoutKey=null;
       this.layoutModel=null;
@@ -88,10 +88,11 @@ export class WorktableFraming{
       this.fitted=null;
       this.transition(neutral,now);
     }
-    if(this.assisted&&model&&layout&&this.layoutSettled(model,layout,camera,now)&&
+    if(this.assisted&&model&&layout&&this.layoutSettled(model,revision,layout,camera,now)&&
       (this.fitted?.key!==this.layoutKey||this.fitted?.model!==model)){
       if(this.applied){camera.clearViewOffset();this.applied=null;}
-      const frame=fitWorktableView(camera,this.box.setFromObject(model),layout);
+      const bounds=readBounds?readBounds(model,this.box):this.box.setFromObject(model);
+      const frame=fitWorktableView(camera,bounds,layout);
       this.fitted={model,key:this.layoutKey};
       this.transition(frame??neutral,now);
     }
@@ -118,9 +119,9 @@ export class WorktableFraming{
     this.aspect=camera.aspect;
   }
 
-  layoutSettled(model,layout,camera,now){
+  layoutSettled(model,revision,layout,camera,now){
     const {width,height,work,dockTop,chat,left,right,top,bottom}=layout;
-    const key=[width,height,camera.aspect,camera.fov,dockTop,left,right,top,bottom,work?.left,work?.top,work?.right,work?.bottom,
+    const key=[revision,width,height,camera.aspect,camera.fov,dockTop,left,right,top,bottom,work?.left,work?.top,work?.right,work?.bottom,
       chat?.left,chat?.top,chat?.right,chat?.bottom].join(':');
     if(this.layoutModel!==model||key!==this.layoutKey){
       this.layoutModel=model;
