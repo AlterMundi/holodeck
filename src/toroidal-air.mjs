@@ -32,14 +32,21 @@ float toroidalStarlight(float luminance) {
   return smoothstep(.10,.32,luminance);
 }
 
-vec3 toroidalCosmosRadiance(vec3 atlas, float luminance, float nightDepth) {
-  // Compress the diffuse band before exposure. Bright stellar cores retain
-  // their decoded radiance and the water reflects the same celestial palette.
-  // Keep the gain above half so a rising atlas blend remains monotonic
-  // while the night-weighted compression comes in.
+// A longer path through the air softens the low Galactic band. Both
+// views reuse their existing atmospheric colour where the atlas recedes.
+const float toroidalCosmosAirShare = .31;
+
+float toroidalCosmosHorizonAir(float elevation, float nightDepth) {
+  return (1.0-smoothstep(.045,.38,elevation))*nightDepth;
+}
+
+vec3 toroidalCosmosRadiance(vec3 atlas, float luminance, float nightDepth, float horizonAir) {
+  // Grade the diffuse band while preserving stellar cores, then attenuate
+  // all celestial light by the same angular air path.
   float diffuseGain=.51+.14/(1.0+luminance/.05);
   float gain=mix(diffuseGain,1.0,toroidalStarlight(luminance));
-  return atlas*mix(1.0,gain,nightDepth);
+  vec3 extinction=1.0-vec3(.035,.095,.22)*horizonAir;
+  return atlas*mix(1.0,gain,nightDepth)*extinction;
 }
 
 float toroidalCosmosWindow(float elevation, float daylight) {
