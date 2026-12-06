@@ -1908,7 +1908,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         tableFlight.active&&collectionShelves.worktable.model);
       if(key){
         const targetMix=key.inspection&&tableInspection?1:0;
-        inspectionMix=targetMix+(inspectionMix-targetMix)*Math.exp(-.007*presentationElapsed);
+        // Time lost to a long frame should not play the lighting cue as a single cut.
+        const inspectionStep=Math.min(presentationElapsed,1000/30);
+        inspectionMix=targetMix+(inspectionMix-targetMix)*Math.exp(-.007*inspectionStep);
         interiorKey.position.copy(roomKeyPosition);
         interiorKey.target.position.copy(roomKeyTarget);
         interiorKey.color.copy(roomKeyColor);
