@@ -547,6 +547,11 @@ collision files from the candidate. Reuse the previous complete deployment
 for rollback. The source art and other worlds keep their existing release
 paths. Set no omission flag on a receiver that still mounts the Residencia.
 
+Set the optional top-level `moiaShipParcel` to move the ship, for example
+to the retired palace lot `parcel-west-1`. Keep `moiaShip.parcel` on a
+parcel the rollback release accepts. See
+[street lots](houses.md#street-lots-on-the-toroidal-receiver).
+
 Use `?lugar=moia-trek` on the ordinary Holodeck URL to land by the hatch.
 The existing navigation also lists Moia Trek in Teleport. Walk up to each
 door to use the ordinary passage action. Bridge projects use the scoped

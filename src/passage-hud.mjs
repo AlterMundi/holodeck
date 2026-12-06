@@ -94,7 +94,10 @@ export class PassageHud {
     if(!this.active||this.latchedFallback)return;
     const retry=this.canRetry();
     // An ordinary passage may borrow the running HUD, but need not start it.
-    if(!retry&&!this.layer.overlay)return;
+    if(!retry&&!this.layer.overlay){
+      if(this.presented)this.fallback(true);
+      return;
+    }
     try{this.paint(retry);}
     catch(error){
       this.fallback(true);
@@ -121,6 +124,8 @@ export class PassageHud {
       this.surfaceCreated=true;
       this.receive('updateComponents',{components});
     }
+    if(!retry&&this.retryPresented&&this.mirror.contains(document.activeElement))
+      this.host.focus({preventScroll:true});
     const message=this.message.textContent;
     const key=JSON.stringify([message,retry]);
     if(key!==this.key){

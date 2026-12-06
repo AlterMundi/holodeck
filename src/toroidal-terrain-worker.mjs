@@ -1,7 +1,8 @@
 import {buildReflectionBank} from './toroidal-bank-reflection.mjs';
-import {buildTerrainTile, selectTerrainTiles} from './toroidal-terrain.mjs';
+import {buildTerrainTile, selectResidencePad, selectTerrainTiles} from './toroidal-terrain.mjs';
 
 self.onmessage = ({data}) => {
+  selectResidencePad(data.residencePad);
   if (data.kind === 'reflection-bank') {
     try {
       const bank=buildReflectionBank(data.row,data.rows);

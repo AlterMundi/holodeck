@@ -9,7 +9,7 @@ import {usePineBark} from './toroidal-pine-bark.mjs';
 import {toroidalAirColor} from './toroidal-air.mjs';
 import {toroidalRotation} from './toroidal-locomotion.mjs';
 import {
-  INNER_WOODLANDS, linternaGrassCover, unmaskedExterior, TOROIDAL_TERRAIN, residenceCoordinates, residenceLocal, residencePlantClearance, terrainCoordinates, terrainElevation, terrainFrame, terrainPosition, terrainTrail,
+  INNER_WOODLANDS, districtLotClearance, linternaGrassCover, unmaskedExterior, TOROIDAL_TERRAIN, residenceCoordinates, residenceLocal, residencePlantClearance, terrainCoordinates, terrainElevation, terrainFrame, terrainPosition, terrainTrail,
   terrainWoodland, woodlandCoordinates,
 } from './toroidal-terrain.mjs';
 
@@ -40,7 +40,7 @@ export function woodlandTrees(){
     const {u,v}=woodlandCoordinates(x,z);
     const h=terrainElevation(u,v);
     const belt=terrainWoodland(u,v,h);
-    if(belt<.16||pick(708)>belt*.77||terrainTrail(u,v)>.025)continue;
+    if(belt<.16||pick(708)>belt*.77||terrainTrail(u,v)>.025||districtLotClearance(x,z,2))continue;
     const rise=(dx,dz)=>{
       const around=woodlandCoordinates(x+dx,z+dz);
       return terrainElevation(around.u,around.v);

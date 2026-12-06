@@ -133,20 +133,53 @@ export const residenceFrame=(()=>{
   return {origin,up,ex,ez};
 })();
 
-// Plot IDs stay stable across terrain editions. West 1 is reserved for the
-// existing palace and its front stair. The other lots share a level ground
-// plane with the arrival plaza, with green buffers between rows.
-const districtSize=72;
+// Plot IDs stay stable across terrain editions. West 1 is the palace
+// footprint across the street from East 1. The other lots share a level
+// ground plane with the arrival plaza, with green buffers between them.
+// Four smaller street lots sit between West 1 and East 2 at one even pitch.
+// West 2 and 3 run from West 1 toward East 2; East 3 and 4 run from East 2
+// toward West 1. West 2 and 3 use the outer edge of the palace reservation:
+// they are level lots once the Residencia is retired, and its pad keeps
+// priority on a receiver that still mounts it.
+const districtSize=72, streetLot=48, streetPitch=(districtSize+streetLot)/2;
+const streetPlots={
+  'parcel-east-1':[55,15.5,districtSize],
+  'parcel-east-2':[55,-190,districtSize],
+  'parcel-east-3':[55,-190+streetPitch,streetLot],
+  'parcel-east-4':[55,-190+2*streetPitch,streetLot],
+  'parcel-west-2':[-105,residenceFrame.origin[2]-streetPitch,streetLot],
+  'parcel-west-3':[-105,residenceFrame.origin[2]-2*streetPitch,streetLot],
+  'parcel-west-4':[-105,-370,districtSize],
+};
 export const TOROIDAL_HOUSE_PLOTS=Object.freeze([1,2,3,4].flatMap(row=>[-1,1].map(side=>{
-  const palace=row===1&&side===-1;
-  return Object.freeze({
-    id:`parcel-${side<0?'west':'east'}-${row}`,
-    x:palace?residenceFrame.origin[0]-TOROIDAL_TERRAIN.majorRadius:side===1?55:-105,
-    z:palace?residenceFrame.origin[2]:row===1?15.5:-190-90*(row-2),
-    width:palace?112:districtSize,depth:palace?112:districtSize,side,
-  });
+  const id=`parcel-${side<0?'west':'east'}-${row}`;
+  if(id==='parcel-west-1')return Object.freeze({id,x:residenceFrame.origin[0]-TOROIDAL_TERRAIN.majorRadius,
+    z:residenceFrame.origin[2],width:112,depth:112,side});
+  const [x,z,size]=streetPlots[id];
+  return Object.freeze({id,x,z,width:size,depth:size,side});
 })));
 const districtBuildable=TOROIDAL_HOUSE_PLOTS.filter(plot=>plot.id!=='parcel-west-1');
+const palaceEdge=new Set(['parcel-west-2','parcel-west-3']);
+// While the Residencia is mounted its pad owns West 1. Once the palace is
+// retired, the parcel centre becomes an ordinary level lot at the shared
+// parcel plane so another house or the Moia Trek ship can stand there.
+const formerPalaceLot=(()=>{
+  const {x,z}=TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id==='parcel-west-1');
+  return Object.freeze({x,z,width:districtSize,depth:districtSize});
+})();
+let palaceMounted=true;
+export function selectResidencePad(mounted){
+  palaceMounted=mounted!==false;
+}
+export const residencePadSelected=()=>palaceMounted;
+// Planted woodland stays off the street lots and a retired palace lot
+// (parcel-local metres). Other parcels keep their existing planting.
+const streetLots=districtBuildable.filter(plot=>plot.width===streetLot);
+export const PALACE_EDGE_LOTS=Object.freeze([...palaceEdge]);
+export function districtLotClearance(x,z,margin=0){
+  return (palaceMounted?streetLots.filter(plot=>!palaceEdge.has(plot.id)):[...streetLots,formerPalaceLot]).some(plot=>
+    Math.abs(x-plot.x)<plot.width/2+margin&&Math.abs(z-plot.z)<plot.depth/2+margin);
+}
 const linternaPlot=districtBuildable.find(plot=>plot.id==='parcel-east-1');
 // Bounds in the selected exterior's local x/z. Leave the garden strips,
 // courtyards between wings, and the perimeter planted.
@@ -216,7 +249,7 @@ function housingGrade(u,v,elevation){
   const crossTrail=wrappedDistance(v,.25)*TAU*TOROIDAL_TERRAIN.tubeRadius;
   const trailClearance=fade(Math.max(0,Math.min(1,(crossTrail-4)/13)));
   let distance=Infinity;
-  for(const plot of districtBuildable){
+  for(const plot of palaceMounted?districtBuildable.filter(plot=>!palaceEdge.has(plot.id)):[...districtBuildable,formerPalaceLot]){
     distance=Math.min(distance,Math.hypot(
       Math.max(0,Math.abs(x-plot.x)-plot.width/2),
       Math.max(0,Math.abs(z-plot.z)-plot.depth/2),
@@ -285,6 +318,8 @@ function residencePad(x,y){
   return {offset:edgeHeight*(1-fade(Math.min(1,distance/4.2))),distance};
 }
 
+const padGrade=(u,v,elevation,terrain)=>palaceMounted?residenceGrade(u,v,elevation,terrain):elevation;
+
 function residenceGrade(u,v,elevation,terrain){
   const across=Math.abs(wrap(v-residenceSite.v+.5)-.5)*TAU*terrain.tubeRadius;
   const along=wrappedDistance(u,residenceSite.u)*TAU*terrain.majorRadius*.9;
@@ -332,10 +367,10 @@ export function terrainElevation(u, v, terrain = TOROIDAL_TERRAIN) {
   const distance = Math.hypot(wrappedDistance(u, 0) * TAU * terrain.majorRadius,
     wrappedDistance(v, .25) * TAU * terrain.tubeRadius);
   const own = terrain.id===TOROIDAL_TERRAIN.id;
-  if (distance >= 76) return own?residenceGrade(u,v,housingGrade(u,v,overlookGrade(u,v,elevation)),terrain):elevation;
+  if (distance >= 76) return own?padGrade(u,v,housingGrade(u,v,overlookGrade(u,v,elevation)),terrain):elevation;
   const pavedGrade = (terrain.tubeRadius + 18) / Math.sin(wrap(v) * TAU) - terrain.tubeRadius;
   const graded = mix(pavedGrade, elevation, fade(Math.max(0, distance - 32) / 44));
-  return own?residenceGrade(u,v,housingGrade(u,v,graded),terrain):graded;
+  return own?padGrade(u,v,housingGrade(u,v,graded),terrain):graded;
 }
 
 // The low-contrast worn route wraps around the broad shoulder. A spur

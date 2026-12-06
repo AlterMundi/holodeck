@@ -18,6 +18,7 @@ import {residenceEntrances,residenceHouseDoor,residencePortalReturn,RESIDENCE_PO
 import {createCharacterPoseReview,resolveReviewPose} from './character-pose-review.mjs';
 import {InteriorSpaces, OUTSIDE, SPACE_SAVE_BYTES, interiorDocument,matterResidenceExit} from './interior-spaces.mjs';
 import {createMoiaShip} from './moia-ship-space.mjs';
+import {selectLotTitles,streetLots} from './street-lots.mjs';
 import {IMMUTABLE,REVALIDATE,assetManifest,cachePolicy,contentHash,publicAssetHandler,publicAssetIndex} from './asset-cache.mjs';
 import {ASSET_WORKER_REVALIDATED,assetWorkerSource} from './asset-worker.mjs';
 import {brotliDecompressSync} from 'node:zlib';
@@ -79,7 +80,7 @@ import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvata
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null,moiaShipParcel=null,lotTitles=null}={}){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -182,6 +183,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const localBoot=randomBytes(4).toString('hex');
   const store=stateDir?new RoomStore(stateDir):null;
   const houseStore=stateDir ? new RoomStore(join(stateDir,'houses'),{maxBytes:HOUSE_SAVE_BYTES}) : null;
+  const titledLots=selectLotTitles(lotTitles);
   const houses=new Houses({state:houseStore?.load(),parcelGrants,persist:houseStore ? state => houseStore.save(state) : null});
   const spaceStore=stateDir ? new RoomStore(join(stateDir,'spaces'),{maxBytes:SPACE_SAVE_BYTES}) : null;
   const layoutStore=stateDir?new RoomStore(join(stateDir,'layouts'),{maxBytes:LAYOUT_SAVE_BYTES}):null;
@@ -226,8 +228,11 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const ownerReader=production?ownerRoomCache(new URL('../runtime/owner-room-art/',import.meta.url)):ownerArtRequest;
   const tourReader=production?ownerRoomCache(pathToFileURL(join(stateDir,'owner-room-tours')+'/')):ownerArtRequest;
   const tours=await loadOwnerRoomTours(ownerRoomTours,baseLayout(),tourReader);
-  const ship=await createMoiaShip({selection:moiaShip,toroidal,route,
-    occupied:parcel=>topicHome?.parcel===parcel||houses.directory().some(house=>house.parcel===parcel),
+  // A retired Residencia keeps its house record for rollback; its level lot can take the ship.
+  // moiaShipParcel moves the selected ship without changing the selection earlier releases read.
+  if(moiaShipParcel!==null&&(typeof moiaShipParcel!=='string'||!moiaShip))throw Error('Select the Moia Trek parcel for the existing ship');
+  const ship=await createMoiaShip({selection:moiaShip&&moiaShipParcel?{...moiaShip,parcel:moiaShipParcel}:moiaShip,toroidal,route,palaceRetired:Boolean(retiredHouse),
+    occupied:parcel=>topicHome?.parcel===parcel||houses.directory().some(house=>house.parcel===parcel&&house.id!==retiredHouse),
     directory:new URL('../runtime/moia-trek/',import.meta.url)});
   const layoutDefinitions=replacement=>[...tours.project(baseLayout(replacement)),...(ship?.rooms??[])];
   // The Residencia's exterior is walkable and each chamber has its own threshold.
@@ -461,7 +466,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       const art={basePath,houseVisual:atelier?.houseVisual??houseVisual,
         gardenVisual:atelier?.gardenVisual??gardenVisual,sceneryAsset:atelier?.sceneryAsset,sceneryRevision:atelier?.sceneryRevision,
         commonsVisual:atelier?.commonsVisual,coastalRidges:atelier?.coastalRidges,
-        valleyHouse:valley?COMPAII_HOUSE:undefined,toroidalHouse:toroidal?COMPAII_HOUSE:undefined,authoredExteriors};
+        valleyHouse:valley?COMPAII_HOUSE:undefined,toroidalHouse:toroidal?COMPAII_HOUSE:undefined,authoredExteriors,
+        streetLots:toroidal?streetLots(titledLots,parcel=>parcel===topicHome?.parcel||parcel===(moiaShipParcel??moiaShip?.parcel)||
+          houses.directory().some(house=>house.parcel===parcel&&house.id!==retiredHouse)):undefined};
       const loads=[document.load(worldDocument(room,art))];
       if(arrivalDocument)loads.push(arrivalDocument.load(worldDocument(room,{...art,deferDressing:true})));
       await Promise.all(loads);
@@ -2204,7 +2211,7 @@ export async function main(){
   validateWorldPorts({...receiving});
   const nativeRoomAuthority=receiving&&Object.hasOwn(receiving,'authoritySocket')?createNativeRoomAuthority(receiving.authoritySocket):null;
   const nativeReviewAuthority=nativeRoomAuthority?createNativeReviewAuthority(receiving.authoritySocket):null;
-  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,assignedHumanAvatar:receiving?.assignedHumanAvatar,ekoStudioSha256:receiving?.ekoStudioSha256,activateAssignedAvatar:receiving?.activateAssignedAvatar===true,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact,topicHome:receiving?.topicHome,moiaShip:receiving?.moiaShip});
+  const runtime=await createHolodeck({production,stateDir,releaseControllerRef:receiving?.releaseControllerRef,privatePersonalAvatar:receiving?.privatePersonalAvatar,assignedHumanAvatar:receiving?.assignedHumanAvatar,ekoStudioSha256:receiving?.ekoStudioSha256,activateAssignedAvatar:receiving?.activateAssignedAvatar===true,mosaicCompanion:receiving?.mosaicCompanion===true,basePath:receiving?.basePath||'/',publicOrigin:receiving?.origin,identityResolver:resolver,nativeFactory,worldSocket:receiving?.worldSocket,worldSocketBeingRef:receiving?.worldSocketBeingRef,worldPorts:receiving?.worldPorts,nativeReviewAuthority,contentVisits:receiving?.contentVisits,contentNodes:receiving?.contentNodes,nativeRoomAuthority,conversationOrigins:receiving?.conversationOrigins||[],ownNative:receiving?.ownNative??false,interiorSpaces:receiving?.interiorSpaces??[],gallerySelection:receiving?.gallery,matterCollection:selectMatterAppearance(receiving),artProfile:receiving?.artProfile,worldTerrain:receiving?.worldTerrain,ownerRoomArt:receiving?.ownerRoomArt??[],ownerRoomTours:receiving?.ownerRoomTours??[],ownerExteriors:receiving?.ownerExteriors??[],parcelGrants:receiving?.parcelGrants??(production?[]:null),atelierWorkshop:receiving?.atelierWorkshop??null,atelierCamera:receiving?.atelierCamera??null,resolveHouseHome:hostedHouseHome(receiving?.houseHomeDac,receiving?.origin),questbook:configuredQuestbook(receiving,stateDir),perillasArtifact:receiving?.perillasArtifact,topicHome:receiving?.topicHome,moiaShip:receiving?.moiaShip,moiaShipParcel:receiving?.moiaShipParcel??null,lotTitles:receiving?.lotTitles});
   const port=Number(process.env.PORT||18940);
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Select a valid loopback port');
   if(process.env.HOST&&process.env.HOST!=='127.0.0.1')throw Error('Use the existing loopback gateway');
