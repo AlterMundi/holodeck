@@ -432,3 +432,33 @@ than one meter. The desktop fixture kept antialiasing in automatic mode
 and moved with WASD. A separate captured portal trial retained the lighter
 WebGL context through entry and return. A failed initial location lookup
 recovered on touch retry without losing the selected quality.
+
+## Moia Trek startup and profile persistence
+
+The protected package `467f44320c94`, browser `a99927925582` and installed
+rollback `f4f906202e5b` were the basis for the physical Pi 5 V3D test. The
+fixture used one authenticated actor and the same daytime ramp arrival
+at 660 × 445 CSS px. The endpoint required the exterior hull, at least
+0.35 m of horizontal progress with W held and eight consecutive animation
+intervals within 180 ms. It measures the first qualifying sample. The
+entry overlay and hull-attachment mark are separate.
+
+Livianos fresh profiles reached the sample at **49.0 s** and **47.8 s**.
+Re-entry in the same browser took **11.5 s** and a browser restart retaining
+its profile took **13.1 s**. The Chromium GPU cache directory grew from
+0.56 MB to 6.63 MB. The longest observed task dropped from 11.9 s in the
+first fresh visit to 0.7 s in the retained-profile restart. The separate
+Normal cold run reached the sample at **57.1 s**. Different cache
+and thermal states preclude ranking the graphics profiles.
+
+With the HTTP cache and asset service worker bypassed at the next restart,
+the server sent the complete client bundle and hull. That visit reached the
+walking sample at 23.0 s. The benefit survived those asset
+transfers. The experiment does not isolate which persisted browser cache
+contributed to it.
+
+The thermal soft-limit flag appeared in some visits. The retained-profile
+results come from controlled fixtures. They establish neither sustained
+motion throughout the world nor independent participant acceptance. The
+[world art qualification record](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465075944) tracks cold first-use renderer
+cost and the case that refetched the measured assets.
