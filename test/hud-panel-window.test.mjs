@@ -41,13 +41,14 @@ test('a moved panel follows changed host insets without losing its preferred pla
 });
 
 
-test('the keyboard temporarily fits the shared frame inside the scrolled visual viewport',()=>{
+test('the keyboard temporarily fits the shared frame inside the scrolled visual viewport',async()=>{
   const viewport=Object.assign(new EventTarget(),{height:780,offsetTop:0,scale:1});
   const window=Object.assign(new EventTarget(),{
     visualViewport:viewport,innerWidth:390,innerHeight:780,navigator:{maxTouchPoints:1},
     matchMedia:()=>Object.assign(new EventTarget(),{matches:true}),
   });
-  const frame={},doc={defaultView:window,activeElement:frame},attrs=new Set(),vars=new Map();
+  const frame={},doc=Object.assign(new EventTarget(),{defaultView:window,activeElement:frame});
+  const attrs=new Set(),vars=new Map();
   const panel={ownerDocument:doc,style:{setProperty:(k,v)=>vars.set(k,v),removeProperty:k=>vars.delete(k)},
     hidden:false,classList:{contains:()=>true},dataset:{},contains:node=>node===frame,
     toggleAttribute:(name,on)=>on?attrs.add(name):attrs.delete(name),
@@ -65,6 +66,20 @@ test('the keyboard temporarily fits the shared frame inside the scrolled visual 
   viewport.dispatchEvent(new Event('scroll'));
   assert.equal(panel.style.top,'53px');
   assert.equal(panel.style.height,'334px');
+  const blockedMove=new Event('keydown',{cancelable:true});
+  move.dispatchEvent(Object.assign(blockedMove,{key:'ArrowDown'}));
+  assert.equal(blockedMove.defaultPrevented,false);
+
+  doc.activeElement=null;
+  doc.dispatchEvent(new Event('focusout'));
+  await Promise.resolve();
+  assert.ok(!attrs.has('data-keyboard-viewport'));
+  assert.deepEqual({top:panel.style.top,height:panel.style.height},preferred);
+  doc.activeElement=frame;
+  doc.dispatchEvent(new Event('focusin'));
+  await Promise.resolve();
+  assert.ok(attrs.has('data-keyboard-viewport'));
+  assert.equal(panel.style.top,'53px');
   Object.assign(viewport,{height:780,offsetTop:0});
   viewport.dispatchEvent(new Event('resize'));
   assert.deepEqual({top:panel.style.top,height:panel.style.height},preferred);
