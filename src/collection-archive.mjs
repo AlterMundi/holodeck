@@ -1,5 +1,6 @@
 import {disposeModel,placeGalleryModel} from './gallery-models.mjs';
 import {staticModelLevels,wantsDetailedModel} from './static-model-lod.mjs';
+import {collectionPlate} from './collection-plate.mjs';
 
 const identity=edition=>edition.resource+':'+edition.version;
 const fullKey=edition=>identity(edition)+':'+(edition.representative?.sha256??'');
@@ -42,19 +43,16 @@ export class CollectionArchive{
       return;
     }
     this.removeModel();
-    this.label?.remove();this.label=null;
+    this.plate?.remove();this.plate=null;
     this.edition=edition;
     this.status.textContent='';
     if(edition){
-      const label=this.root.ownerDocument.createElement('m-label');
-      const chars=Array.from(edition.label),short=chars.length>35?chars.slice(0,34).join('')+'…':edition.label;
-      const values={content:short,x:this.anchor.x,y:1.12,z:this.anchor.z+.75,
-        width:2.01,height:.165,'font-size':12,padding:4,alignment:'center',color:'#19332f','font-color':'#fff0cc',
-        collide:'false'};
-      for(const [key,value] of Object.entries(values))label.setAttribute(key,String(value));
+      // The authored cabinet base is 1.40 m deep and reaches 0.839 m.
+      const {mount,label}=collectionPlate(this.root.ownerDocument,{title:edition.label,
+        x:this.anchor.x,y:.72,z:this.anchor.z+.702,width:2.01,height:.165,fontSize:12,padding:4,limit:35});
       label.setAttribute('data-collection-archive','');
-      this.root.append(label);
-      this.label=label;
+      this.root.append(mount);
+      this.plate=mount;
     }
     this.controls();
   }
