@@ -36,7 +36,12 @@ The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-r
 covers project, piece, cut and input handoff across both renderers.
 Independent participant acceptance remains in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
-The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
+The [Teleport renderer recovery release](a2ui-migration.md#teleport-during-renderer-recovery)
+is served in `f4f906202e5b` with `4319d665c318` installed for rollback.
+The catalog and touch toolbelt action remain usable under dual WebGL loss.
+The [qualification record](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7464550706) tracks participant acceptance.
+
+The earlier comparison build is `0690d4dae3a8` with `c23604b6b84f` installed for
 rollback. In isolated visits on the exact package, the
 [map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
 retain their own theme across reload in both Pi 5 graphics profiles.
