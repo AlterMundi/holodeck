@@ -213,6 +213,24 @@ fixture lacked that extension. World art #3 owns startup qualification
 and the ramp cue. These results are from controlled fixture visits.
 Startup changes and independently signed-in visits remain unqualified.
 
+The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
+measured about 27–29 s to attach the hull on the first visit and 4–5 s
+after ordinary reloads in the same browser. The warm hard reload transferred
+about 3 MB and attached the hull in 6.1 s. Normal could draw the hull while
+the terrain along the ramp was still settling. Track the first settled
+exterior frame as well as the hull attachment mark. The Pi reported
+intermittent thermal limits during this fixture test.
+
+[Peer ramp trials](https://github.com/AlterMundi/holodeck/issues/22#issuecomment-7457208595)
+distinguished the received network pose from the actual presented avatar.
+The companion maintained scale and followed through the public hall in both
+Pi 5 profiles. The received-position outlier did not recur in the repeat runs.
+Independent signed-in acceptance remains open.
+
+The [topic map labels](STATUS.md#topic-map-marking-and-return--2026-12-06)
+are live. Fixture recovery preserved keyboard focus and the marked exit.
+The Topics overlap remains with [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7457077217).
+
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
 Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
