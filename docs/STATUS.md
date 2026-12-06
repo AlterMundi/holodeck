@@ -1,5 +1,25 @@
 # Current MVP work
 
+## Touch flight and camera steering · 2026-12-06
+
+Protected release `8a2615f759af` serves source `9ab1c96`. The previous
+release, `7160f636b5e2`, is the installed rollback. All 103 archive members,
+the decoded served client, receiving configuration and world run matched.
+
+On touch displays, the outdoor toolbar shows **Volar**. The right-hand
+controls show jump and crouch on dry ground, then ascent and descent
+in flight or water. The movement stick keeps its input when those controls
+change. While the stick is displaced, a second finger can turn the camera
+and steer the character before either finger lifts. A drag while standing
+still frames the same stationary character.
+
+The Chromium touch fixture verified a short jump, grounded crouch,
+5.28 m of ascent, 4.67 m of descent, and heading change with both fingers
+held in a 390 × 844 viewport. At rest, the camera turned 1.54 rad and the
+body stayed fixed. The 844 × 390 fixture showed the flight switch and
+vertical controls. Node checks passed 688 with eight skips. The paired
+phone's direct trial remains open.
+
 ## Entry when 3D graphics are unavailable
 
 Holodeck's existing entry panel explains when the browser cannot initialize
