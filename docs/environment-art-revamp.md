@@ -1545,6 +1545,45 @@ The [protected release](STATUS.md#dry-trail-at-the-cave-turn--2026-12-06)
 retains the existing world and access, with the prior package installed
 for rollback.
 
+## Low sky colour and lake reflection
+
+The horizon has its own radial up direction at each point on the torus.
+This treatment trades some of the low celestial atlas for the existing air
+colour and gives the atlas a warmer grade through that part of the sky.
+The sky and the water use the same angular fade and colour coefficients.
+The fade ends at a sine of elevation of 0.38, about 22°. At full daylight
+the existing branch skips the night grade. This uses the same sky and
+water draw passes and texture samples.
+
+On physical Pi 5 V3D, matched trail poses in Normal and Livianos covered
+local daylight 1.0, dusk 0.588 and night 0.0. The selected daylight sky
+crops matched pixel for pixel. The dusk low-band change was about 1 RGB
+level per channel on the 0–255 scale. At night, mean display luma in
+that band rose from 5.75 to 7.17 in Normal and 8.28 to 10.12 in
+Livianos. At one sampled canopy edge the gap between the sky and
+canopy rose from 4.87 to 5.67 levels in Normal and 5.92 to 6.72 in
+Livianos.
+
+The final Normal client repeated the comparison with the Galactic centre
+about 11° above open water on the simulated May night. At the same
+camera and 473 × 286 buffer the bright sky crop went from 137.06 to
+121.63 mean display luma. Its visible shimmer went from 57.52 to 52.29.
+An open-water control was within 0.001 RGB levels per channel. Those
+frames kept 133 calls and 215,586 triangles. An upper-sky control above
+the fade covered 155,628 pixels and matched exactly.
+
+The final Normal night sweep used the same camera path and fixed buffer.
+After parking the browsers at 77.65 and 78.20 °C, the passes started at
+82.05 and 80.95 °C, with no current limit flags. The interval median
+was 46.65 then 46.90 ms, with p95 at 92.4 then 97.3 ms. Whole-composer
+GPU medians were 48.43 and 47.24 ms over 15 samples each. Both passed
+into the soft thermal limit, so these short measurements describe this
+test. Sustained pacing and independent participant acceptance remain open.
+
+The [protected release](STATUS.md#low-night-sky-and-lake-reflection--2026-12-06)
+retains the world and access, and keeps the previous package installed
+for rollback.
+
 ## Inner woodland in flight and in cinema
 
 Four continuous approaches on physical Pi 5 V3D used the deployed

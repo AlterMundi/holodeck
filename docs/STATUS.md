@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Low night sky and lake reflection · 2026-12-06
+
+Protected release `3ee9a1357bd5` serves
+[#248](https://github.com/AlterMundi/holodeck/pull/248) from main `c7dea2f`.
+The browser revision is `3ec1053e9c73`. The installed rollback is
+`fbdccc798677`. The archive changes the browser bundle and its inventory
+entry. All 105 installed members and the served client matched.
+Receiving configuration, world run, edition and protected HTTPS sign-in
+matched.
+
+The [same-camera sky and lake comparison](environment-art-revamp.md#low-sky-colour-and-lake-reflection)
+covers physical Normal and Livianos, daylight and dusk controls, and a
+night view facing the Galactic reflection. The exact final package
+repeated the reflective and upper-sky poses in Normal and rendered the
+complete comparison path in Livianos. GitHub CI passed the build and 727
+tests with 11 optional skips. Independent visitor acceptance remains open.
+
 ## Dry trail at the cave turn · 2026-12-06
 
 Protected build `fbdccc798677` serves
