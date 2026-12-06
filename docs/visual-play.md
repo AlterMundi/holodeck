@@ -491,8 +491,8 @@ and 55.5 s (Normal) in fresh profiles. The corresponding same-browser
 visits took 12.3 s and 16.8 s. The longest fresh task took 11.9 s in
 Livianos and 11.8 s in Normal.
 
-The first observed synchronous program queries for an environment-mapped
-standard material and a fogged basic material accounted for 7.7 + 2.5 s
+The first observed expensive program queries for an environment-mapped
+standard material and a fogged basic material waited 7.7 + 2.5 s
 in Livianos and 7.5 + 2.6 s in Normal. These durations include previously
 queued graphics work. The probe identifies the call that waited and the
 program bound to it. Total time for a compiler stage remains unmeasured.
@@ -530,35 +530,38 @@ A separate Livianos visit aligned Chromium's trace with 49 Hz
 user-mode samples from the GPU process's main thread. Symbols came from
 the installed Mesa Gallium build ID
 `7a805b07bc4fff50534211c2b465dce7a2d29397`.
-Gallium was executing in 354 of the 379 samples during the water query
-and 114 of the 128 samples during the hull-marker query. Both intervals
+The profiled programs matched the water and hull-marker programs from
+the call-site runs in shader type, source length and captured defines.
+Gallium was executing in 354 of 379 samples in the first query interval
+and 114 of 128 in the second. Both intervals
 included native V3D shader compilation, register allocation and
 copy propagation. The water interval also repeatedly contained
-`v3d_update_compiled_fs` and register spilling. The sample window
-identifies late driver compilation in the command stream.
+`v3d_update_compiled_fs` and register spilling. The samples place
+driver shader compilation inside both query intervals.
 [Raspberry Pi Mesa symbol packages](https://archive.raspberrypi.com/debian/pool/main/m/mesa/).
 
 A later pass enabled Chromium's decoder trace in the fixture. It
 recorded a preceding indexed draw overlapping 7.52 s of the water
 query and a second draw overlapping 2.50 s of the hull-marker query
 in Livianos. Normal reproduced the same order, with overlaps of 7.28 s
-and 2.62 s. In Normal the page submitted three 1,536-index terrain
-draws before querying water and two water draws before querying the hull
-marker, with no other material submitted in those intervals on that
-context. The first-use costs point to the coarse terrain and water
-draws. The temporary hull marker's program linked in 3–5 ms in this
-pass. Both captures reported zero trace loss. Exact driver variants
-within the draws remain open.
+and 2.62 s. In Normal the page submitted three 1,536-index draws with
+an environment-mapped, vertex-colored standard material before querying
+water. This matches the coarse terrain's 16 × 16 grid and material.
+The page submitted two water draws before querying the hull marker.
+The temporary hull marker's program linked in 5.27 ms in Livianos and
+2.92 ms in Normal. Both captures reported zero trace loss. Exact driver
+variants within the draws remain open.
 [Chromium's GPU decoder](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc).
 
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
 uniform change invalidated it. The matched package changed only the browser
-bundle in the payload. The physical probe observed six draws of the stock
-sky into cube faces in each arm. The toroidal atmosphere hides that sky
-mesh for the outdoor view. An 8 × 8 HalfFloat sample from each of the six
-faces matched after movement. This comparison covers the sampled region
-of the daytime environment texture.
+bundle in the payload. The physical probe observed one set of six stock
+sky cube draws in each arm. The toroidal atmosphere hides that sky mesh
+for the outdoor view. The draw count did not show that the trial removed
+graphics work. An 8 × 8 HalfFloat sample from each of the six faces matched
+after movement. This comparison covers the sampled region of the daytime
+environment texture.
 
 Fresh Livianos reached movement at 51.1 s on the selected client and
 45.1 s on the trial. Same-browser re-entry took 13.7 s and 16.0 s.

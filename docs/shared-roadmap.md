@@ -269,7 +269,7 @@ longest startup task at 11.9 s and delayed Bridge and crew visibility.
 
 The [cold graphics program trace](visual-play.md#moia-trek-cold-graphics-program-trace)
 reproduced the initial wait in both graphics profiles on protected
-package `95ec7abfa3e3`. The first two program queries together waited
+package `95ec7abfa3e3`. The first two blocking program queries together waited
 about ten seconds in each cold visit. Debugger attribution located the
 water surface and the temporary ship marker at those calls. The process
 trace puts most of the wait in CPU work on Chromium's graphics thread.
