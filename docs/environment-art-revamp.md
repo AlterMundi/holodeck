@@ -256,11 +256,37 @@ current thermal flag at the end of this repeat. These short walks leave
 Normal throughput unresolved and the trial stays unpromoted.
 
 The reconstructed baseline client matched the served package byte for
-byte before applying the terrain patch. Trial package `cb3ebbc84fdb`
-changes only the browser bundle and its manifest against protected
-`3f5f95541f42`. The trial stays out of production during the separate
-Moia Trek integration. No change of audience, world state or installed
-rollback was made by the trial.
+byte before applying the terrain patch. The trial stays out of production
+during the separate Moia Trek integration. No change of audience, world
+state or installed rollback was made by the trial.
+
+The follow-up keeps the fine spur calculation and rejects fragments
+outside a conservative 11 m band first. The band uses the double-angle
+identity in the upper half of the torus and allows for both track endpoints,
+the existing 3.6 m radius, and conversion to world longitude. The bound
+was 9.765 m and a dense numerical probe covered 89,945 positions. WebGL on
+physical Pi 5 V3D evaluated 109,610 positions, including 60,863 visible
+mask values, with zero differences. In Livianos, both camera poses
+matched exactly and two path-only night crops were pixel-identical to the
+first guard trial. The packaged follow-up completed the night walk at
+35.5 ms p95 with the same 87 draw calls.
+
+Automatic Normal varied the drawing buffer across runs. Stock measured
+55.2 ms p95 at 475 × 319 on entry. The optimized draft measured 66.7 ms
+p95 at 578 × 387 on entry. Treat those samples as observations of
+adaptive graphics, rather than a comparison of the shader at the same
+rendering resolution. The exact follow-up archive `c43af3babefa` changes
+only the browser bundle and its manifest against protected
+`3f5f95541f42`.
+
+A separate Normal fixture fixed the drawing buffer at 374 × 250
+throughout both 12 m walks. Both starts were 74.9 °C, both returned no
+current throttle flag and both ended the sample at 165 draw calls. With
+stock and the guarded trial, median frame intervals were 36.1 and
+32.4 ms, and p95 was 66.7 and 49.9 ms. A reduced fixed buffer makes the
+pair comparable but does not establish sustained throughput at the
+default adaptive resolution or show what independently signed-in
+visitors see.
 
 ### Air and light
 
