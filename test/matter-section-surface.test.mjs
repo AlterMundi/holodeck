@@ -65,6 +65,8 @@ test('the preview waits for a settled cut and clears when the model or cut chang
     return {group,parts:new Map([['box',mesh]]),cutHeight:0,frameRevision:1};
   };
   const first=create(),second=create();
+  const graphite=first.parts.get('box').userData.matterColour.set('#282c32');
+  const ivory=second.parts.get('box').userData.matterColour.set('#fff5e7');
   preview.update(first,2);
   assert.equal(preview.caps.size,0);
   preview.update(first,100);
@@ -72,6 +74,8 @@ test('the preview waits for a settled cut and clears when the model or cut chang
   assert.ok(initial?.visible);
   assert.equal(initial.userData.matterSection,true);
   assert.equal(initial.castShadow,false);
+  assert.ok(initial.material.color.b>graphite.b);
+  assert.ok(Math.abs(initial.material.color.r/initial.material.color.b-graphite.r/graphite.b)<1e-8);
   first.group.position.y=.25;
   preview.update(first,101);
   assert.equal(initial.visible,false);
@@ -88,5 +92,7 @@ test('the preview waits for a settled cut and clears when the model or cut chang
   preview.update(second,220);preview.update(second,315);
   const replacement=preview.caps.values().next().value;
   assert.ok(replacement?.visible&&replacement!==initial);
+  assert.ok(replacement.material.color.r<=.92);
+  assert.ok(Math.abs(replacement.material.color.g/replacement.material.color.r-ivory.g/ivory.r)<1e-8);
   for(const model of [first,second])model.group.traverse(object=>{object.geometry?.dispose();object.material?.dispose();});
 });
