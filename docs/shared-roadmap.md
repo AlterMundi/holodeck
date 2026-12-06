@@ -1357,6 +1357,10 @@ Pi 5 but reached thermal limits on both builds. The refreshed trial
 `cd1eefbcbd23` qualified the local dry-to-wet transition in matched
 Normal and Livianos views against protected `a07f694cdaf4`. Sustained
 performance without thermal limits and participant validation remain open.
+The follow-up confirmed a soft temperature limit on the protected build
+within the first 10 s under the selected fanless Pi profile. Use adequate
+cooling for the sustained throughput comparison and retain the fanless
+numbers separately.
 
 The [installed meadow colours](environment-art-revamp.md#installed-vertex-colours-for-the-arrival-meadow)
 use the existing terrain worker and RGB stream. The [installed grass

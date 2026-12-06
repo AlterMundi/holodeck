@@ -337,6 +337,22 @@ so the new comparison qualifies visual evidence only. The draft remains
 provisional pending a sustained Normal comparison without thermal limits
 and independent visitor validation.
 
+A follow-up on the same protected and draft packages kept the Pi 5's
+selected fanless 1.5 GHz profile. Browser lifecycle freeze alone left the
+renderer active. Suspending the fixture compositor and parking its tab
+lowered V3D to 500 MHz and let the prepared scene cool. The protected run
+resumed at 76.55 °C without current limit flags, then covered 153.08 m
+at 374 × 250 with no scaler transitions. The first current soft
+temperature limit was sampled 9.91 s into the walk. It reached 84.8 °C.
+Samples were at roughly 2 s intervals, so transient flags between samples
+remain possible.
+
+The draft did not meet the same initial cooldown criterion within the
+bounded run. There is no matched new frame-time pair. Keep the earlier
+fixed-buffer evidence separate. Sustained Normal qualification needs a
+physical run under adequate cooling, with both packages coming from the
+same graphics and thermal state. The measured fanless profile is retained.
+
 ### Air and light
 
 Link the horizon, the terrain's distant color and the low-angle sun.
