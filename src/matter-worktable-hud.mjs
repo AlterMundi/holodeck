@@ -79,8 +79,8 @@ const toolPanelMinWidth=.5; // Minimum in the Proyección HudPanel catalog.
 const toolScale=286; // Proyección's .154-unit button target is 44 CSS px at this scale.
 const toolGap=.035,touchToolGap=.018,toolRowHeight=.18,toolPadding=.12,dockBottomMargin=.035;
 const iconToolPixels=48;
-const toolNames=['toggle','flight','map','teleport','cinema','open','talk','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
-const toolPixels={toggle:148,flight:71,map:130,teleport:164,cinema:86,open:154,talk:134,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
+const toolNames=['toggle','flight','map','teleport','cinema','open','talk','topics','projects','home','mic','speaker','appearance','video','bridge','plant','undo','activity','visit','endVisit','fullscreen','more'];
+const toolPixels={toggle:148,flight:71,map:130,teleport:164,cinema:86,open:154,talk:134,topics:88,projects:166,home:122,mic:130,speaker:110,appearance:138,video:96,bridge:182,plant:100,undo:92,activity:126,visit:124,endVisit:140,fullscreen:48,more:48};
 
 function opticalRole(surface,id,component){
   if(surface===worldMapId||surface===worldBearingId||id==='map')return 'navigation';
@@ -90,7 +90,7 @@ function opticalRole(surface,id,component){
 // Use text for tools that have no distinct glyph in the installed catalog.
 const toolIcons={map:'map',cinema:'video',talk:'conversation',appearance:'appearance',activity:'activity',
   fullscreen:'resize'};
-const toolPriority=['flight','open','mic','speaker','map','talk','projects','home','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
+const toolPriority=['flight','open','mic','speaker','map','talk','topics','projects','home','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
 const compactToolPixels={open:86,map:110,teleport:150,talk:116,appearance:122,video:96,activity:110};
 function pixelsForTool(id,{compact,iconOnly}){
   if(iconOnly&&Object.hasOwn(toolIcons,id))return iconToolPixels;
@@ -588,6 +588,7 @@ export class MatterWorktableHud{
     if(this.mode===mode)return;
     const leaving=this.active;
     if(leaving){
+      this.pendingToolFocus=null;
       if(this.windows.drag?.id===surfaceId)this.windows.cancelDrag();
       this.table.stop?.();
       this.send('deleteSurface',{});
@@ -780,7 +781,11 @@ export class MatterWorktableHud{
 
   focusMap(){return this.hud.focusAccessibleControl(worldMapId,'close');}
 
-  focusTool(name){
+  focusTool(name,{afterPaint=false}={}){
+    if(afterPaint){
+      this.pendingToolFocus=name;
+      return true;
+    }
     const visible=this.toolLayout?.rows.some(row=>row.ids.includes(name));
     const target=visible?name:!this.toolAvailability?.toggle.pressed?'toggle':this.toolOverflow?'more':name;
     return this.hud.focusAccessibleControl(toolbeltId,target);
@@ -1637,6 +1642,13 @@ export class MatterWorktableHud{
       }
     }
     if(this.toolGroup)this.document.body.dataset.a2uiToolbelt='';
+    if(painted&&this.toolGroup&&this.pendingToolFocus){
+      const name=this.pendingToolFocus;
+      this.pendingToolFocus=null;
+      const focused=this.document.activeElement;
+      if((focused===this.document.body||focused===this.canvas)&&!this.focusTool(name))
+        this.focusWorld();
+    }
   }
 
   dispose(){
