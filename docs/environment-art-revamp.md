@@ -1442,15 +1442,17 @@ three Brotli files total 84,010 bytes. Their glTF geometry buffers total
 302,828 bytes and the models contain no images. The verified buffer
 total measures the model payload in the GLBs.
 
-At the same walking-height pose the near plants add distinct low shapes
+At one walking-height pose, each 860 × 520 day/night pair shows how the
+near plants add distinct low shapes
 next to the trail by day. The leaves and pumice have a weaker silhouette
 at night. A 3,750-pixel control crop in the middle of the flagstones matched
 exactly in each day and night pair. The art comparison covers this verge
 at that pose.
 
 At 473 × 286, both comparisons found three additional median draw calls
-across 36 matched direction and position bins. The visible-minus-masked
-median frame-interval delta was +1.1 ms in the first pair and −2.0 ms in
+across 36 matched direction and 1 m position bins, with at least three
+moving frames in each arm per bin. The median of the per-bin
+visible-minus-masked frame-interval differences was +1.1 ms in the first pair and −2.0 ms in
 the reversed pair. The two visible arms themselves differed by −1.2 ms
 under the same matching. Median whole-composer GPU time across the legs
 was 40.3 and 41.4 ms with plants visible and 42.0 and 40.7 ms with them
