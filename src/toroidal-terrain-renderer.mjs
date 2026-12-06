@@ -39,10 +39,10 @@ export function toroidalSunDirection(position, terrain = TOROIDAL_TERRAIN, local
 }
 
 const glsl = value => value.toFixed(4);
-// The upper western spur matches terrainTrail's procedural planting mask.
+// The visible spur matches terrainTrail's procedural planting mask.
 // Keep its paint in the renderer so motion-study inputs retain their revisions.
 const spurTrack = `
-  float westernSpurAt(vec3 position, float horizontal) {
+  float spurAt(vec3 position, float horizontal) {
     const float tau=6.28318530718;
     const float shoulder=.25;
     const float end=${glsl(TOROIDAL_OVERLOOK.v)};
@@ -149,26 +149,38 @@ const terrainShading = {
     float holoMeadowRoughness = mix(.96,.995,litterWeight);
     float holoTrailMask = 0.0;
     float holoTrailRoughness = .90;
-    // Resolve the narrow spur per fragment where the woodland flora
-    // already steps away from it. Keep the authored arrival intact.
-    if(approach.x < -14.0 && vHoloWorld.y > 425.0 && length(approach)<205.0){
-      float westernSpur=westernSpurAt(vHoloWorld,across+${glsl(TOROIDAL_TERRAIN.majorRadius)})
-        *smoothstep(14.0,21.0,-approach.x)
+    // Resolve the existing route per fragment where the streamed vertex
+    // tint blurs it. Only evaluate the radial track near its dry corridor.
+    bool groveCorridor = approach.x < -14.0 && approach.x > -205.0
+      && abs(approach.y) < 205.0 && vHoloWorld.y > 425.0;
+    bool outerCorridor = approach.x < -108.0 && approach.x > -590.0
+      && approach.y > 39.0 && approach.y < 125.0 && vHoloWorld.y > 17.0;
+    if((groveCorridor||outerCorridor)&&vHoloHeight>${glsl(TOROIDAL_TERRAIN.waterLevel+.08)}){
+      float grove = groveCorridor?smoothstep(14.0,21.0,-approach.x)
         *(1.0-smoothstep(164.0,205.0,length(approach)))
-        *smoothstep(425.0,445.0,vHoloWorld.y)
-        *smoothstep(${glsl(TOROIDAL_TERRAIN.waterLevel+.08)},${glsl(TOROIDAL_TERRAIN.waterLevel+.9)},vHoloHeight);
-      if(westernSpur>.001){
+        *smoothstep(425.0,445.0,vHoloWorld.y):0.0;
+      float outer = outerCorridor?smoothstep(108.0,164.0,-approach.x)*(1.0-grove)
+        *(1.0-smoothstep(550.0,590.0,-approach.x))
+        *smoothstep(39.0,49.0,approach.y)*(1.0-smoothstep(115.0,125.0,approach.y))
+        *smoothstep(17.0,29.0,vHoloWorld.y):0.0;
+      float dry = smoothstep(${glsl(TOROIDAL_TERRAIN.waterLevel+.08)},
+        ${glsl(TOROIDAL_TERRAIN.waterLevel+.9)},vHoloHeight);
+      float coverage = dry*(grove+outer);
+      float spur = coverage>.001?spurAt(vHoloWorld,across+${glsl(TOROIDAL_TERRAIN.majorRadius)})*coverage:0.0;
+      if(spur>.001){
+        float continuation = outer/(grove+outer);
         float dust=ringNoise(approach*vec2(.51,.34)+vec2(8.0,5.0));
         float grainFade=1.0-smoothstep(.10,.32,meadowFootprint);
         float grit=grainFade>.001?ringNoise(approach*5.7)-.5:0.0;
-        vec3 soil=mix(vec3(.21,.144,.075),vec3(.38,.284,.177),dust)
-          +grit*grainFade*vec3(.12,.09,.065);
-        diffuseColor.rgb=mix(diffuseColor.rgb,soil,westernSpur*.92);
-        holoMeadow*=1.0-westernSpur;
-        litterWeight*=1.0-westernSpur;
-        holoTrailMask=westernSpur;
+        vec3 groveSoil=mix(vec3(.21,.144,.075),vec3(.38,.284,.177),dust);
+        vec3 mineralDust=mix(vec3(.265,.213,.142),vec3(.385,.320,.232),dust);
+        vec3 soil=mix(groveSoil,mineralDust,continuation)+grit*grainFade*vec3(.12,.09,.065);
+        diffuseColor.rgb=mix(diffuseColor.rgb,soil,spur*.92);
+        holoMeadow*=1.0-spur;
+        litterWeight*=1.0-spur;
+        holoTrailMask=spur;
         holoTrailRoughness=mix(.84,.95,dust);
-        holoApproachSkylight=.42*westernSpur;
+        holoApproachSkylight=mix(.42,.72,continuation)*spur;
       }
     }
     vec2 caveExitCover=caveExitCoverAt(vHoloWorld);
