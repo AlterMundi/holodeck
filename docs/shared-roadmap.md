@@ -841,7 +841,9 @@ uses that same input scope with a centered, larger topographic plot. Short
 portrait resizes the plot before reducing the buttons. The
 [short portrait map release](STATUS.md#short-portrait-map-destinations--2026-12-06)
 yields the dock space to the map, grows the targets, and restores
-launcher focus. The destination and map format survive rotation. The [portrait Matter table](playtest-iteration.md#installed-portrait-matter-worktable)
+launcher focus. The destination and map format survive rotation. The
+[landscape dock release](STATUS.md#landscape-map-launcher--2026-12-06)
+keeps Minimapa beside Volar at 667 × 375. The [portrait Matter table](playtest-iteration.md#installed-portrait-matter-worktable)
 reuses the Modelo, Vista and Mesa controls above the model and movement
 area. It retains a separate portrait window placement and temporarily
 yields its controls while the narrow Conversation overlay is open. The Redmi and Telegram
