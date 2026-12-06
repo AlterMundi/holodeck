@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Explorer boot support on outdoor landings · 2026-12-06
+
+Protected release `7728a3bc3042` serves
+[#259](https://github.com/AlterMundi/holodeck/pull/259) from main `06863fa`.
+The browser is `6fac6d0cf213` and the installed rollback is
+`ab7ce8ae1796`. All 105 installed files and the served client matched.
+The receiving configuration, world run, edition and protected HTTPS
+sign-in were verified. Exact-head CI passed the build and 733 tests,
+with 11 optional skips.
+
+The [boot sole comparison](character-motion.md#explorer-boot-sole-contact)
+covers the local and peer routes, the slope and reduced motion. The
+exact packaged client completed keyboard takeoff and landing with
+two Chromium fixture visitors and a Pi 5 V3D observer in Normal and
+Livianos. Independent signed-in participant acceptance remains open in
+[motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## Airborne arm transition into descent and contact · 2026-12-06
 
 Protected release `ab7ce8ae1796` serves
