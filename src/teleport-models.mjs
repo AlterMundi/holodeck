@@ -247,8 +247,10 @@ export class TeleportModels {
 
   settleMotion(){
     if(!this.surface)return;
-    this.motion.mixer.stopAllAction();
-    this.motion.deploy();
+    if(this.motion){
+      this.motion.mixer.stopAllAction();
+      this.motion.deploy();
+    }
     for(const state of this.controls.values())state.appearAt=null;
     this.invalidate();
   }
