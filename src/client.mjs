@@ -28,6 +28,7 @@ import {bindAvatarPracticals} from './avatar-practicals.mjs';
 import {bindToroidalHouseLight} from './toroidal-house-light.mjs';
 import {bindFoyerFloorFinish} from './foyer-floor-finish.mjs';
 import {bindMatterReturnFinish} from './matter-return-finish.mjs';
+import {mountMatterRoomSignage} from './matter-room-signage.mjs';
 import {ToroidalCave} from './toroidal-cave.mjs';
 import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
@@ -594,6 +595,7 @@ let updateDoor=()=>{},remoteScene=null,roomModel=null,networkScope=null,arrival=
 let releaseLightweightGlazing=null;
 let releaseFoyerFloor=null;
 let releaseMatterReturn=null;
+let releaseMatterSignage=null;
 let matterStyleScope=null;
 let floorSplatScope=null;
 updateRoomGlazing=()=>{
@@ -704,6 +706,7 @@ const removeScene=()=>{
   }
   releaseFoyerFloor?.();releaseFoyerFloor=null;
   releaseMatterReturn?.();releaseMatterReturn=null;
+  releaseMatterSignage?.();releaseMatterSignage=null;
   releaseLightweightGlazing?.();releaseLightweightGlazing=null;
   topicDoors.clear();
   pendingRoomArt=null;projectedGarden=null;beaconControls.clear();galleryModels?.clear();collectionShelves?.clear();remoteScene?.remove();remoteScene=roomModel=null;
@@ -1806,6 +1809,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const waitingForRoomFrame=inside&&moving&&!roomReady;
       if(roomReady&&activeSpace.collectionShelves&&activeSpace.residenceExit&&!releaseMatterReturn)
         releaseMatterReturn=bindMatterReturnFinish(remoteScene.querySelector('#house-exit'));
+      if(roomReady&&roomModel&&activeSpace.collectionShelves&&!releaseMatterSignage)
+        releaseMatterSignage=mountMatterRoomSignage(remoteScene,roomModel.getContainer(),activeSpace.residenceExit);
       if(roomReady&&roomModel&&activeSpace.matterFloorSplat&&!floorSplatScope)void mountFloorSplat();
       if(roomReady&&roomModel&&!releaseFoyerFloor&&activeSpace.id===ATELIER_FOYER){
         releaseFoyerFloor=bindFoyerFloorFinish(roomModel.getContainer());
