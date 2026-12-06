@@ -113,6 +113,54 @@ for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb','avat
 
 }
 
+test('leaving a constrained surface stroke blends into flight without a hand jump',()=>{
+  const step=1/60;
+  for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb']){
+    const {root,mesh}=avatar(file);
+    root.rotateZ(.31);
+    root.rotateY(1.29);
+    const rig=bindHumanoidFlightRig(mesh);
+    const arm=mesh.getObjectByName('upperarm_l');
+    const hand=mesh.getObjectByName('hand_l');
+    const up=new Vector3(0,1,0).applyQuaternion(root.quaternion);
+    const point=arm.getWorldPosition(new Vector3()).addScaledVector(up,-.06);
+    const water={up,point};
+    const height=()=>hand.getWorldPosition(new Vector3()).sub(point).dot(up);
+    const arms=['upperarm_l','lowerarm_l','upperarm_r','lowerarm_r'].map(name=>mesh.getObjectByName(name));
+    const pose=()=>arms.map(bone=>bone.getWorldQuaternion(new Quaternion()));
+    const stroke={mode:'swim',time:.25,stroke:1,weight:1,step,water};
+    const climb={mode:'hover',time:.25,climb:1,weight:1,step};
+    const draw=parameters=>{rig.restore();rig.apply(root,parameters);};
+    for(let frame=0;frame<60;frame++)draw(stroke);
+    assert.ok(height()<-.10,file+' hand stays submerged');
+
+    const strokeHeight=height();
+    let previous=pose();
+    for(let frame=0;frame<30;frame++){
+      draw(climb);
+      const current=pose();
+      current.forEach((rotation,index)=>{
+        assert.ok(rotation.angleTo(previous[index])<(frame===0?.25:.40),
+          file+' '+arms[index].name+' release frame '+frame);
+      });
+      if(frame===0)assert.ok(Math.abs(height()-strokeHeight)<.10,file+' hand follows the visible pose');
+      previous=current;
+    }
+    assert.ok(height()>strokeHeight+.45,file+' completes the flight reach');
+
+    for(let frame=0;frame<60;frame++)draw(stroke);
+    rig.restore();
+    rig.reset();
+    draw(climb);
+    assert.ok(height()>strokeHeight+.45,file+' no water pose after reset');
+    for(let frame=0;frame<60;frame++)draw(stroke);
+    rig.clearWaterRelease();
+    draw(climb);
+    assert.ok(height()>strokeHeight+.45,file+' a suspended flight rig drops the old water pose');
+
+  }
+});
+
 test('flight exit holds a descent until contact, then gives the feet back to the ground mixer',()=>{
   const {root,mesh}=avatar('avatar-1-bodyA-skin01.glb');
   root.getMesh=()=>mesh;

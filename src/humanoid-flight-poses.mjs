@@ -196,6 +196,7 @@ export function bindHumanoidFlightRig(mesh){
       limb.aim=new Vector3();
       limb.drawn=new Vector3();
     }
+    for(const limb of side.slice(0,2))limb.waterPose=new Quaternion();
     for(const lane of [1,3]){
       side[lane].hinge=new Vector3().crossVectors(side[lane-1].direction,side[lane].direction).normalize();
     }
@@ -236,6 +237,9 @@ export function bindHumanoidFlightRig(mesh){
     }
   }
   const shoulder=new Vector3(),waterUp=new Vector3();
+  const constrainedArms=[false,false];
+  const waterReleaseSeconds=.24;
+  let waterRelease=0;
   // Rotate an aim toward the bed until the far joint is under the surface.
   function submerge(forward,height,length,ceiling){
     const limit=Math.max(-.97,Math.min(.97,(ceiling-height)/length));
@@ -255,7 +259,11 @@ export function bindHumanoidFlightRig(mesh){
       }
       modified.length=0;
     },
+    clearWaterRelease(){
+      waterRelease=0;
+    },
     reset(){
+      waterRelease=0;
       for(const limb of limbs.flat())limb.aim.set(0,0,0);
     },
     // water is {up, point} in world space while hands must stay submerged.
@@ -305,12 +313,18 @@ export function bindHumanoidFlightRig(mesh){
       bendChain(spine,values[15],values[16]+bank*.55,values[17]+bank*.30,torsoWeight);
       bendChain(neck,values[18],values[19]+bank*.50,values[20]-bank*.45,torsoWeight);
       const size=character.getWorldScale(shoulder).x;
-      if(water)waterUp.copy(water.up).applyQuaternion(bodyInverse);
+      const submergedArms=water&&weight>0;
+      if(submergedArms){
+        waterUp.copy(water.up).applyQuaternion(bodyInverse);
+        waterRelease=waterReleaseSeconds;
+      }else waterRelease=Math.max(0,waterRelease-step);
+      const release=smooth(waterRelease/waterReleaseSeconds);
       for(let side=0;side<limbs.length;side++){
         let height=0;
-        if(water){
+        if(submergedArms){
           limbs[side][0].bone.getWorldPosition(shoulder).sub(water.point);
           height=shoulder.dot(water.up)/size;
+          constrainedArms[side]=false;
         }
         for(let lane=0;lane<tracks.length;lane++){
           const item=limbs[side][lane];
@@ -331,13 +345,25 @@ export function bindHumanoidFlightRig(mesh){
             const flex=Math.atan2(cross.dot(hinge),parent.drawn.dot(projected));
             aim.copy(parent.drawn).applyAxisAngle(hinge,Math.max(.10,Math.min(lane===1?1.9:2.0,flex)));
           }
-          if(water&&lane<2)height=submerge(aim,height,item.length,lane===1?-.12:Math.max(-.06,height-.86*item.length));
+          if(submergedArms&&lane<2){
+            projected.copy(aim);
+            height=submerge(aim,height,item.length,lane===1?-.12:Math.max(-.06,height-.86*item.length));
+            constrainedArms[side]||=projected.dot(aim)<1-1e-6;
+          }
           item.drawn.copy(aim);
           const amount=lane<2?weight:lowerWeight;
           if(amount<=0)continue;
           item.bone.parent.getWorldQuaternion(parentWorld);
-          frame(aim,target).multiply(item.frameOffset)
-            .premultiply(bodyWorld).premultiply(parentWorld.invert());
+          frame(aim,target).multiply(item.frameOffset);
+          if(lane<2){
+            if(submergedArms)item.waterPose.copy(target);
+            else if(release>0&&constrainedArms[side]){
+              // Release both joints from their displayed pose in body space.
+              // The surface must no longer pull on a rising avatar.
+              target.slerp(item.waterPose,release);
+            }
+          }
+          target.premultiply(bodyWorld).premultiply(parentWorld.invert());
           applyTransform(item,target,amount);
         }
       }

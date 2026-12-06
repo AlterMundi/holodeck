@@ -342,3 +342,23 @@ retargeting, including rest axes, body proportions and hand and foot contacts.
 Char Design pins model and motion editions independently for review. A new
 asset is selected after its own checks. This slice authors motion on the
 existing rig while the separate character authoring integration progresses.
+
+## Releasing the arms at the waterline
+
+Surface swimming still keeps the hands under the radial waterline. When the
+constraint has actually moved an arm, the rig blends both of its joints from
+the last displayed surface pose into the ordinary flight pose over 0.24 s.
+The old plane stops affecting the avatar as soon as it leaves the surface.
+Changing the medium does not change the controller, camera or network pose
+format. Re-entering water uses the current plane immediately. Resetting or
+suspending the rig clears the old pose.
+
+The focused regression uses the shipped body A and body B glTF rigs at a
+rotated world orientation. It tests both shoulders and elbows throughout the
+release, submerged hand height, the final overhead reach, and both reset and
+suspension. In a fixed strong-stroke comparison at 60 Hz, with the surface
+6 cm below the shoulder, the first left-arm step fell from 101–103° to
+about 1.4°. The hand moved less than 2 cm in the first frame, previously
+about 68 cm. This isolates the arm rig and excludes camera and body travel.
+Independent signed-in observations and a real phone trial remain in
+[#21](https://github.com/AlterMundi/holodeck/issues/21).
