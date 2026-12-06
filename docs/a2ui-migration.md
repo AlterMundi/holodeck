@@ -169,7 +169,15 @@ the accessible projection of the existing A2UI catalog becomes visible.
 Q and the exposed toolbelt action reopen that same catalog. Touch and keyboard
 still select a destination and the server confirms the move. Tab cycles within
 Teleport while it is open. After paint, the spatial controls resume using the
-saved view preference. A cold catalog timeout remains tracked separately.
+saved view preference.
+
+On a cold opening the same catalog can be used while the spatial station
+warms. A compact touch opening exposes the accessible controls at a
+minimum 44 CSS px until close. It avoids rendering hidden duplicate station
+controls. The next opening uses the spatial station once its model is ready.
+The reader retains the authenticated catalog and gives headers and body
+separate bounded deadlines. The [cold-opening receiver record](STATUS.md#teleport-catalog-on-a-cold-opening--2026-12-06)
+tracks the analysis and exact browser checks.
 
 The [protected release](STATUS.md#teleport-recovery-during-webgl-loss--2026-12-06)
 records the Pi 5 and independent fixture checks. Participant acceptance remains
