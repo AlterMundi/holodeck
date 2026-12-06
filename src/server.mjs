@@ -231,7 +231,9 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   // A retired Residencia keeps its house record for rollback; its level lot can take the ship.
   // moiaShipParcel moves the selected ship without changing the selection earlier releases read.
   if(moiaShipParcel!==null&&(typeof moiaShipParcel!=='string'||!moiaShip))throw Error('Select the Moia Trek parcel for the existing ship');
-  const ship=await createMoiaShip({selection:moiaShip&&moiaShipParcel?{...moiaShip,parcel:moiaShipParcel}:moiaShip,toroidal,route,palaceRetired:Boolean(retiredHouse),
+  // The owning daimon is the receiving world socket's being; with the selected
+  // human it is the ship's audience and sees the whole Bridge.
+  const ship=await createMoiaShip({selection:moiaShip&&moiaShipParcel?{...moiaShip,parcel:moiaShipParcel}:moiaShip,toroidal,route,palaceRetired:Boolean(retiredHouse),ownerRef:worldSocketBeingRef,
     occupied:parcel=>topicHome?.parcel===parcel||houses.directory().some(house=>house.parcel===parcel&&house.id!==retiredHouse),
     directory:new URL('../runtime/moia-trek/',import.meta.url)});
   const layoutDefinitions=replacement=>[...tours.project(baseLayout(replacement)),...(ship?.rooms??[])];
@@ -244,7 +246,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     .map(portal=>[portalRooms[portal.role],residencePortalReturn(portal)]));
   const exteriorPortals=new Set(portalReturns.keys());
   const hallBridge=!retiredHouse&&exteriorPortals.size>0;
-  const bridgeScope=ship?.bridge??(hallBridge?OUTSIDE:ATELIER_FOYER);
+  // The Moia Trek hall is the Bridge, part of the ordinary exterior.
+  const bridgeScope=ship||hallBridge?OUTSIDE:ATELIER_FOYER;
   const accessStore=stateDir&&new RoomStore(join(stateDir,'house-access'),{maxBytes:96*1024});
   const houseAccess=new HouseAccess({state:accessStore?.load(),houses,rooms:()=>spaces.rooms,
     persist:accessStore?value=>accessStore.save(value):null});
@@ -340,7 +343,6 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   const exteriorEntrances=actor=>[...spaces.view(actor,OUTSIDE).entrances.filter(
     entrance=>!singleHouse||spaces.rooms.get(entrance.id)?.house===COMPAII_HOUSE).map(
     entrance=>{
-      if(entrance.id===ship?.entry)return entrance;
       const id=spaces.rooms.get(entrance.id).house;
       const house=houseDirectory().find(place=>place.id===id);
       return {...entrance,door:toroidal?houseExteriorDoor(house):entrance.door,
@@ -618,8 +620,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if(peer?.pose&&peer.pose!=='ground')fanOutPose(scope,connection,'ground',peers,transport);
   }
 
+  // A topic cabin entered through one of the Bridge's cabin doors.
   function shipTopic(actor){
-    return Boolean(ship?.allows(actor)&&spaces.topicVisit(actor)?.returnTo===ship.bridge);
+    const visit=spaces.topicVisit(actor);
+    return Boolean(ship?.allows(actor)&&visit?.returnTo===OUTSIDE&&ship.doorLanding(visit.shipDoor));
   }
   function renderInterior(room,passages,exhibit,actor){
     const shipMarkup=ship?.markup.get(room.topic&&shipTopic(actor)?ship.cabin:room.id);
@@ -679,8 +683,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     return [...seen.values()];
   }
-  const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&
-    inScope(actor,bridgeScope)&&(ship?ship.allows(actor):!hallBridge||allowedResidenceHall(actor));
+  const bridgeReader=actor=>inScope(actor,bridgeScope)&&(ship?ship.allows(actor):
+    actor?.kind==='human'&&actor.ref===releaseControllerRef&&(!hallBridge||allowedResidenceHall(actor)));
   function describeSpace(actor,includeSky=false){
     if(spaces.fenced)throw new RoomError('space-uncertain','Room placement needs recovery');
     const view=spaces.view(actor),selectedRoom=spaces.room(view.id),
@@ -701,10 +705,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const gardenRoom=Boolean(indoorGardens.owner(view.id));
     const activity=lightExercise&&gardenRoom?indoorGardens.view(actor,view.id):null;
     const outdoorSky=includeSky?(view.id===OUTSIDE?atelier?.outdoorSky:art?.outdoorSky):null;
-    const onShip=Boolean(ship?.allows(actor)&&(view.id===OUTSIDE||selectedRoom?.house===ship.house||
-      spaces.topicVisit(actor)?.returnTo===ship.bridge));
-    if(view.topic&&shipTopic(actor)){view.exitDoor=ship.topicExit;view.entryLanding=ship.topicArrival;}
-    const space={...view,...(onShip?{moiaShip:ship.descriptor(view.id)}:{}),...(view.id===OUTSIDE?{entrances:exteriorEntrances(actor),...(toroidal?{title:'Holodeck',outdoorTerrain:TOROIDAL_TERRAIN.id,terrainRun:room.run,exteriors:exteriorViews(actor),...(retiredHouse?{residenceRetired:true}:{})}:
+    // Every admitted observer receives the public hull and hall outside; the
+    // Bridge contents and the topic cabin only reach the ship's audience.
+    const cabin=Boolean(view.topic&&shipTopic(actor));
+    const shipView=ship?(view.id===OUTSIDE?ship.descriptor(OUTSIDE,actor):cabin?ship.descriptor(ship.cabin,actor):null):null;
+    if(cabin){view.exitDoor=ship.topicExit;view.entryLanding=ship.topicArrival;}
+    const space={...view,...(shipView?{moiaShip:shipView}:{}),...(view.id===OUTSIDE?{entrances:exteriorEntrances(actor),...(toroidal?{title:'Holodeck',outdoorTerrain:TOROIDAL_TERRAIN.id,terrainRun:room.run,exteriors:exteriorViews(actor),...(retiredHouse?{residenceRetired:true}:{})}:
         valley?{title:'Valle de llegada',outdoorTerrain:true}:{})}:{objects:roomObjects(view),
         ...(toroidal&&view.exteriorDoor&&!view.pairedHall&&(!ship||selectedRoom?.house!==ship.house)?{exteriorDoor:portalReturns.get(view.id)??
           houseExteriorDoor(houseDirectory().find(house=>house.id===view.house))}:{}),
@@ -1443,7 +1449,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     res.json(appearance(actor));
   });
   app.get(route('api/space/moia-trek/:revision/:file'),(req,res)=>{
-    const asset=ship?.allows(req.actor)&&ship.asset(req.params.revision,req.params.file);
+    const asset=ship?.asset(req.params.revision,req.params.file,req.actor);
     if(!asset)return res.sendStatus(404);
     res.set('Cache-Control',REVALIDATE).type(asset.type).send(asset.bytes);
   });
@@ -1867,12 +1873,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const {live:_live,cachedRevision,...move}=live?input:{};
     if(live&&cachedRevision!==undefined&&
        (typeof cachedRevision!=='string'||!/^[a-f0-9]{64}$/.test(cachedRevision)))return res.sendStatus(400);
-    const returning=live&&(move?.to===saiEkoHall||ship&&move?.to===ship.bridge)?spaces.topicVisit(req.actor):null;
+    const returning=live&&(move?.to===saiEkoHall||ship&&move?.to===OUTSIDE)?spaces.topicVisit(req.actor):null;
     const returnToShip=returning&&shipTopic(req.actor);
     const moved=moveSpace(req.actor,live?move:input);
     if(!moved)return res.status(409).json({message:'No podés entrar por acá. Revisá las salidas de este lugar.'});
     res.json(live?{...liveSpace(req.actor,cachedRevision),
-      ...(returnToShip?{arrival:ship.topicReturn}:returning?.returnSlot!==undefined?
+      ...(returnToShip?{arrival:ship.doorLanding(returning.shipDoor)}:returning?.returnSlot!==undefined?
         {arrival:saiEkoTopicDoors[returning.returnSlot].arrival}:{})}:moved);
   });
   app.post(route('api/space/jump'),(req,res)=>{
@@ -2031,17 +2037,21 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const generatedHome=!designedHome&&keys==='from,home,topic'&&input.home===true&&topicHomeAvailable()&&req.actor.id===topicHome.actorRef;
     const designedDoor=designedHome&&req.actor.id===topicHome.actorRef&&keys==='from,slot,topic'&&input.from===saiEkoHall&&
       Number.isInteger(input.slot)&&input.slot>=0&&input.slot<saiEkoTopicDoors.length;
-    if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor)||input.from!==spaces.current(req.actor))
+    // A Moia Trek cabin door in the Bridge, which stands in the exterior.
+    const shipDoor=Boolean(ship&&keys==='door,from,topic'&&input.from===OUTSIDE&&Number.isInteger(input.door)&&
+      ship.doorLanding(input.door)&&bridgeReader(req.actor));
+    if((keys!=='from,topic'&&!fromHall&&!generatedHome&&!designedDoor&&!shipDoor)||input.from!==spaces.current(req.actor))
       return res.sendStatus(409);
     const selected=await topicSelection(req,res,input.topic,input.from);
     if(!selected)return;
     if(generatedHome&&!selected.general)return res.sendStatus(404);
     if(generatedHome){selected.title='Hall de entrada';selected.topicLobby=true;}
     const {actor}=selected;
-    if((fromHall&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
+    if(((fromHall||shipDoor)&&!bridgeReader(actor))||!spaces.enterTopic(actor,input.from,selected,fromHall))return res.sendStatus(409);
     const visit=spaces.topicVisit(actor);
     visit.checkedAt=Date.now();
     if(designedDoor)visit.returnSlot=input.slot;
+    if(shipDoor)visit.shipDoor=input.door;
     closeOutOfScope(actor);
     res.json(liveSpace(actor));
   }));
