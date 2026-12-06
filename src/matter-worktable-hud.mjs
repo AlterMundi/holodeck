@@ -361,10 +361,13 @@ export class MatterWorktableHud{
     this.teleportStorage=teleport.storage;
     this.teleportScene=teleport.scene;
     this.teleportAnchor=teleport.anchor;
+    const reducedTeleportMotion=document.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
     this.teleportModels=new TeleportModels(this.teleport,{
-      base:teleport.base,reduced:()=>this.reducedTeleportMotion,invalidate:this.layer.invalidate,
+      base:teleport.base,reduced:()=>reducedTeleportMotion.matches,invalidate:this.layer.invalidate,
     });
-    this.reducedTeleportMotion=document.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedTeleportMotion.addEventListener('change',({matches})=>{
+      if(matches&&!this.teleport.finishTravel())this.teleportModels.settleMotion();
+    },{signal:this.events.signal});
     const key=new DirectionalLight(0xffe1aa,2.3);
     key.position.set(-1,2,4);
     this.scene.add(key,new AmbientLight(0xb0e6dd,1.65));
