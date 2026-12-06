@@ -83,9 +83,10 @@ first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
 preserves the destination and existing focus owner when both WebGL
 contexts fail. On package `95ec7abfa3e3`, cabin map focus, marking and the
 confirmed return still work after recovery. The cabin image remains blank
-after both contexts restore, including after closing the map. This was
-reproduced in Livianos on Pi 5 V3D and in SwiftShader. Visible scene
-recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+after both contexts restore, including after closing the map. Restoring
+only the world context also degrades the cabin materials in Livianos on
+Pi 5 V3D and in SwiftShader. A HUD-only loss preserved the cabin in the
+desktop control. Visible scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
