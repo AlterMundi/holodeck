@@ -1,5 +1,27 @@
 # Current MVP work
 
+## Matter shelf practicals · 2026-12-06
+
+Protected release `d5a2ac60406d` serves source `2131ef3`. The nameplate
+release `89f293f001f0` remains installed for rollback. All 103 archive
+members and the protected client matched. Receiving configuration, world
+run and edition were retained.
+
+The six shelf bays have mounted opal strips and a warm wash inside the
+recessed backs. The two visual batches carry 1,152 triangles and make no
+texture requests or scene-light additions. Shelf Standard and simplified
+Lambert materials receive localized diffuse fill from the matching fixture.
+The authored edition, material textures, collision and existing label
+selection retain their owners.
+
+The same 860 × 560 Pi 5 V3D aisle capture and 60-frame pan covered both
+profiles. At a 473 × 308 buffer in Livianos, median frame interval was
+22.8 ms before and after. At 602 × 392 in Normal, it was 24.7 → 25.1 ms.
+Both profiles added two reported draws in the test view. The sample
+contained two occupied shelves. Both fixtures picked the label and loaded
+its exact edition on the worktable. Independent signed-in visual acceptance
+remains open in [world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
 ## Matter exhibit nameplates · 2026-12-06
 
 Protected release `89f293f001f0` serves source `19eab83`. The shared miniature
