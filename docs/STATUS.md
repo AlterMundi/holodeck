@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Settings recovery during WebGL loss · 2026-12-06
+
+Protected release `a07f694cdaf4` serves [#201](https://github.com/AlterMundi/holodeck/pull/201)
+from main `91e1711`. Installed rollback is `3f5f95541f42`. Rebuilding the
+predecessor and applying only the Settings HUD source diff reproduced both
+served client hashes. All 103 installed members, the compressed and
+uncompressed client and the review worker matched the package. The receiver
+configuration, room run and edition matched across deployment, and HTTPS
+continues to require shared sign-in.
+
+The [Settings recovery check](a2ui-migration.md#settings-during-renderer-recovery)
+used the exact candidate client in software Chromium and on a physical Pi 5
+in Normal and Livianos. Software Chromium also exercised Appearance with
+the opposite loss order. Independent visitor acceptance stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Arm motion from flight to surface swimming · 2026-12-06
 
 Protected release `3f5f95541f42` applies

@@ -23,6 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
+is served in `a07f694cdaf4` with `3f5f95541f42` installed for rollback. The
+active form and focus remain usable during dual WebGL failure and return to
+spatial controls on the next opening after restoration. Participant checks
+remain in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [touch ground-turn release](STATUS.md#touch-ground-turn-handoff--2026-12-06)
 is served in `2d563ebe5574`. It keeps camera-relative movement immediate
 while easing the avatar's visual turn when the touch stick engages or
