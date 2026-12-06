@@ -50,8 +50,8 @@ until receiving restart/reconciliation; it never rolls the intent back silently.
 
 `integrations/native_bridge.py` is a narrow owner-local Unix bridge to the existing
 DaimonApp Provider and a Gateway client through the owner-local binding of the
-Gateway client API v1 (`dashboard.gateway_client.LocalClient` from the same
-provider source). It does not read the Gateway journal; see
+Gateway client API v1 (`LocalClient` from `dashboard.gateway_local`, or
+`dashboard.gateway_client` on releases without it, from the same provider source). It does not read the Gateway journal; see
 [Gateway client API v1](shared-conversation.md#gateway-client-api-v1).
 SO_PEERCRED restricts it to the selected dedicated Holodeck
 service UID. It runs as the existing native owner, not root or the web app, and

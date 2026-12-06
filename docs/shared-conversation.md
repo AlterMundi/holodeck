@@ -321,8 +321,9 @@ follows the audience of the existing authorized voice path.
 Holodeck is a Gateway client. The hosted Conversation frame is the canonical
 DaimonApp page and uses the HTTP binding under `/api/gateway/v1` with the
 browser's own Home session. The native bridge uses the owner-local binding of
-the same API, `dashboard.gateway_client.LocalClient`, loaded from the bridge's
-configured `provider_source`. Submit, receipt, exact-ID lookup, trace and an
+the same API, `LocalClient` from `dashboard.gateway_local` (or, on releases
+without it, `dashboard.gateway_client`), loaded from the bridge's configured
+`provider_source`. Submission keeps the default, unchanged `input submit` command. Submit, receipt, exact-ID lookup, trace and an
 original's native updates (`original.submit`, `original.receipt`,
 `original.lookup`, `original.trace`, `original.updates`) go through it; the
 bridge no longer reads the Gateway journal. Display bounds, kinds, phases and

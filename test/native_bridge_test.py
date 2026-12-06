@@ -47,7 +47,10 @@ class FakeLocalClient:
     OPERATIONS=('original.list','original.submit','original.receipt','original.lookup','original.trace','original.updates','topic.history')
     def __init__(self,provider):self.provider=provider;self.calls=[]
     def journal(self):return sqlite3.connect(self.provider.receiver['db_path'])
-    def submit(self,body):self.calls.append('original.submit');return self.provider.conversation_input_submit(body)
+    def submit(self,body,*,private_host_access=False):
+        # The bridge keeps the default: the same 'input submit' command as before.
+        assert private_host_access is False
+        self.calls.append('original.submit');return self.provider.conversation_input_submit(body)
     def receipt(self,original):self.calls.append('original.receipt');return self.provider.conversation_input_status(original)
     def trace(self,original):self.calls.append('original.trace');return self.provider.conversation_input_trace(original)
     def lookup(self,original):
@@ -725,22 +728,35 @@ class GatewayClientBindingContracts(BridgeContracts):
 
 
 class GatewayBindingSelection(unittest.TestCase):
-    def selected(self,gateway_module):
+    def selected(self,**gateways):
         package=ModuleType('dashboard');package.__path__=[]
         modules={'dashboard':package}
-        if gateway_module is not None:modules['dashboard.gateway_client']=gateway_module
+        for name,exported in gateways.items():
+            gateway=ModuleType('dashboard.'+name)
+            if exported is not None:gateway.LocalClient=exported
+            modules['dashboard.'+name]=gateway
         with mock.patch.dict(sys.modules,modules):
             return module.gateway_binding(Provider('unused.sqlite'))
 
-    def test_provider_source_with_local_client_selects_the_v1_owner_local_binding(self):
-        gateway=ModuleType('dashboard.gateway_client');gateway.LocalClient=FakeLocalClient
-        self.assertIsInstance(self.selected(gateway),FakeLocalClient)
+    def test_fastapi_free_owner_local_module_is_preferred(self):
+        class Preferred(FakeLocalClient):pass
+        self.assertIsInstance(self.selected(gateway_local=Preferred,gateway_client=FakeLocalClient),Preferred)
+        self.assertEqual(module.gateway_module,'dashboard.gateway_local')
+
+    def test_http_module_local_client_is_the_second_choice(self):
+        for local in ({},{'gateway_local':None}):
+            with self.subTest(local=local):
+                selected=self.selected(**local,gateway_client=FakeLocalClient)
+                self.assertIs(type(selected),FakeLocalClient)
+                self.assertEqual(module.gateway_module,'dashboard.gateway_client')
 
     def test_older_provider_source_keeps_the_marked_rollback_fallback(self):
-        for gateway in (ModuleType('dashboard.gateway_client'),None):
-            with self.subTest(gateway=gateway):
-                selected=self.selected(gateway)
+        for gateways in ({'gateway_client':None},{},{'gateway_local':None}):
+            with self.subTest(gateways=gateways):
+                selected=self.selected(**gateways)
                 self.assertIsInstance(selected,module.LegacyJournalBinding)
+                self.assertIsNone(module.gateway_module)
+                self.assertIn('dashboard.gateway_local',selected.reason)
                 self.assertIn('dashboard.gateway_client',selected.reason)
 
 if __name__=='__main__':unittest.main()

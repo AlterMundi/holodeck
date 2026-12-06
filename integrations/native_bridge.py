@@ -46,15 +46,30 @@ def gateway_binding(provider):
     """Select DaimonApp's Gateway client API v1 owner-local binding.
 
     The bridge is a Gateway client: originals are submitted and read only through
-    `dashboard.gateway_client.LocalClient`, loaded from the same provider source
-    as the provider. An older provider source without it selects the marked
-    rollback fallback below, so a DaimonApp rollback keeps Conversation working.
+    `LocalClient`, loaded from the same provider source as the provider: the
+    FastAPI-free `dashboard.gateway_local` first, then `dashboard.gateway_client`.
+    Submit uses LocalClient's default (no private host access), the same
+    `input submit` command as before. An older provider source without
+    LocalClient selects the marked rollback fallback below, so a DaimonApp
+    rollback keeps Conversation working.
     """
-    try:
-        from dashboard.gateway_client import LocalClient
-    except ImportError as error:
-        return LegacyJournalBinding(provider,reason=type(error).__name__+': '+str(error.name))
-    return LocalClient(provider)
+    global gateway_module
+    errors=[]
+    for name in GATEWAY_MODULES:
+        try:
+            LocalClient=importlib.import_module(name).LocalClient
+        except (ImportError,AttributeError) as error:
+            errors.append(name+' '+type(error).__name__+(': '+str(error.name) if isinstance(error,ImportError) else ''))
+            continue
+        gateway_module=name
+        return LocalClient(provider)
+    gateway_module=None
+    return LegacyJournalBinding(provider,reason='; '.join(errors))
+
+
+# The FastAPI-free owner-local module first; the HTTP module may also export it.
+GATEWAY_MODULES=('dashboard.gateway_local','dashboard.gateway_client')
+gateway_module=None  # Module that supplied the last selected LocalClient (startup log).
 
 
 class LegacyJournalBinding:
@@ -856,7 +871,7 @@ def serve(path):
     # Log once which Gateway binding this provider source supplies.
     fallback=isinstance(bridge.gateway,LegacyJournalBinding)
     print('holodeck native bridge: originals via '+('legacy journal fallback ('+bridge.gateway.reason+')' if fallback
-        else 'Gateway client v1 owner-local LocalClient'),file=sys.stderr,flush=True)
+        else 'Gateway client v1 owner-local LocalClient from '+str(gateway_module)),file=sys.stderr,flush=True)
     slots=threading.BoundedSemaphore(4)
     class Handler(socketserver.StreamRequestHandler):
         def handle(self):
