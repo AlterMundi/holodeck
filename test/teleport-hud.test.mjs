@@ -188,3 +188,50 @@ test('a cold opening paints the catalog independently of the instrument warm-up'
   await hud.open({id:'outside',actorRef:'visitor'});
   assert.equal(model.cameraMounted,false);
 });
+
+test('reduced motion accelerates one confirmed trip without reviving cancelled or expired timers',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const destination={id:'terrain:arrival',title:'Plaza'};
+  const trips=[];
+  let model,denied=false;
+  const hud=new TeleportHud({
+    read:async()=>{
+      if(denied)throw Object.assign(Error('denied'),{status:403});
+      return {space:'outside',destinations:[destination]};
+    },
+    send(type,{value}){if(type==='updateDataModel')model=value;},
+    onOpen(){hud.group={};},onClose(){},focus(){},storage:{getItem:()=>null},
+    travelMotion:()=>1200,go(entry){trips.push(entry);},
+  });
+  const open=()=>hud.open({id:'outside',actorRef:'visitor'});
+  const confirm=()=>hud.activate({name:'go',context:{epoch:model.epoch,selected:model.destination}});
+
+  await open();
+  assert.equal(hud.finishTravel(),false,'a preference change alone cannot travel');
+  confirm();
+  t.mock.timers.tick(1199);
+  assert.equal(hud.finishTravel(),true);
+  t.mock.timers.tick(1);
+  assert.deepEqual(trips,[destination]);
+
+  await open();
+  confirm();
+  t.mock.timers.tick(1200);
+  assert.equal(hud.finishTravel(),false,'only the timer can win after it has sent');
+  assert.deepEqual(trips,[destination,destination]);
+
+  await open();
+  confirm();
+  hud.close();
+  assert.equal(hud.finishTravel(),false,'Escape before the preference change cancels the trip');
+  t.mock.timers.tick(1200);
+  assert.equal(trips.length,2);
+
+  await open();
+  confirm();
+  denied=true;
+  await hud.prewarm();
+  assert.equal(hud.finishTravel(),false,'an explicit access denial cancels a pending trip');
+  t.mock.timers.tick(1200);
+  assert.equal(trips.length,2);
+});

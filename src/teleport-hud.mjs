@@ -118,6 +118,7 @@ export class TeleportHud {
     this.reading??=this.read().then(result=>{this.cached=result;return result;},error=>{
       // An explicit denial ends access to the remembered catalog; transient failures keep it.
       if(error?.status===401||error?.status===403){
+        this.cancelTravel();
         this.cached=null;
         Object.assign(this,{entries:[],children:new Map(),destination:'',branch:'',branchTrail:[],page:0,level:0,
           loading:false,error:'Ya no tenés acceso a estos destinos.'});
@@ -140,10 +141,22 @@ export class TeleportHud {
     return this.warm;
   }
 
+  cancelTravel(){
+    clearTimeout(this.travelTimer);
+    this.travelTimer=null;
+    this.pendingTravel=null;
+  }
+
+  finishTravel(trip=this.pendingTravel){
+    if(!trip||trip!==this.pendingTravel||!this.group)return false;
+    this.close();
+    this.go(trip.destination);
+    return true;
+  }
+
   close(){
     if(!this.group)return;
-    clearTimeout(this.travelTimer);
-    this.travelling=false;
+    this.cancelTravel();
     this.epoch++;
     if(this.lastPublishedSelection){this.lastPublishedSelection='';this.onSelect?.(null);}
     this.message('deleteSurface',{});
@@ -225,7 +238,7 @@ export class TeleportHud {
       cameraMounted:this.fallback||!this.physical,loading:this.loading,
       caption:this.caption,showFallbackCaption:Boolean(this.fallback&&this.caption&&!slots.some(slot=>slot.id===this.destination)),
       isFavorite,favoriteLabel:isFavorite?'Quitar favorito':'Guardar favorito',
-      noTravel:!current||Boolean(current.current)||this.travelling===true,noSelection:!current,
+      noTravel:!current||Boolean(current.current)||Boolean(this.pendingTravel),noSelection:!current,
       hasMessage:Boolean(message),message,
     };
     for(const {id} of categories)value[id+'Active']=this.category===id;
@@ -266,7 +279,7 @@ export class TeleportHud {
   activate({name,context}){
     if(!this.group||context?.epoch!==this.epoch)return;
     if(name==='close'){this.close();return;}
-    if(this.travelling)return;
+    if(this.pendingTravel)return;
     const {slots,current}=this.options();
     const selection=context.selected;
     if(categories.some(item=>item.id===name)&&(name!==this.category||this.branch)){
@@ -298,18 +311,13 @@ export class TeleportHud {
     }
     if(current&&selection===current.id){
       if(name==='go'&&!current.current){
+        const trip={destination:current};
+        this.pendingTravel=trip;
         const delay=this.travelMotion?.();
         if(delay){
-          this.travelling=true;
+          this.travelTimer=setTimeout(()=>this.finishTravel(trip),delay);
           this.update();
-          this.travelTimer=setTimeout(()=>{
-            this.close();
-            this.go(current);
-          },delay);
-        }else{
-          this.close();
-          this.go(current);
-        }
+        }else this.finishTravel(trip);
         return;
       }
       if(name==='favorite'){

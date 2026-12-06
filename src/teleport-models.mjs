@@ -245,6 +245,16 @@ export class TeleportModels {
     }};
   }
 
+  settleMotion(){
+    if(!this.surface)return;
+    if(this.motion){
+      this.motion.mixer.stopAllAction();
+      this.motion.deploy();
+    }
+    for(const state of this.controls.values())state.appearAt=null;
+    this.invalidate();
+  }
+
   playTravel(){
     if(!this.motion||this.reduced()||!this.travelDuration)return;
     this.motion.travel();
@@ -266,7 +276,7 @@ export class TeleportModels {
     this.motion.update(dt);
     this.surface.updateWorldMatrix(true,true);
     this.keyDirection.value.copy(localKey).transformDirection(this.instrument.matrixWorld);
-    faceViewer(this.parts,camera.getWorldPosition(this.eye),1-Math.exp(-12*Math.max(dt,1/60)));
+    faceViewer(this.parts,camera.getWorldPosition(this.eye),this.reduced()?1:1-Math.exp(-12*Math.max(dt,1/60)));
     this.surface.updateWorldMatrix(true,true);
     this.inverse.copy(this.surface.matrixWorld).invert();
     this.parts.center.getWorldPosition(this.center);
