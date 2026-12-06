@@ -149,6 +149,9 @@ and [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [Moia Bridge fittings comparison](environment-art-revamp.md#night-detail-on-the-moia-bridge-fittings)
 records the plate 09 warmth on the private consoles in both graphics
 profiles and the public hall's guest view.
+The [Moia ramp comparison](environment-art-revamp.md#amber-light-on-the-public-moia-trek-ramp)
+records the plate 02 lighting transition on the public walk from the
+terrain into the Bridge.
 The [skyline light calibration](environment-art-revamp.md#low-sun-balance-at-the-woodland-handoff)
 reduces the material step in the measured night crowns and retains the
 previous distant and daytime colour. The physical comparison records
