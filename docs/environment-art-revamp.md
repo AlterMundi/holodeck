@@ -234,7 +234,7 @@ worn route from the western grove onto the dry approach to the water and
 the climb on the other bank. The terrain evaluates the same toroidal track
 used by the existing vegetation and map. Mineral soil and a bounded cool
 skylight fill give the route a readable value difference. The colour change
-fades before the wet strip. This is one terrain material with no new maps,
+fades into the existing wet strip and stops above the waterline. This is one terrain material with no new maps,
 buffers, placements, collision or draw passes.
 
 Matched day and night captures cover the ridge, near bank, opposite bank
