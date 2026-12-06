@@ -377,6 +377,30 @@ The browser sampling can skip updates. Unit coverage establishes
 the per-update budget and camera-relative first step. The measured
 Normal result leaves perceptual turn quality open.
 
+### Exterior ground heading through a delayed draw
+
+The [motion issue](https://github.com/AlterMundi/holodeck/issues/21)
+tracks the Normal-profile Pi 5 instrumented restart. The trace
+joins the trusted key event, each controller update, the MML
+rotation before Holodeck's animation and the rotation passed to
+the composer. In one 118 ms interval on the previous candidate,
+six controller updates each turned at most 9.55°. The MML body
+accumulated 57.3° and the visible rotation changed by 66.9°.
+
+The source keeps the existing critically damped follower for
+ordinary draws, flight and swim. On a delayed dry outdoor ground
+draw, it limits the integration time to 50 ms and the visible
+advance to 0.4 rad, with a velocity bound when the cap engages.
+The regression covers the ordinary-step formula, a 118 ms gap,
+recovery without overshoot, and clipping a near-half-turn. Sustained
+frames slower than 20 fps can take longer to settle.
+
+The loopback package `7f4ea6703736` serves client `c110b1359a2e`.
+Production and its rollback remain `83185e4cd93e` and
+`0f6c91d25e13`. The bounded test does not establish planted
+contacts, actual screen refresh cadence, or signed-in peer
+acceptance.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with

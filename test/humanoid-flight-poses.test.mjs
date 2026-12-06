@@ -400,6 +400,47 @@ test('a peer leans out along the flight path and stands upright in hover',()=>{
   release();
 });
 
+test('outdoor ground heading retains its damping and bounds a delayed draw on the tangent plane',()=>{
+  const {root,mesh}=avatar('avatar-1-bodyA-skin01.glb');
+  root.getMesh=()=>mesh;
+  const actor={position:new Vector3(1800,498.8,11),animationState:1};
+  const state={characters:new Map([[1,actor]]),localCharacterId:1};
+  const controls={outdoor:true,grounded:true,footPlacement:false};
+  const vertical=new Vector3(0,1,0),forward=new Vector3(0,0,1);
+  const radial=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),.63);
+  const stock=new Quaternion(),yaw=new Quaternion();
+  const manager={loadedCharacters:new Map([[1,{character:root}]]),update(){root.quaternion.copy(stock);}};
+  const release=bindFlightAvatarAnimation(manager,()=>controls);
+  const frame=(heading,dt=1/60)=>{
+    stock.copy(radial).multiply(yaw.setFromAxisAngle(vertical,heading));
+    manager.update(state,dt);
+    const headingVector=forward.clone().applyQuaternion(root.quaternion).applyQuaternion(radial.clone().invert());
+    return Math.atan2(headingVector.x,headingVector.z);
+  };
+  try {
+    frame(0);
+    const first=frame(.12);
+    const ordinaryAdvance=.12*(1-1.25*Math.exp(-.25));
+    assert.ok(Math.abs(first-ordinaryAdvance)<1e-9);
+    const target=1.17;
+    let displayed=frame(target,.118);
+    assert.ok(displayed>first&&displayed-first<=.4+1e-9);
+    for(let i=0;i<60;i++){
+      const next=frame(target);
+      assert.ok(next>=displayed-1e-9&&next<=target+1e-9);
+      assert.ok((next-displayed)*60<9);
+      displayed=next;
+    }
+    assert.ok(Math.abs(displayed-target)<.002);
+
+    actor.position.z+=20;
+    assert.ok(Math.abs(frame(0))<1e-9);
+    assert.ok(Math.abs(frame(Math.PI-.01,.118)-.4)<1e-9);
+  } finally {
+    release();
+  }
+});
+
 test('airborne humanoid eases heading changes on a radial frame and releases bank at contact',()=>{
   const {root,mesh}=avatar('avatar-1-bodyA-skin01.glb');
   root.getMesh=()=>mesh;

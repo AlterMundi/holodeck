@@ -64,9 +64,8 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
   const water={up:new Vector3(),point:new Vector3()};
   const washPoint=new Vector3(),washDirection=new Vector3(),plantPoint=new Vector3();
 
-  // Follow the real heading with a critically damped turn. The physical yaw
-  // already answered the input. This eases only what the body shows.
-  function followHeading(entry,rotation,step,rate){
+  // The physical yaw already answered the input. This eases only what the body shows.
+  function followHeading(entry,rotation,step,rate,ground){
     facing.copy(rollAxis).applyQuaternion(rotation);
     // Compare headings on the same radial tangent plane. A changing up
     // direction alone should not look like a steering input.
@@ -79,8 +78,15 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
     entry.heading.normalize();
     cross.crossVectors(entry.heading,facing);
     const residual=Math.atan2(up.dot(cross),entry.heading.dot(facing));
+    // A delayed ground draw can contain several input ticks. Preserve the
+    // normal follower and limit how much catch-up it shows at once.
+    const delayedGroundDraw=ground&&step>.05;
     entry.turn.value=0;
-    const advance=entry.turn.update(residual,step,rate);
+    let advance=entry.turn.update(residual,delayedGroundDraw?.05:step,rate);
+    if(delayedGroundDraw&&Math.abs(advance)>.4){
+      advance=clamp(advance,-.4,.4);
+      entry.turn.velocity=clamp(entry.turn.velocity,-8,8);
+    }
     entry.heading.applyAxisAngle(up,advance);
     return advance-residual;
   }
@@ -395,7 +401,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       // Follow from rest too. Outside, the physical yaw only moves with input,
       // so a still body has nothing to follow and its feet do not pivot.
       if(glanceMotion&&(airborne||underwater||running))
-        airYaw=followHeading(entry,character.quaternion,step,airborne?(mode==='descend'?13:atTable?10:8.5):underwater?8:15);
+        airYaw=followHeading(entry,character.quaternion,step,airborne?(mode==='descend'?13:atTable?10:8.5):underwater?8:15,running);
       else{
         // Elsewhere the host already turns the body.
         entry.heading.set(0,0,0);
