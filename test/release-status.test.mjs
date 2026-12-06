@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {test} from 'node:test';
 import {JSDOM} from 'jsdom';
 import {installedRelease,releaseStatus} from '../src/release-status.mjs';
+import {ReleaseFlagHud,releaseFlagControl,releaseFlagId} from '../src/release-flag-hud.mjs';
 
 test('only the selected release advertises a current planned update',t=>{
   const state=mkdtempSync(join(tmpdir(),'holodeck-release-'));
@@ -110,4 +111,44 @@ test('a new client can install after a missed notice, but DND and a previous att
   await failed.select({version:newVersion,clientVersion:newVersion,update:null,dnd:false});
   assert.match(failed.message(),/actualización quedó pendiente/);
   assert.equal(failed.applications(),0);
+});
+
+test('the release flag hands off after paint and restores the authorized fallback on loss',t=>{
+  const dom=new JSDOM('<button id="release-dnd" hidden aria-pressed="false">Disponible</button><button id="spatial">Flag</button>');
+  t.after(()=>dom.window.close());
+  const {document}=dom.window;
+  const button=document.getElementById('release-dnd'),spatial=document.getElementById('spatial');
+  button.getBoundingClientRect=()=>({width:160,height:50});
+  const messages=[];
+  const hud=new ReleaseFlagHud({document,send:(...message)=>messages.push(message),invalidate(){},
+    focus:()=>spatial.focus(),hasFocus:()=>document.activeElement===spatial});
+  let activations=0;
+  button.onclick=()=>{activations++;button.disabled=true;};
+  assert.equal(hud.update(true),null);
+  assert.deepEqual(messages,[]);
+
+  button.hidden=false;
+  button.focus();
+  hud.update(true);
+  hud.activate(releaseFlagControl);
+  assert.equal(activations,0);
+  assert.equal(button.hasAttribute('data-native-release-flag'),false);
+  assert.deepEqual(messages.at(-1),['updateDataModel',{value:{label:'⚑ Disponible',pressed:false,disabled:false}},releaseFlagId]);
+  hud.paint(true);
+  assert.equal(document.activeElement,spatial);
+  assert.equal(button.hasAttribute('data-native-release-flag'),true);
+  hud.activate(releaseFlagControl);
+  hud.activate(releaseFlagControl);
+  assert.equal(activations,1);
+
+  hud.update(true);
+  assert.equal(messages.at(-1)[1].value.disabled,true);
+  button.disabled=false;
+  button.setAttribute('aria-pressed','true');
+  hud.update(true);
+  assert.deepEqual(messages.at(-1)[1].value,{label:'⚑ No molestar',pressed:true,disabled:false});
+  hud.paint(false);
+  assert.equal(document.activeElement,button);
+  assert.equal(button.hasAttribute('data-native-release-flag'),false);
+  assert.deepEqual(messages.at(-1),['deleteSurface',{},releaseFlagId]);
 });

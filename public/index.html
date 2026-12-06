@@ -526,8 +526,10 @@ body[data-hud-theme="light"] .world-entry-actions button{background:var(--hud-co
 #release-version{position:fixed;z-index:28;left:max(8px,env(safe-area-inset-left));bottom:max(5px,env(safe-area-inset-bottom));padding:2px 6px;border-radius:5px;background:#0b1b24df;color:#f6ebd9;font:11px ui-monospace,monospace;pointer-events:none}
 #release-hud{position:fixed;z-index:31;top:max(7px,env(safe-area-inset-top));left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);pointer-events:none}
 #release-dnd,#release-update{padding:5px 9px;border:1px solid #587980;border-radius:8px;font:600 12px system-ui}
-#release-dnd{background:#0b1b24ed;color:#f6ebd9;pointer-events:auto;cursor:pointer}
-#release-dnd[aria-pressed="true"]{background:#542c39;border-color:#ffb7a9;color:#fff2e7}
+#release-dnd{min-width:160px;min-height:50px;font-size:14px;background:var(--hud-control);color:var(--hud-ink);border-color:var(--hud-rim);pointer-events:auto;cursor:pointer}
+#release-dnd[aria-pressed="true"]{background:var(--hud-pressed);border-color:var(--hud-brass)}
+#release-dnd:focus-visible{outline:2px solid var(--hud-brass);outline-offset:2px}
+#release-dnd[data-native-release-flag]{visibility:hidden;pointer-events:none}
 #release-dnd[data-request]{box-shadow:0 0 10px #ffd18a94}
 #release-dnd:disabled{cursor:wait;opacity:.8}
 #release-update{border-color:#ffd18a;background:#ffdf9f;color:#302217}
