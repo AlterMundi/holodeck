@@ -30,7 +30,9 @@ import {bindFoyerFloorFinish} from './foyer-floor-finish.mjs';
 import {bindMatterReturnFinish} from './matter-return-finish.mjs';
 import {mountMatterRoomSignage} from './matter-room-signage.mjs';
 import {ToroidalCave} from './toroidal-cave.mjs';
-import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
+import {TOROIDAL_SPAWN,TOROIDAL_TERRAIN,exteriorPlantCover,selectResidencePad,terrainCoordinates,terrainFrame} from './toroidal-terrain.mjs';
+// A retired Residencia leaves its parcel as an ordinary level lot.
+const selectSpaceTerrain=space=>{if(space?.outdoorTerrain===TOROIDAL_TERRAIN.id)selectResidencePad(space.residenceRetired!==true);};
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
 import {bindToroidalMml, readToroidalCameraBookmark} from './toroidal-mml.mjs';
@@ -371,6 +373,7 @@ const entryPage=new URL(location.href);
 const directMoia=entryPage.searchParams.get('lugar')==='moia-trek'&&!entryPage.hash;
 try{activeSpace=await readSpace(entryLocation.signal,directMoia?'moia-trek':undefined);}
 finally{clearTimeout(entryDeadline);}
+selectSpaceTerrain(activeSpace);
 if(activeSpace.id!=='outside'&&activeSpace.live!==1)startInterior(activeSpace);
 else startWorld(activeSpace,directMoia&&!location.hash?activeSpace.entryArrival:undefined);
 
@@ -822,7 +825,7 @@ function applySpace(next,anchor){
   if(changed){houseHome.close();topicExplorer?.close(false);voiceKey.cancel();}
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
-  activeSpace=next;inside=next.id!=='outside';arrival=anchor;
+  activeSpace=next;inside=next.id!=='outside';arrival=anchor;selectSpaceTerrain(next);
   doorwayArrival=anchor?.doorway?anchor:null;
   if(leavingOutside){
     closePreview({settled:true});
@@ -2223,7 +2226,7 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
   const id=activeSpace.id;
   const next=await api('space?live=1',undefined,{signal});
   if(!signal.aborted&&activeSpace.id===id&&next.id===id&&next.actorRef===activeSpace.actorRef){
-    activeSpace=next;
+    activeSpace=next;selectSpaceTerrain(next);
     $('#hud h1').textContent=next.title;
     mountScene();
   }

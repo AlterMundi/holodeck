@@ -54,12 +54,12 @@ function collision([[west,east],[south,north]]){
   return obstacle(x,-.09,z,width,.18,depth)+boundaries.join('');
 }
 
-export async function createMoiaShip({selection,toroidal,occupied,route,directory}){
+export async function createMoiaShip({selection,toroidal,occupied,route,directory,palaceRetired=false}){
   if(!selection)return null;
   const {actorRef,parcel}=selection;
   const plot=TOROIDAL_HOUSE_PLOTS.find(value=>value.id===parcel);
   if(Object.keys(selection).sort().join(',')!=='actorRef,parcel'||!/^human:[A-Za-z0-9:_-]{1,130}$/.test(actorRef)||
-    !toroidal||!plot||parcel==='parcel-west-1'||occupied(parcel))
+    !toroidal||!plot||parcel==='parcel-west-1'&&!palaceRetired||occupied(parcel))
     throw Error('Select a free parcel and the existing Moia Trek visitor');
   const assets=await readAssets(directory);
   for(const [name,bytes] of Object.entries(await splitShip(assets.get('ship.glb').bytes)))
