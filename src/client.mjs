@@ -1142,11 +1142,17 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       takeControl:()=>worktableFraming.takeControl(),
       available:pointer=>Boolean(tableFlight.inspectParts&&tableInputAllowed()&&!needsSync&&
         !matterHud.overControl(pointer)&&document.elementFromPoint(pointer.clientX,pointer.clientY)===worldInteractionCanvas),
-      dolly:(delta,x,y,pointerX,pointerY)=>tableFlight.dollyInspection(client.getCharacterManager().localController,
-        delta,x,y,worldPicker.worktableHit(pointerX,pointerY)),
+      dolly:(delta,x,y,pointerX,pointerY)=>{
+        const {scale,x:shiftX,y:shiftY}=worktableFraming.current;
+        tableFlight.dollyInspection(client.getCharacterManager().localController,
+          delta,(x-shiftX)/scale,(y-shiftY)/scale,worldPicker.worktableHit(pointerX,pointerY));
+      },
       wheel:event=>tableFlight.active&&tableInputAllowed()&&!needsSync&&
         worktableNavigation.wheel(tableFlight,event,worldInteractionCanvas.clientHeight),
-      pan:(x,y)=>tableFlight.translateInspection(client.getCharacterManager().localController,x,y),
+      pan:(x,y)=>{
+        const {scale}=worktableFraming.current;
+        tableFlight.translateInspection(client.getCharacterManager().localController,x/scale,y/scale);
+      },
     },()=>outsideRing()&&!flightEnabled&&(radialMovementMode==='swim'||radialMovementMode==='surface')&&
       !entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,
       ()=>outsideRing()&&flightEnabled&&!entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,outsideRing,

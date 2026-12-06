@@ -162,7 +162,7 @@ const work=[
 const compactWorkWidth=1.80;
 const workTabs=[['modelTab','Modelo'],['viewTab','Vista'],['sharedTab','Mesa']];
 const compactWork=[
-  ...work.filter(({id})=>!['root','inspection','sharing','title','close','scene'].includes(id)),
+  ...work.filter(({id})=>!['root','inspection','sharing','title','close','scene','sceneView'].includes(id)),
   choice('scene','Escena','scenes','scene'),
   {id:'root',component:'HudPanel',label:'Mesa de trabajo',width:compactWorkWidth,gap:.018,
     children:['heading','views','modelTools','viewTools','sharedTools','status']},

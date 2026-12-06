@@ -162,8 +162,8 @@ export class CharacterReviewFlight extends MatterFlight{
   move(controller,seconds,inputAllowed){
     const feet=controller.config.position;
     this.previousFeet.copy(feet);
-    super.move(controller,seconds,inputAllowed);
-    if(this.inspectParts&&inputAllowed&&this.previousFeet.distanceToSquared(feet)>1e-6)this.onInspectionMove?.();
+    const movedByInput=super.move(controller,seconds,inputAllowed);
+    if(this.inspectParts&&movedByInput)this.onInspectionMove?.();
     if(this.reviewAnchor)this.reviewAnchor.add(this.previousFeet.subVectors(feet,this.previousFeet));
   }
 

@@ -52,6 +52,7 @@ test('manual input cancels pending framing and explicit reframing stays availabl
   framer.update(camera,{active:true,model,layout:desktop,now:123,reducedMotion:true});
   assert.equal(camera.view.enabled,true);
   camera.position.x=.3;
+  framer.takeControl();
   framer.update(camera,{active:true,model,layout:desktop,now:124,reducedMotion:true});
   assert.equal(camera.view.enabled,false);
   framer.update(camera,{active:true,model,layout:desktop,now:245,reducedMotion:true});

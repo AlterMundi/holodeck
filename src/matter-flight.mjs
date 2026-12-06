@@ -136,6 +136,7 @@ export class MatterFlight{
     controller.characterVelocity.set(0,0,0);
     controller.currentHeight=2;
     controller.updateNetworkState();
+    return heading!==null||vertical!==0;
   }
 }
 

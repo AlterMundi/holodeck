@@ -1,4 +1,4 @@
-import {Box3,Quaternion,Vector3} from 'three';
+import {Box3,Vector3} from 'three';
 
 const margin=14;
 const duration=180;
@@ -55,8 +55,6 @@ export function fitWorktableView(camera,box,layout){
 export class WorktableFraming{
   constructor(){
     this.box=new Box3();
-    this.eye=new Vector3();
-    this.orientation=new Quaternion();
     this.from=this.to=this.current=neutral;
     this.assisted=true;
   }
@@ -85,20 +83,16 @@ export class WorktableFraming{
       this.requested=false;
       this.assisted=true;
       this.fitted=null;
-    }else if(this.fitted&&(camera.position.distanceToSquared(this.eye)>.0001||
-      camera.quaternion.angleTo(this.orientation)>.025)){
-      this.takeControl();
     }
     if(!this.assisted||!model||!layout||this.fitted?.model!==model){
       this.fitted=null;
       this.transition(neutral,now);
     }
-    if(this.assisted&&model&&layout&&this.layoutSettled(model,layout,camera.aspect,now)&&
+    if(this.assisted&&model&&layout&&this.layoutSettled(model,layout,camera,now)&&
       (this.fitted?.key!==this.layoutKey||this.fitted?.model!==model)){
       if(this.applied){camera.clearViewOffset();this.applied=null;}
       const frame=fitWorktableView(camera,this.box.setFromObject(model),layout);
       this.fitted={model,key:this.layoutKey};
-      this.remember(camera);
       this.transition(frame??neutral,now);
     }
     if(this.current!==this.to){
@@ -124,9 +118,9 @@ export class WorktableFraming{
     this.aspect=camera.aspect;
   }
 
-  layoutSettled(model,layout,aspect,now){
+  layoutSettled(model,layout,camera,now){
     const {width,height,work,dockTop,chat,left,right,top,bottom}=layout;
-    const key=[width,height,aspect,dockTop,left,right,top,bottom,work?.left,work?.top,work?.right,work?.bottom,
+    const key=[width,height,camera.aspect,camera.fov,dockTop,left,right,top,bottom,work?.left,work?.top,work?.right,work?.bottom,
       chat?.left,chat?.top,chat?.right,chat?.bottom].join(':');
     if(this.layoutModel!==model||key!==this.layoutKey){
       this.layoutModel=model;
@@ -137,11 +131,6 @@ export class WorktableFraming{
     // The first loaded mesh expands the panel. Wait for its actual size before
     // choosing the area, including on slow rendering profiles.
     return now-this.layoutSince>=120;
-  }
-
-  remember(camera){
-    this.eye.copy(camera.position);
-    this.orientation.copy(camera.quaternion);
   }
 
   transition(target,now){
