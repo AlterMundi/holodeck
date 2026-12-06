@@ -62,8 +62,10 @@ export class CollectionShelves {
       this.room=room;this.root=root;
     }
     if(!room||!root||!player)return;
-    if(!this.removePracticals&&root.querySelector('m-model#room-art'))
+    if(!this.removePracticals&&root.querySelector('m-model#room-art')){
       this.removePracticals=mountShelfPracticals(this.scene);
+      for(const item of this.items.values())if(item.mesh)shadeShelfRepresentative(item.mesh,item.project.anchor);
+    }
     if(!this.events&&performance.now()>=(this.nextStreamAt??0)){
       const stream=new EventSource(new URL('api/space/collection/events',this.base));
       this.events=stream;

@@ -8,12 +8,14 @@ import anchors from '../art/collection/anchors.json' with {type:'json'};
 const cabinets=Object.entries(anchors).filter(([name])=>name.startsWith('shelf-')).map(([,value])=>value);
 const warm=new Color('#ffc78d');
 const backWarm=new Color('#df9d61');
+// The cabinet back ends at x = -5.725. Leave 8 mm of depth separation.
 const backX=-5.717;
 const rackTop=2.294;
+const shadedMaterials=new WeakSet();
 
 function practical(y,z){
   // The upper opening has no covering shelf. Mount its lamp to the back instead.
-  return y>1.8?{x:-5.704,y:rackTop-.047,z,wall:true}:{x:-5.136,y:y+.613,z,wall:false};
+  return y>1.8?{x:-5.704,y:rackTop-.047,z}:{x:-5.136,y:y+.613,z};
 }
 
 export function mountShelfPracticals(scene){
@@ -30,8 +32,10 @@ export function mountShelfPracticals(scene){
   for(const [,y,z] of cabinets){
     const lamp=practical(y,z);
     metals.push(new BoxGeometry(.047,.036,1.40).translate(lamp.x,lamp.y,lamp.z));
-    tint(new BoxGeometry(.031,.009,1.31).translate(
-      lamp.x+(lamp.wall?.018:0),lamp.y-.016,lamp.z),warm,()=>.73);
+    // Expose the opal below and just forward of the housing. The front face
+    // stays readable at grazing angles on a reduced-resolution canvas.
+    tint(new BoxGeometry(.031,.017,1.31).translate(
+      lamp.x+.023,lamp.y-.018,lamp.z),warm,()=>.61);
 
     // Diffuse bounce on the actual recessed cabinet back. Fade to zero
     // before reaching the stiles, deck, and the next lamp.
@@ -71,6 +75,7 @@ export function mountShelfPracticals(scene){
 }
 
 export function shadeShelfRepresentative(group,anchor){
+  if(!cabinets.some(([x,y,z])=>anchor.x===x&&anchor.y===y&&anchor.z===z))return;
   const {x,y,z}=practical(anchor.y,anchor.z);
   const source={value:new Vector3(x,y-.029,z)};
   const materials=new Set();
@@ -80,6 +85,9 @@ export function shadeShelfRepresentative(group,anchor){
     }
   });
   for(const material of materials){
+    // GLTFLoader parses each edition into materials owned by this display.
+    if(shadedMaterials.has(material))continue;
+    shadedMaterials.add(material);
     const compile=material.onBeforeCompile, key=material.customProgramCacheKey();
     material.customProgramCacheKey=()=>key+'|matter-practical-v1';
     material.onBeforeCompile=function(shader,renderer){
@@ -91,6 +99,9 @@ export function shadeShelfRepresentative(group,anchor){
         float shelfDistanceSquared = max(dot(shelfDelta, shelfDelta), 0.025);
         float shelfCosine = max(dot(normal, shelfDelta * inversesqrt(shelfDistanceSquared)), 0.0);
         float shelfFill = (0.055 + 0.34 * shelfCosine) / (1.0 + 3.0 * shelfDistanceSquared);
+        #ifdef STANDARD
+          shelfFill *= 1.0 - metalnessFactor;
+        #endif
         reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.79, 0.58) * shelfFill;`);
     };
     material.needsUpdate=true;
