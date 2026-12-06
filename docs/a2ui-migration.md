@@ -64,6 +64,35 @@ serves that package. Its server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+## Room map during renderer recovery
+
+While the map is visible, it owns the pointer and temporarily suppresses
+the separate floating Topics launcher. The decision follows workspace
+visibility through the spatial and browser-map presentations. A compact
+suspended map gives priority back to the foreground panel. The ordinary
+floating launcher still belongs to the A2UI migration inventory. The
+[receiver record](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
+covers the pointer and recovery checks.
+
+The room map keeps the same destination selection and map session during
+graphics recovery. The spatial HUD continues to draw when one renderer
+survives. When both WebGL contexts are lost the existing browser map
+takes over, and only that projection offers map controls. An active
+destination control keeps its focus through the handoff. The spatial
+controls return after their first painted frame. Focus outside the map
+belongs to its current owner.
+
+Protected package `a07f694cdaf4` reproduced a room map that stayed open
+but invisible during dual loss. Package `82ff4e4dbd19` passed the map
+handoff in both graphics profiles on a physical Pi 5 with V3D and a
+compact touch-enabled viewport. The checks covered either context
+failing first, opening the map during an outage, changing a destination
+through the browser map and preserving world focus on recovery. Two
+software Chromium fixture identities kept independent destinations in
+the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
+has the fix. Participant acceptance remains in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Passage feedback and recovery
 
 The transition uses the original astral backdrop and a reserved status lane.

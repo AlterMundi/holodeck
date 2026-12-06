@@ -38,6 +38,17 @@ export function toroidalRotation(position, yaw, out = new Quaternion(), terrain 
   return out.setFromRotationMatrix(basis).multiply(tangentYaw.setFromAxisAngle(yawAxis, yaw));
 }
 
+// Remote positions arrive in world coordinates. Resolve horizontal travel in
+// the same tangent frame used to place the companion behind its player.
+export function toroidalTravelYaw(position, dx, dy, dz) {
+  if (dx * dx + dy * dy + dz * dz <= .001) return undefined;
+  const {u, v} = terrainCoordinates([position.x, position.y, position.z]);
+  const {alongRing, aroundTube} = terrainFrame(u, v);
+  const along = dx * alongRing[0] + dz * alongRing[2];
+  const across = dx * aroundTube[0] + dy * aroundTube[1] + dz * aroundTube[2];
+  if (along * along + across * across > .001) return Math.atan2(along, across);
+}
+
 // Use the analytic ground for movement, independent of the render tile that
 // happens to be ready. The surface is represented by one height per (u, v).
 // The fixed simulation step is shared across display refresh rates.

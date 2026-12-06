@@ -927,6 +927,147 @@ glare check. 487 tests passed with two optional skips. Protected serving
 matched the client, terrain worker, server, both chamber models and
 return leaf. 13 state files matched by hash. The room journal changed only for presence.
 
+## Matter worktop inspection light handoff
+
+The orbital Matter room shifts its existing key toward the piece when the
+worktop is active and the model is ready. On a slow frame the old cue used
+all elapsed time at once. In the selected Chromium SwiftShader fixture the
+first changed frame covered 82.0% of the cue, and leaving the table covered
+56.6% of the return in one frame.
+
+The updated cue limits one frame to 20.8% of the remaining difference.
+At 30 fps and above it retains the authored timing. It retains the cool
+46-unit room key and warmer 36-unit inspection key, the same positions and
+the 1.0 to 2.8 shadow radius. Three.js uses PCF shadows in the normal
+renderer. Sustained low frame rates play the cue over more wall time.
+In the SwiftShader comparison the approach to 98% took 0.53 s before and
+4.22 s after. At the settled piece, the matched desktop crop differed by
+0.01 mean absolute RGB levels.
+
+Fable 5.2 High selected the model-ready edge and the reversible frame-step
+probe. Opus 5.5 High checked the cap, normal cadence, reverse transition and
+room reset. The fixture visits Matter via the supported route, selects a
+project, holds the model on the table and leaves through the existing
+control. A separate admitted fixture visitor still outside received 404
+for the same scoped art URL that returned 200 inside Matter.
+
+The physical Pi 5 V3D comparison used the same worktable route, piece and
+407 × 253 draw buffer at the first model-ready sample. The first visible
+step is a percentage of the total cue. Time to 98% starts at that first
+sample. The median and p95 describe the short inspection interval, which
+includes adaptive resolution and cold-frame variation.
+
+| Profile | First step before → after | Time to 98% before → after | Median / p95 before → after |
+| --- | --- | --- | --- |
+| Normal | 22.5% → 20.8% | 0.53 s → 0.79 s | 16.4 / 21.8 ms → 16.6 / 35.1 ms |
+| Livianos | 100% → 14.3% | first sample → 0.98 s | 16.6 / 162.7 ms → 24.6 / 43.0 ms |
+
+Both updated profiles reached the same inspection endpoint and returned to
+the same room key. No change to rendering speed can be inferred from these
+short transition samples. The shader, meshes and authored room art are
+shared with the previous edition. The selected receiver keeps the former
+foyer and Matter room archived with the Residencia. The worktop fixture
+mounts Matter to qualify the reusable lighting change. A playable
+workshop route and participant acceptance remain in
+[#12](https://github.com/AlterMundi/holodeck/issues/12),
+[#20](https://github.com/AlterMundi/holodeck/issues/20), and
+[#3](https://github.com/AlterMundi/holodeck/issues/3).
+
+## Active Moia Trek ramp and Bridge
+
+The selected receiver serves Moia Trek on the retired Residencia lot.
+The ordinary exterior scopes the ramp, hull and Bridge shell as one place.
+The human and owning daimon receive the installed Bridge fittings. An
+admitted visitor outside that pair receives the same walkable shell.
+
+On the exact served archive `6002334be0ae`, Chromium used the ramp from
+outdoor ground to the Bridge and back with locomotion. The paired-human
+fixture kept its exterior scope through the threshold. There were no
+navigation or passage requests during the walk. At a Bridge station the
+same fixture selected a project, used the cabin door and returned to the
+hall facing inward. Both cabin and return requests returned 200. In a
+separate Node 24 HTTP replay of the same archive, the former Matter room,
+Lab and foyer were absent from door and
+Teleport options. A paired-human fixture retaining an old guest grant
+received 404 for the archived scene and 409 for direct travel.
+
+On the fanless Pi 5 with V3D, the paired-human fixture walked the ramp and
+crossed the threshold in Normal, then turned and returned to ground.
+It recorded no page exceptions, navigation, passage requests or old
+palace asset loads. The hull first appeared at 41.0 s in the first cold
+run and at 7.1 s on the later warm run. The cold run supplied the ramp
+capture. The warm run supplied the full walk. These are individual samples
+and include terrain, art and browser work. In the warm run, 109 moving
+centreline samples measured 73.0 ms median and 138.5 ms p95 between
+browser frames. Both timings are baselines for further profiling. The
+fanless Pi reached 86.2 °C and reported its soft temperature limit at
+teardown, so these runs do not isolate the graphics-profile cost.
+
+The earlier guest Livianos fixture used a saved world pose and drifted about
+2 m before stopping at the jamb. The paired-human fixture reproduced that
+result with the same saved pose. Saved poses bypass the server-selected
+facing at the ramp. [Release 0690d4dae3a8](STATUS.md#public-moia-trek-ramp-arrival--2026-12-06)
+offers that arrival to any admitted observer through the stable location URL
+or the Teleport HUD.
+
+The exact package ran on Pi 5 Chromium with V3D. The guest fixture walked
+the hall and back in Normal and Livianos from the stable location URL, and
+again in Livianos after selecting Moia Trek in the HUD. All three runs
+crossed the hatch without a passage request or navigation. Near the centre
+of the hall the guest was within 4.6 cm of the centreline at height 1.688 m.
+The physical browser requested the public shell only. Explicit probes
+returned 404 for the Bridge and crew files. The exact test suite refused a
+guest cabin and anonymous destination and travel requests.
+
+In the baseline, the cabin had a floor, two jambs and workstation furniture
+within an invisible collision boundary. The station and worktable appeared
+against outdoor sky. The active [cabin enclosure](#moia-trek-topic-cabin-enclosure)
+uses the same topic route.
+
+Independent signed-in use is still pending. The former worktop route
+remains evidence for the reusable Matter lighting, and the current playable
+route is tracked in [#12](https://github.com/AlterMundi/holodeck/issues/12).
+
+## Moia Trek topic cabin enclosure
+
+The Blender-authored lining covers the 9.6 × 7.2 m cabin floor with a ceramic
+vault, bronze ribs, low wall panels and teal hatch leaves. It is the exact
+88,148-byte GLB selected in [#218](https://github.com/AlterMundi/holodeck/pull/218).
+The camera enters facing the workstation. The return stays at the selected
+door in the Bridge. The original room bounds own collision. The new light
+keys the table, and its deck and work surface use a cabin-local satin
+finish. The existing kit colour and trim remain visible.
+
+The matched entry, bench and return views use the same camera coordinates
+and FOV in Chromium and on the Pi 5 with V3D. The bright-blue sky proxy in
+the desktop entry's upper crop moved from 63.0% to 0.0%. The deck crop
+scored 203.3 mean luma in the polished enclosure trial and 73.4 in the
+selected satin version, on an 8-bit RGB-derived scale.
+
+| Pi 5 profile | Bench median / p95 before → selected | Median draws before → selected | Cabin visible after navigation before → selected |
+| --- | --- | --- | --- |
+| Normal | 21.4 / 39.9 ms → 30.6 / 48.0 ms | 33 → 39 | 15.40 s → 9.77 s |
+| Livianos | 16.4 / 16.7 ms → 16.3 / 16.7 ms | 10 → 18 | 12.11 s → 11.23 s |
+
+The frame samples include brief settled bench capture intervals. The
+navigation times are individual fixture samples with different cold-cache
+and rendering work. The lining decoded before the fittings in the two
+selected samples.
+
+The paired-human Chromium fixture walked into the Bridge, chose a topic,
+used its cabin door and returned. Both requests returned 200. The exact
+packed server served the lining while the fixture was in its authorized
+cabin. The guest, the paired daimon still outside and the returning human
+received 404 for the same asset. A simulated asset error retained the kit
+fittings on retry. Physical captures exercised both profiles with a
+server-confirmed fixture visit. Independent signed-in participant checks
+and the physical guest ramp approach remain in
+[#12](https://github.com/AlterMundi/holodeck/issues/12).
+
+Fable High reviewed the fit, lighting, entry camera and loading boundary.
+Opus 5.5 High reviewed the selected client and server changes, especially
+the scoped material disposal and asset delivery.
+
 ## Screening route
 
 Use identical graphics quality, resolution, seed, camera and solar clock
@@ -1131,6 +1272,29 @@ and reflection.
 
 The source technique is [Stalwart Fox's water note](https://www.youtube.com/shorts/lF_oc6Tq0iU).
 
+#### Night waterline candidate
+
+The served `0690d4dae3a8` already limits the lakebed pattern to the
+shore. The whole-lake trial lost the pattern in reflection and opaque
+water. Continue that experiment and its comparison in
+[#93](https://github.com/AlterMundi/holodeck/issues/93).
+
+Candidate `dbf537bf8ffb` keeps the lakebed caustics in the same shallow
+band. The existing foam resolves over the projected depth of a pixel,
+with coverage tapering by 0.55 m. Night adds a dim minimum to the crests
+and cool sky light to the existing wet-soil strip. The added soil reflection
+fades out over the waterline handoff as the camera submerges. Full daylight
+keeps the previous lighting. There are no new texture reads or scene objects.
+
+At a matched grazing camera in Chromium Livianos, with the solar clock
+and water phase fixed, sampled night luma rose from 9.55 to 12.45 at the
+water edge and from 5.46 to 10.71 on the damp bank (0–255). The offshore
+mean remained 31.09. The same daylight and early-dusk crops matched at
+92 draws and a 374 × 250 drawing buffer. A software-browser camera turn
+does not establish physical frame cost. Keep the candidate separate
+from the served release while physical timing and participant checks
+are incomplete.
+
 
 ### Filtered reflections in the Matter workshop
 
@@ -1255,3 +1419,121 @@ participants remain separate checks.
 
 Only the browser bundle and its inventory entry differ in the package.
 [Selected release and recovery](STATUS.md#selected-receiving-release)
+
+## Woodland readability at night
+
+The selected exterior fixture used the exact package `4b3b3d979999` on
+a physical Pi 5 with Broadcom V3D. The approach, woodland edge and inner
+lookout used the same cameras in Normal and Livianos at 13:00 and 23:10
+Argentina. The two profiles rendered at 374 × 250 and each completed
+a dry ridge walk of about 12 m. Normal and Livianos recorded p95 frame
+intervals of 66.3 and 48.6 ms in these short runs. Board temperature
+and throttling varied, so these timings describe the runs rather than a
+performance difference between builds. Normal loaded the three existing
+Sand3D model files. Livianos loaded none. Their placement remains scoped to
+the previously qualified verge.
+
+The night path stayed readable. The trunk and lower crown at the woodland
+edge lost detail in both profiles. At that pose, a reversible probe altered
+only the existing material balance for the rooted trees. On physical
+Livianos, mean display-luma change in the trunk, crown and ground crops was
++4.09, +2.91 and +0.03 on a 0–255 scale. The restored trunk matched its
+repeat. At dusk the same crops changed by +1.66, +3.02 and −0.06. All
+daylight crop changes were under 0.01 levels in that probe.
+
+The tree material now keeps more of the existing illumination nearby.
+The adjustment fades from 160 to 440 m. The earliest existing skyline
+switch is 520 m. Foliage placement, understory materials, collision, lights,
+shadows and art assets keep their existing controls. An exact candidate
+rendered the woodland in Normal and Livianos on V3D with the same day,
+dusk and night poses. This exterior slice leaves the continuous
+first-bend and skyline walk, the inhabited house and the broader
+reference-art review open in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [protected release](STATUS.md#night-woodland-detail--2026-12-06)
+repeats the Livianos night comparison over the exact installed street-lot
+package. The new browser client keeps the other deployed files and the
+existing world and access state.
+
+## Inner woodland in flight and in cinema
+
+Four continuous approaches on physical Pi 5 V3D used the deployed
+`dd5cbfcded45` game at 13:00 and 23:10 Argentina in Normal and Livianos.
+The solar model puts those inner-arc samples at local twilight and
+night, respectively.
+The pilot flew from 685 m to 470–472 m from the same rooted inner-arc
+tree. Its original distant canopy changed to the lit spreading tree
+between 531 and 528 m, with the same root and one instance in every
+sampled frame. The fixed 374 × 250 buffer recorded p95 intervals of
+19.0 / 33.3 ms in Livianos and 67.9 / 66.4 ms in Normal at night / twilight.
+These are short route observations. Thermal conditions varied across
+the passes, including present throttling in the Normal night run.
+
+The same rooted tree was then viewed from one fixed night pose within its
+8 m geometry hysteresis band. The software Chromium fixture selected the
+two existing materials using the normal distance history. The crop around
+the crown changed from 15.97 to 12.91 mean display luma and back to
+15.97 on a 0–255 scale. The neighbouring slope crop remained at 12.30.
+That is a local difference at an enlarged 14° framing. The continuous
+route kept the crown rooted. It does not establish the visual severity of
+that local material step at ordinary field of view.
+
+The larger defect was the separate cinema camera cutting the scene at
+400 m. At a fixed 538 m frame the crown and slope were clipped despite
+being present in the scene. The player camera used 10,000 m. The
+[#209 change](https://github.com/AlterMundi/holodeck/pull/209) copies the
+player camera's far plane when Holodeck initialises its cinema camera.
+Both keep their existing camera controls, HUD and world placement.
+
+In the exact candidate the actual Cine button entered and left the
+camera, retaining the 10,000 m extent after a viewport resize. The
+nighttime Livianos parity pose kept 38 draws and 16,596 triangles in
+both player and cinema views. The Normal pair kept 54 draws and 22,028
+triangles, with short p95 intervals of 34.3 and 34.7 ms for the player and
+cinema views during that run. The software predecessor Cine view
+submitted 17 draws and 11,995 triangles because it culled distant terrain.
+Restoring the player's horizon costs more than that clipped view. Independent
+signed-in testing, larger cinema sweeps and the shared art comparison
+stay open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+## Low-sun balance at the woodland handoff
+
+The fixed night camera inside the tree's hysteresis band isolated a
+brightness step between the skyline and lit meshes. Reducing the existing
+skyline material factor lowered the brightness of two canopy forms while
+the control slope stayed stable. A temporary silhouette mask also isolated
+146 pixels shared by both meshes of the spreading tree. There the mean
+display luma was 20.52 for the original skyline, 12.87 for the
+0.18 probe and 8.61 for the lit tree. The setting reduces the difference
+in both placements while preserving each model's silhouette.
+
+The selected shader uses the existing crown distance envelope. The
+adjustment is strongest at full night and fades away by local daylight
+0.24. At unchanged night lighting the original palette returns by 900 m.
+The switch distances, roots, terrain and draw passes stay the same.
+The final exact V3D Livianos capture reduced the crop difference between
+the two representations from 3.05 to 0.67 display-luma levels in the
+spreading tree view. The adjoining slope remained 12.26. The V3D Normal
+capture of a different canopy form showed a 0.11 level gap in the exact
+candidate. Its restored skyline crop varied by 0.26 levels from its
+first sample. These numbers describe the framed patches, including any
+other crowns that overlap them.
+
+The exact software Chromium match kept both observed crops pixel-identical
+at local full daylight and at night 970 m from the tree. Physical Livianos
+also rendered at local crepuscular daylight of about 0.345. The toroidal
+astronomy uses the viewer's mapped latitude and longitude. The older
+13:00 Argentina samples in the inner arc had local daylight 0.26–0.53,
+which puts those samples in twilight. The wider day/night art review,
+other woodland types and independently signed-in participants remain
+tracked in [#25](https://github.com/AlterMundi/holodeck/issues/25) and
+[#3](https://github.com/AlterMundi/holodeck/issues/3).
+
+The exact candidate also completed a continuous night flight on physical
+Pi 5 Livianos from 685 to 470 m from the root. All 502 sampled flight
+frames kept exactly one instance at that root. The representation switched
+between 529.53 and 528.43 m. The 38.9 ms p95 describes this warm flight
+and is not a matched performance comparison. The [protected release](STATUS.md#night-skyline-crown-balance--2026-12-06) retains the running world
+and the preceding rollback.

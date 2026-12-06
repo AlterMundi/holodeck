@@ -1,11 +1,52 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {Matrix4,Scene,Vector3} from 'three';
+import {Matrix4,Scene,ShaderLib,Vector3} from 'three';
 import {approachCover,grassBesideStones,ToroidalScenery} from '../src/toroidal-scenery.mjs';
 import {meadowBankPlants,shortMeadowPlants} from '../src/toroidal-meadow-banks.mjs';
 import {TOROIDAL_TERRAIN,linternaGrassCover,terrainFrame,terrainPosition,terrainTrail,TOROIDAL_SPAWN,TOROIDAL_OVERLOOK} from '../src/toroidal-terrain.mjs';
 import {approachCoordinates} from '../src/sand3d-trail.mjs';
+
+test('night lift applies to rooted tree meshes and leaves the understory scale alone',()=>{
+  const scene=new Scene(),scenery=new ToroidalScenery(scene);
+  const scales=new Map([
+    ['Woodland near',.66],['Woodland middle',.66],['Woodland spreading distant',.66],
+    ['Araucarias near',.66],['Woodland ferns',undefined],['Woodland understory',undefined],
+  ]);
+  try{
+    for(const [name,scale] of scales){
+      const {material}=scene.getObjectByName(name);
+      const {vertexShader,fragmentShader}=ShaderLib.standard;
+      const shader={vertexShader,fragmentShader,uniforms:{}};
+      material.onBeforeCompile(shader);
+      assert.strictEqual(shader.uniforms.sceneryDaylight,scenery.daylight,name);
+      assert.equal(shader.uniforms.sceneryNightLightScale?.value,scale,name);
+      if(scale===undefined){
+        assert.match(shader.fragmentShader,/mix\(\.45,1\.0,day\)/,name);
+      }else{
+        assert.match(shader.fragmentShader,
+          /mix\(sceneryNightLightScale,\.45,smoothstep\(25600\.0,193600\.0,dot\(vViewPosition,vViewPosition\)\)\)/,
+          name);
+      }
+    }
+  }finally{scenery.dispose();}
+});
+
+test('skyline night colour shares the crown envelope and retains the day endpoint',()=>{
+  const scene=new Scene(),scenery=new ToroidalScenery(scene);
+  try{
+    const {material}=scene.getObjectByName('Inner arc canopy');
+    const {vertexShader,fragmentShader}=ShaderLib.basic;
+    const shader={vertexShader,fragmentShader,uniforms:{}};
+    material.onBeforeCompile(shader);
+    assert.strictEqual(shader.uniforms.woodlandViewer,scenery.woodland.viewer);
+    assert.ok(shader.vertexShader.includes('nearCrown=1.0-smoothstep(640.0,900.0,distance(root,woodlandViewer))'));
+    assert.ok(shader.vertexShader.includes('dot(normalWorld,sun),nearCrown)'));
+    assert.ok(shader.fragmentShader.includes('night=1.0-smoothstep(0.0,.24,woodlandDaylight)'));
+    assert.ok(shader.fragmentShader.includes('nightBalance=mix(.28,.16,vWoodlandAir.w*night)'));
+    assert.ok(shader.fragmentShader.includes('mix(nightBalance,.94*sunlight,woodlandDaylight)'));
+  }finally{scenery.dispose();}
+});
 
 test('stone contact uses the wrapped footprint at each root and leaves distant grass alone',()=>{
   const stone={u:.99999,v:.25,size:.8,footprint:{along:11500,across:3100,cosine:1,sine:0}};

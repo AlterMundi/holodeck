@@ -23,8 +23,44 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
+rollback. In isolated visits on the exact package, the
+[map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
+retain their own theme across reload in both Pi 5 graphics profiles.
+[Teleport camera and input](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456136983)
+stay local and Escape restores the world controls. A
+[cold catalog](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456238448)
+can time out reading a successful response. Its internal ready mark can
+precede usable targets in other openings. The instrument also snapshots
+[Reduce Motion](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455888714)
+at page load. A [change with Teleport open](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456532143)
+still left roughly 1.2 s between confirmation and the travel request,
+including on Pi 5 Livianos when the change reached the page before
+confirmation. Chromium also reproduced the wait when the preference
+changed after confirmation. Escape cancelled the queued travel and
+restored canvas focus in the browser fixture. These regressions remain
+open under HUD #16.
+
+[Two-viewer motion](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455772659)
+shows takeoff and landing at full world scale on the physical Pi 5
+observer in Normal and Livianos. The
+[crouch and companion check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455720439)
+uses a fixed Livianos observer camera. The
+[current microphone check](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7456483795)
+used the served Conversation assets and generated PCM. Explorer's mouth
+moved and settled after discard in the local view, and the same avatar
+stayed at rest in the other fixture view. These runs used separate fixture
+identities. Independently signed-in visits, physical microphone and
+phone checks, and the authorized remote voice path remain open.
+
+The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
+first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
+preserves the destination and existing focus owner when both WebGL
+contexts fail. Recovery remains tracked in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
-is served in `a07f694cdaf4` with `3f5f95541f42` installed for rollback. The
+first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
 active form and focus remain usable during dual WebGL failure and return to
 spatial controls on the next opening after restoration. Participant checks
 remain in
@@ -103,12 +139,137 @@ the controlled trials. Two separate fixture visitors observed the same
 meadow walk. The broader landscape comparison remains under
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [continuous flight to the inner woodland](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
+checked one rooted crown across the skyline switch on physical Normal
+and Livianos at local twilight and night. The [Cine correction](https://github.com/AlterMundi/holodeck/pull/209)
+retains the same horizon as the regular player camera. Wider visual and
+independently signed-in acceptance continue in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [skyline light calibration](environment-art-revamp.md#low-sun-balance-at-the-woodland-handoff)
+reduces the material step in the measured night crowns and retains the
+previous distant and daytime colour. The physical comparison records
+both canopy forms and separates local solar daylight from the Argentine
+reference clock. The full reference-art review and signed-in acceptance
+remain open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [Matter worktop cue](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
+keeps the inspection light from jumping on a slow frame while a piece is
+loaded. The same room and worktop states still use the authored light
+endpoints in a fixture with Matter mounted. The selected receiver archives
+the Residencia and its former Matter route. The
+[active Moia Trek arrival](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+leads to its Bridge and
+[enclosed topic cabins](environment-art-revamp.md#moia-trek-topic-cabin-enclosure).
+The physical guest round trip passed in Normal and Livianos from the public
+ramp arrival. The paired-human fixture on the same package walked from the
+ramp to the Bridge, entered an authorized topic cabin and returned facing
+the hall. Independent signed-in participant checks remain open. The cabin
+has a project station. The Materializador worktable and collection still
+belong to the archived room, and Taller Claymon belongs to a separate house.
+Track the reachable Materializador route and its exact project editions in
+[#12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7455813290)
+and the material comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
+
+The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
+repeated the approach, woodland edge and inner lookout in both physical
+Pi 5 profiles. After dark, the nearby tree material retains more texture
+while the adjustment fades before the skyline switch.
+Continue the wider moving scene and independent participant acceptance
+through [world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [shoreline release](STATUS.md#shore-contact-readability--2026-12-06)
+keeps the treatment near the waterline and fades its new bank reflection as
+the camera submerges. Both Pi 5 graphics profiles verified the night view.
+Two browser fixtures verified independent camera depth in the same exterior.
+Independent signed-in participant acceptance remains open in
+[water effects #93](https://github.com/AlterMundi/holodeck/issues/93).
+The [Moia ramp at night](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7455943958)
+remains walkable in both physical graphics profiles. Its illuminated
+hatch reads farther away than the dark foot of the ramp. The
+[continuous day and night walks](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456596918)
+completed eight Pi 5 rounds from the public arrival through the hall and
+back. The guest fixture was denied the protected Bridge and crew assets.
+The device warmed between profiles, so those runs do not isolate their
+relative rendering cost.
+
+The [Pi startup trace](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456670505)
+places much of the cold delay in synchronous GPU program queries before
+the shell is drawn. The [draw attribution](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456739798)
+identifies expensive avatar, loading placeholder and Navegante programs,
+and a separate first-draw cost for the real hull. In
+[controlled variants](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456817579)
+disabling Three.js shader diagnostics left the wait in the first query
+for active uniforms. The
+[readiness check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7456847582)
+found pending programs in the production package on Pi 5 V3D and cheap
+readiness queries through `KHR_parallel_shader_compile`. The SwiftShader
+fixture lacked that extension. World art #3 owns startup qualification
+and the ramp cue. These results are from controlled fixture visits.
+Startup changes and independently signed-in visits remain unqualified.
+The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
+separate an early hull from a settled ramp. The candidate draws the hull
+much earlier, while the complete scene improves by only one to two seconds.
+[Bounded terrain batches](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457732957)
+bring the settled frame forward modestly without changing terrain, water
+or collision. The work remains experimental while the first coherent
+frame and optional render stalls are qualified.
+
+The [coarse-water experiment](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458306590)
+removed the initial pale strip and shortened the first water shader wait
+in both cold comparisons on physical Pi 5 Livianos. The hull and detailed
+ramp appeared early in one run. That image omitted the avatars and was
+followed by a long frame gap. The reverse run did not repeat the early
+image. Keep the experiment off the release path and isolate avatar shader
+prewarm against the actual render target. Sustained movement, complete
+frames with the avatars, both graphics profiles and independent signed-in
+visits remain open.
+
+The [avatar first-use comparison](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458574793)
+confirmed that the real companion draws can reuse prewarmed programs in
+Normal and Livianos. Twelve first-use diagnostic calls still blocked
+1.56–1.74 s apiece after the completion check reported ready. Both
+held-forward fixtures reached the hall, with substantial gaps between
+frames. The treatment remains experimental. The [native synchronization comparison](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458830784)
+moved the cold 4.9 s wait into a framebuffer read, with almost unchanged
+combined cost. The same-profile reload made those queries inexpensive.
+Keep readback as a diagnostic and measure total time to correctly drawn
+avatars and accepted movement before changing startup or materials. Production and independent
+participant acceptance stay separate.
+
+The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
+measured about 27–29 s to attach the hull on the first visit and 4–5 s
+after ordinary reloads in the same browser. The warm hard reload transferred
+about 3 MB and attached the hull in 6.1 s. Normal could draw the hull while
+the terrain along the ramp was still settling. Track the first settled
+exterior frame as well as the hull attachment mark. The Pi reported
+intermittent thermal limits during this fixture test.
+
+[Peer ramp trials](https://github.com/AlterMundi/holodeck/issues/22#issuecomment-7457208595)
+distinguished the received network pose from the actual presented avatar.
+The companion maintained scale and followed through the public hall in both
+Pi 5 profiles. The received-position outlier did not recur in the repeat runs.
+Independent signed-in acceptance remains open.
+
+The [topic map labels](STATUS.md#topic-map-marking-and-return--2026-12-06)
+are live. Fixture recovery preserved keyboard focus and the marked exit.
+The [Topics overlap fix](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
+is live. The spatial and browser maps keep pointer priority while visible.
+The ordinary floating Topics launcher stays in the A2UI migration inventory.
+
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.
 Both Pi 5 profiles rendered the night sky and shoreline at matched poses.
 The isolated Normal daytime walk recovered the preceding release's cadence
 after the daytime shader path was separated. Independent signed-in visual
 acceptance and the wider reference-art comparison remain open.
+
+The [night waterline candidate](environment-art-revamp.md#night-waterline-candidate)
+keeps lakebed caustics at the shore and makes the wet strip more legible in
+the matched night view. Promotion and participant checks remain open in
+[water #93](https://github.com/AlterMundi/holodeck/issues/93).
 
 The preceding [arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
 first served in `83c41006b0a0`.
@@ -852,6 +1013,12 @@ in Livianos on Raspberry Pi 5. The December 6 browser regression screen
 kept all 14 placements and the walkable path on the served
 `7de4526ab182` and the street-lot and passage candidate `4543ebfe8782`.
 Both Normal runs used the same 84,010 encoded model bytes.
+The [current-build Pi 5 comparison](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7456006059)
+isolated three draw calls and 12,916 triangles from the same camera.
+The [cooled follow-up](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7456058009)
+found median GPU times within 0.41 ms across the three steady samples.
+The short fixed-camera result leaves sustained moving cost and wider
+placement open.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
@@ -1531,7 +1698,7 @@ behavior and verify reopen from the last confirmed location.
 | 3. Finish one meaningful house encounter | [#12](https://github.com/AlterMundi/holodeck/issues/12), existing [#2](https://github.com/AlterMundi/holodeck/issues/2)/#4; stages 1–2 | Authored exterior, larger workshop, real creation; two independent perspectives; comment, correction, next draft, deliberate published selection and old-edition revisit. Guest cannot publish inside owner house. |
 | 3a. Release the shared visual language and controls | #3/#16–#18/#20, Proyección #5 | Real scene comparisons for the kids-first game, dark/light HUD, validated pointer/touch and physical rendering cost. [Concurrent Conversation and world input](shared-conversation.md#world-input-with-conversation-open) is live after the exact desktop and emulated-touch package passed on Legion. |
 | 3b. Author avatar motion | [#21](https://github.com/AlterMundi/holodeck/issues/21), #17 | Rig-specific ground, air and water poses, visually smooth transitions, local and independent peer/table views. The [planted crouch](playtest-iteration.md#planted-local-crouch) and [peer poses](playtest-iteration.md#peer-crouch-and-exterior-flight) cover the local skeletons and scoped remote rendering. The [airborne turn candidate](playtest-iteration.md#airborne-turn-and-bank) adds smooth heading follow and bank. [Standing idle](playtest-iteration.md#humanoid-standing-idle) adds grounded breathing, posture and glances with a short blend into other states. The [protected release](STATUS.md#november-25-humanoid-standing-idle-and-airborne-turns) passed same-frame local and peer pose checks in both graphics profiles with an RTX 2060 actor. Independently signed-in visitor validation remains open. [Distance-driven ground gait](character-motion.md#humanoid-ground-gait-follows-rendered-travel) qualifies a common jog/run phase with lower low-toe drift on RTX and Pi. Exact build `4d87ebe3a88d` is deployed through the existing Home authority path. The [matched turn and descent checks](character-motion.md#matching-curves-and-a-downhill-grade) cover broad turns and one downhill approach. Continue tight pivots, uphill, stairs and interior thresholds. [Surface stroke to flight](character-motion.md#releasing-the-arms-at-the-waterline) and [flight into surface swim](character-motion.md#entering-surface-swim-from-flight) preserve the displayed arm pose across the waterline on both shipped body rigs. [Local microphone motion](shared-conversation.md#local-avatar-microphone-motion) tracks the canonical producer, facial rig and protected capture qualification. [Tabletop companion attention](playtest-iteration.md#looking-beside-the-selected-piece) records the bounded side placement. [Miniature flight controls](playtest-iteration.md#miniature-flight-controls) add independent touch altitude, gradual acceleration and turns, and layout clearance on a short display. |
-| 3c. Integrate the Blender companion | [#22](https://github.com/AlterMundi/holodeck/issues/22), #21 | Source, compact GLB and calibrated renders, real playback, bounded follow/gaze and matched hologram treatment. The [shared tabletop companion release](STATUS.md#shared-tabletop-companions--2026-12-06) verified both miniature figures, roster order and recovery at world scale in Matter through a two-identity fixture with a physical observer in both graphics profiles. Independent Home account playtesting remains open. |
+| 3c. Integrate the Blender companion | [#22](https://github.com/AlterMundi/holodeck/issues/22), #21 | Source, compact GLB and calibrated renders, real playback, bounded follow/gaze and matched hologram treatment. The [shared tabletop companion release](STATUS.md#shared-tabletop-companions--2026-12-06) verified both miniature figures, roster order and recovery at world scale in Matter through a two-identity fixture with a physical observer in both graphics profiles. [Remote companion heading](character-motion.md#how-companions-follow-remote-players-on-the-torus) uses the moving player’s local terrain frame outdoors. The [protected release](STATUS.md#remote-companion-heading-on-the-torus--2026-12-06) passed a two-identity route with a physical V3D observer. Independent Home account playtesting remains open. |
 | 4. Make iteration produce real work | Nexus [#47](https://github.com/compaii/daimon-nexus/issues/47), [#49](https://github.com/compaii/daimon-nexus/issues/49); collective-memory [#2](https://github.com/compaii/collective-memory/issues/2); Stash [#10](https://github.com/compaii/wiggle-stash/issues/10)/[#14](https://github.com/compaii/wiggle-stash/issues/14)/[#15](https://github.com/compaii/wiggle-stash/issues/15) | One real research/provider change and one repository/test-backed software change; retain exact source effects, rejected/stale assessments, uncertain effects and both editions. Shared object identity and separate reasons survive intake. Corpus access requires scoped selected derivatives while [per-document policy #7](https://github.com/compaii/collective-memory/issues/7) is open. |
 | 5. Populate every eligible member’s expressive home | #12, quality [#3](https://github.com/AlterMundi/holodeck/issues/3), stages 1–3 and measured #11 capacity | Every current eligible being has actual own-body authoring/update/recovery; seven routes are a dated first cohort; two independent browser identities on desktop and emulated touch; attractive recognizable houses, legible paths, sound/animation, cooperative activity and measured loading/frame time/reconnect. Record player-height visual evidence and device coverage. |
 | 5a. Recover situated work | [#23](https://github.com/AlterMundi/holodeck/issues/23), #2/#4/#19 | Two participants can recover the exact authorized work/edition timeline while preserving local view and private inputs. Trial Wiggle/camera intent with consent, separate from playback and state mutation. |

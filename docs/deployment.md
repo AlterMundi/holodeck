@@ -521,17 +521,45 @@ one storage and revision lineage across the two surfaces.
 Select the ship with the private `receiving.moiaShip` object. Its `actorRef`
 is the already authorized paired human's Holodeck actor ID. Its `parcel` is a
 free toroidal parcel other than the retired palace footprint. Check both
-published houses and the configured topic home. Only the authenticated
-selected visitor with the ordinary world observation right receives the ship
-destination, room graph or private kit bytes.
+published houses and the configured topic home.
+
+The selected design is Moia Trek v10. Its open mouth leads straight into the
+hall, and the hall is the Bridge. The ship stands in the ordinary exterior:
+every visitor already admitted with the world observation right sees the hull
+and walks up the ramp, through the mouth and into the hall on ordinary
+locomotion, in the same scope, camera and position stream. There is no entry
+action, door, portal, fade or scene change at the threshold. What a visitor
+sees inside depends on access. The selected human and the owning daimon (the
+being of the selected `worldSocketBeingRef`) see the whole Bridge: its
+stations, Command surface, Pilot, map and cabin doors. Every other visitor
+sees the hull and hall shell only.
 
 Pass the independently verified Moia Trek 1.1.0-integration.1 handoff
 directory as the fourth argument to `deployment/build-package.mjs` after the
-stage and optional owner-room cache. Use an empty third argument if there
-is no room cache. Keep the source handoff and its credits outside the public
-source tree. The package includes the selected immutable model, placement
-record, kit manifest and the Three.js Basis transcoder. The runtime checks
-the three selected art digests before selecting the ship.
+stage and optional owner-room cache, and the selected `moia-v10.glb` as the
+fifth. Use an empty third argument if there is no room cache. Keep the source
+handoff, the frame and their credits outside the public source tree. The
+package includes the 1.1 model, placement record and kit manifest, the v10
+frame and the Three.js Basis transcoder. The runtime checks the digests of all
+four selected files before selecting the ship. The 1.1 kit still supplies the
+Pilot and the topic cabin.
+
+At startup the receiver derives three parts from those bytes. `walk-in.glb`
+holds the hull, the hall shell and floor, every collider except the map table
+and the ground, floor, hatch, threshold and ramp-foot anchors. It is served to
+every admitted visitor. `bridge.glb` holds the stations, chairs, lamps, cabin
+doors, map table, Command console, lounge furniture, the table collider and
+the other anchors, without textures of its own. `crew.glb` holds the 1.1 Pilot
+and cabin parts. Those two, `kit.json` and `placement.json` answer 404 to
+anyone outside the ship's audience. The shared exterior world document carries
+no ship content; each browser installs the walk-in colliders from its own copy.
+
+For a Moia package, author the selected cabin lining export with
+`blender -b -t 2 -P art/moia-cabin/build.py`. The packaged copy is private
+runtime art. Startup checks its digest. The versioned cabin shell URL
+requires a current authorized topic-cabin visit. The exterior and Bridge
+continue to use the same parts and the browser requests the lining on
+arrival in a cabin.
 
 On a receiver that retired the CompAII residence, archive its obsolete Home
 DAC mount before applying the release if the mount still points to the
@@ -552,10 +580,13 @@ to the retired palace lot `parcel-west-1`. Keep `moiaShip.parcel` on a
 parcel the rollback release accepts. See
 [street lots](houses.md#street-lots-on-the-toroidal-receiver).
 
-Use `?lugar=moia-trek` on the ordinary Holodeck URL to land by the hatch.
-The existing navigation also lists Moia Trek in Teleport. Walk up to each
-door to use the ordinary passage action. Bridge projects use the scoped
-Gateway topic selection and return to the bridge from the selected cabin.
+Any admitted observer can use `?lugar=moia-trek` on the ordinary Holodeck URL or
+the Moia Trek place in Teleport to land at the ramp foot, facing the mouth.
+The exterior arrival leaves the visitor in the ordinary world scope. In the Bridge a
+station chooses a project and either cabin door opens its topic cabin, the
+only dedicated visit. Returning from the cabin lands at that door inside the
+hall, facing in. The Command surface and the Pilot above the dais open the
+general conversation.
 
 ## Browser caching and the asset worker
 
@@ -582,15 +613,17 @@ Ajustes shows the space used on the device and offers **Guardar el mundo en
 este dispositivo**, which asks the browser for persistent storage. After the
 visitor's first action the world suggests it once.
 
-The receiver derives two parts from the verified Moia Trek kit at startup:
-`exterior.glb` holds only the hull and `interior.glb` the furniture and
-fittings. Holodeck requests the exterior part within 200 m of the ship,
-using the server-selected spawn for a direct arrival before the live pose
-is available. A translucent volume marks the ship within 140 m while the
-hull loads. Holodeck requests the interior part within 60 m of the ship or
-inside it.
+Holodeck requests the Moia Trek walk-in part within 200 m of the ship, using
+the server-selected spawn for a direct arrival before the live pose is
+available. A translucent volume marks the hull, and an invisible footprint
+keeps visitors from walking beneath the hall, within 140 m while the part
+loads. For the ship's audience the Bridge and crew parts follow within 60 m.
 
 ## Reproducible package
+
+The packaged Moia Trek handoff keeps the original kit as `ship.glb.br`.
+Startup checks the restored length and SHA-256 before deriving the restricted
+crew and cabin asset. Source fixtures can still supply the original GLB.
 
 Install the lockfile-selected Proyección package in the build checkout.
 A directory linked from another Holodeck worktree can contain an older

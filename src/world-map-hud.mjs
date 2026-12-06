@@ -66,6 +66,7 @@ const bearingComponents=[
 
 export class WorldMapHud{
   constructor({send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate}){
+    this.rendererAvailable=true;
     Object.assign(this,{send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate,scope:0,bearingEpoch:0,index:0,circular:false});
   }
 
@@ -95,18 +96,23 @@ export class WorldMapHud{
       this.invalidate();
     }
     if(!visible||this.panel.hidden||!this.panel.open){
+      if(this.rendererAvailable&&!this.panel.open)this.waitingForPaint=false;
       if(this.group)this.reset();
       return;
     }
     this.presented=presented;
-    if(this.group&&this.group.visible!==presented){
-      this.group.visible=presented;
+    const spatial=presented&&this.rendererAvailable;
+    if(this.group&&this.group.visible!==spatial){
+      this.group.visible=spatial;
       this.invalidate();
     }
     if(!presented)return;
     const {scope,busy,canExit,exitLabel,map}=this.mapState();
     if(this.mapScope!==scope){this.reset();this.mapScope=scope;}
-    if(!this.group)this.message('createSurface',{catalogId:spatialHudCatalog.id});
+    if(!this.group){
+      if(!spatial)return;
+      this.message('createSurface',{catalogId:spatialHudCatalog.id});
+    }
     if(this.layout!==layout||!this.signature){
       this.layoutFocus=this.currentFocus?.();
       this.layout=layout;
@@ -116,6 +122,12 @@ export class WorldMapHud{
     }
     const destinations=map?.destinations??[];
     const count=destinations.length;
+    if(!this.panel.hasAttribute('data-native-map')){
+      const active=this.panel.ownerDocument.activeElement;
+      const list=active?.parentElement;
+      if(list?.classList.contains('room-map-destinations')&&this.panel.contains(active))
+        this.index=Array.from(list.children).indexOf(active);
+    }
     this.index=Math.min(this.index,Math.max(0,count-1));
     const current=destinations[this.index];
     const canvas=this.panel.querySelector('#world-minimap');
@@ -132,6 +144,36 @@ export class WorldMapHud{
     if(signature!==this.signature){
       this.signature=signature;
       this.message('updateDataModel',{value});
+    }
+  }
+
+  setRendererAvailable(available){
+    if(this.rendererAvailable===available)return false;
+    this.rendererAvailable=available;
+    this.waitingForPaint=available&&this.panel.open;
+    if(!available)this.markPresented(false);
+    if(this.group){
+      this.group.visible=Boolean(this.presented&&available);
+      this.invalidate();
+    }
+    return true;
+  }
+
+  markPresented(visible){
+    if(visible)this.waitingForPaint=false;
+    if(this.panel.hasAttribute('data-native-map')===visible)return;
+    const active=this.panel.ownerDocument.activeElement;
+    const spatialFocus=visible?null:this.currentFocus?.();
+    const browserFocus=visible&&this.panel.contains(active)?active:null;
+    this.panel.toggleAttribute('data-native-map',visible);
+    if(browserFocus){
+      const control=browserFocus.closest('.room-map-destinations')?'navigation':browserFocus.closest('nav')?'exit':'close';
+      this.restoreFocus?.(control,true);
+    }else if(spatialFocus&&this.panel.open&&!this.panel.hidden&&!this.panel.hasAttribute('data-workspace-suspended')){
+      const destinations=this.panel.querySelector('.room-map-destinations');
+      const button=spatialFocus==='navigation'?destinations?.children[this.index]:
+        spatialFocus==='exit'?this.panel.querySelector('nav button'):null;
+      (button??this.panel.querySelector('summary'))?.focus({preventScroll:true});
     }
   }
 
@@ -209,7 +251,7 @@ export class WorldMapHud{
   }
 
   activate({name,context}){
-    if(!this.group||this.presented===false||!this.panel.open||this.panel.hidden||context?.scope!==this.scope)return;
+    if(!this.group||!this.rendererAvailable||this.presented===false||!this.panel.open||this.panel.hidden||context?.scope!==this.scope)return;
     const state=this.mapState();
     if(state.scope!==this.mapScope)return;
     const destinations=state.map?.destinations??[];

@@ -6,12 +6,33 @@ const UP = new Vector3(0, 1, 0);
 // exterior scene places only the hull; every interior scene places only
 // furniture, floors and fittings.
 export const SHIP_PARTS = Object.freeze({exterior: 'exterior.glb', interior: 'interior.glb'});
-export const shipPartFor = scene => scene === 'exterior' ? SHIP_PARTS.exterior : SHIP_PARTS.interior;
-const UNIT_SCALE = new Vector3(1, 1, 1);
+// The selected v10 walk-in: the public hull and hall every admitted visitor
+// crosses, the private Bridge fittings, and the 1.1 kit parts the Bridge still
+// uses (the Pilot and the topic cabin).
+export const WALK_IN_PARTS = Object.freeze({shell: 'walk-in.glb', bridge: 'bridge.glb', crew: 'crew.glb'});
+export const shipPartFor = (scene, edition) => edition === 'v10' ? WALK_IN_PARTS.crew :
+  scene === 'exterior' ? SHIP_PARTS.exterior : SHIP_PARTS.interior;
 
-function placementMatrix({position, yawRad}) {
+function placementMatrix({position, yawRad, scale = 1}) {
   const rotation = new Quaternion().setFromAxisAngle(UP, yawRad);
-  return new Matrix4().compose(new Vector3(...position), rotation, UNIT_SCALE);
+  return new Matrix4().compose(new Vector3(...position), rotation, new Vector3(scale, scale, scale));
+}
+
+// The Pilot cradle with one appendage in each of its arm sockets.
+export function pilotPlacements(kit, pilot) {
+  const host = placementMatrix(pilot);
+  const scale = pilot.scale ?? 1;
+  const anchors = kit.hardware.pilot.anchors;
+  const childAnchor = new Vector3(...kit.hardware.appendage.anchors.anchor_mount);
+  const placements = [{asset: 'pilot', position: pilot.position, yawRad: pilot.yawRad, scale}];
+  for (const port of kit.pilot.ports) {
+    const socket = new Vector3(...anchors[port]);
+    const yaw = Math.PI / 2 - Math.atan2(socket.z, socket.x);
+    const rotation = new Quaternion().setFromAxisAngle(UP, yaw);
+    const position = socket.clone().sub(childAnchor.clone().applyQuaternion(rotation)).applyMatrix4(host);
+    placements.push({asset: 'appendage', position: position.toArray(), yawRad: yaw + pilot.yawRad, scale});
+  }
+  return placements;
 }
 
 export function shipPlacements(kit, profile, name) {
@@ -22,17 +43,7 @@ export function shipPlacements(kit, profile, name) {
   if (name !== 'bridge') return placements;
 
   const pilot = placements.find(part => part.asset === 'pilot');
-  const host = placementMatrix(pilot);
-  const anchors = kit.hardware.pilot.anchors;
-  const childAnchor = new Vector3(...kit.hardware.appendage.anchors.anchor_mount);
-  for (const port of kit.pilot.ports) {
-    const socket = new Vector3(...anchors[port]);
-    const yaw = Math.PI / 2 - Math.atan2(socket.z, socket.x);
-    const rotation = new Quaternion().setFromAxisAngle(UP, yaw);
-    const position = socket.clone().sub(childAnchor.clone().applyQuaternion(rotation)).applyMatrix4(host);
-    placements.push({asset: 'appendage', position: position.toArray(), yawRad: yaw + pilot.yawRad});
-  }
-  return placements;
+  return [...placements.filter(part => part !== pilot), ...pilotPlacements(kit, pilot)];
 }
 
 export function shipPassages(profile, room) {

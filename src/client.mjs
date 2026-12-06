@@ -1,4 +1,5 @@
 import {MoiaShipView} from './moia-ship-view.mjs';
+import {shipPlantCover} from './moia-ship-clearance.mjs';
 import {ConversationContextInspector} from './conversation-context-inspector.mjs';
 import {saiEkoLayout} from './sai-eko-house.mjs';
 import {FavoriteActions} from './favorite-actions.mjs';
@@ -36,6 +37,7 @@ const selectSpaceTerrain=space=>{if(space?.outdoorTerrain===TOROIDAL_TERRAIN.id)
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
 import {bindToroidalMml, readToroidalCameraBookmark} from './toroidal-mml.mjs';
+import {toroidalTravelYaw} from './toroidal-locomotion.mjs';
 import {FlightWake} from './flight-wake.mjs';
 import {WaterSplash} from './water-splash.mjs';
 import {exteriorSample} from './avatar-medium.mjs';
@@ -1489,15 +1491,22 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           item={avatar,connection:peer.connectionId,previous:peerAnchor.clone(),yaw:0};
           peerCompanions.set(pair.participant,item);
         }
-        if(item.tracking&&item.atTable===atTable){
+        const outdoor=!atTable&&outsideRing();
+        if(item.tracking&&item.atTable===atTable&&item.outdoor===outdoor){
           const dx=peerAnchor.x-item.previous.x,dz=peerAnchor.z-item.previous.z;
-          if(dx*dx+dz*dz>(atTable?.00004:.001))item.yaw=Math.atan2(dx,dz);
+          if(outdoor){
+            const dy=peerAnchor.y-item.previous.y;
+            item.yaw=toroidalTravelYaw(peerAnchor,dx,dy,dz)??item.yaw;
+          }else if(dx*dx+dz*dz>(atTable?.00004:.001)){
+            item.yaw=Math.atan2(dx,dz);
+          }
         }
         item.previous.copy(peerAnchor);
         item.atTable=atTable;
+        item.outdoor=outdoor;
         item.tracking=true;
         const flying=!atTable&&(pose==='fly'||pose==='fly-fast');
-        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor:!atTable&&outsideRing(),colliders,
+        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor,colliders,
           table:atTable?peerTable:null,explicitFlight:flying,grounded:!atTable&&!flying,visible:pair.kind!=='eko'||
             item.avatar.figure?.root.name==='Eko companion',seconds:presentationSeconds});
       }
@@ -1580,11 +1589,14 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const render=renderer.render.bind(renderer),dispose=renderer.dispose.bind(renderer);
     const filterSelf=createSelfAvatarFilter(id=>client.getUserProfile(id));
     const draw=renderer.composer.render.bind(renderer.composer);
-    const mainCamera=renderer.threeJSCameraManager.mainCamera;
+    const {mainCamera,flyCamera}=renderer.threeJSCameraManager;
+    // The cinematic view shares the world's horizon with the player camera.
+    flyCamera.far=mainCamera.far;
+    flyCamera.updateProjectionMatrix();
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
-      enter:(topic,slot)=>enterTopicRoom(topic,activeSpace.id==='outside',false,slot),conversation:()=>openConversation(true),report:say});
+      enter:(topic,slot,door)=>enterTopicRoom(topic,activeSpace.id==='outside'&&door===undefined,false,slot,door),conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
@@ -1801,9 +1813,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
             sceneryAfter??=now+240;
             if(now>=sceneryAfter){
               const exterior=activeSpace.exteriors?.find(item=>item.layout===saiEkoLayout);
-              if(exterior?.revision!==maskedExterior){
-                maskedExterior=exterior?.revision;
-                plantCover=exteriorPlantCover(exterior);
+              // World plants stay off the Moia Trek hull outline and ramp.
+              const masks=(exterior?.revision??'')+'|'+(activeSpace.moiaShip?.bounds?activeSpace.moiaShip.path:'');
+              if(masks!==maskedExterior){
+                maskedExterior=masks;
+                plantCover=shipPlantCover(exteriorPlantCover(exterior),activeSpace.moiaShip);
                 ring.setWoodlandShade(null);
                 scenery?.dispose();
                 grass?.dispose();
@@ -1894,7 +1908,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         tableFlight.active&&collectionShelves.worktable.model);
       if(key){
         const targetMix=key.inspection&&tableInspection?1:0;
-        inspectionMix=targetMix+(inspectionMix-targetMix)*Math.exp(-.007*presentationElapsed);
+        // Time lost to a long frame should not play the lighting cue as a single cut.
+        const inspectionStep=Math.min(presentationElapsed,1000/30);
+        inspectionMix=targetMix+(inspectionMix-targetMix)*Math.exp(-.007*inspectionStep);
         interiorKey.position.copy(roomKeyPosition);
         interiorKey.target.position.copy(roomKeyTarget);
         interiorKey.color.copy(roomKeyColor);
@@ -2055,7 +2071,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         if(!inReach&&!button.hidden)houseHome.close();
         button.hidden=!inReach;
       }
-      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:scenery?.residence?.loaded)?activeSpace:null,
+      bridge.update(!moving&&!needsSync&&(inside?remoteScene?.isConnected:activeSpace.moiaShip?.stations?ship.bridgeReady():scenery?.residence?.loaded)?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
@@ -2826,17 +2842,22 @@ function ensureSharedConversation(){
 function syncWorkspace(){
   const panel=document.getElementById('conversation-panel');
   const visible=workspace.visible('conversation');
+  const mapVisible=workspace.visible('map');
+  const moveTopicsFocus=mapVisible&&document.activeElement===$('#topics-open');
   if(workspaceReady&&activeSpace.actorRef){
     try{saveIntent(sessionStorage,workspaceKey,{actor:activeSpace.actorRef,
       panels:workspace.order.filter(panel=>restorablePanels.includes(panel)),
       composer:panel.hasAttribute('data-composer-only')},1024);}catch{}
   }
-  document.getElementById('space-travel').toggleAttribute('data-workspace-suspended',workspace.opened('map')&&!workspace.visible('map'));
+  document.getElementById('space-travel').toggleAttribute('data-workspace-suspended',workspace.opened('map')&&!mapVisible);
+  document.body.toggleAttribute('data-map-visible',mapVisible);
   document.body.toggleAttribute('data-compact-workspace',compactWorkspace.matches);
-  if(panel.hidden===!visible)return;
-  if(!visible&&panel.contains(document.activeElement))document.activeElement.blur();
-  panel.hidden=!visible;
-  fitConversationWorkspace();
+  if(panel.hidden===visible){
+    if(!visible&&panel.contains(document.activeElement))document.activeElement.blur();
+    panel.hidden=!visible;
+    fitConversationWorkspace();
+  }
+  if(moveTopicsFocus)focusWorkspace();
 }
 async function setTopicMode(room){
   if(changingTopicMode)return false;
@@ -2878,7 +2899,7 @@ async function enterTopicHome(){
   }
   throw Error('No pude encontrar la entrada a tu casa de topics.');
 }
-async function enterTopicRoom(topic,hall=false,home=false,slot){
+async function enterTopicRoom(topic,hall=false,home=false,slot,door){
   if(!hot||moving||requestingMove||signalEditor?.active||
      contentVisitor.frame&&!contentVisitor.parked||!inside&&(nativeTurn||pending||preview||$('#message').value.trim()))
     throw Error('Retomá el trabajo abierto antes de cambiar de lugar.');
@@ -2890,7 +2911,7 @@ async function enterTopicRoom(topic,hall=false,home=false,slot){
   try{
     let next;
     try{
-      next=await api('topic-space',{from:from.id,topic,...(hall?{hall:true}:home?{home:true}:Number.isInteger(slot)?{slot}:{})});
+      next=await api('topic-space',{from:from.id,topic,...(Number.isInteger(door)?{door}:hall?{hall:true}:home?{home:true}:Number.isInteger(slot)?{slot}:{})});
     }catch(error){
       if(error.httpStatus&&error.httpStatus<500)
         throw Error('Esta sala ya no está disponible.');
@@ -2913,8 +2934,10 @@ topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().read
   canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
   releaseInput:()=>releaseBeaconInput(client),
   restoreLauncherFocus:()=>{
-    if(!matterHud?.active)return false;
-    return matterHud.focusTool('topics',{afterPaint:true});
+    if(matterHud?.active&&matterHud.focusTool('topics',{afterPaint:true}))return true;
+    if(!workspace.visible('map'))return false;
+    focusWorkspace();
+    return true;
   },
 });
 async function paintGeneralCompanion(host){

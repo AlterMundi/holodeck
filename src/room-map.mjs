@@ -92,11 +92,11 @@ export function showRoomMap(travel,doors){
       plot.append(marker);
       const button=element('button');
       button.type='button';
-      button.textContent=door.mapTitle;
+      button.textContent=door.mapActionLabel??door.mapTitle;
       const type=marker.dataset.kind;
       const detail=type==='stair'?(door.rise<0?', escalera hacia abajo':', escalera hacia arriba'):
         type==='portal'?', portal':'';
-      button.setAttribute('aria-label','Señalar '+door.mapTitle+detail);
+      button.setAttribute('aria-label',(door.mapActionLabel??'Señalar '+door.mapTitle)+detail);
       button.dataset.kind=marker.dataset.kind;
       button.setAttribute('aria-pressed','false');
       const {x,y,z}=door.door;
@@ -116,7 +116,7 @@ export function showRoomMap(travel,doors){
       select(null);
       return true;
     },
-    state:()=>({viewer,selected:selected?.id??'',destinations:pins.map(pin=>({id:pin.id,title:pin.door.mapTitle})),
+    state:()=>({viewer,selected:selected?.id??'',destinations:pins.map(pin=>({id:pin.id,title:pin.door.mapActionLabel??pin.door.mapTitle})),
       marks:pins.map(pin=>({id:pin.id,kind:pin.marker.dataset.kind,x:pin.door.door.x,z:pin.door.door.z}))}),
     choose(id){
       const pin=pins.find(item=>item.id===id);

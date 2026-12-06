@@ -1,5 +1,231 @@
 # Current MVP work
 
+## Shore contact readability · 2026-12-06
+
+Protected release `b2373ed46c19` serves
+[#222](https://github.com/AlterMundi/holodeck/pull/222) from main `1ec2223`.
+The installed rollback is `fa31ea61b8fd`. The 41,594,880-byte archive
+changes the Brotli client and its inventory entry. All 105 installed members
+and the served client matched. Receiving configuration, world run and edition
+matched, and protected HTTPS still uses shared sign-in.
+
+At night, both Pi 5 graphics profiles showed more definition where water
+meets damp ground. The offshore samples matched. The new bank reflection
+fades when the camera submerges. Two simultaneous browser fixtures verified
+independent camera depth, and a touch-emulated browser completed the flight,
+dive and surface round trip. The current physical timing samples were
+affected by thermal throttling. The earlier controlled timing comparison in
+[#222](https://github.com/AlterMundi/holodeck/pull/222) used the same shader.
+GitHub CI passed. Local Node 24 reported 727 passes and seven optional skips.
+Independent signed-in participant acceptance remains open in
+[#93](https://github.com/AlterMundi/holodeck/issues/93).
+
+## Map and Topics pointer ownership · 2026-12-06
+
+Protected release `fa31ea61b8fd` serves
+[#228](https://github.com/AlterMundi/holodeck/pull/228) from main `ac4a2cc`.
+Installed rollback is `3945d7dbe5d5`. The browser client and HTML changed.
+All 105 installed members matched. The receiving configuration, world run,
+edition and protected HTTPS sign-in stayed the same.
+
+The visible map has priority over the floating Topics launcher, which
+reappears when the map closes. The exact client passed ten mouse or
+touch-emulated viewport/input combinations on Pi 5 V3D. It also
+preserved the marked exit and focus through dual WebGL loss, with one
+confirmed return. A separate Chromium SwiftShader fixture checked compact
+Conversation suspension, restoration and a reload with the map open.
+Independent signed-in participant and physical handset acceptance remain open.
+
+## Topic map marking and return · 2026-12-06
+
+Protected release `3945d7dbe5d5` serves
+[#226](https://github.com/AlterMundi/holodeck/pull/226) from main `7ab6507`.
+Installed rollback is `0690d4dae3a8`. Only the browser client and its archive
+inventory entry changed. All 105 installed members matched and the receiving
+configuration, world run and edition stayed the same. Protected HTTPS still
+uses shared sign-in.
+
+“Marcar salida” marks the exit in the topic map. “Volver al lugar anterior”
+travels back. The exact client candidate on Pi 5 V3D Livianos and Chromium
+SwiftShader preserved keyboard focus and the marked exit through loss and
+restoration of both WebGL contexts. The return made one confirmed passage.
+Independent signed-in acceptance and the
+[Topics overlap at narrow sizes](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7457077217)
+remain open.
+
+## Public Moia Trek ramp arrival · 2026-12-06
+
+Protected release `0690d4dae3a8` serves
+[#220](https://github.com/AlterMundi/holodeck/pull/220) from main `81b5b8d`.
+Installed rollback is `c23604b6b84f`. The 41,605,120-byte package changes
+the server and generated destination miniature, with identical browser
+bytes. All 105 installed members matched. The receiver, world run and
+edition matched, and protected HTTPS still uses shared sign-in.
+
+[Open at the ramp](https://compaii.dmn.homes/holodeck/?lugar=moia-trek)
+or select Moia Trek in Teleport under Terreno público. Admitted visitors
+walk in through the open hull and hall. The paired human and owning daimon
+see the furnished Bridge and Pilot, and each topic still uses its native
+permissions. The physical Pi 5 fixture completed the guest round trip in
+Normal and Livianos and reached the same ramp through the Teleport HUD.
+GitHub CI passed. Local Node 24 passed 727 tests with seven optional skips.
+Independent signed-in participant checks remain open.
+
+## Moia Trek topic cabin enclosure · 2026-12-06
+
+Protected release `c23604b6b84f` serves
+[#218](https://github.com/AlterMundi/holodeck/pull/218) from main `9f67503`.
+Installed rollback is `6002334be0ae`. The 41,594,880-byte archive adds
+the 88,148-byte cabin lining and updates the server, browser and
+inventory. All 105 installed members and both served client encodings
+matched. Receiving configuration and the world run and edition matched.
+
+[The matched cabin comparison](environment-art-revamp.md#moia-trek-topic-cabin-enclosure)
+covers the workstation-facing arrival, satin finishes, return hatch,
+temporary lining failure and the scoped asset denial. The Pi 5 fixture
+was sampled in Normal and Livianos. Chromium followed the active door
+and returned to the Bridge. GitHub CI passed and local Node 24 had
+727 passes and seven optional skips. Independent signed-in participant
+checks remain open.
+
+## Active Moia Trek route evidence · 2026-12-06
+
+This route check used `6002334be0ae` with `f3cce77623b1` as its rollback.
+[Provisional route evidence](environment-art-revamp.md#active-moia-trek-ramp-and-bridge)
+covers the desktop cabin round trip and the Pi 5 Normal walk with a
+paired-human fixture. The physical guest walk and visits with independent
+signed-in participants remain open.
+
+The selected receiver keeps the Residencia and its former Matter route
+archived. The exact installed package refused their scene and travel
+requests. The Matter lighting measurements below used a fixture with
+Matter mounted. Qualification of an accessible workshop continues in
+[#12](https://github.com/AlterMundi/holodeck/issues/12).
+
+## Matter worktop light handoff · 2026-12-06
+
+Protected release `6002334be0ae` serves
+[#215](https://github.com/AlterMundi/holodeck/pull/215) from main `0827474`.
+Installed rollback is `f3cce77623b1`. The 41,512,960-byte archive changes
+only the Brotli client and its inventory entry. All 104 installed members
+and both served client encodings matched. Receiving configuration and world
+run and edition matched, and protected HTTPS still uses shared sign-in.
+
+In a physical Pi 5 fixture with the Matter room mounted, the first visible
+step in Livianos went from the entire change to 14.3%. The candidate
+retained both lighting endpoints in Normal and Livianos. See
+[the matched worktop comparisons](environment-art-revamp.md#matter-worktop-inspection-light-handoff)
+for timings and scope checks. GitHub CI passed and local Node 24 had 723
+passes and 11 optional skips for that release.
+
+## Moia Trek walk-in release · 2026-12-06
+
+Protected release `f3cce77623b1` serves
+[#213](https://github.com/AlterMundi/holodeck/pull/213) from main `5564862`.
+The [Moia Trek arrival](https://compaii.dmn.homes/holodeck/?lugar=moia-trek)
+lands the selected audience by the ramp. Visitors in the shared world walk
+through the open mouth and hall on ordinary locomotion. The selected human and
+owning daimon receive the fitted Bridge and its controls. Other admitted
+visitors receive the hull and unfurnished hall. Cabin topics still require
+native authorization.
+
+The 41,512,960-byte package retains `2685718baffd` as its installed rollback.
+All 104 installed files and both served client encodings matched. Receiving
+configuration, world run and edition matched. Protected HTTPS continues to use
+shared sign-in. Local Node 24 passed 727 tests with seven skipped, and GitHub CI
+passed. The exact packaged server passed HTTP checks for the three simulated
+profiles. Chromium walked the ramp and hall without a passage request in the
+fixture. Independently signed-in participant checks remain open.
+
+## Night skyline crown balance · 2026-12-06
+
+Protected release `2685718baffd` serves
+[#211](https://github.com/AlterMundi/holodeck/pull/211) from main `c44f08d`.
+The installed rollback is `a597b5cdaa7c`. The 41,717,760 byte archive
+changes only the Brotli client and its inventory entry. All 103 installed
+members, both served client encodings and the review worker matched.
+Receiving configuration, world run and edition matched, and protected
+HTTPS still uses shared sign-in.
+
+The [skyline comparison](environment-art-revamp.md#low-sun-balance-at-the-woodland-handoff)
+covers both crown forms, two physical Pi 5 graphics profiles and the
+matched day and far-night controls. GitHub CI passed. The one local
+full-suite CPU duration assertion passed when isolated. The independently
+signed-in visual review stays open in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+## Exterior horizon in cinema · 2026-12-06
+
+Protected release `a597b5cdaa7c` serves
+[#209](https://github.com/AlterMundi/holodeck/pull/209) from main `7084414`.
+Installed rollback is `dd5cbfcded45`. Rebuilding the predecessor
+reproduced the served client exactly. The 41,717,760 byte package
+changes only the Brotli client and its inventory entry. All 103 installed
+members, both client encodings and the review worker matched. Access
+configuration, world run and edition matched, and protected HTTPS still
+uses shared sign-in.
+
+The [physical horizon and Cine checks](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
+followed the rooted skyline tree across the transition at local twilight and night
+and verified the exact candidate with the native Cine control in Normal
+and Livianos. GitHub CI passed. The one local full-suite CPU duration
+assertion passed when rerun in isolation. Independent signed-in participant
+checks remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
+## Night woodland detail · 2026-12-06
+
+Protected release `dd5cbfcded45` serves
+[#207](https://github.com/AlterMundi/holodeck/pull/207) from main `2e23030`.
+It starts from the installed street-lot release `01ea1b07e51a`, kept as
+rollback. Rebuilding that predecessor reproduced the installed browser
+client byte for byte. The 41,717,760 byte candidate changes only the
+Brotli client and its inventory entry. All 103 installed files, both
+client encodings and the review worker matched. Access configuration,
+world run and edition matched, and protected HTTPS still uses shared sign-in.
+
+The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
+records the exact V3D fixture results. At the fixed woodland edge in
+Livianos, bark mean display luma went from 4.90 to 9.00, the crown from
+12.45 to 15.38, and a neighbouring ground crop from 10.85 to 10.87 on
+a 0–255 scale. Both builds recorded 62 draw calls at that camera. An
+earlier exact candidate confirmed the change in Normal and Livianos
+at all three clock settings. GitHub CI passed. Independent signed-in
+playtesting and the continuous skyline route remain open in
+[world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+## Remote companion heading on the torus · 2026-12-06
+
+Protected release `4b3b3d979999` serves
+[#205](https://github.com/AlterMundi/holodeck/pull/205) from main `66426e1`.
+Installed rollback is `82ff4e4dbd19`. All 103 installed files, the two
+served client encodings and the review worker matched. The receiver
+configuration, world run and edition matched, and shared HTTPS sign-in
+remains in place. The archive is 41,707,520 bytes, the same length as the
+predecessor.
+
+The [remote heading comparison](character-motion.md#how-companions-follow-remote-players-on-the-torus)
+used two scoped fixture identities and a physical Pi 5 V3D observer in
+Livianos and Normal. Motion follow-up is tracked in [#21](https://github.com/AlterMundi/holodeck/issues/21) and
+[#22](https://github.com/AlterMundi/holodeck/issues/22). Independent signed-in
+playtesting remains open. GitHub CI passed. Two local full-run CPU duration
+assertions passed when rerun in isolation.
+
+## Room map recovery during WebGL loss · 2026-12-06
+
+Protected release `82ff4e4dbd19` serves [#203](https://github.com/AlterMundi/holodeck/pull/203)
+from main `26966fb`. Installed rollback is `a07f694cdaf4`. All 103
+installed members, both served client encodings and the review worker
+matched. Receiving configuration, room run and edition matched across
+deployment, and HTTPS continues to require shared sign-in.
+
+The [room map handoff](a2ui-migration.md#room-map-during-renderer-recovery)
+passed controlled Chromium using the exact client on a physical Pi 5
+in Normal and Livianos. Separate software Chromium fixture identities
+in the same room kept independent destination selections. Independently
+signed-in participant acceptance stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Settings recovery during WebGL loss · 2026-12-06
 
 Protected release `a07f694cdaf4` serves [#201](https://github.com/AlterMundi/holodeck/pull/201)

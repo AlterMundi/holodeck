@@ -378,6 +378,13 @@ const terrainShading = {
       float wet = exp(-soak*soak)*(1.0-smoothstep(.36,.58,rise))*
         (1.0-smoothstep(.15,1.15,shoreDepth));
       vec3 wetSoil = outgoingLight*.58+vec3(.009,.016,.021)*upright*holodeckDaylight;
+      if (holodeckDaylight < .35 && holodeckWaterViewDepth < .08) {
+        // Share the surface's transition as the camera enters the water.
+        float surfaceView = 1.0-smoothstep(0.0,.08,holodeckWaterViewDepth);
+        float grazing = 1.0-clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.0,1.0);
+        float night = 1.0-smoothstep(.06,.35,holodeckDaylight);
+        wetSoil += vec3(.014,.024,.036)*surfaceView*night*(.24+.76*grazing*grazing);
+      }
       outgoingLight = mix(outgoingLight,wetSoil,wet);
     }
     ${aerialPerspective('* mix(.45,1.0,holodeckDaylight)')}
@@ -466,6 +473,9 @@ const waterShading = (reflectBank=false) => ({
     // Opacity follows the signed depth at the fragment everywhere. Camera
     // submersion can change the lighting, never the transmission policy.
     float depth=max(0.0,toroidalShoreDepth);
+    // Resolve the edge across the projected depth of a pixel. Evaluate the
+    // derivative before branching on depth so fragments share the same quad.
+    float contactFootprint=min(fwidth(toroidalShoreDepth),.16);
     if(depth<3.5){
       float incident=max(.28,dot(normal,holoView));
       float transmission=exp(-.68*depth/incident);
@@ -481,10 +491,14 @@ const waterShading = (reflectBank=false) => ({
       }
       float opticalOpacity=mix(1.0-transmission,diffuseColor.a,holoFresnel*reflectedCoverage);
       opticalOpacity=mix(clamp(opticalOpacity,.04,diffuseColor.a),diffuseColor.a,smoothstep(2.30,3.5,depth));
-      float contact=smoothstep(.026,.105,depth)*(1.0-smoothstep(.13,.39,depth));
+      float contact=smoothstep(.026,.105,depth)*(1.0-smoothstep(.13,.39+contactFootprint,depth));
+      contact*=.39/(.39+contactFootprint);
       float ripple=smoothstep(.07,.28,holoSwell);
-      float whitewater=gl_FrontFacing?surfaceView*contact*ripple*.24*(1.0-smoothstep(16.0,49.0,distanceToWater)):0.0;
-      outgoingLight=mix(outgoingLight,vec3(.61,.75,.69)*mix(.25,1.0,holodeckDaylight),whitewater);
+      float night=1.0-smoothstep(.06,.35,holodeckDaylight);
+      float crest=max(ripple,.26*night);
+      float whitewater=gl_FrontFacing?surfaceView*contact*crest*.24*(1.0-smoothstep(16.0,49.0,distanceToWater)):0.0;
+      vec3 foamColor=vec3(.61,.75,.69)*mix(.25,1.0,holodeckDaylight)+night*vec3(.045,.082,.111);
+      outgoingLight=mix(outgoingLight,foamColor,whitewater);
       diffuseColor.a=edge*max(opticalOpacity,whitewater);
     }
   `,

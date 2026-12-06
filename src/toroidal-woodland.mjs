@@ -22,6 +22,7 @@ const maxRange=640;
 const skylineRange=3900;
 const skylineTransitionRange=120;
 const skylineReturnMargin=8;
+const treeNightLightScale=.66;
 
 function sample(x,z,salt){
   let n=Math.imul(x,0x6d2b79f5)^Math.imul(z,0x85ebca6b)^TOROIDAL_TERRAIN.seed^salt;
@@ -355,7 +356,7 @@ function skylineMaterial(daylight,sun,viewer){
     shader.uniforms.woodlandDaylight=daylight;
     shader.uniforms.woodlandSun=sun;
     shader.uniforms.woodlandViewer=viewer;
-    const varyings='varying vec3 vWoodlandAir;';
+    const varyings='varying vec4 vWoodlandAir;';
     shader.vertexShader=shader.vertexShader
       .replace('#include <common>','#include <common>\n'+varyings+'\nuniform vec3 woodlandSun;\nuniform vec3 woodlandViewer;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -374,14 +375,18 @@ function skylineMaterial(daylight,sun,viewer){
         vec3 sun=woodlandSun.x*along+woodlandSun.y*up+woodlandSun.z*around;
         vec3 eye=normalize(cameraPosition-root);
         vec3 normalWorld=normalize(mat3(modelMatrix*instanceMatrix)*normal);
-        vWoodlandAir=vec3(length(mvPosition.xyz),dot(-eye,sun),dot(normalWorld,sun));`);
+        vWoodlandAir=vec4(length(mvPosition.xyz),dot(-eye,sun),dot(normalWorld,sun),nearCrown);`);
     shader.fragmentShader=shader.fragmentShader
       .replace('#include <common>','#include <common>\n'+varyings+'\nuniform float woodlandDaylight;'+toroidalAirColor)
       .replace('#include <opaque_fragment>',`
         float haze=(1.0-exp(-vWoodlandAir.x/2650.0))*.56;
         float wrap=clamp(vWoodlandAir.z*.5+.5,0.0,1.0);
         float sunlight=mix(.84,1.08,wrap);
-        vec3 crown=outgoingLight*mix(.28,.94*sunlight,woodlandDaylight);
+        // The lit crown is darker after sunset at the handoff. Ease back
+        // to the original night palette with the same envelope as the crown.
+        float night=1.0-smoothstep(0.0,.24,woodlandDaylight);
+        float nightBalance=mix(.28,.16,vWoodlandAir.w*night);
+        vec3 crown=outgoingLight*mix(nightBalance,.94*sunlight,woodlandDaylight);
         outgoingLight=mix(crown,toroidalAir(vWoodlandAir.y,woodlandDaylight),haze);
         #include <opaque_fragment>`);
   };
@@ -535,9 +540,9 @@ export class ToroidalWoodland{
       ...[0,1,2].map(detail=>evergreenGeometry(detail,false,true)),
     ];
     this.material=new MeshStandardMaterial({vertexColors:true,roughness:.95});
-    useDaylight(this.material,daylight,.95);
+    useDaylight(this.material,daylight,.95,treeNightLightScale);
     this.nearMaterial=this.material.clone();
-    useDaylight(this.nearMaterial,daylight,.95);
+    useDaylight(this.nearMaterial,daylight,.95,treeNightLightScale);
     this.needles={value:null};
     usePineNeedles(this.nearMaterial,this.needles);
     this.bark={value:null};

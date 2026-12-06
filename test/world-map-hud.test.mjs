@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Group,Texture} from 'three';
+import {JSDOM} from 'jsdom';
 import {WorldMapHud,terrainPeekId} from '../src/world-map-hud.mjs';
 
-function fixture(){
-  const panel={open:true,hidden:false,dataset:{}};
+function fixture(panel={open:true,hidden:false,dataset:{},ownerDocument:{},hasAttribute:()=>false}){
   const state={scope:'west',busy:false,canExit:true,map:{
     destinations:[{id:'0',title:'Taller'},{id:'1',title:'Vestíbulo'}],
   }};
@@ -111,6 +111,49 @@ test('map focus is restored after the renderer applies the new layout',()=>{
   hud.restoreLayoutFocus();
   hud.restoreLayoutFocus();
   assert.deepEqual(restored,['navigation']);
+});
+
+test('map renderer loss exposes one browser map and restores the focused destination',t=>{
+  const {window}=new JSDOM(`
+    <details open data-native-map><summary>Mapa</summary><canvas id="world-minimap" hidden></canvas>
+    <div class="room-map-destinations"><button>Taller</button><button>Vestíbulo</button></div></details>
+    <button id="conversation">Conversar</button>
+  `);
+  t.after(()=>window.close());
+  const {document}=window;
+  const {hud,state,action,effects}=fixture(document.querySelector('details'));
+  const buttons=document.querySelectorAll('.room-map-destinations button');
+  const projection=hud.group;
+  hud.currentFocus=()=> 'navigation';
+  hud.restoreFocus=(control,fromBrowser)=>effects.push([control,fromBrowser]);
+  hud.presented=true;
+  hud.index=1;
+  assert.equal(hud.setRendererAvailable(false),true);
+  assert.equal(hud.group.visible,false);
+  assert.equal(document.querySelector('details').hasAttribute('data-native-map'),false);
+  assert.equal(document.activeElement,buttons[1]);
+  action('navigation',{destination:'1'});
+  assert.deepEqual(effects,[]);
+  buttons[0].focus();
+  state.map.selected='0';
+  hud.update(true,false,'portrait');
+  assert.equal(hud.index,0);
+  assert.equal(hud.group.visible,false);
+  assert.equal(hud.setRendererAvailable(true),true);
+  assert.equal(hud.group,projection);
+  assert.equal(hud.group.visible,true);
+  hud.markPresented(true);
+  assert.deepEqual(effects.slice(-1),[['navigation',true]]);
+  assert.equal(document.querySelector('details').hasAttribute('data-native-map'),true);
+  assert.equal(effects.includes('deleteSurface'),false);
+  assert.equal(hud.scope,4);
+  const conversation=document.querySelector('#conversation');
+  conversation.focus();
+  hud.currentFocus=()=>undefined;
+  hud.setRendererAvailable(false);
+  hud.setRendererAvailable(true);
+  hud.markPresented(true);
+  assert.equal(document.activeElement,conversation);
 });
 
 test('the outdoor raster follows a replaced map leaf without recreating its texture',()=>{
