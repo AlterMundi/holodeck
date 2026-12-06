@@ -754,7 +754,9 @@ covered both graphics profiles and the existing label action. The
 adds the warm cabinet wash and localized exhibit fill in both profiles.
 The [return door release](STATUS.md#matter-return-door--2026-12-06) brings
 the sign inside a framed steel leaf and verifies E to the exterior in both
-profiles. Independent signed-in visual acceptance remains open.
+profiles. The [wayfinding release](STATUS.md#matter-wayfinding--2026-12-06)
+identifies the worktable with a mounted sign and uses one destination label
+on the return door. Independent signed-in visual acceptance remains open.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight
