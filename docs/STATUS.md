@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Dry trail at the cave turn · 2026-12-06
+
+Protected build `fbdccc798677` serves
+[#246](https://github.com/AlterMundi/holodeck/pull/246) from main `f7d56ca`.
+Browser revision is `9f01052633c8`. The installed rollback is
+`7f4ea6703736`. The archive changes the browser and its inventory
+entry. All 105 installed members and the served client matched.
+Receiving configuration, the world run and edition, and protected HTTPS
+sign-in matched.
+
+The dry earth starts at the turn off the main path and joins the existing
+cave spur. The [walking-height comparison](environment-art-revamp.md#cave-spur-junction-at-walking-height)
+covers the full day and night poses, the physical Pi 5 profiles and the
+frame-interval limits. GitHub CI passed its package build and 727 tests
+with 11 optional skips. Participant acceptance remains open.
+
 ## Ground movement and delayed turns · 2026-12-06
 
 Protected release `7f4ea6703736` serves the combined ground motion

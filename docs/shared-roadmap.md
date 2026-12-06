@@ -1043,7 +1043,10 @@ day, dusk and lightweight measurements. The live [rooted banks](playtest-iterati
 dress five regions around the house in both profiles. The live
 [cave crown and map marker](playtest-iteration.md#rock-crown-and-cave-wayfinding)
 identify the real passage from the near landscape and preserve its two
-mouths. The live [overlook guide](playtest-iteration.md#overlook-spur-shore-and-swim-crossing)
+mouths. The [cave spur junction comparison](environment-art-revamp.md#cave-spur-junction-at-walking-height)
+shows the same approach by day and at night in both profiles. The dry
+tread now begins at the turn off the main path in the selected material.
+The live [overlook guide](playtest-iteration.md#overlook-spur-shore-and-swim-crossing)
 identifies the existing shore and distinguishes the water crossing from
 the dry spur. A [continuous physical crossing](playtest-iteration.md#continuous-crossing-from-shore-to-inner-overlook)
 verified the whole water leg and dry arrival on RTX and Pi.
