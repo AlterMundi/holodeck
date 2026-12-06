@@ -322,6 +322,30 @@ playback, before promoting it. A larger sample with actual sole
 contact, another rig on physical hardware and independent signed-in
 participants is still open.
 
+### Source candidate for crouched travel
+
+The [crouch travel candidate](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7460410641) applies the same
+distance clock to grounded crouch for the local and remote renders.
+A two-rig regression checks the phase through standing crouch,
+movement, standing travel and stopping. The flight and table gates
+still select the existing behavior.
+
+Candidate package `d576fb9c5762` serves browser `053302dc5955`.
+Pi 5 V3D ran Body B in Livianos and Body A in Normal through the
+public Moia threshold, static crouch and release, a camera reversal
+and the walk out. The Pi reached its soft thermal limit during
+each pass. A distinct fixture browser saw the guest cross and
+recover the standing pose. Its crouch in the hall was shallower
+than the local rendering. The guest still received only the public
+shell, with private Bridge assets denied and no passage navigation.
+The total run passed 729 Node 24 checks with seven optional skips.
+
+The samples do not demonstrate planted sole contact or a smooth
+ground pivot. Starting after the stopped camera reversal produced
+heading steps of up to 43° and 62° in the two Pi profiles. The
+candidate stays staged. The selected receiver is still
+`83185e4cd93e` with `0f6c91d25e13` for rollback.
+
 ## Installed directional water crossing spray
 
 The protected release `f7528962fb8d` serves `dc8ba7a` with
