@@ -1,5 +1,37 @@
 # Current MVP work
 
+## Ground movement and delayed turns · 2026-12-06
+
+Protected release `7f4ea6703736` serves the combined ground motion
+changes in [#241](https://github.com/AlterMundi/holodeck/pull/241),
+[#242](https://github.com/AlterMundi/holodeck/pull/242) and
+[#243](https://github.com/AlterMundi/holodeck/pull/243) from main
+`b9ccdcf`. Its browser revision is `2b42138625b0`.
+Installed rollback is `83185e4cd93e`. The archive changes only
+the compressed browser and its inventory entry. Readback matched all
+105 archive members and the uncompressed served client. The same
+Home App, receiving configuration, world run and edition were
+retained. Protected HTTPS still redirects to shared sign-in.
+
+Crouched footsteps follow travel, and a moving keyboard avatar
+turns toward the view while its movement follows the input. In one
+Normal Pi 5 V3D comparison, a controlled 115 ms stall changed the
+visible heading submitted to the composer by 66.1° in the previous
+staged browser and 22.8° in this release, with the same six simulated
+ticks and 57.3° of physical yaw in that interval. Full alignment
+took longer in that run. One pass per arm and thermal limiting
+bound the comparison. The final exact browser also completed a
+Livianos walk with a physical Pi 5 actor and a separate software
+observer. The guest walked in and out, received the public shell,
+and was denied private Bridge and Pilot assets. These were fixture
+identities. No passage action was required.
+
+The merged source passed 731 tests with seven optional skips
+when run serially. A parallel pass exceeded the timing-cost
+limit on one clip. The isolated motion suite passed all 22 cases.
+Touch and independently signed-in visual acceptance remain in
+[motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## Compact spatial Topics explorer · 2026-12-06
 
 Protected release `83185e4cd93e` serves
