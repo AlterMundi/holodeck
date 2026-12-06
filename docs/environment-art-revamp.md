@@ -1512,6 +1512,39 @@ and low-sun response. Its coverage fades through the join and is
 constrained to the approach. The existing route and its grade, the
 planting mask and the cave mesh retain their existing data.
 
+The first physical screen used a Pi 5 with Broadcom V3D in Normal and
+Livianos. At four fixed poses the day and night frames shared the same
+camera position, direction and 63.47° field of view. Local daylight was
+1 and 0. Both profiles walked about 39 m to the far pose in both lighting
+conditions. Normal used the same three existing Sand3D model requests and
+Livianos used none. The trial used game fixtures.
+
+In Normal, the 52 × 48 pixel crop of the junction tread had a mean
+absolute per-channel difference of 15.53 levels by day and 6.25 by
+night. The night crop changed from green toward less saturated earth
+without a broad brightness increase. The sky control stayed within
+0.01 levels and the established farther tread within 0.32 levels. In
+Livianos, the corresponding tread deltas were 13.64 and 5.58 levels.
+The sky control matched, and the farther tread was within 0.02 levels.
+These are framed crops. The night legibility also depends on the shape
+of the tread and its contrast with the plants outside it.
+
+The final source anchors the join directly to the spur's start and handles
+either sign of the world coordinate in the generated shader. The exact
+candidate and predecessor ran in this order:
+predecessor, candidate, candidate, predecessor. At 473 × 286 the Normal
+walks were about 19 m. Across six shared 2 m position bins, the
+candidate-minus-predecessor median frame-interval difference was +2.3 ms
+and −5.2 ms. The candidate repeat varied by −5.1 ms. Walk starts ranged
+from 77.7 to 80.4 °C and all arms reached current limiting flags. Long
+intervals occurred on both editions. These walks cover the junction in
+motion under those conditions. Sustained thermal and participant
+qualification remains open.
+
+The [protected release](STATUS.md#dry-trail-at-the-cave-turn--2026-12-06)
+retains the existing world and access, with the prior package installed
+for rollback.
+
 ## Inner woodland in flight and in cinema
 
 Four continuous approaches on physical Pi 5 V3D used the deployed
