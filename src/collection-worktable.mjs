@@ -72,7 +72,9 @@ export function makeModel(review,anchor){
       const geometry=new BufferGeometry();
       geometry.setAttribute('position',new BufferAttribute(part.positions,3));
       geometry.setIndex(new BufferAttribute(part.indices,1));
-      geometry.computeVertexNormals();geometry.computeBoundingBox();
+      if(part.normals)geometry.setAttribute('normal',new BufferAttribute(part.normals,3));
+      else geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
       indexMatterPart(geometry,part.contactIndex);
       const mesh=new Mesh(geometry,new MeshStandardMaterial({color:part.color,roughness:.54,metalness:.12,clipShadows:true}));
       mesh.name=part.id;mesh.castShadow=true;mesh.receiveShadow=true;

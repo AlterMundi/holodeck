@@ -2509,3 +2509,22 @@ is assisted. The 860 × 560 Chromium Livianos comparison measured about
 418 pixels across the unobstructed base at the same miniature pose.
 The unchanged full-assembly and uncut rail and frame provide
 separate comparisons for the existing framing.
+
+## CAD edges and curved surfaces
+
+The Materializer's original CAD presentation averaged the normals across
+every shared vertex. As a result, a square step or cylinder rim could
+look soft under the same workbench key as an authored curved surface.
+The review worker now splits a vertex only when its connected smoothing
+islands differ. Manifold neighbors under a 35-degree crease share
+angle-weighted normals. CAD faces retain their exact positions, winding
+and order for contact and local selection. Existing separate source
+vertices retain their seams. Complete authored glTF presentations
+retain their own normals.
+
+The isolated 300,000-triangle smooth grid produced 150,776 normals and
+no duplicate vertices in about 405 ms on the development host. That
+sample measures one worker preparation operation as geometry is loaded.
+It does not measure loading on the physical Pi or per-frame rendering.
+The browser comparison uses a blue prism and a bronze capped cylinder
+on the published tabletop, including its existing horizontal section.
