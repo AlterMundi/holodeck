@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Materializer CAD crease shading · 2026-12-06
+
+Protected release `73df380ce82d` applies [#186](https://github.com/AlterMundi/holodeck/pull/186).
+The rollback is `a7c2ba2bf702`. All 103 installed members, both served
+client encodings, and the served Brotli review worker matched. The
+receiving configuration and world run and edition matched, and the
+HTTPS entrance still uses the existing sign-in. The compressed client
+and review worker increased by 800 and 577 bytes respectively.
+
+The controlled blue prism and capped bronze cylinder exercised the
+normal worktable entry and section controls. In matched Chromium
+Livianos frames the prism faces retained their perpendicular crease,
+while the cylinder retained smooth sides and a distinct cap rim. The
+Pi 5 V3D Normal and Livianos comparisons matched camera pose and
+triangle counts in the full and sectioned views. A separate Chromium
+Normal check passed. The short frame-time samples included different
+thermal states. Broader finishes and simultaneous signed-in
+participant acceptance remain tracked in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
 ## Materializer visible bounds · 2026-12-06
 
 Protected release `a7c2ba2bf702` applies the browser change from
