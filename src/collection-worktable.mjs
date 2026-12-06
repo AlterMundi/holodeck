@@ -137,6 +137,9 @@ export class CollectionWorktable{
     this.project=panel.querySelector('[data-project]');
     this.sceneChoice=panel.querySelector('[data-scenes]');
     this.part=panel.querySelector('[data-parts]');
+    this.clipChoice=panel.querySelector('[data-clips]');
+    this.point=panel.querySelector('[data-point]');
+    this.frame=panel.querySelector('[data-frame]');
     this.discuss=panel.querySelector('[data-discuss]');
     this.discuss.onclick=()=>this.discussSelection();
     this.status=panel.querySelector('[role=status]:not([data-shared-status])');
@@ -153,6 +156,8 @@ export class CollectionWorktable{
     this.project.onchange=()=>this.chooseLocal(this.project.value);
     this.sceneChoice.onchange=()=>this.chooseScene(this.sceneChoice.value);
     this.part.onchange=()=>this.projectModel();
+    if(this.clipChoice)this.clipChoice.onchange=()=>this.chooseClip(this.clipChoice.value);
+    if(this.point)this.point.onclick=()=>this.pointSelection();
     this.section.oninput=()=>this.projectModel();
     this.visibility.onclick=()=>this.toggleVisibility();
     for(const button of panel.querySelectorAll('[data-turn]'))
@@ -213,6 +218,7 @@ export class CollectionWorktable{
     const model=this.model,clip=model?.animations?.find(item=>item.name===name);
     if(!clip||!model.mixer||model.clip===name)return;
     model.mixer.stopAllAction();model.mixer.clipAction(clip).play();model.clip=model.presentation.userData.clip=name;
+    if(this.clipChoice)this.clipChoice.value=name;
   }
 
   choosePart(id){
@@ -280,8 +286,30 @@ export class CollectionWorktable{
     const near=!!(player&&anchor&&Math.hypot(player.x-anchor.x,player.z-anchor.z)<2.05);
     // The room fixture can explain a temporary failure while its protected contents are cleared.
     this.available=near&&!!(this.editions.length||this.selection||this.shared||this.catalogUnavailable);
-    this.panel.hidden=!this.available||this.panel.hasAttribute('data-spatial');
+    this.syncPanel();
+  }
 
+  presentFallback(visible){
+    this.fallback=visible;
+    this.syncPanel();
+  }
+
+  syncPanel(){
+    const hidden=!this.available||this.panel.hasAttribute('data-spatial')&&!this.fallback;
+    if(this.panel.hidden!==hidden)this.panel.hidden=hidden;
+    if(hidden||!this.fallback)return;
+    const model=this.model;
+    if(this.frame)this.frame.disabled=!model;
+    if(this.point)this.point.disabled=this.pointingPending===true||
+      !this.canPoint(this.referenceFor(this.part.value),this.shared?.revision);
+    if(this.clipChoice){
+      this.clipChoice.closest('label').hidden=(model?.clips?.length??0)<2;
+      if(this.clipOptions!==model?.clips){
+        this.clipOptions=model?.clips;
+        options(this.clipChoice,(model?.clips??[]).map(id=>({id,title:id})));
+      }
+      if(model?.clip&&this.clipChoice.value!==model.clip)this.clipChoice.value=model.clip;
+    }
   }
 
   sync(projects,shared,catalogUnavailable=false){
