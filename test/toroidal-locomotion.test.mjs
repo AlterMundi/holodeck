@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Quaternion, Vector3} from 'three';
 import {ToroidalLocomotion, toroidalRotation, toroidalTravelYaw} from '../src/toroidal-locomotion.mjs';
-import {readToroidalCameraBookmark, restoreToroidalCameraBookmark, steerToroidalFlight} from '../src/toroidal-mml.mjs';
+import {bindToroidalMml, readToroidalCameraBookmark, restoreToroidalCameraBookmark, steerToroidalFlight} from '../src/toroidal-mml.mjs';
 import {bindWorldOrbitInput} from '../src/world-orbit-input.mjs';
 import {
   TOROIDAL_OVERLOOK, TOROIDAL_TERRAIN, terrainElevation, terrainFrame, terrainPosition, terrainWaterDepth, toroidalSpurPoint,
@@ -75,6 +75,61 @@ test('a saved world eye restores the local orbit after the avatar settles', () =
   camera.hasActiveInput = ()=>true;
   restoreToroidalCameraBookmark(camera,{avatar,eye},anchor);
   assert.equal(restored,undefined);
+});
+
+test('a keyboard restart follows the camera immediately while body heading catches up', () => {
+  const u=.002,v=.245;
+  const position=new Vector3(...terrainPosition(u,v,terrainElevation(u,v)));
+  const initialPosition=position.clone();
+  let forward=false,jump=false;
+  const keyboard={
+    getOutput:()=>forward||jump?{direction:forward?Math.PI:null,jump}:null,
+    getJump:()=>jump,getRun:()=>false,isKeyPressed:()=>false,
+  };
+  const controller={
+    config:{position,quaternion:new Quaternion(),keyInputManager:keyboard,
+      collisionsManager:{setCharacterPosition(){},raycastFirst(){return null;},applyColliders(){}}},
+    capsuleInfo:{radius:.45,segment:{end:{y:1.05}}},
+    characterVelocity:new Vector3(),getTargetAnimation:()=>0,update(){},
+  };
+  const manager={localController:controller,remoteCharacters:new Map(),
+    update(dt){controller.update(dt);}};
+  const target=2.8;
+  const camera={theta:3*Math.PI/2,update(){},adjustCameraPosition(){}};
+  const dispose=bindToroidalMml(manager,camera,()=>true);
+  try {
+    manager.update(1/60);
+    camera.theta-=target;
+    manager.update(1/60);
+    assert.ok(Math.abs(controller.networkState.rotation.eulerY)<EPS);
+    forward=true;
+    manager.update(1/20);
+    const yaw=controller.networkState.rotation.eulerY;
+    assert.ok(yaw>0&&yaw<=.5+EPS);
+    const frame=toroidalRotation(initialPosition,target);
+    const toward=new Vector3(0,0,1).applyQuaternion(frame);
+    const firstStep=position.clone().sub(initialPosition);
+    assert.ok(firstStep.length()>.03);
+    assert.ok(firstStep.normalize().dot(toward)>.995);
+    for(let i=0;i<30;i++)manager.update(1/60);
+    assert.ok(Math.abs(controller.networkState.rotation.eulerY-target)<EPS);
+
+    forward=false;
+    jump=true;
+    manager.update(1/30);
+    assert.equal(controller.characterOnGround,false);
+    jump=false;
+    camera.theta+=target;
+    forward=true;
+    manager.update(1/30);
+    const partial=controller.networkState.rotation.eulerY;
+    assert.ok(Math.abs(partial-(target-10/30))<EPS);
+    forward=false;
+    manager.update(1/30);
+    assert.equal(controller.networkState.rotation.eulerY,partial);
+  } finally {
+    dispose();
+  }
 });
 
 test('locomotion crosses both terrain seams on the seeded surface', () => {

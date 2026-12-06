@@ -15,9 +15,9 @@ test('a moving body faces the view and a resting one keeps its heading',()=>{
   assert.equal(presentedYaw({cameraYaw:1,travelYaw:0,restingYaw:.4}),.4);
 });
 
-test('a touch ground turn takes the shorter arc without accelerating after a stalled frame',()=>{
-  const facing=(restingYaw,cameraYaw,touchStep,moving=true)=>
-    presentedYaw({moving,restingYaw,cameraYaw,travelYaw:cameraYaw,touchStep});
+test('a ground turn takes the shorter arc without accelerating after a stalled frame',()=>{
+  const facing=(restingYaw,cameraYaw,turnStep,moving=true)=>
+    presentedYaw({moving,restingYaw,cameraYaw,travelYaw:cameraYaw,turnStep});
   assert.ok(Math.abs(facing(3,-3,.016)-3.16)<1e-12);
   assert.equal(facing(0,2,1),.5);
   assert.equal(facing(.2,-2,.016,false),.2);
@@ -27,6 +27,17 @@ test('a touch ground turn takes the shorter arc without accelerating after a sta
     return yaw;
   };
   assert.ok(Math.abs(follow(1/60)-follow(1/30))<1e-12);
+  for(const rate of [20,30,60]){
+    let yaw=0,frames=0;
+    while(Math.abs(yaw)<Math.PI&&frames<rate){
+      const next=facing(yaw,Math.PI,1/rate);
+      assert.ok(Math.abs(next)>Math.abs(yaw)&&Math.abs(next-yaw)<=10/rate+1e-12);
+      yaw=next;
+      frames++;
+    }
+    assert.equal(Math.abs(yaw),Math.PI);
+    assert.ok(Math.abs(frames/rate-Math.PI/10)<=1/rate);
+  }
 });
 
 test('legs turn into the travel and back away past the side, with hysteresis',()=>{
