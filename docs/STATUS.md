@@ -1,5 +1,30 @@
 # Current MVP work
 
+## Landscape map launcher · 2026-12-06
+
+Protected release `7de4526ab182` serves source `205cf0d`. Release
+`433d53e82f1b` remains installed for rollback. The client and all
+103 package members matched the qualified package. Receiving configuration,
+world run and edition were retained.
+
+The exterior dock keeps **Minimapa** next to **Volar** at 667 × 375 while
+the movement grips are active. The same overflow shows Conversation and
+the other tools. When available, microphone and playback keep their
+higher priority in the strip. The existing map and flight action handlers
+serve the revised allocation.
+
+On Raspberry Pi 5 V3D, Normal and Livianos both gained a 48 × 44 CSS px
+direct map target at that viewport. Simulated touches opened and closed
+the map, kept flight enabled while the map was open, and moved the avatar
+up and down outdoors with the existing controls. Escape returned focus
+to Minimapa. Two authorized software-browser visitors retained separate
+identities. The 568 × 320 software fixture still reached the map through
+Más. At 844 × 390 both the map and Conversation had a direct slot.
+A fixture with microphone and speaker controls exposed also reached both
+through the existing dock. That fixture did not start a live call.
+
+Direct phone acceptance remains open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Short portrait map destinations · 2026-12-06
 
 Protected release `433d53e82f1b` serves source `59891af`.
