@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Materializer visible bounds · 2026-12-06
+
+Protected release `a7c2ba2bf702` applies the browser change from
+[#184](https://github.com/AlterMundi/holodeck/pull/184). The installed
+rollback is `7ce875e82f1d`. All 103 archive members and the served
+client matched. The receiving configuration, world run, edition and
+HTTPS redirect to the existing sign-in matched the predecessor.
+The Brotli client increased by 26 bytes and the archive stayed at
+41,707,520 bytes.
+
+At a matched 860 × 560 Raspberry Pi 5 V3D pose in Normal and Livianos, hiding the
+ceramic fixture's tower and gauge increased the visible base from
+about 220 to 418 screen pixels across. The full assembly retained its
+framing. The Chromium Livianos comparison also covered the uncut rail,
+open frame and horizontal section. The short Pi frame-time samples span
+thermal throttling and cannot establish comparative frame cost. Full
+material fidelity and simultaneous signed-in participant acceptance
+remain in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
 ## Materializer workpiece framing · 2026-12-06
 
 Protected release `7ce875e82f1d` applies the browser change from

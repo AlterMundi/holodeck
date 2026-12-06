@@ -797,10 +797,11 @@ uses the worktable and Conversation panel geometry to frame the local view.
 The existing miniature controls take over when the visitor moves. The
 [qualification record](playtest-iteration.md#framing-the-workpiece-beside-its-controls)
 retains the model and layout decisions for the wider material comparison.
-The [visible workpiece comparison](playtest-iteration.md#framing-the-visible-workpiece)
-checks a rail, a multipart ceramic model and an open frame. It distinguishes
-the authored presentation from its CAD picking proxies and checks the
-viewport after hiding parts and after a horizontal section.
+The [visible workpiece release](STATUS.md#materializer-visible-bounds--2026-12-06)
+distinguishes the authored presentation from its CAD picking proxies.
+The [comparison](playtest-iteration.md#framing-the-visible-workpiece) checks
+a rail, multipart ceramic model and open frame, including the viewport
+after hiding parts and after a horizontal section.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight
