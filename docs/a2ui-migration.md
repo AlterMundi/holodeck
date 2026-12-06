@@ -57,8 +57,9 @@ when it can draw again.
 The protected predecessor `3f5f95541f42` reproduced an invisible open
 Settings form under forced dual loss. The qualification package
 `a07f694cdaf4` verifies the fallback and return in Chromium on a physical
-Pi 5 with V3D, Livianos and a compact touch-enabled viewport. Its server
-and HTML match the predecessor. This package is a candidate. The broader
+Pi 5 with V3D, both graphics profiles and a compact touch-enabled viewport.
+Software Chromium also preserved the selected theme through Appearance
+recovery. The candidate server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
