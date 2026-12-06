@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {Group,Mesh,SphereGeometry,BoxGeometry,MeshBasicMaterial,Plane,Vector3} from 'three';
+import {Group,Mesh,SphereGeometry,BoxGeometry,MeshBasicMaterial,PerspectiveCamera,Plane,Vector3} from 'three';
 import {PublicWorldPicker} from '../src/world-indication.mjs';
 function fixture({content=false}={}){
  const scene=new Group(),entity=new Group(),cue=new Group();entity.position.z=-3;cue.position.z=-2;
@@ -110,5 +110,21 @@ test('a clipped worktable part gives way to the next visible part and scenery st
  const wall=new Mesh(new BoxGeometry(1,1,.1),new MeshBasicMaterial());
  wall.position.z=-1;f.scene.add(wall);
  assert.equal(f.picker.pick(50.25,50.25),null);
+ f.picker.dispose();
+});
+
+test('raycasts use the rendered off-axis projection during tabletop framing',()=>{
+ const f=fixture(),camera=new PerspectiveCamera(60,1,.01,200);
+ const target=f.scene.children[0].children[0];
+ f.scene.children[1].visible=false;
+ f.picker.tabletop=()=>true;
+ f.picker.collection=()=>new Map([[target,{kind:'worktable-part'}]]);
+ camera.setViewOffset(100,100,32,0,100,100);
+ camera.updateMatrixWorld(true);
+ f.picker.renderCamera=()=>camera;
+ const projected=target.getWorldPosition(new Vector3()).project(camera);
+ assert.equal(f.picker.pick((1+projected.x)*50,(1-projected.y)*50)?.kind,'worktable-part');
+ f.picker.renderCamera=()=>null;
+ assert.equal(f.picker.pick((1+projected.x)*50,(1-projected.y)*50),null);
  f.picker.dispose();
 });

@@ -144,14 +144,16 @@ const work=[
   button('share','Compartir',{visible:path('canShare'),disabled:path('busy'),action:action('share',{revision:path('revision'),project:path('project')})}),
   button('follow',path('followLabel'),{visible:path('canFollow')}),
   button('clear','Despejar',{visible:path('canClear'),disabled:path('busy'),action:action('clear',{revision:path('revision')})}),
-  {id:'inspection',component:'HudColumn',visible:path('ready'),children:['scene','part','clip','section','rotation']},
-  choice('scene','Escena','scenes','scene'),choice('part','Pieza','parts','part'),
+  {id:'inspection',component:'HudColumn',visible:path('ready'),children:['sceneView','part','clip','section','rotation']},
+  row('sceneView',['scene','frame']),
+  {...choice('scene','Escena','scenes','scene'),weight:2.4},choice('part','Pieza','parts','part'),
   {...choice('clip','Animación','clips','clip'),visible:path('animated')},
   {id:'section',component:'HudRange',label:'Corte horizontal',min:0,max:100,step:1,
     value:path('section'),draft:path('sectionDraft'),action:action('section',{value:path('sectionDraft')})},
   row('rotation',['left','visibility','right']),
   button('left','Girar izq.'),button('visibility',path('visibility'),{visible:path('hasPart'),weight:1.6}),
   button('right','Girar der.'),
+  button('frame','Encuadrar',{visible:path('canFrame')}),
   row('attention',['point','discuss'],{visible:path('ready')}),
   button('point',path('pointLabel'),{disabled:path('pointDisabled')}),
   button('discuss',path('discussLabel'),{visible:path('canDiscuss')}),
@@ -160,7 +162,8 @@ const work=[
 const compactWorkWidth=1.80;
 const workTabs=[['modelTab','Modelo'],['viewTab','Vista'],['sharedTab','Mesa']];
 const compactWork=[
-  ...work.filter(({id})=>!['root','inspection','sharing','title','close'].includes(id)),
+  ...work.filter(({id})=>!['root','inspection','sharing','title','close','scene','sceneView'].includes(id)),
+  choice('scene','Escena','scenes','scene'),
   {id:'root',component:'HudPanel',label:'Mesa de trabajo',width:compactWorkWidth,gap:.018,
     children:['heading','views','modelTools','viewTools','sharedTools','status']},
   text('title','Materia',{style:'title',weight:1.65}),
@@ -170,7 +173,7 @@ const compactWork=[
   {id:'modelTools',component:'HudColumn',visible:path('modelTabSelected'),
     children:['project','modelParts','clip']},
   row('modelParts',['scene','part'],{gap:.025,visible:path('ready')}),
-  {id:'viewTools',component:'HudColumn',visible:path('showViewTools'),children:['section','rotation']},
+  {id:'viewTools',component:'HudColumn',visible:path('showViewTools'),children:['section','rotation','frame']},
   row('sharing',['follow','clear']),
   {id:'sharedTools',component:'HudColumn',visible:path('sharedTabSelected'),children:['share','sharing','attention']},
 ];
@@ -194,7 +197,8 @@ const portraitWork=[
 const movement=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE']);
 
 export class MatterWorktableHud{
-  constructor({document,webgl,favoriteActions,performFavoriteAction,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onError,readTools,activateTool,navigation,presentMovement,history,visitor,topicExplorer,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
+  constructor({document,webgl,favoriteActions,performFavoriteAction,table,collection,workspace,toggleSound,onActive,canEnter=()=>true,onFramePart,onError,readTools,activateTool,navigation,presentMovement,history,visitor,topicExplorer,creatorContext,beaconControls,onBeaconOpen,teleport,worktableNavigation,fixedNavigation,frameDiagnostics}){
+    this.onFramePart=onFramePart;
     this.worktableNavigation=worktableNavigation;
     this.fixedNavigation=fixedNavigation;
     Object.assign(this,{document,webgl,table,workspace,onActive,canEnter,readTools,activateTool,presentMovement,movementGroups:new Map(),scope:0,toolScope:0,mode:null,blocked:false});
@@ -675,6 +679,7 @@ export class MatterWorktableHud{
       scene:()=>table.chooseScene(value),part:()=>table.choosePart(value),section:()=>table.setSection(value),
       clip:()=>table.chooseClip(value),
       left:()=>table.turn(-1),right:()=>table.turn(1),visibility:()=>table.toggleVisibility(),
+      frame:()=>{if(table.model)this.onFramePart?.();},
       follow:()=>table.followTable(),share:()=>table.publishSelection(revision,project),
       clear:()=>table.publishSelection(revision,null),point:()=>table.pointSelection(),discuss:()=>table.discussSelection(),
     };
@@ -701,6 +706,7 @@ export class MatterWorktableHud{
     }
     const state={scope:this.scope,closeLabel:compact||this.lookPreview.name==='taller'&&
       this.canvas.clientWidth<470?'Salir':'Salir de la mesa',...this.table.hudState()};
+    state.canFrame=this.table===this.collectionTable&&state.ready;
     state.followLabel=compact?'Seguir':'Seguir mesa';
     state.pointLabel=compact?'Señalar':'Señalar pieza';
     state.discussLabel=compact?'Hablar':state.hasPart?'Hablar de la pieza':'Hablar del modelo';
@@ -1218,6 +1224,7 @@ export class MatterWorktableHud{
 
   draw(additional){
     this.windows.begin();
+    this.inspectionLayout=null;
     this.activity.update();this.visit.update();this.topics.update();
     this.beacon.update(this.nearbyBeaconAvailable);
     this.syncSettingsInput();
@@ -1591,6 +1598,13 @@ export class MatterWorktableHud{
     if(this.teleport.group&&this.teleportModels.animate(this.teleportMode==='workspace'?this.teleportWorkspace.camera:this.camera))this.layer.invalidate();
     if(this.teleportMode==='workspace')this.teleportWorkspace.place.updateMatrixWorld(true);
     this.windows.end();
+    const work=this.windows.geometry.get(surfaceId)?.rect;
+    if(work&&this.tablePresented&&this.table===this.collectionTable){
+      this.inspectionLayout={width,height,left,right,top,bottom,work,dockTop,model:this.table.model,
+        chat:chatRect&&{left:chatRect.left-canvasLeft,right:chatRect.right-canvasLeft,
+          top:chatRect.top-this.canvas.getBoundingClientRect().top,
+          bottom:chatRect.bottom-this.canvas.getBoundingClientRect().top}};
+    }
     this.lookPreview.draw(worldControlsId,this.status.controlsGroup,this.hud.getSurfaceBounds(worldControlsId));
     if(this.cockpit||!this.lookPreview.name||this.document.body.dataset.hudTheme==='light')this.lookPreview.draw(worldMapId,this.map.group,this.hud.getSurfaceBounds(worldMapId));
     this.lookPreview.draw(toolbeltId,this.toolGroup,this.hud.getSurfaceBounds(toolbeltId));

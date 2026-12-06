@@ -50,6 +50,7 @@ import {matterInspectionNear} from './matter-contact.mjs';
 import {constrainInteriorCamera} from './interior-camera.mjs';
 import {bindAvatarFraming,bindCloseAvatar} from './avatar-camera.mjs';
 import {WorktableNavigation} from './worktable-navigation.mjs';
+import {WorktableFraming} from './worktable-framing.mjs';
 import {capWorldPixelRatio,usesLightGraphics} from './render-pixel-budget.mjs';
 import {bindVideoSettings} from './video-settings.mjs';
 import {BackgroundFocus} from './background-focus.mjs';
@@ -1115,7 +1116,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
   // the public renderer factory and a bounded 1024² light instead, on all clients.
   createRenderer:options=>{
     const worktableNavigation=new WorktableNavigation();
-    const tableFlight=new CharacterReviewFlight(options.coreCameraManager);
+    const worktableFraming=new WorktableFraming();
+    const tableFlight=new CharacterReviewFlight(options.coreCameraManager,()=>worktableFraming.takeControl());
     matterFlight=tableFlight;
     constrainInteriorCamera(options,()=>{
       if(inside)return activeSpace?.id;
@@ -1137,13 +1139,20 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       overControl:event=>matterHud?.overControl(event),
       tableOrbit:()=>tableFlight.active&&tableInputAllowed()&&!needsSync,
       active:()=>Boolean(tableFlight.inspectParts),
+      takeControl:()=>worktableFraming.takeControl(),
       available:pointer=>Boolean(tableFlight.inspectParts&&tableInputAllowed()&&!needsSync&&
         !matterHud.overControl(pointer)&&document.elementFromPoint(pointer.clientX,pointer.clientY)===worldInteractionCanvas),
-      dolly:(delta,x,y,pointerX,pointerY)=>tableFlight.dollyInspection(client.getCharacterManager().localController,
-        delta,x,y,worldPicker.worktableHit(pointerX,pointerY)),
+      dolly:(delta,x,y,pointerX,pointerY)=>{
+        const {scale,x:shiftX,y:shiftY}=worktableFraming.current;
+        tableFlight.dollyInspection(client.getCharacterManager().localController,
+          delta,(x-shiftX)/scale,(y-shiftY)/scale,worldPicker.worktableHit(pointerX,pointerY));
+      },
       wheel:event=>tableFlight.active&&tableInputAllowed()&&!needsSync&&
         worktableNavigation.wheel(tableFlight,event,worldInteractionCanvas.clientHeight),
-      pan:(x,y)=>tableFlight.translateInspection(client.getCharacterManager().localController,x,y),
+      pan:(x,y)=>{
+        const {scale}=worktableFraming.current;
+        tableFlight.translateInspection(client.getCharacterManager().localController,x/scale,y/scale);
+      },
     },()=>outsideRing()&&!flightEnabled&&(radialMovementMode==='swim'||radialMovementMode==='surface')&&
       !entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,
       ()=>outsideRing()&&flightEnabled&&!entering&&!moving&&!tableFlight.active&&!matterHud?.teleport.group&&!document.hidden,outsideRing,
@@ -1269,6 +1278,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const characterTable=new CharacterWorktable({document,scene:renderer.mmlCompositionScene.group,
       setAngle:angle=>tableFlight.setReviewAngle(angle),currentActor:()=>activeSpace.actorRef});
     matterHud=new MatterWorktableHud({document,webgl:renderer.composer.renderer,
+      onFramePart:()=>worktableFraming.request(),
       favoriteActions:()=>new FavoriteActions(localStorage,activeSpace.actorRef).read(),
       performFavoriteAction:action=>{
         if(action.type==='gesture'&&favoriteWheelAvailable())
@@ -1509,6 +1519,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     companionAvatar=companion;
     worldPicker=new PublicWorldPicker({document,canvas:options.targetElement.querySelector(':scope > canvas'),scene:renderer.mmlCompositionScene.group,
       cameraState:()=>options.coreCameraManager.getCameraState(),proof:()=>geometryProbe?.snapshot(),
+      renderCamera:()=>mainCamera.view?.enabled?mainCamera:null,
       gallery:()=>inside?(moving||!remoteScene?new Map():contentVisitor.galleryTargets(galleryModels,remoteScene,
         client.getLocalCharacterState()?.position)):null,
       collection:()=>inside&&!moving&&remoteScene&&activeSpace.collectionShelves?collectionShelves.pickTargets():null,
@@ -1588,9 +1599,14 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const cinematicGrade=new URLSearchParams(location.search).get('acabado')==='plano'?null:
       new CinematicGrade(renderer.composer.renderer,renderer.scene);
     let drawWorld=true;
+    const reducedFraming=matchMedia('(prefers-reduced-motion: reduce)');
     // Keep the frame loop and collision running behind opaque overlays. Skip
     // drawing until Nexus yields or the destination can produce a room frame.
     renderer.composer.render=()=>{
+      const tableModel=collectionShelves.worktable.model,layout=drawWorld?matterHud.inspectionLayout:null;
+      worktableFraming.update(mainCamera,{active:Boolean(tableFlight.inspectParts&&tableFlight.active),
+        model:tableModel?.group,layout:layout?.model===tableModel?layout:null,now:performance.now(),
+        reducedMotion:reducedFraming.matches});
       if(!drawWorld){
         if(moving)matterHud.drawPassage();
         else matterHud.visit.present({painted:false});
