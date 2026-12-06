@@ -4,6 +4,7 @@ import {CollectionArchive} from './collection-archive.mjs';
 import {CollectionWorktable} from './collection-worktable.mjs';
 import {CollectionContactShadow} from './collection-contact-shadow.mjs';
 import {collectionPlate} from './collection-plate.mjs';
+import {mountShelfPracticals,shadeShelfRepresentative} from './matter-shelf-practicals.mjs';
 import {staticModelLevels,wantsDetailedModel} from './static-model-lod.mjs';
 
 const REFRESH_MS=12000;
@@ -61,6 +62,8 @@ export class CollectionShelves {
       this.room=room;this.root=root;
     }
     if(!room||!root||!player)return;
+    if(!this.removePracticals&&root.querySelector('m-model#room-art'))
+      this.removePracticals=mountShelfPracticals(this.scene);
     if(!this.events&&performance.now()>=(this.nextStreamAt??0)){
       const stream=new EventSource(new URL('api/space/collection/events',this.base));
       this.events=stream;
@@ -196,6 +199,7 @@ export class CollectionShelves {
       if(signal.aborted){disposeModel(scene);return;}
       item.levels=staticModelLevels(placeGalleryModel(scene,item.project.anchor,{width:.64,depth:1.13,height:.47}),near);
       item.mesh=item.levels.group;
+      if(this.removePracticals)shadeShelfRepresentative(item.mesh,item.project.anchor);
       item.mesh.name='collection-'+item.project.id;
       this.scene.add(item.mesh);
     }catch{item.retryAt=performance.now()+REFRESH_MS;}
@@ -335,6 +339,7 @@ export class CollectionShelves {
   }
 
   clear(){
+    this.removePracticals?.();this.removePracticals=null;
     this.clearShadows();
     this.events?.close();this.events=null;this.nextStreamAt=0;this.tabletopPlayers.clear();
     this.flight?.abort();this.flight=null;
