@@ -450,6 +450,8 @@ for the walkthrough. New gameplay mechanics follow their own stages.
    [explicit workpiece gesture](playtest-iteration.md#explicit-workpiece-pointing)
    is live after a two-role physical GPU fixture test. Independent signed-in
    visitors still need to exercise the gesture together in the shared world.
+   The [dry descent and contact comparison](character-motion.md#dry-descent-and-flight-contact)
+   records arm continuity, support and water interruption on the tested rigs.
 3. Build one cohesive kids-first visual pass from the selected concept studies
    across the real approach, day/night sky, doorway, house, room, exhibits,
    worktable, passage and open Conversation. Compare matched camera views and
