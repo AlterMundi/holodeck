@@ -320,9 +320,9 @@ export class MatterWorktableHud{
       if(type==='deleteSurface')this.teleportModels.detach();
       this.send(type,content,id);
     },
-      prepare:()=>Boolean(this.teleportModels.parts)||this.layer.canRender&&this.teleportModels.prepare(),
-      travelMotion:()=>this.teleportModels.parts&&!this.teleport.fallback?this.teleportModels.playTravel():0,
-      onWarm:catalog=>this.teleportModels.warm(catalog,this.webgl,this.camera),
+      physicalReady:()=>Boolean(this.teleportModels.parts),
+      travelMotion:()=>this.teleport.physical&&!this.teleport.fallback?this.teleportModels.playTravel():0,
+      onWarm:catalog=>this.layer.canRender&&this.teleportModels.warm(catalog,this.webgl,this.camera),
       focus:name=>this.focusTeleport(name),
       onViewData:state=>{
         const immersive=this.teleportMode==='workspace';
@@ -335,10 +335,19 @@ export class MatterWorktableHud{
         let mode='workspace';
         try{if(teleport.storage.getItem('holodeck:teleport:view')==='camera')mode='camera';}catch{}
         this.setTeleportMode(mode);
-        if(!this.layer.canRender)this.presentTeleport(false);
+        // Keep the larger controls for this opening on a compact touch viewport.
+        // Asset arrival must not move the target under a finger.
+        this.teleportCompactOpening=!this.teleport.physical&&Boolean(this.compactTouch());
+        if(this.teleportCompactOpening){
+          // Keep the semantic surfaces live without drawing their meshes behind the controls.
+          this.teleport.group.scale.setScalar(0);
+          this.teleportViewGroup?.scale.setScalar(0);
+        }
+        this.presentTeleport(this.layer.canRender);
         this.syncSettingsInput();this.layer.invalidate();teleport.onOpen();
       },
       onClose:()=>{
+        this.teleportCompactOpening=false;
         this.a11y.removeAttribute('data-teleport-recovery');
         this.clearTeleportPointer();
         this.worktableNavigation.unmount(this.teleportWorkspace);
@@ -375,7 +384,7 @@ export class MatterWorktableHud{
     this.actionWheel=new ActionWheel({document,canvas:this.canvas,scene:this.scene,actions:favoriteActions,
       execute:performFavoriteAction,send:(...args)=>this.send(...args),place:(...args)=>this.place(...args)});
     this.hud=createSpatialHud({parent:this.scene,document,accessibilityRoot:this.a11y,controlStyle:'optical',retainTextDrafts:true,
-      createButtonModel:request=>request.surfaceId===teleportHudId?this.teleportModels.create(request):undefined,
+      createButtonModel:request=>request.surfaceId===teleportHudId&&this.teleport.physical?this.teleportModels.create(request):undefined,
       controlRole:(...args)=>args[0]===surfaceId&&this.table?.controlRole?this.table.controlRole(...args):opticalRole(...args),
       controlIconOnly:(surface,id)=>surface===worldMapId?(id==='previous'||id==='next'):
         surface===toolbeltId&&this.toolLayout?.iconOnly===true&&Object.hasOwn(toolIcons,id),
@@ -393,7 +402,10 @@ export class MatterWorktableHud{
         else if(id===pendingBookId)this.pending.bookGroup=group;
         else if(id===activityHudId)this.activity.group=group;
         else if(id===topicHudId)this.topics.group=group;
-        else if(id===teleportHudId){this.teleport.group=group;this.teleportModels.attach(group);}
+        else if(id===teleportHudId){
+          this.teleport.group=group;
+          if(this.teleport.physical)this.teleportModels.attach(group);
+        }
         else if(id===teleportViewId)this.teleportViewGroup=group;
         else if(id===exhibitionHudId)this.visit.indexGroup=group;
         else if(id===visitHudId)this.visit.viewerGroup=group;
@@ -588,7 +600,7 @@ export class MatterWorktableHud{
 
   presentTeleport(painted){
     if(!this.teleport?.group)return;
-    const fallback=!painted;
+    const fallback=this.teleportCompactOpening||!painted;
     if(Boolean(this.teleport.fallback)===fallback)return;
     const focused=this.document.activeElement;
     const prior=this.ownsAccessibleInput(focused)?this.hud.currentFocus():null;
@@ -606,7 +618,7 @@ export class MatterWorktableHud{
   }
 
   rayForPointer(event){
-    if(this.priorInert!==undefined||!this.layer.canRender)return;
+    if(this.priorInert!==undefined||this.teleportCompactOpening||!this.layer.canRender)return;
     if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;
@@ -1701,7 +1713,7 @@ export class MatterWorktableHud{
           x,centerY+(bounds.top+bounds.bottom)*scale/2,scale);
       }
     }else this.settingsPlacedGroup=null;
-    if(this.teleportViewGroup){
+    if(this.teleportViewGroup&&!this.teleportCompactOpening){
       const physical=this.teleport.physical;
       const scale=Math.min(205,(width-22)/2.84,physical?(height-24)*.27:Infinity);
       const panelY=physical?Math.max(12,top+8):Math.max(12,height-.38*scale);
@@ -1709,7 +1721,7 @@ export class MatterWorktableHud{
     }
     if(this.teleport.group&&this.teleportMode==='workspace'){
       this.teleportWorkspace.resize(width/height);
-    }else if(this.teleport.group){
+    }else if(this.teleport.group&&!this.teleportCompactOpening){
       const scale=Math.min(250,(width-32)/teleportHudWidth,(height-24)/2.16);
       const y=this.teleport.physical?height*.43:Math.max(16,(height-1.90*scale)/2);
       this.place(this.teleport.group,'teleportPlacement',viewport,width/2,y,scale);
