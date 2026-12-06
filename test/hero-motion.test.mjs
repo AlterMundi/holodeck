@@ -15,6 +15,20 @@ test('a moving body faces the view and a resting one keeps its heading',()=>{
   assert.equal(presentedYaw({cameraYaw:1,travelYaw:0,restingYaw:.4}),.4);
 });
 
+test('a touch ground turn takes the shorter arc without accelerating after a stalled frame',()=>{
+  const facing=(restingYaw,cameraYaw,touchStep,moving=true)=>
+    presentedYaw({moving,restingYaw,cameraYaw,travelYaw:cameraYaw,touchStep});
+  assert.ok(Math.abs(facing(3,-3,.016)-3.16)<1e-12);
+  assert.equal(facing(0,2,1),.5);
+  assert.equal(facing(.2,-2,.016,false),.2);
+  const follow=step=>{
+    let yaw=0;
+    for(let time=0;time<.1-1e-9;time+=step)yaw=facing(yaw,2,step);
+    return yaw;
+  };
+  assert.ok(Math.abs(follow(1/60)-follow(1/30))<1e-12);
+});
+
 test('legs turn into the travel and back away past the side, with hysteresis',()=>{
   assert.equal(travelAngle(1,0),Math.PI/2);
   assert.deepEqual(gaitDirection(0),{backward:false,hips:0});
