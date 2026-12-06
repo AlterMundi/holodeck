@@ -818,7 +818,8 @@ window.SESSION_TOKEN="SESSION.TOKEN.PLACEHOLDER";
       }
     }
     hold.setAttribute('aria-pressed',dnd===true);
-    hold.textContent=dnd===true?'⚑ DND':'⚑ Disponible';
+    const availabilityLabel=dnd===true?'⚑ No molestar':'⚑ Disponible';
+    if(hold.textContent!==availabilityLabel)hold.textContent=availabilityLabel;
     hold.toggleAttribute('data-request',waiting);
     hold.disabled=writing||typeof dnd!=='boolean'||applying;
     const message=actionError||(reloading?'Abriendo la versión nueva de Holodeck…':

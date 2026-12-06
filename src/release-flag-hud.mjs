@@ -10,8 +10,8 @@ const components=[
     disabled:path('disabled'),action:{event:{name:releaseFlagControl}}},
 ];
 
-// The bootstrap button owns permission and the single release mutation.
-// Its reserved rectangle also places the spatial projection beside alerts.
+// The bootstrap keeps the same button for the page lifetime. It owns
+// permission, label and mutation, and reserves the slot beside alerts.
 export class ReleaseFlagHud{
   constructor({document,send,focus,hasFocus,invalidate}){
     Object.assign(this,{document,send,focus,hasFocus,invalidate});
@@ -25,12 +25,13 @@ export class ReleaseFlagHud{
     if(rect.width<150||rect.height<48){this.fallback();return null;}
     const pressed=button.getAttribute('aria-pressed')==='true';
     const disabled=button.disabled;
-    if(this.model?.pressed!==pressed||this.model.disabled!==disabled){
+    const label=button.textContent;
+    if(!this.model||this.model.pressed!==pressed||this.model.disabled!==disabled||this.model.label!==label){
       if(!this.model){
         this.send('createSurface',{catalogId:spatialHudCatalog.id},releaseFlagId);
         this.send('updateComponents',{components},releaseFlagId);
       }
-      this.model={label:pressed?'⚑ No molestar':'⚑ Disponible',pressed,disabled};
+      this.model={label,pressed,disabled};
       this.send('updateDataModel',{value:this.model},releaseFlagId);
     }
     return rect;
@@ -43,7 +44,7 @@ export class ReleaseFlagHud{
   }
 
   paint(painted){
-    if(!painted){this.fallback();return;}
+    if(!painted||!this.model){this.fallback();return;}
     const focused=this.document.activeElement;
     if(!this.presented){
       this.button.setAttribute('data-native-release-flag','');
@@ -57,11 +58,12 @@ export class ReleaseFlagHud{
   }
 
   fallback(){
-    if(!this.model)return;
+    if(!this.model&&!this.presented)return;
     const focused=this.hasFocus();
     this.button.removeAttribute('data-native-release-flag');
     this.presented=false;
     this.restoreFocus=false;
+    if(!this.model)return;
     this.send('deleteSurface',{},releaseFlagId);
     this.group=null;
     this.model=null;

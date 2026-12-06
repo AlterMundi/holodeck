@@ -114,7 +114,7 @@ test('a new client can install after a missed notice, but DND and a previous att
 });
 
 test('the release flag hands off after paint and restores the authorized fallback on loss',t=>{
-  const dom=new JSDOM('<button id="release-dnd" hidden aria-pressed="false">Disponible</button><button id="spatial">Flag</button>');
+  const dom=new JSDOM('<button id="release-dnd" hidden aria-pressed="false">⚑ Disponible</button><button id="spatial">Flag</button>');
   t.after(()=>dom.window.close());
   const {document}=dom.window;
   const button=document.getElementById('release-dnd'),spatial=document.getElementById('spatial');
@@ -125,6 +125,8 @@ test('the release flag hands off after paint and restores the authorized fallbac
   let activations=0;
   button.onclick=()=>{activations++;button.disabled=true;};
   assert.equal(hud.update(true),null);
+  hud.paint(true);
+  assert.equal(button.hasAttribute('data-native-release-flag'),false);
   assert.deepEqual(messages,[]);
 
   button.hidden=false;
@@ -145,6 +147,7 @@ test('the release flag hands off after paint and restores the authorized fallbac
   assert.equal(messages.at(-1)[1].value.disabled,true);
   button.disabled=false;
   button.setAttribute('aria-pressed','true');
+  button.textContent='⚑ No molestar';
   hud.update(true);
   assert.deepEqual(messages.at(-1)[1].value,{label:'⚑ No molestar',pressed:true,disabled:false});
   hud.paint(false);
