@@ -274,7 +274,8 @@ about ten seconds in each cold visit. Debugger attribution located the
 water surface and the temporary ship marker at those calls. The process
 trace puts most of the wait in CPU work on Chromium's graphics thread.
 The native samples show V3D shader compilation and register allocation
-in both intervals. The initiating draw and individual driver variants
+in both intervals. Decoder timing and the submitted programs point to
+the first coarse terrain and water draws. Individual driver variants
 remain open. The
 [sky capture trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465537873)
 kept the trial client outside the release after mixed arrival timings.

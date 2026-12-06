@@ -535,9 +535,21 @@ and 114 of the 128 samples during the hull-marker query. Both intervals
 included native V3D shader compilation, register allocation and
 copy propagation. The water interval also repeatedly contained
 `v3d_update_compiled_fs` and register spilling. The sample window
-identifies late driver compilation in the command stream. Attribution
-to the initiating draw and individual shader variants remains open.
+identifies late driver compilation in the command stream.
 [Raspberry Pi Mesa symbol packages](https://archive.raspberrypi.com/debian/pool/main/m/mesa/).
+
+A later pass enabled Chromium's decoder trace in the fixture. It
+recorded a preceding indexed draw overlapping 7.52 s of the water
+query and a second draw overlapping 2.50 s of the hull-marker query
+in Livianos. Normal reproduced the same order, with overlaps of 7.28 s
+and 2.62 s. In Normal the page submitted three 1,536-index terrain
+draws before querying water and two water draws before querying the hull
+marker, with no other material submitted in those intervals on that
+context. The first-use costs point to the coarse terrain and water
+draws. The temporary hull marker's program linked in 3–5 ms in this
+pass. Both captures reported zero trace loss. Exact driver variants
+within the draws remain open.
+[Chromium's GPU decoder](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc).
 
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
