@@ -1,10 +1,9 @@
-import {BufferGeometry,Color,Float32BufferAttribute,Mesh,MeshStandardMaterial,ShapeUtils,Vector2} from 'three';
+import {BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial,ShapeUtils,Vector2} from 'three';
 import {indexMatterPart} from './matter-contact.mjs';
 
 const segmentLimit=4096;
 const contourLimit=192;
 const settleTime=90;
-const accent=new Color('#cba56d');
 
 function inside(point,loop){
   let contains=false;
@@ -180,7 +179,13 @@ export class MatterSectionSurface{
       cap.geometry.dispose();
       cap.geometry=geometry;
     }else{
-      const material=new MeshStandardMaterial({color:mesh.userData.matterColour.clone().lerp(accent,.48),
+      const color=mesh.userData.matterColour.clone();
+      const brightest=Math.max(color.r,color.g,color.b);
+      // Adjust the exposed matte value without tinting the original finish.
+      // Keep pale finishes below the linear RGB ceiling.
+      const lift=1.5-.32*brightest;
+      color.multiplyScalar(brightest*lift>.92?.92/brightest:lift);
+      const material=new MeshStandardMaterial({color,
         roughness:.82,metalness:.03,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
       cap=new Mesh(geometry,material);
       cap.name='worktable-section-surface';
