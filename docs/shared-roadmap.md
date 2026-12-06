@@ -248,6 +248,18 @@ readiness queries through `KHR_parallel_shader_compile`. The SwiftShader
 fixture lacked that extension. World art #3 owns startup qualification
 and the ramp cue. These results are from controlled fixture visits.
 Startup changes and independently signed-in visits remain unqualified.
+The [current Pi 5 walk-in comparison](visual-play.md#moia-trek-startup-and-profile-persistence)
+takes **47.8–49.0 s** to observed sustained movement with fresh Livianos
+profiles and **13.1 s** after restarting with a retained profile.
+With the HTTP cache and asset service worker bypassed at the next restart,
+the server sent the complete client bundle and hull. That visit reached the
+walking sample at 23.0 s. The benefit survived those asset
+transfers. The experiment does not isolate which persisted browser cache
+contributed to it.
+The [world art evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465075944) tracks qualification of the cold first
+visit on the actual artistic scene. A device or browser configuration change
+has its own acceptance.
+
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull
 much earlier, while the complete scene improves by only one to two seconds.
