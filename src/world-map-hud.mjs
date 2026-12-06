@@ -20,7 +20,8 @@ const components=[
     visible:path('hasDestinations'),pressed:path('destinationSelected'),
   },{...scope(),destination:path('destination')}),
   {...row('pagination',['previous','count','next']),visible:path('hasPages')},
-  button('previous','Atrás',{},scope()),label('count',path('page')),button('next','Otro',{},scope()),
+  button('previous','Destino anterior',{icon:'previousFrame'},scope()),label('count',path('page')),
+  button('next','Siguiente destino',{icon:'nextFrame'},scope()),
   button('exit',path('exitLabel'),{visible:path('canExit'),disabled:path('busy')},scope()),
 ];
 
@@ -37,7 +38,7 @@ const landscapeComponents=[
 const portraitComponents=[
   {...components[0],width:1,children:['heading','map','destinations','exit']},
   {...row('heading',['title','format','close']),gap:.025},
-  {...label('title','Mapa'),visible:path('hasRoomMap')},
+  {...label('title',path('heading')),visible:path('hasRoomMap')},
   {...row('destinations',['previous','navigation','next']),visible:path('hasDestinations'),gap:.018},
   ...components.filter(({id})=>!['root','heading','title','pagination','count'].includes(id)).map(component=>{
     if(component.id==='navigation')return {...component,weight:2.4};
@@ -45,8 +46,11 @@ const portraitComponents=[
     return component;
   }),
 ];
-const shortPortraitComponents=portraitComponents.map(component=>component.id==='root'
-  ?{...component,width:.74}:component);
+const shortPortraitComponents=portraitComponents.map(component=>{
+  if(component.id==='root')return {...component,width:.67,gap:.014};
+  if(component.id==='previous'||component.id==='next')return {...component,weight:1.15};
+  return component;
+});
 
 const peekComponents=[
   {id:'root',component:'HudPanel',label:'Minimapa',width:.96,chrome:'none',children:['map']},
@@ -117,7 +121,8 @@ export class WorldMapHud{
     const canvas=this.panel.querySelector('#world-minimap');
     this.raster=!map&&!canvas.hidden;
     const mapLabel=(this.raster&&canvas.getAttribute('aria-label'))||'Mapa y posición actual';
-    const value={scope:this.scope,mapLabel,hasTerrain:this.raster,hasRoomMap:!this.raster,
+    const heading=count>1?'Mapa · '+String(this.index+1)+'/'+count:'Mapa';
+    const value={scope:this.scope,mapLabel,heading,hasTerrain:this.raster,hasRoomMap:!this.raster,
       formatLabel:this.circular?'Vista cuadrada':'Vista circular',marks:map?.marks??[],viewer:map?.viewer??null,selected:map?.selected??'',
       bounds:{minX:-6,maxX:6,minZ:-6,maxZ:6},destination:current?.id??'',
       destinationLabel:current?.title??'',destinationSelected:!!current&&map.selected===current.id,

@@ -348,7 +348,8 @@ export class MatterWorktableHud{
     this.hud=createSpatialHud({parent:this.scene,document,accessibilityRoot:this.a11y,controlStyle:'optical',retainTextDrafts:true,
       createButtonModel:request=>request.surfaceId===teleportHudId?this.teleportModels.create(request):undefined,
       controlRole:(...args)=>args[0]===surfaceId&&this.table?.controlRole?this.table.controlRole(...args):opticalRole(...args),
-      controlIconOnly:(surface,id)=>surface===toolbeltId&&this.toolLayout?.iconOnly===true&&Object.hasOwn(toolIcons,id),
+      controlIconOnly:(surface,id)=>surface===worldMapId?(id==='previous'||id==='next'):
+        surface===toolbeltId&&this.toolLayout?.iconOnly===true&&Object.hasOwn(toolIcons,id),
       placeSurface:(group,id)=>{
         if(isActionWheelSurface(id))this.actionWheel.groups.set(id,group);
         else if(id===toolbeltId)this.toolGroup=group;
@@ -968,14 +969,23 @@ export class MatterWorktableHud{
       this.visit.viewerGroup?visitHudId:this.topics.opened?topicHudId:this.settings.group?settingsId:null;
     const mapTakesFocus=this.mapPresented&&(this.workspace?.compact()||this.map.compact);
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
-    if(focusedSurface===this.modalScope)return;
+    const mapOwnsDock=focusedSurface===worldMapId&&this.map.layout==='portrait-short';
+    if(this.toolGroup&&this.toolGroup.visible===mapOwnsDock){
+      this.toolGroup.visible=!mapOwnsDock;
+      this.layer.invalidate();
+    }
+    if(focusedSurface===this.modalScope&&mapOwnsDock===this.mapOwnsDock)return;
+    const enteringMap=focusedSurface===worldMapId&&this.modalScope!==worldMapId;
+    const moveDockFocus=mapOwnsDock&&!this.map.layoutFocus&&this.hud.currentFocus()?.surfaceId!==worldMapId;
     if(this.windows.drag?.id===worldMapId)this.windows.cancelDrag();
     this.modalScope=focusedSurface;
+    this.mapOwnsDock=mapOwnsDock;
     this.hud.setInteractionScope(focusedSurface?{
       surfaceIds:focusedSurface===teleportHudId?[teleportHudId,teleportViewId,toolbeltId,worldMapId]:
-        [worldMapId,settingsId].includes(focusedSurface)?[focusedSurface,toolbeltId]:[focusedSurface],blockOutside:true,
+        !mapOwnsDock&&[worldMapId,settingsId].includes(focusedSurface)?[focusedSurface,toolbeltId]:[focusedSurface],
+      blockOutside:true,
     }:undefined);
-    if(focusedSurface===worldMapId)this.hud.focusAccessibleControl(worldMapId,'close');
+    if(enteringMap||moveDockFocus)this.hud.focusAccessibleControl(worldMapId,'close');
   }
 
   updateBearing(visible){
@@ -1240,7 +1250,7 @@ export class MatterWorktableHud{
       this.hud.setChoicePageSize(surfaceId,short?(height<300?1:2):undefined);
     }
     const chat=this.document.getElementById('conversation-panel');
-    const splitMap=this.mapPresented&&(this.tablePresented||!chat.hidden)&&!this.workspace?.compact();
+    const splitMap=this.mapPresented&&!this.mapOwnsDock&&(this.tablePresented||!chat.hidden)&&!this.workspace?.compact();
     const chatRect=chat.hidden?null:chat.getBoundingClientRect();
     const canvasLeft=this.canvas.getBoundingClientRect().left;
     const before=chatRect?chatRect.left-canvasLeft:width-right;
@@ -1318,7 +1328,7 @@ export class MatterWorktableHud{
       this.place(this.recovery.group,'recoveryPlacement',viewport,left+18+panelWidth*scale/2,recoveryTop,scale);
     }
     let dockTop=height-bottom;
-    if(this.toolGroup){
+    if(this.toolGroup&&!this.mapOwnsDock){
       const {left,right,bottom}=this.toolInsets();
       const dockClearance=this.usesCockpitDocks(viewport)?21:0;
       const {compact,shortLandscape,sideGrips,scale:dockScale}=this.toolLayout;
