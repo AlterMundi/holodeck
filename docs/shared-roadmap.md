@@ -227,6 +227,16 @@ prewarm against the actual render target. Sustained movement, complete
 frames with the avatars, both graphics profiles and independent signed-in
 visits remain open.
 
+The [avatar first-use comparison](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458574793)
+confirmed that the real companion draws can reuse prewarmed programs in
+Normal and Livianos. Twelve first-use diagnostic calls still blocked
+1.56–1.74 s apiece after the completion check reported ready. Both
+held-forward fixtures reached the hall, with substantial gaps between
+frames. The treatment remains experimental. Isolate GPU queue waits from
+the actual first program queries before changing runtime startup or
+authoring a lower-cost material variant. Production and independent
+participant acceptance stay separate.
+
 The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
 measured about 27–29 s to attach the hull on the first visit and 4–5 s
 after ordinary reloads in the same browser. The warm hard reload transferred
