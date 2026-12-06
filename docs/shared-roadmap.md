@@ -109,6 +109,13 @@ the controlled trials. Two separate fixture visitors observed the same
 meadow walk. The broader landscape comparison remains under
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [continuous flight to the inner woodland](environment-art-revamp.md#inner-woodland-in-flight-and-in-cinema)
+checked one rooted crown across the skyline switch on physical Normal
+and Livianos at Argentine day and night. The [Cine correction](https://github.com/AlterMundi/holodeck/pull/209)
+retains the same horizon as the regular player camera. Wider visual and
+independently signed-in acceptance continue in [#3](https://github.com/AlterMundi/holodeck/issues/3)
+and [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
 repeated the approach, woodland edge and inner lookout in both physical
 Pi 5 profiles. After dark, the nearby tree material retains more texture

@@ -1165,3 +1165,43 @@ The [protected release](STATUS.md#night-woodland-detail--2026-12-06)
 repeats the Livianos night comparison over the exact installed street-lot
 package. The new browser client keeps the other deployed files and the
 existing world and access state.
+
+## Inner woodland in flight and in cinema
+
+Four continuous approaches on physical Pi 5 V3D used the deployed
+`dd5cbfcded45` game at 13:00 and 23:10 Argentina in Normal and Livianos.
+The pilot flew from 685 m to 470–472 m from the same rooted inner-arc
+tree. Its original distant canopy changed to the lit spreading tree
+between 531 and 528 m, with the same root and one instance in every
+sampled frame. The fixed 374 × 250 buffer recorded p95 intervals of
+19.0 / 33.3 ms in Livianos and 67.9 / 66.4 ms in Normal at night / day.
+These are short route observations. Thermal conditions varied across
+the passes, including present throttling in the Normal night run.
+
+The same rooted tree was then viewed from one fixed night pose within its
+8 m geometry hysteresis band. The software Chromium fixture selected the
+two existing materials using the normal distance history. The crop around
+the crown changed from 15.97 to 12.91 mean display luma and back to
+15.97 on a 0–255 scale. The neighbouring slope crop remained at 12.30.
+That is a local difference at an enlarged 14° framing. The continuous
+route kept the crown rooted. It does not establish the visual severity of
+that local material step at ordinary field of view.
+
+The larger defect was the separate cinema camera cutting the scene at
+400 m. At a fixed 538 m frame the crown and slope were clipped despite
+being present in the scene. The player camera used 10,000 m. The
+[#209 change](https://github.com/AlterMundi/holodeck/pull/209) copies the
+player camera's far plane when Holodeck initialises its cinema camera.
+Both keep their existing camera controls, HUD and world placement.
+
+In the exact candidate the actual Cine button entered and left the
+camera, retaining the 10,000 m extent after a viewport resize. The
+nighttime Livianos parity pose kept 38 draws and 16,596 triangles in
+both player and cinema views. The Normal pair kept 54 draws and 22,028
+triangles, with short p95 intervals of 34.3 and 34.7 ms for the player and
+cinema views during that run. The software predecessor Cine view
+submitted 17 draws and 11,995 triangles because it culled distant terrain.
+Restoring the player's horizon costs more than that clipped view. Independent
+signed-in testing, larger cinema sweeps and the shared art comparison
+stay open in [#3](https://github.com/AlterMundi/holodeck/issues/3) and
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
