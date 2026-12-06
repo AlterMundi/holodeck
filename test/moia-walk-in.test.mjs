@@ -239,6 +239,7 @@ test('every admitted visitor walks through the public ship; only its audience se
   const returned=await back.json();
   assert.equal(returned.id,'outside');
   assert.equal(returned.arrival.yaw,270);
+  assert.ok(returned.arrival.lookAt.x<returned.arrival.x,'the landing looks into the hall');
   assert.ok(Math.abs(returned.arrival.x-(mine.moiaShip.origin.x+3.85))<.01);
   assert.ok(Math.abs(returned.arrival.z-mine.moiaShip.origin.z)<.01);
   assert.equal(returned.moiaShip.bridge.part,WALK_IN_PARTS.bridge);

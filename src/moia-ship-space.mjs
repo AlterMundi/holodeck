@@ -126,10 +126,12 @@ export async function createMoiaShip({selection,toroidal,occupied,route,director
   const commandSurface=anchors.command_surface.at;
   const pilot={position:[anchors.command.at[0],round(anchors.command.at[1]+PILOT.lift),anchors.command.at[2]],yawRad:Math.PI,scale:PILOT.scale};
   // Each cabin door stands on its partition; its anchor is the threshold
-  // inside the hall. A return from the cabin lands there, facing the hall.
+  // inside the hall. A return from the cabin lands there, facing the hall:
+  // on the ring the exterior resolves that heading from lookAt.
   const doors=['door_cabin_l','door_cabin_r'].map(name=>{
     const {at:[x,y,z]}=anchors[name],inward=x<0?90:270;
-    return {door:outside([x+Math.sign(x)*.55,y+1.6,z],inward),landing:outside([x-Math.sign(x)*.85,y,z],inward)};
+    return {door:outside([x+Math.sign(x)*.55,y+1.6,z],inward),
+      landing:{...outside([x-Math.sign(x)*.85,y,z],inward),lookAt:outside([0,y,z])}};
   });
   const [rampX,,rampZ]=anchors.ramp_foot.at;
   const hatch=outside(anchors.hatch.at,0);
