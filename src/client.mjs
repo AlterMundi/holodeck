@@ -823,6 +823,8 @@ function applySpace(next,anchor){
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;
+  if(changed&&moving&&!recoveringConnection&&next.title&&$('#room-passage-retry').hidden)
+    $('#room-passage-message').textContent='Llegando a '+next.title+'…';
   doorwayArrival=anchor?.doorway?anchor:null;
   if(leavingOutside){
     closePreview({settled:true});

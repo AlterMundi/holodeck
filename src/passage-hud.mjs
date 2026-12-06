@@ -93,7 +93,8 @@ export class PassageHud {
   draw(){
     if(!this.active||this.latchedFallback)return;
     const retry=this.canRetry();
-    if(!retry){this.layer.hide();return;}
+    // An ordinary passage may borrow the running HUD, but need not start it.
+    if(!retry&&!this.layer.overlay)return;
     try{this.paint(retry);}
     catch(error){
       this.fallback(true);
@@ -103,10 +104,11 @@ export class PassageHud {
 
   paint(retry){
     const {layer}=this;
+    const {width,height,left,top}=layer.canvas.getBoundingClientRect();
+    if(width<235||Math.min(height,this.viewport?.height??height)<440||
+      this.window.matchMedia('(forced-colors: active)').matches){this.fallback(true);return;}
     layer.start();
     if(!layer.overlay||layer.lost||layer.world.getContext().isContextLost()){this.fallback(true);return;}
-    const {width,height,left,top}=layer.canvas.getBoundingClientRect();
-    if(width<235||Math.min(height,this.viewport?.height??height)<440){this.fallback(true);return;}
     const document=this.host.ownerDocument;
     const appearance=hudAppearanceKey(document);
     if(this.appearance!==appearance){
@@ -133,12 +135,14 @@ export class PassageHud {
       (lane.height-20)/(bounds.top-bounds.bottom));
     const x=lane.left-left+lane.width/2-(bounds.left+bounds.right)*scale/2;
     const y=lane.top-top+lane.height/2+(bounds.top+bounds.bottom)*scale/2;
-    const placement=JSON.stringify([width,height,scale,x,y,layer.pixelRatio]);
+    const placement=JSON.stringify([width,height,scale,x,y,layer.pixelRatio,retry]);
     if(placement!==this.placement){
       this.placement=placement;
       placeHudInViewport(this.group,this.camera,{width,height,x,y,pixelsPerUnit:scale,depth:1});
-      const target=this.hud.getControlViewportBounds(this.surface,'retry',this.camera,{width,height,left,top});
-      if(!target||target.width<44||target.height<44){this.fallback(true);return;}
+      if(retry){
+        const target=this.hud.getControlViewportBounds(this.surface,'retry',this.camera,{width,height,left,top});
+        if(!target||target.width<44||target.height<44){this.fallback(true);return;}
+      }
       this.hud.setTextDensity(this.surface,{cssPixelsPerUnit:scale,pixelRatio:layer.pixelRatio,fontSize:15});
       this.hud.update();
       layer.invalidate();
@@ -149,8 +153,10 @@ export class PassageHud {
     this.lastPaint=this.window.performance.now();
     const {activeElement}=this.host.ownerDocument;
     this.presented=true;
-    this.mirror.inert=false;
-    this.mirror.hidden=false;
+    // The DOM status remains the live announcement in both presentations.
+    this.mirror.querySelector('p')?.setAttribute('aria-hidden','true');
+    this.mirror.inert=!retry;
+    this.mirror.hidden=!retry;
     this.host.setAttribute('data-native-passage','');
     if(retry&&!this.retryPresented&&(activeElement===this.host||activeElement===this.retry))
       this.hud.focusAccessibleControl(this.surface,'retry');
