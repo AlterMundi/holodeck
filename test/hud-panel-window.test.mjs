@@ -41,6 +41,40 @@ test('a moved panel follows changed host insets without losing its preferred pla
 });
 
 
+test('the keyboard temporarily fits the shared frame inside the scrolled visual viewport',()=>{
+  const viewport=Object.assign(new EventTarget(),{height:780,offsetTop:0,scale:1});
+  const window=Object.assign(new EventTarget(),{
+    visualViewport:viewport,innerWidth:390,innerHeight:780,navigator:{maxTouchPoints:1},
+    matchMedia:()=>Object.assign(new EventTarget(),{matches:true}),
+  });
+  const frame={},doc={defaultView:window,activeElement:frame},attrs=new Set(),vars=new Map();
+  const panel={ownerDocument:doc,style:{setProperty:(k,v)=>vars.set(k,v),removeProperty:k=>vars.delete(k)},
+    hidden:false,classList:{contains:()=>true},dataset:{},contains:node=>node===frame,
+    toggleAttribute:(name,on)=>on?attrs.add(name):attrs.delete(name),
+    getBoundingClientRect:()=>({left:12,top:20,width:366,height:620})};
+  const move=new EventTarget();
+  bindHudPanelWindow(panel,{move,resize:new EventTarget(),readInsets:()=>({bottom:110,top:10})});
+  move.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key:'ArrowDown'}));
+  const preferred={top:panel.style.top,height:panel.style.height};
+  viewport.height=350;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.ok(attrs.has('data-keyboard-viewport'));
+  assert.equal(vars.get('--conversation-keyboard-bottom'),'438px');
+  assert.equal(panel.style.height,'332px');
+  viewport.offsetTop=45;
+  viewport.dispatchEvent(new Event('scroll'));
+  assert.equal(panel.style.top,'53px');
+  assert.equal(panel.style.height,'334px');
+  Object.assign(viewport,{height:780,offsetTop:0});
+  viewport.dispatchEvent(new Event('resize'));
+  assert.deepEqual({top:panel.style.top,height:panel.style.height},preferred);
+  assert.equal(vars.size,0);
+  Object.assign(viewport,{scale:1.4,height:350});
+  viewport.dispatchEvent(new Event('resize'));
+  assert.ok(!attrs.has('data-keyboard-viewport'));
+  assert.deepEqual({top:panel.style.top,height:panel.style.height},preferred);
+});
+
 test('C is a world voice shortcut only outside the focused chat or editor',()=>{
   const event={code:'KeyC'};
   const scope={worldAvailable:true};

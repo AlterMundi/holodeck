@@ -23,7 +23,7 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
   const window=panel.ownerDocument.defaultView;
   const abort=new AbortController();
   const listener={signal:abort.signal};
-  let placement,lane='',edge=0,safe={},mode=readMode();
+  let placement,lane='',edge=0,safe={},mode=readMode(),keyboard=null;
   const preferredHeights=new Map();
   const gap=8;
   const size=()=>({width:window.innerWidth,height:window.innerHeight});
@@ -32,7 +32,8 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
   const limits=()=>{
     const {width,height}=size();
     return {left:lane==='side'?edge:Math.max(gap,safe.left??0),right:width-Math.max(gap,safe.right??0),
-      top:Math.max(gap,safe.top??0),bottom:height-(lane==='bottom'?edge:Math.max(gap,safe.bottom??0))};
+      top:keyboard?.top??Math.max(gap,safe.top??0),
+      bottom:keyboard?.bottom??height-(lane==='bottom'?edge:Math.max(gap,safe.bottom??0))};
   };
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const rect=()=>{
@@ -59,7 +60,28 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
     const nextInsets=readInsets();
     const insetsChanged=insetEdges.some(edge=>(safe[edge]??0)!==(nextInsets[edge]??0));
     safe=nextInsets;
-    let next=panel.hidden||!panel.classList.contains('shared-conversation')?'':conversationTravelLane({
+    const shared=!panel.hidden&&panel.classList.contains('shared-conversation');
+    const visibleBottom=viewport?viewport.offsetTop+viewport.height:dimensions.height;
+    // At normal scale the mobile keyboard can cover the fixed-position layout
+    // viewport. Keep the canonical frame above it without saving a new size.
+    const constrained=shared&&viewport&&Math.abs(viewport.scale-1)<.01&&
+      dimensions.height-visibleBottom>125&&panel.contains(panel.ownerDocument.activeElement);
+    const nextKeyboard=constrained?
+      {top:Math.max(gap,safe.top??0,viewport.offsetTop+gap),bottom:visibleBottom-gap,layoutHeight:dimensions.height}:null;
+    const keyboardChanged=nextKeyboard?.top!==keyboard?.top||nextKeyboard?.bottom!==keyboard?.bottom||
+      nextKeyboard?.layoutHeight!==keyboard?.layoutHeight;
+    if(keyboardChanged){
+      keyboard=nextKeyboard;
+      panel.toggleAttribute('data-keyboard-viewport',!!keyboard);
+      if(keyboard){
+        panel.style.setProperty('--conversation-keyboard-top',keyboard.top+'px');
+        panel.style.setProperty('--conversation-keyboard-bottom',dimensions.height-keyboard.bottom+'px');
+        panel.style.setProperty('--conversation-keyboard-height',Math.max(1,keyboard.bottom-keyboard.top)+'px');
+      }else for(const variable of ['top','bottom','height']){
+        panel.style.removeProperty('--conversation-keyboard-'+variable);
+      }
+    }
+    let next=!shared||keyboard?'':conversationTravelLane({
       ...dimensions,touch:coarse.matches&&window.navigator.maxTouchPoints>0&&safe.movementReady,
       visualHeight:viewport?.height??dimensions.height,zoom:viewport?.scale??1,
     },lane);
@@ -81,7 +103,7 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
     }
     const nextMode=readMode(),modeChanged=mode!==nextMode;
     mode=nextMode;
-    if(placement&&(reflow||changed||insetsChanged||modeChanged)){
+    if(placement&&(reflow||changed||insetsChanged||modeChanged||keyboardChanged)){
       const height=preferredHeights.get(mode)??readDefaultHeight(mode,limits().bottom-placement.top)??placement.height;
       place({...placement,height},false);
     }
@@ -93,7 +115,7 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
       ?{...start,width:Math.min(limits().right-start.left,start.width+x),
         height:Math.min(limits().bottom-start.top,start.height+y)}
       :{...start,left:start.left+x,top:start.top+y};
-    const owns=event=>resizing||(!event.target?.closest?.('button,input,select,textarea,a,[role="button"],[contenteditable]')&&canMove(event));
+    const owns=event=>!keyboard&&(resizing||(!event.target?.closest?.('button,input,select,textarea,a,[role="button"],[contenteditable]')&&canMove(event)));
     grip.addEventListener('pointerdown',event=>{
       if(!event.isPrimary||event.button!==0||!owns(event))return;
       drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:rect()};
@@ -102,7 +124,7 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
       event.stopPropagation();
     },listener);
     grip.addEventListener('pointermove',event=>{
-      if(drag?.id!==event.pointerId)return;
+      if(drag?.id!==event.pointerId||keyboard)return;
       place(offset(drag.start,event.clientX-drag.x,event.clientY-drag.y));
       event.stopPropagation();
     },listener);
@@ -122,8 +144,14 @@ export function bindHudPanelWindow(panel,{move=panel.querySelector('header'),res
     },listener);
   }
   const onResize=()=>fit(true);
+  const onFocus=()=>queueMicrotask(()=>fit());
+  panel.ownerDocument.addEventListener?.('focusin',onFocus,listener);
+  panel.ownerDocument.addEventListener?.('focusout',onFocus,listener);
+  window.addEventListener('blur',onFocus,listener);
+  window.addEventListener('focus',onFocus,listener);
   window.addEventListener('resize',onResize,listener);
   viewport?.addEventListener('resize',onResize,listener);
+  viewport?.addEventListener('scroll',onResize,listener);
   coarse.addEventListener('change',onResize,listener);
   return fit;
 }
