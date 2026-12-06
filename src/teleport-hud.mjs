@@ -14,7 +14,7 @@ const slotNames=Array.from({length:pageSize},(_,i)=>'slot'+i);
 const row=(id,children)=>({id,component:'HudRow',children});
 const components=[
   {id:'root',component:'HudPanel',chrome:'none',label:'Teletransporte',width:teleportHudWidth,gap:.018,
-    children:['heading','categories','back','models','space','travel','actions','message']},
+    children:['heading','categories','back','models','space','fallbackCaption','travel','actions','message']},
   {...row('heading',['close']),visible:path('cameraMounted')},
   button('close','Cerrar'),
   {...row('categories',categories.map(({id})=>id)),visible:path('cameraMounted')},
@@ -25,6 +25,7 @@ const components=[
   ...slotNames.map(id=>button(id,path(id+'Label'),{visible:path(id+'Visible'),pressed:path(id+'Active'),
     gestureKey:path(id+'Key'),action:action(id,{selected:path(id+'Key'),level:path('level')})})),
   text('space','',{lines:6}),
+  text('fallbackCaption',path('caption'),{visible:path('showFallbackCaption')}),
   row('travel',['go']),
   {...row('actions',['previous','favorite','next']),visible:path('cameraMounted')},
   button('previous','Destinos anteriores',{disabled:path('noPrevious')}),
@@ -154,7 +155,14 @@ export class TeleportHud {
     if(this.lastPublishedSelection){this.lastPublishedSelection='';this.onSelect?.(null);}
     this.message('deleteSurface',{});
     this.group=null;
+    this.fallback=false;
     this.onClose();
+  }
+
+  presentFallback(visible){
+    if(Boolean(this.fallback)===visible)return;
+    this.fallback=visible;
+    if(this.group)this.update();
   }
 
   saveFavorites(){
@@ -221,7 +229,8 @@ export class TeleportHud {
       backLabel:parent?'Volver desde '+this.title(parent):'',
       destination:this.destination,
       noPrevious:!this.page,noNext:(this.page+1)*pageSize>=destinations.length,
-      cameraMounted:!this.physical,loading:this.loading,
+      cameraMounted:this.fallback||!this.physical,loading:this.loading,
+      caption:this.caption,showFallbackCaption:Boolean(this.fallback&&this.caption&&!slots.some(slot=>slot.id===this.destination)),
       isFavorite,favoriteLabel:isFavorite?'Quitar favorito':'Guardar favorito',
       noTravel:!current||Boolean(current.current)||this.travelling===true,noSelection:!current,
       hasMessage:Boolean(message),message,

@@ -1024,7 +1024,7 @@ document.addEventListener('keydown',event=>{
   if(matterHud?.actionWheel.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyC'&&!event.repeat)voiceKeyOwnsPress=false;
   if(conversationTabShortcut(event)&&!moving&&!entering&&(!editorOwns(event)||$('#conversation-panel').contains(event.target))&&
-    !matterHud?.hud.ownsTextInput(document.activeElement)&&!matterHud?.settings.group&&!worldHistory?.opened&&
+    !matterHud?.hud.ownsTextInput(document.activeElement)&&!matterHud?.teleport.group&&!matterHud?.settings.group&&!worldHistory?.opened&&
     !matterHud?.visit.indexActive&&!matterHud?.visit.viewerActive&&
     !document.querySelector('dialog[open]')){
     event.preventDefault();event.stopImmediatePropagation();

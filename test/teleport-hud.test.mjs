@@ -133,3 +133,33 @@ test('access denied by idle prewarm clears a catalog already visible in the open
   assert.equal(hud.destination,'');
   assert.equal(lastModel.noTravel,true);
 });
+
+test('renderer recovery keeps the selected destination and the same confirmation',async()=>{
+  const plaza={id:'terrain:arrival',title:'Plaza'};
+  const ship={id:'terrain:ship',title:'Nave'};
+  const trips=[];
+  let state;
+  const hud=new TeleportHud({
+    prepare:()=>true,read:async()=>({space:'outside',destinations:[plaza,ship]}),
+    send(type,{value}){if(type==='updateDataModel')state=value;},
+    onOpen(){hud.group={};},onClose(){},focus(){},go(entry){trips.push(entry);},
+    storage:{getItem:()=>null},
+  });
+  await hud.open({id:'outside',actorRef:'visitor'});
+  assert.equal(hud.selectDestination(ship.id),true);
+  const {epoch,level,destination}=state;
+  assert.equal(state.cameraMounted,false);
+
+  hud.presentFallback(true);
+  assert.equal(state.cameraMounted,true);
+  assert.deepEqual({epoch:state.epoch,level:state.level,destination:state.destination},{epoch,level,destination});
+  assert.equal(state.noTravel,false);
+  assert.deepEqual(trips,[]);
+
+  hud.presentFallback(false);
+  assert.equal(state.cameraMounted,false);
+  hud.activate({name:'go',context:{epoch,selected:plaza.id}});
+  assert.deepEqual(trips,[]);
+  hud.activate({name:'go',context:{epoch,selected:ship.id}});
+  assert.deepEqual(trips,[ship]);
+});
