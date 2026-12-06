@@ -803,10 +803,12 @@ The [comparison](playtest-iteration.md#framing-the-visible-workpiece) checks
 a rail, multipart ceramic model and open frame, including the viewport
 after hiding parts and after a horizontal section.
 
-The [CAD crease shading candidate](playtest-iteration.md#cad-edges-and-curved-surfaces)
+The [released CAD crease shading change](STATUS.md#materializer-cad-crease-shading--2026-12-06)
 separates intentional hard edges from tessellated curved surfaces in the
 Materializer's existing review worker. The review edition and ordered
 contact faces still provide selection, clipping and semantic references.
+The [comparison](playtest-iteration.md#cad-edges-and-curved-surfaces) keeps
+the prism, cylinder and section checks attached to the workbench study.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight

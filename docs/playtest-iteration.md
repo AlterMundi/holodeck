@@ -2528,3 +2528,8 @@ sample measures one worker preparation operation as geometry is loaded.
 It does not measure loading on the physical Pi or per-frame rendering.
 The browser comparison uses a blue prism and a bronze capped cylinder
 on the published tabletop, including its existing horizontal section.
+In the matched 860 × 560 Chromium Livianos capture, the standard
+deviation of byte luma in the same 116 × 24 crop on the prism's front
+face fell from 17.53 to 1.48. The cylinder's side normals remained smooth
+and its cap normals followed the planar face. Both workpieces kept all
+108 ordered triangles.
