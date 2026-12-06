@@ -1428,8 +1428,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       const states=visible&&position&&pairs.length?client.getCharacterStates():null;
       const tableObject=activeSpace.id===CHARACTER_STUDIO?characterWorktable.id:
         activeSpace.collectionShelves?'worktable':null;
-      const bench=states&&tableObject&&remoteScene?.isConnected?
-        activeSpace.objects?.find(object=>object.id===tableObject)?.position:null;
+      const bench=states&&tableObject?activeSpace.objects?.find(object=>object.id===tableObject)?.position:null;
       const seated=bench?tabletopPlayers():null;
       if(bench)setMatterFlightBounds(peerTable.bounds,bench);
       for(const pair of pairs){
@@ -1445,7 +1444,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         // hidden until its position and the mounted table agree, allowing
         // for small rounding at the boundaries of the pad.
         const overPad=Boolean(peer&&bench&&peerTable.bounds.distanceToPoint(peerAnchor)<=.02);
-        const awaitingTable=atTable!==overPad||pose==='table'&&!atTable;
+        const awaitingTable=atTable!==overPad||(atTable&&!remoteScene?.isConnected)||(pose==='table'&&!atTable);
         if(!peer||peerAnchor.distanceToSquared(position)>900||awaitingTable){
           if(item){
             item.tracking=false;

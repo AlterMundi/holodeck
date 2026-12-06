@@ -10,7 +10,7 @@ const permittedSpeed=(requested,actual)=>Math.sign(requested)*Math.max(0,
   Math.min(Math.abs(requested),actual*Math.sign(requested)));
 
 export function setMatterFlightBounds(bounds,bench){
-  // Leave room to circle the workpiece at either edge of the pad.
+  // Leave room to circle the workpiece at the edges of the 2.42 × 1.30 m pad.
   bounds.min.set(bench.x-1.38,bench.y+.045,bench.z-.78);
   bounds.max.set(bench.x+1.38,bench.y+1.12,bench.z+.78);
 }
