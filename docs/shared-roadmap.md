@@ -784,12 +784,13 @@ profiles. The [wayfinding release](STATUS.md#matter-wayfinding--2026-12-06)
 identifies the worktable with a mounted sign and uses one destination label
 on the return door. Independent signed-in visual acceptance remains open.
 
-The [worktable focus fixture](playtest-iteration.md#keeping-advice-off-the-inspected-part)
+The [released worktable focus change](STATUS.md#worktable-inspection-advice--2026-12-06)
 loads and selects a scaled CAD part through the normal worktable controls.
-It identified an optional storage suggestion across the center of the part in
-Livianos. Keep suggestions outside active inspection and keep retry and error
-feedback available. Matched physical comparisons still need parts with
-different colors and finishes, including framing around the active controls.
+The [fixture](playtest-iteration.md#keeping-advice-off-the-inspected-part)
+identified an optional storage suggestion across the center of the part in
+Livianos. The suggestion now stays outside active inspection while retry and
+error feedback retain priority. Matched physical comparisons still need parts
+with different colors and finishes and framing around the active controls.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight

@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Worktable inspection advice · 2026-12-06
+
+Protected release `fe8402125866` applies the browser change from
+[#180](https://github.com/AlterMundi/holodeck/pull/180) to the previously
+installed client base. Release `2d563ebe5574` is its installed rollback.
+All 103 installed members and both served client encodings matched the
+qualified archive. The receiving configuration and world run and edition
+were retained, and the HTTPS entrance redirected an unauthenticated request
+to the existing login.
+
+The first-use saved-world suggestion waits until the worktable is closed and
+a world gesture is eligible. Retry and operational notices keep their
+priority. The exact candidate selected a real CAD part through the native
+controls in Normal and Livianos in both software Chromium and on a Pi 5
+V3D device. Each check observed the suggestion after exit, away from the
+inspection. Wider material and camera framing comparisons and independent
+signed-in participant acceptance remain in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20)
+and [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Touch ground-turn handoff · 2026-12-06
 
 Protected release `2d563ebe5574` serves source `a1ab751` with
