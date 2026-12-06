@@ -419,6 +419,9 @@ for the walkthrough. New gameplay mechanics follow their own stages.
   reduced-motion path. The [instrument glass stage](playtest-iteration.md#instrument-glass-on-the-native-hud)
   introduces the common material on native surfaces. The
   [viewer-local themes](playtest-iteration.md#viewer-local-light-and-dark-hud) add the separate light base.
+  The [release flag](a2ui-migration.md#release-availability-flag)
+  uses the shared palette and retains the browser availability control
+  for initial entry and renderer recovery.
 - Apply the selected ceramic filigree atlas and engraved bronze relief to
   their appropriate surfaces. Review them in close and gameplay views
   with the actual lighting and expression, retaining the tactile cape

@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Themed release availability flag · 2026-12-06
+
+Protected release `6d4c14f1e59d` serves
+[#255](https://github.com/AlterMundi/holodeck/pull/255) from main `ad9d72a`.
+The browser revision is `276d8e3fdab5` and installed rollback
+is `28eba2215c0e`. All 105 installed members and the served client
+matched. The receiving configuration, world run and edition, and
+protected HTTPS sign-in were verified. CI passed the build and 730
+tests with 11 optional skips.
+
+The [release flag](a2ui-migration.md#release-availability-flag)
+uses both A2UI palettes, with the existing browser button handling
+startup and graphics recovery. The exact candidate passed Normal
+and Livianos on Pi 5 V3D, plus desktop click, keyboard, emulated
+touch, blocked bootstrap and a separate fixture visitor. Independent
+signed-in participant acceptance remains open.
+
 ## Moia Trek public ramp at night · 2026-12-06
 
 Protected release `28eba2215c0e` serves
