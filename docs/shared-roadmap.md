@@ -217,6 +217,16 @@ bring the settled frame forward modestly without changing terrain, water
 or collision. The work remains experimental while the first coherent
 frame and optional render stalls are qualified.
 
+The [coarse-water experiment](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7458306590)
+removed the initial pale strip and shortened the first water shader wait
+in both cold comparisons on physical Pi 5 Livianos. The hull and detailed
+ramp appeared early in one run. That image omitted the avatars and was
+followed by a long frame gap. The reverse run did not repeat the early
+image. Keep the experiment off the release path and isolate avatar shader
+prewarm against the actual render target. Sustained movement, complete
+frames with the avatars, both graphics profiles and independent signed-in
+visits remain open.
+
 The [Pi 5 revisit check](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457273702)
 measured about 27–29 s to attach the hull on the first visit and 4–5 s
 after ordinary reloads in the same browser. The warm hard reload transferred
