@@ -558,3 +558,20 @@ reserved. Other houses, the world map, avatars, and generated topic rooms use
 their current entry points. Authored rooms and their saved state remain
 available for rollback to the archived receiver release. The source tag
 `archive/compaii-residence-2026-12-03` records its exact package digest.
+
+## Street lots on the toroidal receiver
+
+West 1 sits across the street from East 1. Once the Residencia is retired,
+the centre of West 1 is an ordinary level lot that can take a house or the
+Moia Trek ship. Four 48 m street lots sit between West 1 and East 2 at one
+even pitch: West 2 and 3 run from West 1 toward East 2 on the west side, and
+East 3 and 4 run from East 2 toward West 1 on the east side. West 2 and 3 use
+the outer edge of the palace reservation, so they are level only on a
+receiver that retired the Residencia.
+
+The optional private `lotTitles` receiving selection maps a parcel ID to a
+title of at most 60 characters. A titled lot shows corner stakes and a sign
+at its street edge until a house, the topic home or the ship occupies it.
+Claiming still follows `parcelGrants`. The optional `moiaShipParcel`
+selection moves the existing `moiaShip` selection to another parcel while
+earlier releases keep reading the original object unchanged.

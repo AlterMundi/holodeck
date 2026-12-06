@@ -4,7 +4,7 @@ import test from 'node:test';
 import {Group,Matrix4,Vector3} from 'three';
 import {innerWoodlandTrees,ToroidalWoodland,woodlandTrees} from '../src/toroidal-woodland.mjs';
 import {
-  TOROIDAL_TERRAIN, TOROIDAL_HOUSE_PLOTS, TOROIDAL_PARCEL_Y, TOROIDAL_OVERLOOK, TERRAIN_EDGES, buildTerrainTile, exteriorPlantCover, selectTerrainTiles,
+  TOROIDAL_TERRAIN, TOROIDAL_HOUSE_PLOTS, TOROIDAL_PARCEL_Y, TOROIDAL_OVERLOOK, TERRAIN_EDGES, buildTerrainTile, exteriorPlantCover, PALACE_EDGE_LOTS, selectResidencePad, selectTerrainTiles,
   terrainColor, terrainCoordinates, terrainElevation, terrainFrame, terrainMeadowMoisture, terrainPosition, terrainTile, terrainTrail, terrainWoodland, toroidalParcelPoint,
 } from '../src/toroidal-terrain.mjs';
 
@@ -54,19 +54,54 @@ test('the parcel and its portals share a level strip of analytic ground', () => 
   }
 });
 
-test('district lots have full-size level envelopes without overlapping the palace reservation', () => {
+test('district lots are level and clear of each other; palace-edge lots once the Residencia is retired', () => {
+  const lot=plot=>plot.id==='parcel-west-1'?{...plot,width:72,depth:72}:plot;
   for (const [index,plot] of TOROIDAL_HOUSE_PLOTS.entries()) {
     for (const other of TOROIDAL_HOUSE_PLOTS.slice(index+1)) {
-      assert.ok(Math.abs(plot.x-other.x)>=(plot.width+other.width)/2 ||
-        Math.abs(plot.z-other.z)>=(plot.depth+other.depth)/2);
-    }
-    if (plot.id==='parcel-west-1') continue;
-    for (const [dx,dz] of [[0,0],[-35,-35],[-35,35],[35,-35],[35,35]]) {
-      const x=TOROIDAL_TERRAIN.majorRadius+plot.x+dx,z=plot.z+dz;
-      const {u,v}=terrainCoordinates([x,TOROIDAL_PARCEL_Y,z]);
-      near(terrainPosition(u,v,terrainElevation(u,v))[1],TOROIDAL_PARCEL_Y);
+      const a=lot(plot),b=lot(other);
+      assert.ok(Math.abs(a.x-b.x)>=(a.width+b.width)/2-1e-9 || Math.abs(a.z-b.z)>=(a.depth+b.depth)/2-1e-9,plot.id+' '+other.id);
     }
   }
+  const palace=TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id==='parcel-west-1');
+  for (const plot of TOROIDAL_HOUSE_PLOTS) {
+    if (plot.id==='parcel-west-1') continue;
+    const edge=PALACE_EDGE_LOTS.includes(plot.id);
+    if (!edge) assert.ok(Math.abs(plot.z-palace.z)>=(plot.depth+palace.depth)/2 || Math.abs(plot.x-palace.x)>=(plot.width+palace.width)/2);
+    try {
+      selectResidencePad(!edge);
+      const reach=plot.width/2-1;
+      for (const [dx,dz] of [[0,0],[-reach,-reach],[-reach,reach],[reach,-reach],[reach,reach]]) {
+        const x=TOROIDAL_TERRAIN.majorRadius+plot.x+dx,z=plot.z+dz;
+        const {u,v}=terrainCoordinates([x,TOROIDAL_PARCEL_Y,z]);
+        near(terrainPosition(u,v,terrainElevation(u,v))[1],TOROIDAL_PARCEL_Y);
+      }
+    } finally { selectResidencePad(true); }
+  }
+});
+
+test('a retired palace leaves its parcel centre as a level lot and restores the pad when mounted', () => {
+  const palace=TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id==='parcel-west-1');
+  const ground=(dx,dz)=>{
+    const {u,v}=terrainCoordinates([TOROIDAL_TERRAIN.majorRadius+palace.x+dx,TOROIDAL_PARCEL_Y,palace.z+dz]);
+    return terrainPosition(u,v,terrainElevation(u,v))[1];
+  };
+  try {
+    selectResidencePad(false);
+    for (const [dx,dz] of [[0,0],[-35,-35],[35,35],[-35,35],[35,-35]]) near(ground(dx,dz),TOROIDAL_PARCEL_Y);
+  } finally {
+    selectResidencePad(true);
+  }
+  assert.ok(TOROIDAL_PARCEL_Y-ground(0,0)>5);
+});
+
+test('street lots step evenly from West 1 and East 2 toward each other', () => {
+  const at=id=>TOROIDAL_HOUSE_PLOTS.find(plot=>plot.id===id);
+  const east=['parcel-east-2','parcel-east-3','parcel-east-4'].map(id=>at(id).z);
+  const west=['parcel-west-1','parcel-west-2','parcel-west-3'].map(id=>at(id).z);
+  for (const steps of [east,west])
+    for (let index=2; index<steps.length; index++) near(steps[index]-steps[index-1],steps[1]-steps[0]);
+  near(east[1]-east[0],west[0]-west[1]);
+  assert.ok(east[1]>east[0]&&west[1]<west[0]&&west[2]>east[0]&&east[2]<west[0]);
 });
 
 test('a fine edge follows the adjacent coarse edge across a periodic seam', () => {

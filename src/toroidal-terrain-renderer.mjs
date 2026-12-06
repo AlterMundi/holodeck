@@ -6,7 +6,7 @@ import {REFLECTION_BANK} from './toroidal-bank-reflection.mjs';
 import {createMeadowCoverTexture,useToroidalRockDetail,useToroidalWaterDetail} from './toroidal-surface-detail.mjs';
 import {BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter, Matrix3, MathUtils, Mesh, MeshStandardMaterial, RGFormat, ShaderChunk, UnsignedByteType, Vector2, Vector3, Vector4} from 'three';
 import {
-  TOROIDAL_OVERLOOK, TOROIDAL_PARCEL_Y, TOROIDAL_RESIDENCE, TOROIDAL_TERRAIN, buildTerrainTile, residenceFrame, terrainCoordinates, terrainFrame, terrainTile,
+  TOROIDAL_OVERLOOK, TOROIDAL_PARCEL_Y, TOROIDAL_RESIDENCE, TOROIDAL_TERRAIN, buildTerrainTile, residenceFrame, residencePadSelected, terrainCoordinates, terrainFrame, terrainTile,
 } from './toroidal-terrain.mjs';
 
 const profiles = Object.freeze({
@@ -734,13 +734,13 @@ export class ToroidalTerrainRenderer {
         const row=this.bankBuild?.next??0;
         const rows=Math.min(20,REFLECTION_BANK.size-row);
         this.inFlight={kind:'reflection-bank',row,rows};
-        this.worker.postMessage(this.inFlight);
+        this.worker.postMessage({...this.inFlight,residencePad:residencePadSelected()});
       }
       return;
     }
     if (!this.target) {
       this.inFlight = {kind: 'select', request};
-      this.worker.postMessage({kind: 'select', viewer: request.viewer,
+      this.worker.postMessage({kind: 'select', residencePad: residencePadSelected(), viewer: request.viewer,
         options: {budget: profiles[request.profile].budget}});
       return;
     }
@@ -752,7 +752,7 @@ export class ToroidalTerrainRenderer {
       return;
     }
     this.inFlight = {kind: 'mesh', target, key: next.key};
-    this.worker.postMessage({kind: 'mesh', tile: next.tile, segments: target.segments});
+    this.worker.postMessage({kind: 'mesh', residencePad: residencePadSelected(), tile: next.tile, segments: target.segments});
   }
 
   receive(data) {

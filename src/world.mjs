@@ -223,7 +223,26 @@ function workshopExterior(room,{prefix,sourceAttribute,includeVisits,includeCues
   return out;
 }
 
-export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=true,houseVisual,gardenVisual,sceneryAsset='island-scenery.glb',sceneryRevision,commonsVisual,coastalRidges,deferDressing=false,valleyHouse,toroidalHouse,authoredExteriors}={}){
+// A reserved street lot shows its holders' sign at the street edge and four
+// corner stakes. It has no collider and leaves the meadow walkable.
+function streetLotMarkers(lots){
+  let markup='';
+  for(const {parcel,title} of lots??[]){
+    const plot=TOROIDAL_HOUSE_PLOTS.find(candidate=>candidate.id===parcel);
+    if(!plot||typeof title!=='string')continue;
+    const edge=-plot.side*(plot.width/2-2.5);
+    const stakes=[-1,1].flatMap(sx=>[-1,1].map(sz=>
+      cylinder(sx*plot.width/2,.45,sz*plot.depth/2,.09,.9,'#8a6a45','collide="false"')+
+      cylinder(sx*plot.width/2,.95,sz*plot.depth/2,.12,.1,'#e7c86e','collide="false"'))).join('');
+    markup+=`<m-group id="lot-${plot.id}" x="${plot.x}" z="${plot.z}">${stakes}
+      <m-group x="${edge}">${cylinder(0,.9,-1.2,.07,1.8,'#7a5a3a','collide="false"')}${cylinder(0,.9,1.2,.07,1.8,'#7a5a3a','collide="false"')}
+        <m-group ry="90">${sign({y:1.75,text:title,size:30,width:3,height:.7})}</m-group>
+      </m-group></m-group>`;
+  }
+  return markup;
+}
+
+export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=true,houseVisual,gardenVisual,sceneryAsset='island-scenery.glb',sceneryRevision,commonsVisual,coastalRidges,deferDressing=false,valleyHouse,toroidalHouse,authoredExteriors,streetLots}={}){
   if(!assetFile(sceneryAsset))throw Error('Select a packaged scenery asset');
   const prefix=basePath.endsWith('/')?basePath:basePath+'/';
   const sourceAttribute=deferDressing?'data-deferred-src':'src';
@@ -236,7 +255,7 @@ export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=
     out+=`<m-group id="ring-house" x="${TOROIDAL_TERRAIN.majorRadius}" y="${TOROIDAL_PARCEL_Y}">`+
       // The torus is already paved at the group origin. The legacy .1 m
       // art offset is for the older physical ground cubes.
-      housingDocument(houses,prefix,houseVisual,null,sourceAttribute,undefined,0,true,TOROIDAL_HOUSE_PLOTS)+'</m-group>';
+      housingDocument(houses,prefix,houseVisual,null,sourceAttribute,undefined,0,true,TOROIDAL_HOUSE_PLOTS)+streetLotMarkers(streetLots)+'</m-group>';
   } else if(valleyHouse)out+=valleyMarkup(prefix,valleyHouse,houseVisual,sourceAttribute,
     room.houses?.directory()??[]);
   else out+=workshopExterior(room,{prefix,sourceAttribute,includeVisits,includeCues,
