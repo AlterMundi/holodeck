@@ -103,6 +103,7 @@ export class OrchestrationBridge{
     }});
     this.hud.receive({version:'1.0',createSurface:{surfaceId:surface,catalogId:spatialHudCatalog.id}});
     this.pages=[undefined];
+    this.retried=false;
     this.cards=[];
     this.offset=0;
     void this.load();
@@ -221,7 +222,13 @@ export class OrchestrationBridge{
       this.paint(this.cards.length?'Seleccioná un proyecto':
         cards.includes(undefined)?'Hay proyectos que no pude consultar':'Sin proyectos vinculados en esta página');
     }catch{
-      if(!signal.aborted)this.paint('No pude consultar los proyectos');
+      if(signal.aborted)return;
+      this.paint('No pude consultar los proyectos');
+      // A topic directory that was still connecting gets one more read.
+      if(!this.retried){
+        this.retried=true;
+        setTimeout(()=>{if(!signal.aborted)void this.load();},4000);
+      }
     }finally{if(!signal.aborted)this.pending=false;}
   }
 

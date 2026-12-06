@@ -28,9 +28,10 @@ const basis={
 // Basis transcoder its textures need. Everything else is the ship's audience's.
 const PUBLIC_FILES=new Set([WALK_IN_PARTS.shell,...Object.keys(basis)]);
 const PRIVATE_FILES=new Set([WALK_IN_PARTS.bridge,WALK_IN_PARTS.crew,'kit.json','placement.json']);
-// The Pilot hangs above the Command dais between the two command chairs; at
-// full size its cradle would reach through the console and the bow window.
-const PILOT={lift:1.35,scale:.7};
+// The Pilot hangs above the Command dais between the two command chairs, clear
+// of a visitor's head; at full size its cradle would reach through the console
+// and the bow window.
+const PILOT={lift:1.95,scale:.7};
 const heading=([x,,z])=>(Math.atan2(x,z)*180/Math.PI+360)%360;
 const point=([x,y,z],yaw)=>({x,y,z,yaw});
 const round=value=>Math.round(value*1000)/1000;
