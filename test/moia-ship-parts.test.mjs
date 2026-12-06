@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {Group} from 'three';
 import {splitShip} from '../src/moia-ship-parts.mjs';
-import {SHIP_PARTS,shipPartFor,shipPlacements} from '../src/moia-ship-layout.mjs';
+import {SHIP_PARTS,WALK_IN_PARTS,shipPartFor,shipPlacements} from '../src/moia-ship-layout.mjs';
 import {MoiaShipView} from '../src/moia-ship-view.mjs';
 
 const kitDir=new URL('../runtime/moia-trek/',import.meta.url);
@@ -12,46 +12,46 @@ const handoff=existsSync(new URL('ship.glb',kitDir));
 test('every scene is drawn from exactly one derived part',()=>{
   assert.equal(shipPartFor('exterior'),SHIP_PARTS.exterior);
   for(const scene of ['ante','bridge','cabina'])assert.equal(shipPartFor(scene),SHIP_PARTS.interior);
+  assert.equal(shipPartFor('cabina','v10'),WALK_IN_PARTS.crew);
 });
 
-test('Moia requests the hull only near the visitor and still prefetches for direct arrivals',()=>{
+test('the walk-in hull loads near the visitor and the Bridge only for its audience',()=>{
   const scene=new Group();
-  const view=new MoiaShipView({scene});
+  const colliders={added:[],addCollider(part){this.added.push(part);},removeCollider(part){this.added=this.added.filter(item=>item!==part);}};
+  const view=new MoiaShipView({scene,colliders});
   const requests=[];
   view.request=(_path,file)=>requests.push(file);
   const origin={x:100,y:10,z:10};
-  const selection={path:'/moia/',scene:'exterior',origin};
+  const bounds={hull:{min:[-15,0,-14.7],max:[10,9,6]},hall:{min:[-5.6,1.35,-6.4],max:[5.6,9,4.7]},mouth:{x:[-2.3,2.3],y:[1.65,4.65],z:-6.05}};
+  const shell={path:'/moia/',edition:'v10',scene:'exterior',origin,part:WALK_IN_PARTS.shell,bounds};
+  const audience={...shell,bridge:{part:WALK_IN_PARTS.bridge,crew:WALK_IN_PARTS.crew,pilot:{position:[0,3.44,4.3],yawRad:Math.PI,scale:.7},map:[0,2.4,0]}};
   const far={...origin,x:301};
 
-  view.update(selection);
-  view.update(selection,far,origin);
+  view.update(shell,far,origin);
+  assert.deepEqual(requests,[]);
+  view.update(shell,undefined,origin);
+  assert.deepEqual(requests.splice(0),[WALK_IN_PARTS.shell]);
+  assert.equal(scene.children.length,0);
+
+  // Visible but still arriving: a translucent volume and a footprint blocker.
+  view.update(shell,{...origin,x:240});
+  assert.deepEqual(requests.splice(0),[WALK_IN_PARTS.shell]);
+  assert.equal(scene.children.length,2);
+  assert.equal(colliders.added.length,1);
+
+  // A visitor outside the audience never requests the Bridge, even inside the hall.
+  view.update(shell,origin);
+  assert.deepEqual(requests.splice(0),[WALK_IN_PARTS.shell]);
+  view.update(audience,origin);
+  assert.deepEqual(requests.splice(0),[WALK_IN_PARTS.shell,WALK_IN_PARTS.bridge,WALK_IN_PARTS.crew]);
+
+  view.update(shell,far);
   assert.deepEqual(requests,[]);
   assert.equal(scene.children.length,0);
+  assert.equal(colliders.added.length,0);
 
-  view.update(selection,undefined,origin);
-  assert.deepEqual(requests.splice(0),[SHIP_PARTS.exterior]);
-  assert.equal(scene.children.length,0);
-
-  view.update(selection,{...origin,x:300});
-  assert.deepEqual(requests.splice(0),[SHIP_PARTS.exterior]);
-  assert.equal(scene.children.length,0);
-
-  view.update(selection,{...origin,x:240});
-  assert.deepEqual(requests.splice(0),[SHIP_PARTS.exterior]);
-  assert.equal(scene.children.length,1);
-
-  view.update(selection,origin);
-  assert.deepEqual(requests.splice(0),[SHIP_PARTS.exterior,SHIP_PARTS.interior]);
-
-  view.update(selection,far);
-  assert.deepEqual(requests,[]);
-  assert.equal(scene.children.length,0);
-
-  view.update({path:selection.path,scene:'ante'},{x:0,y:0,z:0});
-  assert.deepEqual(requests.splice(0),[SHIP_PARTS.interior]);
-
-  view.update(selection,origin);
-  assert.equal(scene.children.length,1);
+  view.update({path:shell.path,edition:'v10',scene:'cabina'},{x:0,y:0,z:0});
+  assert.deepEqual(requests.splice(0),[WALK_IN_PARTS.crew]);
   view.update(undefined);
   assert.equal(scene.children.length,0);
 });
