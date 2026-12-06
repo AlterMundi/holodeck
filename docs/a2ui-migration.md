@@ -12,6 +12,7 @@ interaction.
 | Travel, map, toolbar, tools and notifications | Spatial A2UI including the teleport catalog, the minimap, doors, world status and passage status. The compact minimap fits between the status strip and dock, and the outdoor raster keeps its lifetime across layout changes. | Audit when the legacy HTML controls can still appear, including on context loss |
 | Matters, exhibits and Lab operations | Spatial A2UI worktable, collection, exhibit navigation and Beacon controls | Audit remaining legacy status and fallback controls; preserve viewers and media adapters |
 | Entry and initial connection | The delayed connection and initial recovery card use spatial A2UI from [#117](https://github.com/AlterMundi/holodeck/pull/117). | Preserve the HTML bootstrap for hard WebGL or client-load failures. The ordinary world admission and MML load sequence keep their existing ownership. |
+| Release availability | A spatial A2UI flag follows the viewer palette. The bootstrap button owns permission and activation, and the release alert keeps its live region. | The browser button serves while the spatial flag is unavailable. Release control stays restricted to the configured human. |
 | Settings and Appearance | Spatial A2UI derives the visual and keyboard controls from the same surface. Panel size uses the rendered bounds and the space between the release indicator and dock. Compact lists open inside the panel. | Preserve the HTML dialog when the spatial renderer is unavailable and keep persistence with the existing browser settings adapters. |
 | Archived light exercise | The protected release disables outdoor light play and indoor signal gardens. Existing garden receipts remain readable through the owner. | Keep the archive and receipt recovery. The cumulative HUD branch covers historical authoring and play, which are outside the current visual migration. |
 | Light preview and world pointing | Shared view already projects visible actions through CreationHud on the normal path | Audit context-loss fallback and remaining world-facing editors; retain the live CreationHud contracts |
@@ -105,6 +106,33 @@ entry. Camera and movement controls stay outside the compact modal. The
 existing browser dialog takes over when the safe viewport cannot fit or the
 HUD cannot paint. See the [receiving record](STATUS.md#compact-spatial-topics-explorer--2026-12-06)
 and the remaining checks in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+## Release availability flag
+
+The top availability flag projects the bootstrap control's confirmed
+pressed and disabled state onto one A2UI button. The renderer draws
+its label, flag, pressed state and keyboard focus using the dock palette.
+The HTML slot reserves the same space before and after handoff and the
+status announcement can wrap onto its own row in portrait. The browser
+button supplies preboot, modal and graphics recovery interaction.
+
+The A2UI pointer and keyboard paths activate the existing release
+controller. It continues to check permission and submit the mutation.
+On dual WebGL loss the browser button recovers the focus of the active
+spatial flag. The returning spatial surface takes over after paint.
+Two controlled browser identities verified the operator path and the
+visitor's absence of the flag. At 360 CSS pixels the status line moves
+below the flag, whose reserved slot stays in place during recovery.
+Chromium at DPR 1.25 exercised canvas click, emulated touch, Enter
+and fallback Space, with one request per gesture. The blocked-bundle
+fixture exercised the original HTML button before spatial startup.
+The exact build repeated the clicked, keyboard and recovery paths on
+Pi 5 V3D in Normal and Livianos. The sampled control ink and fill gave
+contrast ratios of 12.88:1 in Oscuro and 13.60:1 in Claro in both
+profiles. Desktop software captures cover the same flag over the
+day and night arrival.
+Independent signed-in participant acceptance remains in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 ## Passage feedback and recovery
 
