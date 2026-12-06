@@ -25,6 +25,12 @@ import {placeHudWindow,SpatialHudWindows} from './spatial-hud-windows.mjs';
 import {bindSpatialHudPointer,createSpatialHud,placeHudInViewport,spatialHudCatalog} from 'proyeccion/spatial-hud';
 
 const surfaceId='matter-worktable',toolbeltId='world-toolbelt',teleportViewId='world-teleport-view';
+const worktableFallbackControls={
+  close:'[data-close-worktable]',project:'[data-project]',scene:'[data-scenes]',part:'[data-parts]',
+  clip:'[data-clips]',section:'[data-section]',left:'[data-turn="-1"]',right:'[data-turn="1"]',
+  visibility:'[data-visibility]',frame:'[data-frame]',share:'[data-share]',follow:'[data-follow]',
+  clear:'[data-clear-table]',point:'[data-point]',discuss:'[data-discuss]',
+};
 const teleportViewPath=name=>({'@path':'/'+name});
 const teleportViewButton=(id,label,fields={})=>({
   id,component:'HudButton',label,action:{event:{name:id,context:{
@@ -209,6 +215,7 @@ export class MatterWorktableHud{
     const releaseHudOverrides=()=>{
       if(!this.layer.canRender){
         const focus=this.hud?.currentFocus();
+        this.presentWorktable(false);
         syncSettingsAvailability();
         this.presentToolbelt(false);
         this.syncMapRendererAvailability(false);
@@ -494,6 +501,10 @@ export class MatterWorktableHud{
       rayForPointer:event=>this.rayForPointer(event)});
     this.collectionTable=table;
     table.panel.setAttribute('data-spatial','');
+    this.tableFallbackClose=table.panel.querySelector(worktableFallbackControls.close);
+    if(this.tableFallbackClose)this.tableFallbackClose.onclick=()=>this.leave();
+    this.tableFallbackFrame=table.panel.querySelector(worktableFallbackControls.frame);
+    if(this.tableFallbackFrame)this.tableFallbackFrame.onclick=()=>this.onFramePart?.();
   }
 
   setTeleportMode(mode,remember=false){
@@ -565,7 +576,7 @@ export class MatterWorktableHud{
   }
 
   rayForPointer(event){
-    if(this.priorInert!==undefined)return;
+    if(this.priorInert!==undefined||!this.layer.canRender)return;
     if(!this.topics.group&&!this.visit.indexGroup&&!this.visit.viewerGroup&&!this.activity.group&&!this.teleport.group&&!this.toolGroup&&!this.group&&!this.map.group&&!this.map.bearingGroup&&!this.door.group&&!this.collection.group&&!this.settings.group&&!this.diagnostics.group&&!this.pending.toolGroup&&!this.pending.bookGroup&&!this.status.controlsGroup&&!this.recovery.group&&!this.creation.group&&!this.beacon.stationGroup&&!this.beacon.viewerGroup&&!this.movementGroups.size)return;
     const rect=this.canvas.getBoundingClientRect();
     if(!rect.width||!rect.height)return;
@@ -591,6 +602,52 @@ export class MatterWorktableHud{
   get tablePresented(){return this.active&&(!this.workspace||this.workspace.visible('table'));}
   get mapPresented(){return Boolean(this.map.group?.visible&&this.map.presented!==false);}
 
+  presentWorktable(painted,drawAttempted=false){
+    if(!this.collectionTable)return;
+    const active=this.active&&this.table===this.collectionTable;
+    const panel=this.collectionTable.panel;
+    const wasFallback=panel.hasAttribute('data-matter-fallback');
+    const foreground=active&&this.tablePresented&&!this.blocked&&!this.modalScope&&
+      this.workspace?.foreground()!=='map'&&!this.passage.active&&
+      !this.document.querySelector('dialog[open]');
+    const fallback=foreground&&!painted&&(drawAttempted||wasFallback||!this.layer.canRender);
+    if(this.worktablePainted===painted&&wasFallback===fallback&&
+        !(foreground&&painted&&this.worktableReturnFocus)&&
+        this.a11y.hasAttribute('data-matter-unpainted')===(active&&!painted))return;
+    const focused=this.document.activeElement;
+    const nativeFocus=panel.contains(focused);
+    const spatialFocus=this.ownsAccessibleInput(focused)&&
+      focused.closest('[role="group"]')?.getAttribute('aria-label')==='Mesa de trabajo'?
+      this.hud.currentFocus():null;
+    const nativeControl=nativeFocus?Object.keys(worktableFallbackControls)
+      .find(id=>focused.matches(worktableFallbackControls[id])):null;
+    if(!active)this.worktableReturnFocus=null;
+    else if(!painted&&spatialFocus?.surfaceId===surfaceId)this.worktableReturnFocus=spatialFocus.instanceId;
+    else if(!painted&&wasFallback&&!fallback&&nativeFocus)this.worktableReturnFocus=nativeControl??'close';
+    else if(focused!==this.document.body&&!nativeFocus)this.worktableReturnFocus=null;
+    const returnFocus=this.worktableReturnFocus;
+    this.worktablePainted=painted;
+    if(active&&!painted){
+      this.pendingToolFocus=null;
+      if(this.windows.drag?.id===surfaceId)this.windows.cancelDrag();
+      this.hud.dismissChoice(surfaceId);
+    }
+    this.a11y.toggleAttribute('data-matter-unpainted',active&&!painted);
+    panel.toggleAttribute('data-matter-fallback',fallback);
+    if(this.tableFallbackClose)this.tableFallbackClose.hidden=!fallback;
+    if(this.tableFallbackFrame)this.tableFallbackFrame.hidden=!fallback;
+    if(fallback&&!wasFallback&&this.collectionTable.details)this.collectionTable.details.open=true;
+    this.collectionTable.presentFallback(fallback);
+    if(fallback&&!wasFallback&&!panel.hidden&&returnFocus){
+      const control=panel.querySelector(worktableFallbackControls[returnFocus]??worktableFallbackControls.project);
+      (control?.getClientRects().length&&!control.matches(':disabled')?control:this.tableFallbackClose)?.focus({preventScroll:true});
+      this.worktableReturnFocus=null;
+    }else if(painted&&foreground&&(nativeFocus||returnFocus)){
+      const target=nativeFocus?nativeControl:returnFocus;
+      if(!target||!this.hud.focusAccessibleControl(surfaceId,target))this.hud.focusAccessibleControl(surfaceId,'close');
+      this.worktableReturnFocus=null;
+    }
+  }
 
   ownsAccessibleInput(target){return this.hud.ownsAccessibleInput(target);}
 
@@ -635,6 +692,7 @@ export class MatterWorktableHud{
       }
     }
     if(leaving!==this.active)this.onActive(this.active);
+    this.presentWorktable(false);
   }
 
   sendApplication(type,content,scope){
@@ -661,7 +719,11 @@ export class MatterWorktableHud{
     focused?.blur();
     this.setMode('work');
     this.syncToolbelt(this.toolsVisible);
-    if(this.restoreEntryFocus)this.hud.focusAccessibleControl(surfaceId,this.table.firstControl??'project');
+    if(this.restoreEntryFocus&&this.table===this.collectionTable){
+      if(this.table.fallback)this.table.project.focus({preventScroll:true});
+      else this.worktableReturnFocus='project';
+    }
+    else if(this.restoreEntryFocus)this.hud.focusAccessibleControl(surfaceId,this.table.firstControl??'project');
     else{this.canvas.tabIndex=-1;this.canvas.focus({preventScroll:true});}
     return true;
   }
@@ -677,6 +739,7 @@ export class MatterWorktableHud{
     const {name,context}=requested??{};
     if(!this.mode||this.blocked||!this.table.available||context?.scope!==this.scope)return;
     if(!this.active)return;
+    if(this.table===this.collectionTable&&!this.worktablePainted)return;
     if(this.workCompact&&workTabs.some(([id])=>id===name)){
       this.workTab=name;
       this.lookPreview.hit(surfaceId);
@@ -1167,6 +1230,7 @@ export class MatterWorktableHud{
     if(this.mapPresented&&event.key==='Escape'&&!event.defaultPrevented&&
       (!this.tablePresented||scope===worldMapId||this.workspace?.foreground()==='map')){this.map.close();return true;}
     if(this.tablePresented&&this.worktableNavigation.escape(this.fixedNavigation,event,()=>this.leave()))return true;
+    if(this.tablePresented&&this.table===this.collectionTable&&!this.worktablePainted)return false;
     if(this.creation.isFocused()&&event.key==='Escape'&&!event.defaultPrevented&&this.creation.cancel())return true;
     if(this.ownsAccessibleInput(event.target)){
       if(!event.defaultPrevented&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
@@ -1327,7 +1391,7 @@ export class MatterWorktableHud{
       this.layer.hide();
       return;
     }
-    if(!width||!height){this.releaseHudOverrides();this.windows.end();return;}
+    if(!width||!height){this.presentWorktable(false,true);this.releaseHudOverrides();this.windows.end();return;}
     const viewport={width,height};
     this.actionWheel.layout(viewport);
     if(this.cockpit&&this.camera.aspect!==width/height){
@@ -1715,6 +1779,8 @@ export class MatterWorktableHud{
     let painted=false;
     try{painted=this.layer.draw(this.scene,this.camera,additional);}
     finally{
+      this.presentWorktable(Boolean(painted&&this.table===this.collectionTable&&this.tablePresented&&
+        this.group&&this.hud.getSurfaceBounds(surfaceId)),true);
       this.releaseFlag.paint(Boolean(painted&&flagSlot&&this.releaseFlag.group&&this.hud.getSurfaceBounds(releaseFlagId)));
       if(painted&&this.mapPresented&&this.hud.getSurfaceBounds(worldMapId))this.map.markPresented(true);
       else if(!this.layer.canRender||!this.map.presented)this.map.markPresented(false);
@@ -1790,5 +1856,9 @@ export class MatterWorktableHud{
     this.document.body.removeAttribute('data-compact-map');
     this.document.body.style.removeProperty('--holodeck-notice-bottom');
     this.collectionTable.panel.removeAttribute('data-spatial');
+    this.collectionTable.panel.removeAttribute('data-matter-fallback');
+    this.collectionTable.presentFallback(false);
+    if(this.tableFallbackClose)this.tableFallbackClose.onclick=null;
+    if(this.tableFallbackFrame)this.tableFallbackFrame.onclick=null;
   }
 }
