@@ -1497,6 +1497,21 @@ repeats the Livianos night comparison over the exact installed street-lot
 package. The new browser client keeps the other deployed files and the
 existing world and access state.
 
+## Cave spur junction at walking height
+
+The current terrain already reserves the turn from the main path toward
+the cave. In release `7f4ea6703736` the per-fragment worn tread starts
+late at this junction. The near path in the approach frames reads as a
+gap between the plants, then the existing earth becomes visible farther
+up the spur. This appears in full local day and at night at the same
+walking-height camera.
+
+The material change extends the existing worn earth through the dry
+junction using the existing radial width and the same soil, roughness
+and low-sun response. Its coverage fades through the join and is
+constrained to the approach. The existing route and its grade, the
+planting mask and the cave mesh retain their existing data.
+
 ## Inner woodland in flight and in cinema
 
 Four continuous approaches on physical Pi 5 V3D used the deployed

@@ -6,7 +6,7 @@ import {REFLECTION_BANK} from './toroidal-bank-reflection.mjs';
 import {createMeadowCoverTexture,useToroidalRockDetail,useToroidalWaterDetail} from './toroidal-surface-detail.mjs';
 import {BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter, Matrix3, MathUtils, Mesh, MeshStandardMaterial, RGFormat, ShaderChunk, UnsignedByteType, Vector2, Vector3, Vector4} from 'three';
 import {
-  TOROIDAL_OVERLOOK, TOROIDAL_PARCEL_Y, TOROIDAL_RESIDENCE, TOROIDAL_TERRAIN, buildTerrainTile, residenceFrame, residencePadSelected, terrainCoordinates, terrainFrame, terrainTile,
+  TOROIDAL_OVERLOOK, TOROIDAL_PARCEL_Y, TOROIDAL_RESIDENCE, TOROIDAL_TERRAIN, buildTerrainTile, residenceFrame, residencePadSelected, terrainCoordinates, terrainFrame, terrainTile, toroidalSpurPoint,
 } from './toroidal-terrain.mjs';
 
 const profiles = Object.freeze({
@@ -39,6 +39,7 @@ export function toroidalSunDirection(position, terrain = TOROIDAL_TERRAIN, local
 }
 
 const glsl = value => value.toFixed(4);
+const spurJoinZ = TOROIDAL_TERRAIN.majorRadius*Math.sin(toroidalSpurPoint(.25).u*2*Math.PI);
 // The visible spur matches terrainTrail's procedural planting mask.
 // Keep its paint in the renderer so motion-study inputs retain their revisions.
 const spurTrack = `
@@ -151,12 +152,17 @@ const terrainShading = {
     float holoTrailRoughness = .90;
     // Resolve the existing route per fragment where the streamed vertex
     // tint blurs it. Only evaluate the radial track near its dry corridor.
-    bool groveCorridor = approach.x < -14.0 && approach.x > -205.0
+    float joinOffset = abs(approach.y-(${glsl(spurJoinZ)}));
+    bool groveJoin = approach.x > -21.0 && approach.x < 1.2 && joinOffset < 12.0;
+    bool groveCorridor = (approach.x < -14.0 || groveJoin) && approach.x > -205.0
       && abs(approach.y) < 205.0 && vHoloWorld.y > 425.0;
     bool outerCorridor = approach.x < -108.0 && approach.x > -590.0
       && approach.y > 39.0 && approach.y < 125.0 && vHoloWorld.y > 17.0;
     if((groveCorridor||outerCorridor)&&vHoloHeight>${glsl(TOROIDAL_TERRAIN.waterLevel+.08)}){
-      float grove = groveCorridor?smoothstep(14.0,21.0,-approach.x)
+      // Extend coverage to the junction. spurAt still sets the tread width.
+      float joinCoverage = groveJoin ? smoothstep(-1.2,6.0,-approach.x)
+        *(1.0-smoothstep(9.0,12.0,joinOffset)):0.0;
+      float grove = groveCorridor?max(smoothstep(14.0,21.0,-approach.x),joinCoverage)
         *(1.0-smoothstep(164.0,205.0,length(approach)))
         *smoothstep(425.0,445.0,vHoloWorld.y):0.0;
       float outer = outerCorridor?smoothstep(108.0,164.0,-approach.x)*(1.0-grove)
