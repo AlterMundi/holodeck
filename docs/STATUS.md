@@ -1,5 +1,25 @@
 # Current MVP work
 
+## Matter worktable recovery · 2026-12-06
+
+Protected release `4319d665c318` serves
+[#262](https://github.com/AlterMundi/holodeck/pull/262) from main `f882ec9`.
+The browser revision is `42423a554877` and the installed rollback is
+`7728a3bc3042`. The 105 installed files and served client matched.
+The receiving configuration, world run, edition and protected HTTPS
+sign-in were verified. Exact-head CI passed the build and 735 tests,
+with 11 optional skips.
+
+On Pi 5 V3D, Normal desktop and Livianos with a touch-enabled viewport
+both retained the project and part through forced loss of both GL
+contexts. The browser cut changed from 64 to 63 with keyboard input
+and recovered into the spatial cut with focus. Desktop keyboard and
+emulated touch both exited during the outage. A separate Chromium
+two-identity fixture retained the other visitor's independent project
+and observed no shared write in that path. Independent signed-in
+participant acceptance stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Explorer boot support on outdoor landings · 2026-12-06
 
 Protected release `7728a3bc3042` serves

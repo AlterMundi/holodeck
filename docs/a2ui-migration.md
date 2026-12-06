@@ -94,6 +94,20 @@ the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-
 has the fix. Participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+## Matter worktable during renderer recovery
+
+The active Matter worktable keeps its project, part and cut while graphics
+recover. As long as either renderer can draw, the spatial surface stays
+active. When both contexts are lost, the browser form takes over the same
+worktable state and actions. Its focused control returns to the spatial
+surface after paint. A foreground map or dialog keeps its own focus.
+The browser form has an explicit exit that works during the outage.
+
+The exact predecessor reproduced a hidden browser form with a selected
+part and the spatial cut control focused. The [receiver record](STATUS.md#matter-worktable-recovery--2026-12-06)
+tracks the keyboard, touch and two-visitor fixture checks, and remaining
+participant acceptance stays in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Compact topic explorer
 
 The compact portrait explorer uses an inline topic choice inside the same

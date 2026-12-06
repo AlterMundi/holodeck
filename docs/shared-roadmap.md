@@ -32,6 +32,10 @@ confirms the existing approach planting and the zero-download Livianos
 route on the current package. Track the thermally limited Normal cost and
 the remaining landscape review in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
+covers project, piece, cut and input handoff across both renderers.
+Independent participant acceptance remains in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The selected build is `0690d4dae3a8` with `c23604b6b84f` installed for
 rollback. In isolated visits on the exact package, the
 [map and dock](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455614930)
