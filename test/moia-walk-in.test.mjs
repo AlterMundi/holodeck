@@ -251,6 +251,15 @@ test('every admitted visitor walks through the public ship; only its audience se
   assert.equal(cabin.returnTo,'outside');
   assert.equal(cabin.moiaShip.scene,'cabina');
   assert.ok(cabin.exitDoor&&cabin.entryLanding);
+  const lining=cabin.moiaShip.enclosure;
+  assert.match(lining,/^cabin-shell-[a-f0-9]{12}\.glb$/);
+  assert.equal(mine.moiaShip.enclosure,undefined);
+  assert.equal((await asset(other,lining)).status,404);
+  assert.equal((await asset(peer,lining)).status,404);
+  const fetchedLining=await asset(own,lining);
+  assert.equal(fetchedLining.status,200);
+  assert.ok(Buffer.from(await fetchedLining.arrayBuffer()).equals(
+    readFileSync(new URL('../art/moia-cabin/enclosure.glb',import.meta.url))));
   const back=await request(own,'space',{from:cabin.id,to:'outside',live:1});
   assert.equal(back.status,200);
   const returned=await back.json();
@@ -260,6 +269,7 @@ test('every admitted visitor walks through the public ship; only its audience se
   assert.ok(Math.abs(returned.arrival.x-(mine.moiaShip.origin.x+3.85))<.01);
   assert.ok(Math.abs(returned.arrival.z-mine.moiaShip.origin.z)<.01);
   assert.equal(returned.moiaShip.bridge.part,WALK_IN_PARTS.bridge);
+  assert.equal((await asset(own,lining)).status,404);
   // A topic opened elsewhere is an ordinary topic room, not a ship cabin.
   const ordinary=await (await request(own,'topic-space',{from:'outside',topic})).json();
   assert.equal(ordinary.moiaShip,undefined);

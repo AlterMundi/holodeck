@@ -80,6 +80,7 @@ if(shipSource){
     await copyFile(join(root,'node_modules/three/examples/jsm/libs/basis',name),join(target,name));
   await copyFile(join(shipSource,'NOTICE.md'),join(target,'NOTICE.md'));
   await copyFile(walkInFrame,join(target,'moia-v10.glb'));
+  await copyFile(join(root,'art/moia-cabin/enclosure.glb'),join(target,'cabin-shell.glb'));
 }
 // Preserve the qualified bytes and their existing URLs with one disk representation.
 const deeplyPackedArt=new Set([

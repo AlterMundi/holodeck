@@ -65,11 +65,29 @@ export class MoiaShipView {
     // A topic cabin entered from the Bridge: the 1.1 cabin fittings.
     const file=shipPartFor(selected.scene,selected.edition);
     this.request(selected.path,file,true);
+    if(selected.enclosure)this.request(selected.path,selected.enclosure);
     const model=this.parts.get(file)?.model;
+    const enclosure=this.parts.get(selected.enclosure)?.model;
+    if(selected.enclosure&&!enclosure&&!this.failed)return;
     if(!model||!this.catalog||selected.scene===this.roomName)return;
     this.clearRoom();
     const {kit,profile}=this.catalog;
     this.room=shipRoom(model,shipPlacements(kit,profile,selected.scene),0);
+    if(enclosure){
+      enclosure.name='Moia Trek: revestimiento de cabina';
+      this.room.add(enclosure);
+      // Keep the stock colour and trim. The shared kit's polished response
+      // washes out the deck and bench when seen toward the far bulkhead.
+      for(const mesh of this.room.children){
+        if(!mesh.isInstancedMesh||!['floor_linear','work_table'].includes(mesh.name)||
+          mesh.material.name!=='Moia Surface')continue;
+        if(!this.cabinSurface){
+          this.cabinSurface=mesh.material.clone();
+          Object.assign(this.cabinSurface,{roughnessMap:null,metalnessMap:null,roughness:.73,metalness:.16});
+        }
+        mesh.material=this.cabinSurface;
+      }
+    }
     this.room.name='Moia Trek: '+selected.scene;
     this.roomName=selected.scene;
     this.scene.add(this.room);
@@ -345,6 +363,8 @@ export class MoiaShipView {
     if(!this.room)return;
     for(const batch of this.room.children)if(batch.isInstancedMesh)batch.dispose();
     this.room.removeFromParent();
+    this.cabinSurface?.dispose();
+    this.cabinSurface=null;
     this.room=null;
     this.roomName=null;
   }
