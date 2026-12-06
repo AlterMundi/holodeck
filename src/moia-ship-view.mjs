@@ -39,6 +39,8 @@ const bridgeBounceFragment=`
 // The selected frame paints the ramp slats into the trim material. Carry
 // the amber practicals down the walking face without painting the rails,
 // lower lip or hull, which share that same material in both LODs.
+// Both trim nodes have identity transforms in the frame and the view
+// translates the shell without rotating it. The ramp plane is in ship metres.
 const rampBounceFragment=`
   if(holodeckMoiaNight>0.0){
     float along=(moiaRampPoint.z+14.4)/8.02;
