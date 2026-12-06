@@ -89,18 +89,20 @@ const fragmentShader = `
       vec3 atlas=toroidalCosmos(cosmos,direction,celestialBasis);
       vec3 deep=atlas*exposure;
       float stellarLift=1.0;
-      float transmission=toroidalCosmosWindow(elevation,daylight);
+      float atlasWindow=toroidalCosmosWindow(elevation,daylight);
       // Match the end of the atlas fade so full daylight skips the
       // night grading without adding a seam as the world clock advances.
       if(daylight<.85){
         float nightWeight=toroidalCosmosNightWeight(daylight);
+        float horizonAir=toroidalCosmosHorizonAir(elevation,nightWeight);
         float atlasLight=dot(atlas,vec3(.2126,.7152,.0722));
-        deep=toroidalCosmosRadiance(atlas,atlasLight,nightWeight)*exposure;
-        sky=mix(sky,deep*1.19,transmission*nightWeight);
+        atlasWindow*=1.0-toroidalCosmosAirShare*horizonAir;
+        deep=toroidalCosmosRadiance(atlas,atlasLight,nightWeight,horizonAir)*exposure;
+        sky=mix(sky,deep*1.19,atlasWindow*nightWeight);
         stellarLift=mix(1.0,toroidalStarlight(atlasLight),nightWeight);
       }
       float deepLight=dot(deep,vec3(.2126,.7152,.0722));
-      sky+=deep*smoothstep(.27,.75,deepLight)*stellarLift*transmission*(.16+.35*daylight);
+      sky+=deep*smoothstep(.27,.75,deepLight)*stellarLift*atlasWindow*(.16+.35*daylight);
     }
     float cloud=0.0;
     if(elevation>-.035){

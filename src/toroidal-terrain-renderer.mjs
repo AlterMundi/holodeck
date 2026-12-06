@@ -460,11 +460,13 @@ const waterShading = (reflectBank=false) => ({
       // sampled in the same world axes as the sky.
       vec3 worldRay=transpose(mat3(viewMatrix))*reflectedRay;
       float nightWeight=toroidalCosmosNightWeight(holodeckDaylight);
-      float window=toroidalCosmosWindow(skyHeight,holodeckDaylight)*nightWeight;
+      float horizonAir=toroidalCosmosHorizonAir(skyHeight,nightWeight);
+      float window=toroidalCosmosWindow(skyHeight,holodeckDaylight)*nightWeight*
+        (1.0-toroidalCosmosAirShare*horizonAir);
       vec3 skyLight=toroidalCosmos(holodeckCosmos,worldRay,holodeckCelestialBasis);
       float radiance=max(max(skyLight.r,skyLight.g),skyLight.b);
       float luminance=dot(skyLight,vec3(.2126,.7152,.0722));
-      vec3 celestial=toroidalCosmosRadiance(skyLight,luminance,nightWeight)*1.12;
+      vec3 celestial=toroidalCosmosRadiance(skyLight,luminance,nightWeight,horizonAir)*1.12;
       celestial=mix(celestial,max(reflectedAir,celestial),nightWeight);
       reflectedAir=mix(reflectedAir,celestial,window*surfaceView*smoothstep(.018,.24,radiance));
     }
