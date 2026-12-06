@@ -66,13 +66,13 @@ recovery and independent participant checks remain in
 
 ## Room map during renderer recovery
 
-The candidate spatial toolbelt offers Topics during ordinary navigation and at the
+The spatial toolbelt offers Topics during ordinary navigation and at the
 worktable. The browser launcher remains available until the toolbelt draws and
 when WebGL cannot draw the HUD. Both open the same explorer. A visible map takes
 pointer priority and hides Topics in both presentations. A compact suspended
 map gives priority back to the foreground panel. The
-[receiver record](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
-covers the preceding map and floating-button checks.
+[receiver record](STATUS.md#spatial-topics-launcher--2026-12-06)
+covers the pointer, keyboard and recovery checks.
 
 The room map keeps the same destination selection and map session during
 graphics recovery. The spatial HUD continues to draw when one renderer
