@@ -1353,9 +1353,10 @@ movement and independent visitor checks. The
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
 fixed-buffer walk. The sustained adaptive Normal route passed navigation on
-Pi 5 but reached thermal limits on both builds. The near shoreline
-transition, performance without thermal limits and participant validation
-remain open.
+Pi 5 but reached thermal limits on both builds. The refreshed trial
+`cd1eefbcbd23` qualified the local dry-to-wet transition in matched
+Normal and Livianos views against protected `a07f694cdaf4`. Sustained
+performance without thermal limits and participant validation remain open.
 
 The [installed meadow colours](environment-art-revamp.md#installed-vertex-colours-for-the-arrival-meadow)
 use the existing terrain worker and RGB stream. The [installed grass

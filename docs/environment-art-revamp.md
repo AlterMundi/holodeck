@@ -313,6 +313,30 @@ results under thermal load, separate from the fixed-buffer test. They
 leave sustained performance without thermal limits and independent
 participant acceptance open. The draft remains undeployed.
 
+The refreshed draft archive `cd1eefbcbd23` starts from protected
+`a07f694cdaf4` and retains its Settings recovery. Only the browser bundle
+and its manifest entry change. The earlier near-bank frame was 5.6 m above
+the first water level crossing and aimed toward the lake. New camera cuts
+look down and across the bank, then back uphill. In an oblique Pi 5 V3D
+Livianos night frame, mean CIE L* in a dry-path patch rose from 6.32 to
+13.61. Nearby grass and water patches changed by 0.03 and 0.12 L*,
+respectively. In the corresponding day frame the dry patch changed from
+56.31 to 55.17 L*. These are matched screen crops, not a luminance
+measurement of the entire bank. The camera positions, 374 × 250 drawing
+buffer and 78 draw calls matched at the oblique comparison. Software
+Chromium reproduced the local change. A separate registered western
+grove view in software Chromium kept its 100 × 26 path crop pixel
+identical in day and night. This checks one grove view alongside the
+existing physical mask comparison across both corridors.
+
+A separate day/night view on software Chromium and Pi 5 V3D Normal looks
+downhill from 1.65 m above water at the transition itself. The dry earth
+fades into the existing dark wet band. This checks the first crossing
+at both times of day. The Pi reached thermal limits in these captures,
+so the new comparison qualifies visual evidence only. The draft remains
+provisional pending a sustained Normal comparison without thermal limits
+and independent visitor validation.
+
 ### Air and light
 
 Link the horizon, the terrain's distant color and the low-angle sun.
