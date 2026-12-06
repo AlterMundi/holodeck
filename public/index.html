@@ -252,17 +252,18 @@ body #conversation-panel.shared-conversation[data-keyboard-viewport]{
  max-height:var(--conversation-keyboard-height);padding:8px;gap:6px
 }
 body #conversation-panel[data-keyboard-viewport] #conversation-context-inspector{
- position:absolute;top:8px;right:60px;max-width:47%;padding:0;border:0
+ position:absolute;top:8px;right:60px;max-width:min(174px,calc(100% - 175px));padding:0;border:0
 }
 #conversation-panel[data-keyboard-viewport] .context-capture-controls button{
  font-size:12px;line-height:1.15;min-height:44px;max-width:100%;padding:4px 8px
 }
 #conversation-panel[data-keyboard-viewport] .context-capture-details{display:none}
+#conversation-panel.shared-conversation[data-keyboard-viewport] header{min-height:48px}
 #conversation-panel[data-keyboard-viewport] header h2{
- max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+ max-width:min(36%,105px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
 #conversation-panel.topic-conversation[data-keyboard-viewport] #conversation-audience{
- flex:1;max-width:36%;min-height:44px;gap:6px
+ flex:1;max-width:min(36%,105px);min-height:44px;gap:6px
 }
 #conversation-panel.topic-conversation[data-keyboard-viewport] #conversation-audience h2{max-width:none}
 #conversation-panel.topic-conversation[data-keyboard-viewport] #conversation-companion{width:32px;height:32px}
