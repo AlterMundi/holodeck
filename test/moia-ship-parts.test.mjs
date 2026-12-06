@@ -126,3 +126,46 @@ test('the Bridge bounce stays on its fittings and is released with the view',()=
   assert.equal(disposed,1);
   material.envMap.dispose();
 });
+
+test('the public ramp bounce follows both trim LODs without changing the shared material',()=>{
+  const view=new MoiaShipView({scene:new Group(),colliders:{addCollider(){},removeCollider(){}}});
+  view.request=()=>{};
+  const origin={x:100,y:10,z:10};
+  const selected={path:'/moia/',scene:'exterior',origin,part:WALK_IN_PARTS.shell};
+  const shell=new Group(),material=new MeshStandardMaterial({name:'Moia Surface',map:new Texture()});
+  const create=(parent,name,surface=material)=>{
+    const mesh=new Mesh(new BoxGeometry(),surface);
+    mesh.name=name;
+    parent.add(mesh);
+  };
+  const far=new Group();
+  far.name='exterior_trimlod1';
+  shell.add(far);
+  create(shell,'exterior_trimlod0');
+  create(shell,'hull');
+  create(far,'trim primitive');
+  create(far,'rail lens',new MeshStandardMaterial({name:'Amber'}));
+  view.update(selected,{x:300,y:0,z:0});
+  view.parts.set(selected.part,{model:shell});
+  view.update(selected,origin,undefined,0);
+
+  const trim=shell.getObjectByName('exterior_trimlod0').material;
+  assert.equal(trim,far.getObjectByName('trim primitive').material);
+  assert.notEqual(trim,material);
+  assert.equal(trim.map,material.map);
+  assert.equal(shell.getObjectByName('hull').material,material);
+  assert.equal(far.getObjectByName('rail lens').material.name,'Amber');
+  const shader={uniforms:{},vertexShader:ShaderLib.standard.vertexShader,fragmentShader:ShaderLib.standard.fragmentShader};
+  trim.onBeforeCompile(shader);
+  assert.match(shader.vertexShader,/moiaRampPoint=position/);
+  assert.match(ShaderChunk.normal_fragment_begin,/vec3 nonPerturbedNormal = normal/);
+  assert.match(shader.fragmentShader,/indirectDiffuse\+=material.diffuseContribution/);
+  assert.equal(shader.uniforms.holodeckMoiaNight.value,1);
+  view.update(selected,origin,undefined,1);
+  assert.equal(shader.uniforms.holodeckMoiaNight.value,0);
+
+  let disposed=0;
+  trim.addEventListener('dispose',()=>{disposed++;});
+  view.dispose();
+  assert.equal(disposed,1);
+});

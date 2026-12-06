@@ -20,6 +20,7 @@ async function getAsset(base,name,signal){
 
 const mark=name=>globalThis.performance?.mark?.('holodeck:moia:'+name);
 const hidden=new MeshBasicMaterial({visible:false});
+const rampTrim=node=>/^exterior_trim\.?lod[01]$/.test(node?.name??'');
 
 // Approximate bounce from the amber vault after the stock environment
 // contribution and before ambient-occlusion modulation.
@@ -32,6 +33,35 @@ const bridgeBounceFragment=`
     vec3 bridgeAmber=vec3(.155,.105,.056)*holodeckBridgeNight;
     reflectedLight.indirectDiffuse+=material.diffuseContribution*bridgeAmber*bridgeDiffuse;
     reflectedLight.indirectSpecular+=material.specularColorBlended*bridgeAmber*bridgeSpecular;
+  }
+`;
+
+// The selected frame paints the ramp slats into the trim material. Carry
+// the amber practicals down the walking face without painting the rails,
+// lower lip or hull, which share that same material in both LODs.
+// Both trim nodes have identity transforms in the frame and the view
+// translates the shell without rotating it. The ramp plane is in ship metres.
+const rampBounceFragment=`
+  if(holodeckMoiaNight>0.0){
+    float along=(moiaRampPoint.z+14.4)/8.02;
+    float floorHeight=.02+1.65*along;
+    float onDeck=1.0-smoothstep(.012,.038,abs(moiaRampPoint.y-floorHeight));
+    float upFacing=smoothstep(.88,.97,dot(nonPerturbedNormal,viewMatrix[1].xyz));
+    float width=1.0-smoothstep(1.02,1.50,abs(moiaRampPoint.x));
+    float spill=smoothstep(0.0,.22,along)*(1.0-smoothstep(1.001,1.009,along));
+    float gradient=clamp(along*(2.75-1.75*along),0.0,1.0);
+    vec3 amber=vec3(.58,.330,.146)*holodeckMoiaNight*onDeck*upFacing*width*spill*gradient;
+    reflectedLight.indirectDiffuse+=material.diffuseContribution*amber;
+    vec3 intoMouth=mat3(viewMatrix)*vec3(0.0,.60,.80);
+    vec3 bounceRay=reflect(-geometryViewDir,geometryNormal);
+    float broadReflection=mix(clamp(dot(bounceRay,intoMouth),0.0,1.0),.5,material.roughness);
+    // The ridge catches the practicals in a broad highlight. Fade the
+    // transverse rhythm before it becomes thinner than a screen pixel.
+    float course=(moiaRampPoint.z+14.4)/.52;
+    float footprint=fwidth(course);
+    float ridge=abs(fract(course+.1)-.5);
+    float tread=(1.0-smoothstep(.12,.27+footprint,ridge))*(1.0-smoothstep(.13,.42,footprint));
+    reflectedLight.indirectSpecular+=material.specularColorBlended*amber*broadReflection*(1.0+.48*tread);
   }
 `;
 
@@ -62,11 +92,11 @@ export class MoiaShipView {
   constructor({scene,renderer,colliders,base,onError}){
     Object.assign(this,{scene,renderer,colliders,base,onError});
     this.parts=new Map();
-    this.bridgeNight={value:0};
+    this.night={value:0};
   }
 
   update(selected,position,arrival,daylight=1){
-    this.bridgeNight.value=1-MathUtils.smoothstep(daylight,.05,.60);
+    this.night.value=1-MathUtils.smoothstep(daylight,.05,.60);
     if(this.path!==selected?.path){
       this.dispose();
       this.path=selected?.path;
@@ -187,7 +217,11 @@ export class MoiaShipView {
     group.name='Moia Trek';
     group.position.set(selected.origin.x,selected.origin.y,selected.origin.z);
     this.materials??=new Map();
-    if(!shell.userData.moiaPrepared){shell.userData.moiaColliders=this.prepare(shell,this.materials);shell.userData.moiaPrepared=true;}
+    if(!shell.userData.moiaPrepared){
+      shell.userData.moiaColliders=this.prepare(shell,this.materials);
+      this.finishRamp(shell);
+      shell.userData.moiaPrepared=true;
+    }
     shell.name='Moia Trek: casco y hall';
     group.add(shell);
     this.scene.add(group);
@@ -241,10 +275,34 @@ export class MoiaShipView {
         const finish=material.clone();
         finish.customProgramCacheKey=()=>'holodeck-moia-bridge-bounce';
         finish.onBeforeCompile=shader=>{
-          shader.uniforms.holodeckBridgeNight=this.bridgeNight;
+          shader.uniforms.holodeckBridgeNight=this.night;
           shader.fragmentShader=shader.fragmentShader
             .replace('#include <common>','#include <common>\n uniform float holodeckBridgeNight;')
             .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+bridgeBounceFragment);
+        };
+        finishes.set(material,finish);
+      }
+      part.material=finishes.get(material);
+    });
+  }
+
+  finishRamp(shell){
+    const finishes=new Map();
+    shell.traverse(part=>{
+      const material=part.material;
+      if(!part.isMesh||!material?.isMeshStandardMaterial||material.name!=='Moia Surface')return;
+      if(!rampTrim(part)&&!rampTrim(part.parent))return;
+      if(!finishes.has(material)){
+        const finish=material.clone();
+        finish.customProgramCacheKey=()=>'holodeck-moia-ramp-bounce';
+        finish.onBeforeCompile=shader=>{
+          shader.uniforms.holodeckMoiaNight=this.night;
+          shader.vertexShader=shader.vertexShader
+            .replace('#include <common>','#include <common>\n varying vec3 moiaRampPoint;')
+            .replace('#include <begin_vertex>','#include <begin_vertex>\n moiaRampPoint=position;');
+          shader.fragmentShader=shader.fragmentShader
+            .replace('#include <common>','#include <common>\n uniform float holodeckMoiaNight; varying vec3 moiaRampPoint;')
+            .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+rampBounceFragment);
         };
         finishes.set(material,finish);
       }
