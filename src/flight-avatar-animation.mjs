@@ -648,7 +648,9 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
       if(!entry||!character||entry.mesh!==character.getMesh())continue;
       const target=entry.plant?1-clamp((entry.plantSpeed-1.5)/3.5):0;
       entry.plantWeight=(entry.plantWeight??0)+(target-(entry.plantWeight??0))*ease(step,8);
+      if((!entry.plant||entry.plantWeight<.01)&&entry.contactAge>=.54)continue;
       const parent=character.parent;
+      if(parent)terrainToWorld.setFromMatrix4(parent.matrixWorld);
       const localPoint=point=>parent?parent.worldToLocal(plantPoint.copy(point)):plantPoint.copy(point);
       if(entry.plant&&entry.plantWeight>=.01){
         if(entry.feet===undefined)entry.feet=bindFootPlacement(entry.mesh);
@@ -658,6 +660,10 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         const [nx,ny,nz]=terrainFrame(entry.plant.u,entry.plant.v).up;
         if(up.x*nx+up.y*ny+up.z*nz>=.97){
           right.copy(pitchAxis).applyQuaternion(character.quaternion);
+          if(parent){
+            up.applyMatrix3(terrainToWorld);
+            right.applyMatrix3(terrainToWorld);
+          }
           entry.feet?.apply(character,up,right,point=>{
             const {u,v}=terrainCoordinates(localPoint(point).toArray());
             return terrainElevation(u,v)-ground;
@@ -673,7 +679,7 @@ export function bindFlightAvatarAnimation(manager,context,{clock}={}){
         }
         // Clearance is measured in terrain metres. Keep the radial vector's
         // world length per metre when the containing scene is scaled.
-        if(parent)up.applyMatrix3(terrainToWorld.setFromMatrix4(parent.matrixWorld));
+        if(parent)up.applyMatrix3(terrainToWorld);
         entry.landing.settleOnTerrain(up,point=>{
           const {u,v,height}=terrainCoordinates(localPoint(point).toArray());
           return height-terrainElevation(u,v);
