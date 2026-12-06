@@ -1,5 +1,27 @@
 # Current MVP work
 
+## Matter wayfinding · 2026-12-06
+
+Protected release `06227a90673d` serves source `689bf99`. The return
+door release `e9c2e627d30b` remains installed for rollback. The live
+client and 103 package members matched. Receiving configuration, world run
+and edition were retained.
+
+A passive sign on the existing worktable light identifies the bench from
+the aisle. The arriving avatar can cover the sign until the player moves. The native Residencia plaque now has the sole destination on the
+exterior return; the obsolete baked Vestíbulo letters are hidden without
+adding a portal, collider, or action target. Collection and archive plates
+keep their existing materials and selection actions.
+
+At the same 860 × 560 poses on Pi 5 V3D, the 60-frame pan measured median
+frame intervals as follows. Livianos used a 473 × 308 render buffer and measured 22.9 → 23.0 ms.
+Normal used a 473 × 308 render buffer and measured 36.6 → 23.9 ms. Normal also submitted a different total number of draws between passes, so the interval change is not attributed to the sign.
+
+Both profiles exercised the actual E action at the worktable and on the
+return to the exterior, with a second authorized fixture confirming the
+same actions on a software renderer. Independent signed-in visual
+acceptance remains open in [world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
 ## Matter return door · 2026-12-06
 
 Protected release `e9c2e627d30b` serves source `f8c6e34`. The shelf
