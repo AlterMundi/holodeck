@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Public Moia Trek ramp arrival · 2026-12-06
+
+Protected release `0690d4dae3a8` serves
+[#220](https://github.com/AlterMundi/holodeck/pull/220) from main `81b5b8d`.
+Installed rollback is `c23604b6b84f`. The 41,605,120-byte package changes
+the server and generated destination miniature, with identical browser
+bytes. All 105 installed members matched. The receiver, world run and
+edition matched, and protected HTTPS still uses shared sign-in.
+
+[Open at the ramp](https://compaii.dmn.homes/holodeck/?lugar=moia-trek)
+or select Moia Trek in Teleport under Terreno público. Admitted visitors
+walk in through the open hull and hall. The paired human and owning daimon
+see the furnished Bridge and Pilot, and each topic still uses its native
+permissions. The physical Pi 5 fixture completed the guest round trip in
+Normal and Livianos and reached the same ramp through the Teleport HUD.
+GitHub CI passed. Local Node 24 passed 727 tests with seven optional skips.
+Independent signed-in participant checks remain open.
+
 ## Moia Trek topic cabin enclosure · 2026-12-06
 
 Protected release `c23604b6b84f` serves

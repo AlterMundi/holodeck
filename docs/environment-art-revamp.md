@@ -877,14 +877,21 @@ browser frames. Both timings are baselines for further profiling. The
 fanless Pi reached 86.2 °C and reported its soft temperature limit at
 teardown, so these runs do not isolate the graphics-profile cost.
 
-The guest Livianos fixture drew the shell at the exterior start. It missed
-the ramp centreline twice under the scripted straight-ahead input, drifting
-about 2 m sideways before stopping at the jamb. The harness used a saved
-world pose for the guest and a server-selected facing for the paired
-human. Profile, identity and initial facing differ and the drift's cause
-remains open. A desktop guest fixture completed the walk on the preceding
-release `f3cce77623b1`. This release's desktop walk used the paired-human
-fixture.
+The earlier guest Livianos fixture used a saved world pose and drifted about
+2 m before stopping at the jamb. The paired-human fixture reproduced that
+result with the same saved pose. Saved poses bypass the server-selected
+facing at the ramp. [Release 0690d4dae3a8](STATUS.md#public-moia-trek-ramp-arrival--2026-12-06)
+offers that arrival to any admitted observer through the stable location URL
+or the Teleport HUD.
+
+The exact package ran on Pi 5 Chromium with V3D. The guest fixture walked
+the hall and back in Normal and Livianos from the stable location URL, and
+again in Livianos after selecting Moia Trek in the HUD. All three runs
+crossed the hatch without a passage request or navigation. Near the centre
+of the hall the guest was within 4.6 cm of the centreline at height 1.688 m.
+The physical browser requested the public shell only. Explicit probes
+returned 404 for the Bridge and crew files. The exact test suite refused a
+guest cabin and anonymous destination and travel requests.
 
 In the baseline, the cabin had a floor, two jambs and workstation furniture
 within an invisible collision boundary. The station and worktable appeared
