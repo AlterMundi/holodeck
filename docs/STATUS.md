@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Dry spur readability · 2026-12-06
+
+Protected release `f3c8d8c8aebe` serves
+[#200](https://github.com/AlterMundi/holodeck/pull/200) from main `df69de8`.
+Installed rollback is `b2373ed46c19`. The 41,605,120-byte package changes
+the compressed client and its inventory. All 105 installed files and the
+served client matched. Receiving configuration, world run and edition
+matched, and protected HTTPS still uses shared sign-in.
+
+Both Pi 5 graphics profiles rendered the near-bank contact and inner
+climb at matched day and night poses and completed both short keyboard
+walks. The adjacent water sample and the registered grove crop matched in
+Livianos. Two fixture browsers rendered the same bank and climb.
+Sustained default-resolution Normal and independent signed-in participant
+acceptance remain open. See [the receiving evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7459142638).
+
 ## Shore contact readability · 2026-12-06
 
 Protected release `b2373ed46c19` serves

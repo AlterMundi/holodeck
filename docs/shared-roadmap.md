@@ -186,6 +186,14 @@ the camera submerges. Both Pi 5 graphics profiles verified the night view.
 Two browser fixtures verified independent camera depth in the same exterior.
 Independent signed-in participant acceptance remains open in
 [water effects #93](https://github.com/AlterMundi/holodeck/issues/93).
+The [dry spur release](STATUS.md#dry-spur-readability--2026-12-06)
+carries the mineral soil from the near bank to the climb while preserving
+the damp contact strip and the existing grove crop. The physical Normal
+and Livianos route checks cover short walking windows and matched day
+and night images. Sustained default-resolution Normal and independent
+participant acceptance remain open in
+[world art #3](https://github.com/AlterMundi/holodeck/issues/3).
+
 The [Moia ramp at night](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7455943958)
 remains walkable in both physical graphics profiles. Its illuminated
 hatch reads farther away than the dark foot of the ramp. The
