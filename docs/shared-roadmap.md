@@ -23,6 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [Topics and worktable update](STATUS.md#topics-beside-the-worktable--2026-12-06)
+is served in `35e710f96532`. The active worktable keeps its inspection
+and exit affordance while Topics opens from the dock. Both fixture
+input paths checked the topic dialog, focus and table exit. Direct
+participant acceptance stays in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [confirmed arrival status](STATUS.md#confirmed-passage-arrival--2026-12-06)
 is served in `1f9eeb8fc31a` with `7de4526ab182` for rollback. It uses the
 existing 3D HUD for ordinary passages, with the accessible browser lane

@@ -1,5 +1,21 @@
 # Current MVP work
 
+## Topics beside the worktable · 2026-12-06
+
+Protected release `35e710f96532` serves browser-only source `f41f437`
+from [#176](https://github.com/AlterMundi/holodeck/pull/176).
+Release `1f9eeb8fc31a` remains installed for rollback. The client and
+103 package members matched. Receiving configuration, world run and
+edition were retained.
+
+At an active worktable, Topics uses the existing A2UI Tools dock. Its
+original explorer preserves the current inspection and returns focus
+to the dock after close. The floating launcher is available after
+leaving the table. Two separately authorized fixtures checked the
+exact archive with a mouse at 860 × 560 on Pi 5 V3D Normal and with
+touch at 740 × 360 in Livianos. Direct participant acceptance
+remains in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Confirmed passage arrival · 2026-12-06
 
 Protected release `1f9eeb8fc31a` serves the browser-only source `49f67b1`.
