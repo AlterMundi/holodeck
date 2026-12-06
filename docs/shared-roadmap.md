@@ -152,6 +152,11 @@ The isolated Normal daytime walk recovered the preceding release's cadence
 after the daytime shader path was separated. Independent signed-in visual
 acceptance and the wider reference-art comparison remain open.
 
+The [night waterline candidate](environment-art-revamp.md#night-waterline-candidate)
+keeps lakebed caustics at the shore and makes the wet strip more legible in
+the matched night view. Promotion and participant checks remain open in
+[water #93](https://github.com/AlterMundi/holodeck/issues/93).
+
 The preceding [arrival trail material #136](https://github.com/AlterMundi/holodeck/pull/136)
 first served in `83c41006b0a0`.
 Matched Pi 5 Normal and Livianos views show compacted earth toward the

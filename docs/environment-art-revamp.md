@@ -1146,6 +1146,28 @@ and reflection.
 
 The source technique is [Stalwart Fox's water note](https://www.youtube.com/shorts/lF_oc6Tq0iU).
 
+#### Night waterline candidate
+
+The served `0690d4dae3a8` already limits the lakebed pattern to the
+shore. The whole-lake trial lost the pattern in reflection and opaque
+water. Continue that experiment and its comparison in
+[#93](https://github.com/AlterMundi/holodeck/issues/93).
+
+Candidate `3b972c562448` keeps the lakebed caustics in the same shallow
+band. The existing foam resolves over the projected depth of a pixel,
+with coverage tapering by 0.55 m. Night adds a dim minimum to the crests
+and cool sky light to the existing wet-soil strip. Full daylight keeps
+the previous lighting. There are no new texture reads or scene objects.
+
+At a matched grazing camera in Chromium Livianos, with the solar clock
+and water phase fixed, sampled night luma rose from 9.55 to 12.45 at the
+water edge and from 5.46 to 10.71 on the damp bank (0–255). The offshore
+mean remained 31.09. The same daylight and early-dusk crops matched at
+92 draws and a 374 × 250 drawing buffer. A software-browser camera turn
+does not establish physical frame cost. Keep the candidate separate
+from the served release while physical timing and participant checks
+are incomplete.
+
 
 ### Filtered reflections in the Matter workshop
 
