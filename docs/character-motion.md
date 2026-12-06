@@ -85,7 +85,7 @@ Crossing the table boundary or any discontinuity resets to a rest state.
 | Robot sole under ground | under 15 mm |
 | Human crouch, absorb and brace | ankles within 1 mm of the mixer's contact |
 | Airborne 90° input | settled in 0.4 to 1.1 s, bank 15° to 32° in forward flight, no overshoot over 2° |
-| Human hands at the surface | below the waterline in every swim and scull phase |
+| Human hands at the surface | below the waterline in every established swim and scull phase |
 | Frame rate | same result at 60 and 20 fps within the bounds above |
 | Reduced motion | no idle, accent, bank, lean, stride or jaw movement |
 | Peer | same medium and poses from position and the shared pose cue only |
@@ -372,3 +372,19 @@ after it. The Normal candidate also completed takeoff. These are whole-avatar
 browser samples. The fixed-pose rig comparison above isolates the release.
 The [protected deployment](STATUS.md#arm-motion-from-surface-swimming-to-flight--2026-12-06)
 keeps the same world and sign-in.
+
+## Entering surface swim from flight
+
+A flying avatar that enters surface swim blends from its displayed arm
+orientations into the newly constrained swimming pose over 0.24 s. The hands
+can pass through the surface during that entry, then stay below the waterline
+in established swimming and sculling. Flying low with flight enabled uses the
+ordinary flight pose. Starting in water and crossing from a wade use the full
+constraint immediately. The same blend can reverse from the displayed pose if
+flight is toggled during the crossing.
+
+In the fixed 60 Hz raised-arm case, the first shoulder step went from about
+125° to 1.7° on both shipped rigs. The hand crossed the plane over several
+frames instead of dropping about 69 cm in one frame. Both elbows, a settled
+swim, a mid-entry reversal, initial swim and wading are exercised at 20, 60
+and 120 Hz on those rigs. This measurement excludes body and camera travel.

@@ -196,7 +196,10 @@ export function bindHumanoidFlightRig(mesh){
       limb.aim=new Vector3();
       limb.drawn=new Vector3();
     }
-    for(const limb of side.slice(0,2))limb.waterPose=new Quaternion();
+    for(const limb of side.slice(0,2)){
+      limb.armPose=new Quaternion();
+      limb.waterPose=new Quaternion();
+    }
     for(const lane of [1,3]){
       side[lane].hinge=new Vector3().crossVectors(side[lane-1].direction,side[lane].direction).normalize();
     }
@@ -238,8 +241,13 @@ export function bindHumanoidFlightRig(mesh){
   }
   const shoulder=new Vector3(),waterUp=new Vector3();
   const constrainedArms=[false,false];
-  const waterReleaseSeconds=.24;
-  let waterRelease=0;
+  const blendingArms=[false,false];
+  const waterBlendSeconds=.24;
+  let waterBlend=0,previousSurface=false,previousAir=false;
+  function clearWaterTransition(){
+    waterBlend=0;
+    previousSurface=previousAir=false;
+  }
   // Rotate an aim toward the bed until the far joint is under the surface.
   function submerge(forward,height,length,ceiling){
     const limit=Math.max(-.97,Math.min(.97,(ceiling-height)/length));
@@ -259,16 +267,15 @@ export function bindHumanoidFlightRig(mesh){
       }
       modified.length=0;
     },
-    clearWaterRelease(){
-      waterRelease=0;
-    },
+    clearWaterTransition,
     reset(){
-      waterRelease=0;
+      clearWaterTransition();
       for(const limb of limbs.flat())limb.aim.set(0,0,0);
     },
     // water is {up, point} in world space while hands must stay submerged.
     apply(character,{mode,time,forward=0,weight,lowerWeight=weight,torsoWeight=weight,step,bank=0,boost=0,boostRelease=0,style=null,climb=0,rest=null,restAmount=0,
       stroke:strokeWeight=0,strokeTime=time,water=null}){
+      if(weight<=0)clearWaterTransition();
       if(weight<=0&&lowerWeight<=0)return;
       const name=mode==='swim'?'tread':clips[mode]?mode:'hover';
       sample(name,time);
@@ -313,12 +320,21 @@ export function bindHumanoidFlightRig(mesh){
       bendChain(spine,values[15],values[16]+bank*.55,values[17]+bank*.30,torsoWeight);
       bendChain(neck,values[18],values[19]+bank*.50,values[20]-bank*.45,torsoWeight);
       const size=character.getWorldScale(shoulder).x;
-      const submergedArms=water&&weight>0;
-      if(submergedArms){
-        waterUp.copy(water.up).applyQuaternion(bodyInverse);
-        waterRelease=waterReleaseSeconds;
-      }else waterRelease=Math.max(0,waterRelease-step);
-      const release=smooth(waterRelease/waterReleaseSeconds);
+      const submergedArms=Boolean(water&&weight>0);
+      const entering=submergedArms&&!previousSurface&&(previousAir||waterBlend>0);
+      const leaving=!submergedArms&&previousSurface;
+      if(entering||leaving){
+        for(let side=0;side<limbs.length;side++){
+          blendingArms[side]=entering||constrainedArms[side]||(waterBlend>0&&blendingArms[side]);
+          if(blendingArms[side])for(const limb of limbs[side].slice(0,2))limb.waterPose.copy(limb.armPose);
+        }
+        waterBlend=waterBlendSeconds;
+      }
+      previousSurface=submergedArms;
+      previousAir=weight>0&&name!=='tread'&&name!=='wade'&&name!=='land';
+      if(submergedArms)waterUp.copy(water.up).applyQuaternion(bodyInverse);
+      waterBlend=Math.max(0,waterBlend-step);
+      const release=smooth(waterBlend/waterBlendSeconds);
       for(let side=0;side<limbs.length;side++){
         let height=0;
         if(submergedArms){
@@ -356,12 +372,10 @@ export function bindHumanoidFlightRig(mesh){
           item.bone.parent.getWorldQuaternion(parentWorld);
           frame(aim,target).multiply(item.frameOffset);
           if(lane<2){
-            if(submergedArms)item.waterPose.copy(target);
-            else if(release>0&&constrainedArms[side]){
-              // Release both joints from their displayed pose in body space.
-              // The surface must no longer pull on a rising avatar.
-              target.slerp(item.waterPose,release);
-            }
+            // Recover from the pose that was actually shown. On entry the
+            // arms cross the surface, then obey the full waterline constraint.
+            if(release>0&&blendingArms[side])target.slerp(item.waterPose,release);
+            item.armPose.copy(target);
           }
           target.premultiply(bodyWorld).premultiply(parentWorld.invert());
           applyTransform(item,target,amount);
