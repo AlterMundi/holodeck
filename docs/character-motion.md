@@ -409,5 +409,22 @@ from one coordinate frame is never differenced against another.
 
 The focused regression compares both tangent directions to the avatar's
 toroidal rotation, checks motion across both seams, and checks that vertical
-travel and sub-threshold movement preserve heading. Track independent Home
-account playtesting in [#22](https://github.com/AlterMundi/holodeck/issues/22).
+travel and sub-threshold movement preserve heading.
+
+Two scoped Chromium fixture identities exercised the packed client and the
+same outdoor route with a physical Raspberry Pi 5 V3D observer. The table
+reports median distance behind the moving player and median absolute
+side offset after the start of each run. The Normal run travelled a shorter
+distance under thermal throttling, so only the Livianos rows form a matched
+before/after comparison.
+
+| Observing profile | Edition | Travel | Behind | Side offset |
+|---|---|---:|---:|---:|
+| Livianos | Predecessor | 12.50 m | 1.44 m | 1.31 m |
+| Livianos | Candidate | 12.16 m | 2.05 m | 0.78 m |
+| Normal | Candidate | 5.87 m | 1.92 m | 0.77 m |
+
+The local companion's matched Livianos side offset stayed near 0.97 m.
+The fixture used real browsers and the packaged presence server. Its actors
+used fixture identities. Independent signed-in visits remain under
+[#22](https://github.com/AlterMundi/holodeck/issues/22).
