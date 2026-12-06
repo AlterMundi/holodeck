@@ -17,8 +17,9 @@ const up=new Vector3(0,1,0);
 const reviewCameraFields=['fov','targetFOV','minFOV','maxFOV','maxPolarAngle','zoomScale'];
 
 export class CharacterReviewFlight extends MatterFlight{
-  constructor(camera){
+  constructor(camera,onInspectionMove){
     super(camera);
+    this.onInspectionMove=onInspectionMove;
     this.focus=new Vector3();
     this.previousFeet=new Vector3();
     this.requestedFeet=new Vector3();
@@ -112,6 +113,7 @@ export class CharacterReviewFlight extends MatterFlight{
 
   translateInspection(controller,x,y,inward=0){
     if(!this.inspectParts||controller!==this.returnPose?.controller)return;
+    this.onInspectionMove?.();
     const {fov,aspect,rotation}=this.camera.getMainCameraState();
     this.orientation.copy(rotation);
     const height=Math.tan(fov*Math.PI/360);
@@ -130,6 +132,7 @@ export class CharacterReviewFlight extends MatterFlight{
   liftCamera(controller,distance){
     if(!this.reviewAnchor)return super.liftCamera(controller,distance);
     if(controller!==this.returnPose?.controller)return;
+    if(this.inspectParts)this.onInspectionMove?.();
     const {position}=this.camera.getMainCameraState();
     this.forward.subVectors(this.reviewAnchor,position).normalize();
     this.requestedFeet.copy(controller.config.position).addScaledVector(up,distance);
@@ -160,6 +163,7 @@ export class CharacterReviewFlight extends MatterFlight{
     const feet=controller.config.position;
     this.previousFeet.copy(feet);
     super.move(controller,seconds,inputAllowed);
+    if(this.inspectParts&&inputAllowed&&this.previousFeet.distanceToSquared(feet)>1e-6)this.onInspectionMove?.();
     if(this.reviewAnchor)this.reviewAnchor.add(this.previousFeet.subVectors(feet,this.previousFeet));
   }
 

@@ -2475,3 +2475,19 @@ defers a pending first offer until an eligible world gesture. Retry feedback
 and durable notices keep their priority. Settings still offers the browser
 storage grant. Comparing shading and framing across the wider collection
 requires additional matched captures.
+
+## Framing the workpiece beside its controls
+
+The Materializer uses the worktable panel, Conversation and dock to find
+a free area in the rendered world. It frames the first loaded project
+after the worktable layout settles. While that view is untouched, a
+different model or a change to the visible space can produce a fresh
+frame. The **Encuadrar** control brings the framing back after manual
+navigation.
+
+This is a view of the existing world. It uses the rendered camera's
+projection for part picking and keeps navigation, collision and peer pose
+in the miniature controller. The fit prioritizes a readable overview.
+Very near geometry and views without a usable free area can use the
+ordinary local camera. The selected-movement and precise reframing flow
+still requires matched tests with more shapes and two signed-in participants.

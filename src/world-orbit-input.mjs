@@ -53,6 +53,7 @@ export function bindWorldOrbitInput(camera,canvas,sensitivity,blocked=()=>false,
     }else if(event.button===1&&inspect(event))event.preventDefault();
   },capture);
   const turn=(x,y)=>{
+    if((x||y)&&inspection?.active())inspection.takeControl?.();
     const scale=20*sensitivity();
     camera.targetTheta+=x/canvas.clientWidth*scale;
     const delta=y/canvas.clientHeight*scale;
