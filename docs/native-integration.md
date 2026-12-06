@@ -49,7 +49,11 @@ the new bytes and in-memory intent and fences further journal writes/submits
 until receiving restart/reconciliation; it never rolls the intent back silently.
 
 `integrations/native_bridge.py` is a narrow owner-local Unix bridge to the existing
-DaimonApp Provider. SO_PEERCRED restricts it to the selected dedicated Holodeck
+DaimonApp Provider and a Gateway client through the owner-local binding of the
+Gateway client API v1 (`LocalClient` from `dashboard.gateway_local`, or
+`dashboard.gateway_client` on releases without it, from the same provider source). It does not read the Gateway journal; see
+[Gateway client API v1](shared-conversation.md#gateway-client-api-v1).
+SO_PEERCRED restricts it to the selected dedicated Holodeck
 service UID. It runs as the existing native owner, not root or the web app, and
 supports inspect/submit/status and exact-ID read-only lookup only. The actual shared-authority `daimon-home
 human` reader supplies the current paired human and being. The existing native
@@ -60,9 +64,9 @@ or native conversation is created.
 Submit retains one SHA-addressed application-authored JSON situation attachment,
 then admits the exact unchanged human text and that attachment through the
 existing native original journal. The bridge rechecks current pairing, authority
-and native binding at execution. Read-only status selects only messages with this
-original's `presentation_input` and local turn; another original's text is not
-shown. Native acceptance, real running turn, actual final answer and world action
+and native binding at execution. Read-only status uses `original.updates`, which
+returns only messages associated with this original and its local turn; another
+original's text is not shown. Native acceptance, real running turn, actual final answer and world action
 remain separate observations. Result bodies are bounded and retain source/item/
 turn/checksum metadata; their digest is not misrepresented as a canonical
 presentation revision.

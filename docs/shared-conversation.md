@@ -316,6 +316,24 @@ microphone trial remains open. Ordinary capture without live PCM and the
 continuous voice engines are outside this integration. Any peer rendering
 follows the audience of the existing authorized voice path.
 
+### Gateway client API v1
+
+Holodeck is a Gateway client. The hosted Conversation frame is the canonical
+DaimonApp page and uses the HTTP binding under `/api/gateway/v1` with the
+browser's own Home session. The native bridge uses the owner-local binding of
+the same API, `LocalClient` from `dashboard.gateway_local` (or, on releases
+without it, `dashboard.gateway_client`), loaded from the bridge's configured
+`provider_source`. Submission keeps the default, unchanged `input submit` command. Submit, receipt, exact-ID lookup, trace and an
+original's native updates (`original.submit`, `original.receipt`,
+`original.lookup`, `original.trace`, `original.updates`) go through it; the
+bridge no longer reads the Gateway journal. Display bounds, kinds, phases and
+checksums are computed by the bridge as before. A provider source without
+`LocalClient` selects a marked rollback fallback that keeps the previous reads;
+the bridge logs the selected binding once at startup. Browser fixtures serve the
+v1 originals routes with the same bodies as the legacy routes. Holodeck's own
+browser code reads no originals or topic history from the Conversation origin;
+the pending book keeps its existing `api/interaction/` reads.
+
 ### Canonical writer integration
 
 [DaimonApp draft PR #1031](https://github.com/AlterMundi/DaimonApp/pull/1031)

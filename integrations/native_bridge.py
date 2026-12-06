@@ -15,7 +15,6 @@ from pathlib import Path
 import re
 import socket
 import socketserver
-import sqlite3
 import stat
 import struct
 import subprocess
@@ -36,6 +35,107 @@ class BridgeError(Exception):
         super().__init__(message)
         self.code=code
         self.known_not_submitted=known_not_submitted
+
+
+def foreign_original(error):
+    """Gateway client v1 refusal for an original ID retained by another human."""
+    return getattr(error,'status',None)==409 and getattr(error,'reason',None)=='original_foreign'
+
+
+def gateway_binding(provider):
+    """Select DaimonApp's Gateway client API v1 owner-local binding.
+
+    The bridge is a Gateway client: originals are submitted and read only through
+    `LocalClient`, loaded from the same provider source as the provider: the
+    FastAPI-free `dashboard.gateway_local` first, then `dashboard.gateway_client`.
+    Submit uses LocalClient's default (no private host access), the same
+    `input submit` command as before. An older provider source without
+    LocalClient selects the marked rollback fallback below, so a DaimonApp
+    rollback keeps Conversation working.
+    """
+    global gateway_module
+    errors=[]
+    for name in GATEWAY_MODULES:
+        try:
+            LocalClient=importlib.import_module(name).LocalClient
+        except (ImportError,AttributeError) as error:
+            errors.append(name+' '+type(error).__name__+(': '+str(error.name) if isinstance(error,ImportError) else ''))
+            continue
+        gateway_module=name
+        return LocalClient(provider)
+    gateway_module=None
+    return LegacyJournalBinding(provider,reason='; '.join(errors))
+
+
+# The FastAPI-free owner-local module first; the HTTP module may also export it.
+GATEWAY_MODULES=('dashboard.gateway_local','dashboard.gateway_client')
+gateway_module=None  # Module that supplied the last selected LocalClient (startup log).
+
+
+class LegacyJournalBinding:
+    """ROLLBACK FALLBACK, remove once every lane's provider source ships LocalClient.
+
+    Reproduces, for an older DaimonApp release, the reads the bridge made before
+    it became a Gateway client v1: the provider's original operations plus
+    narrow read-only lookups in the Gateway journal. It returns the same result
+    objects as LocalClient so the bridge has a single code path.
+    """
+    def __init__(self,provider,reason=None):
+        self.provider=provider
+        self.reason=reason
+
+    def journal(self):
+        import sqlite3
+        return closing(sqlite3.connect('file:'+str(self.provider.receiver['db_path'])+'?mode=ro',uri=True))
+
+    def submit(self,body):
+        return self.provider.conversation_input_submit(body)
+
+    def receipt(self,original):
+        return self.provider.conversation_input_status(original)
+
+    def trace(self,original):
+        return self.provider.conversation_input_trace(original)
+
+    def lookup(self,original):
+        with self.journal() as db:
+            row=db.execute('SELECT human_id FROM conversation_inputs WHERE id=?',(original,)).fetchone()
+        if row is None:return None
+        if row[0]!=self.provider.human:
+            error=LookupError('original_foreign');error.status=409;error.reason='original_foreign'
+            raise error
+        return self.provider.conversation_input_status(original)
+
+    def updates(self,original,entry,local_turn):
+        human=self.provider.human
+        with self.journal() as db:
+            turn=db.execute('''SELECT t.status,t.completed_at FROM turns t JOIN sessions s ON s.id=t.session_id
+                WHERE t.id=? AND t.from_user_id=? AND s.creator_user_id=? AND t.session_id=?
+                AND t.native_thread_id=?''',(local_turn,human,human,entry[2],entry[3])).fetchone()
+            rows=db.execute('''SELECT m.rowid,m.text,m.native_thread,m.native_turn,m.item_id,m.phase,m.observed_at
+                FROM interaction_native_messages m JOIN turns t ON t.id=m.local_turn JOIN sessions s ON s.id=t.session_id
+                WHERE m.local_turn=? AND m.presentation_input=? AND t.from_user_id=? AND s.creator_user_id=?
+                AND t.session_id=? AND m.native_thread=? AND s.codex_thread_id=m.native_thread AND s.force_fresh_thread=0
+                AND (m.phase IN ('commentary','final_answer') OR m.phase IS NULL)
+                ORDER BY m.rowid DESC LIMIT 8''',(local_turn,original,human,human,entry[2],entry[3])).fetchall()
+        return {'schema':'daimon.gateway-original-updates/v1','original':original,
+                'turn':None if turn is None else {'status':turn[0],'completed_at':turn[1]},
+                'items':[{'source':'native:'+str(row[0]),'text':row[1],'native_thread':row[2],'native_turn':row[3],
+                          'item':row[4],'phase':row[5],'observed_at':row[6]} for row in reversed(rows)]}
+
+
+def checked_updates(value,original):
+    """Validate a Gateway client v1 original.updates result for this original."""
+    items=value.get('items') if isinstance(value,dict) else None
+    turn=value.get('turn') if isinstance(value,dict) else None
+    if (not isinstance(value,dict) or value.get('schema')!='daimon.gateway-original-updates/v1'
+        or value.get('original')!=original or not isinstance(items,list) or len(items)>8
+        or turn is not None and (not isinstance(turn,dict) or not {'status','completed_at'}<=set(turn))
+        or any(not isinstance(item,dict) or not isinstance(item.get('text'),str)
+               or not isinstance(item.get('source'),str) or not item['source'].startswith('native:')
+               for item in items)):
+        raise BridgeError('source','Native updates belong to another original')
+    return turn,items
 
 
 def bounded_json(value):
@@ -78,8 +178,10 @@ def routed_execution(route):
 
 class NativeBridge:
     def __init__(self,provider,pair_reader,world_port=None,home_auth=None,world_access_reader=None,review_ownership_reader=None,
-                 machine_sources=False,questbook_access_reader=None,paired_questbooks=()):
+                 machine_sources=False,questbook_access_reader=None,paired_questbooks=(),gateway=None):
         self.provider=provider
+        # Gateway client API v1, owner-local binding: the only original reader/writer.
+        self.gateway=gateway if gateway is not None else gateway_binding(provider)
         self.pair_reader=pair_reader
         self.world_port=world_port
         self.world_access_reader=world_access_reader
@@ -244,7 +346,7 @@ class NativeBridge:
             raise BridgeError('preflight-unavailable',
                 'Native work was not submitted; retained source preparation needs recovery' if original_absent else
                 'The original native outcome is unconfirmed; preparation submitted no new input',original_absent) from error
-        value=self.provider.conversation_input_submit({'binding':frozen['binding'],
+        value=self.gateway.submit({'binding':frozen['binding'],
             'id':input_id,'text':text,'files':[ref]})
         return self.project_status(value,frozen)
 
@@ -258,12 +360,8 @@ class NativeBridge:
         self.authorize(actor,frozen,current=True)
         input_id=ident(input_id)
         data,ref=self.observation_file(input_id,actor,observation)
-        with closing(sqlite3.connect('file:'+str(self.provider.receiver['db_path'])+'?mode=ro',uri=True)) as db:
-            row=db.execute('SELECT human_id FROM conversation_inputs WHERE id=?',(input_id,)).fetchone()
-        if row is not None:
-            if row[0]!=self.provider.human:
-                raise BridgeError('id-reuse','This original belongs to another human')
-            original=self.provider.conversation_input_status(input_id)
+        original=self.retained(input_id,'This original belongs to another human')
+        if original is not None:
             if (original.get('entry_binding')!=frozen['entry']
                 or not any(all(candidate.get(key)==value for key,value in ref.items())
                     for candidate in original.get('files',[]) if isinstance(candidate,dict))
@@ -298,11 +396,7 @@ class NativeBridge:
         observation_id=ident(observation['id'])
         if observation.get('inputAssociation',{}).get('humanInputId')!=input_id:
             raise BridgeError('source','The world context must name this exact original')
-        with closing(sqlite3.connect('file:'+str(self.provider.receiver['db_path'])+'?mode=ro',uri=True)) as db:
-            row=db.execute('SELECT human_id FROM conversation_inputs WHERE id=?',(input_id,)).fetchone()
-        if row is not None:
-            if row[0]!=self.provider.human:
-                raise BridgeError('id-reuse','This original belongs to another human')
+        if self.retained(input_id,'This original belongs to another human') is not None:
             value,selected=self.read_machine_observation(actor,frozen,input_id)
             if selected!=observation:
                 raise BridgeError('id-reuse','The retained original has another situation; preserve it')
@@ -381,12 +475,14 @@ class NativeBridge:
         input_id=ident(input_id)
         if text_sha256 is not None and (not isinstance(text_sha256,str) or not re.fullmatch('[a-f0-9]{64}',text_sha256)):
             raise BridgeError('input','Select the exact original text checksum')
-        with closing(sqlite3.connect('file:'+str(self.provider.receiver['db_path'])+'?mode=ro',uri=True)) as db:
-            row=db.execute('SELECT human_id FROM conversation_inputs WHERE id=?',(input_id,)).fetchone()
+        try:
+            value=self.gateway.lookup(input_id);foreign=False
+        except Exception as error:
+            if not foreign_original(error):raise
+            value=None;foreign=True
         self.authorize(actor,frozen)
-        if row is None:return {'state':'absent','frozen':frozen}
-        if row[0]!=self.provider.human:raise BridgeError('id-reuse','This interaction identity is already in use')
-        value=self.provider.conversation_input_status(input_id)
+        if foreign:raise BridgeError('id-reuse','This interaction identity is already in use')
+        if value is None:return {'state':'absent','frozen':frozen}
         text=value.get('text')
         if not isinstance(text,str):raise BridgeError('source','The retained original text is unavailable')
         checksum=hashlib.sha256(text.encode()).hexdigest()
@@ -410,6 +506,14 @@ class NativeBridge:
         return {'state':'retained','frozen':frozen,'textSha256':checksum,
                 'observation':selected,'native':native}
 
+    def retained(self,input_id,foreign_message):
+        """Exact-ID original.lookup: None when absent, its receipt when owned."""
+        try:
+            return self.gateway.lookup(input_id)
+        except Exception as error:
+            if foreign_original(error):raise BridgeError('id-reuse',foreign_message) from None
+            raise
+
     def retained_observation(self,actor,input_id,value):
         for index,ref in enumerate(value.get('files',[])[:8]):
             if ref.get('name')!='holodeck-situation.json' or ref.get('mime')!='application/json' or ref.get('size',MAX_WIRE)>MAX_SITUATION_SOURCE:continue
@@ -423,7 +527,7 @@ class NativeBridge:
 
     def status(self,actor,frozen,input_id,text_sha256=None,observation_id=None,context_file=None):
         self.authorize(actor,frozen,current=context_file is not None)
-        value=self.provider.conversation_input_status(ident(input_id))
+        value=self.gateway.receipt(ident(input_id))
         if value.get('id')!=input_id:
             raise BridgeError('source','Native input identity changed')
         if context_file is not None:
@@ -452,7 +556,7 @@ class NativeBridge:
         if value.get('phase')=='answered':
             self.authorize(actor,frozen,current=context_file is not None)
             return result
-        trace=self.provider.conversation_input_trace(input_id)
+        trace=self.gateway.trace(input_id)
         if trace.get('id')!=input_id or trace.get('entry_binding')!=frozen['entry']:
             raise BridgeError('source','Native trace belongs to another original')
         routes=trace.get('routes',[])
@@ -510,31 +614,18 @@ class NativeBridge:
         if type(local) is not int or local<=0:
             if context_file is not None:self.authorize(actor,frozen,current=True)
             return result
-        # Narrow lookup only for this retained input's local turn. Never scan a
-        # conversation history or read unrelated text. The provider's own input
-        # reader above has already checked owner and logical-entry provenance.
-        db=sqlite3.connect('file:'+str(self.provider.receiver['db_path'])+'?mode=ro',uri=True)
-        db.row_factory=sqlite3.Row
-        with closing(db):
-            turn=db.execute('''SELECT t.status,t.completed_at FROM turns t JOIN sessions s ON s.id=t.session_id
-                WHERE t.id=? AND t.from_user_id=? AND s.creator_user_id=? AND t.session_id=?
-                AND t.native_thread_id=?''',(local,self.provider.human,self.provider.human,frozen['entry'][2],frozen['entry'][3])).fetchone()
-            rows=db.execute('''SELECT m.rowid,m.text,m.native_thread,m.native_turn,m.item_id,m.phase,m.observed_at
-                FROM interaction_native_messages m JOIN turns t ON t.id=m.local_turn JOIN sessions s ON s.id=t.session_id
-                WHERE m.local_turn=? AND m.presentation_input=? AND t.from_user_id=? AND s.creator_user_id=?
-                AND t.session_id=? AND m.native_thread=? AND s.codex_thread_id=m.native_thread AND s.force_fresh_thread=0
-                AND (m.phase IN ('commentary','final_answer') OR m.phase IS NULL)
-                ORDER BY m.rowid DESC LIMIT 8''',(local,input_id,self.provider.human,self.provider.human,
-                    frozen['entry'][2],frozen['entry'][3])).fetchall()
+        # Gateway client v1 original.updates: only this retained original's local
+        # turn and associated native messages; never a conversation history scan.
+        turn,rows=checked_updates(self.gateway.updates(input_id,frozen['entry'],local),input_id)
         self.authorize(actor,frozen,current=context_file is not None)
         if result['phase'] not in ('problem','unknown') and turn and turn['status']=='running' and turn['completed_at'] is None:
             result['phase']='working'
-        for row in reversed(rows):
+        for row in rows:
             text=row['text'];kind='answer' if row['phase'] in (None,'final_answer') else 'progress'
             shown=text.encode()[:4096].decode('utf-8',errors='ignore')
-            result['updates'].append({'source':'native:'+str(row['rowid']),'kind':kind,
+            result['updates'].append({'source':row['source'],'kind':kind,
                 'text':shown,'partial':len(shown)<len(text),'sha256':hashlib.sha256(text.encode()).hexdigest(),
-                'nativeTurn':row['native_turn'],'nativeItem':row['item_id'],'observedAt':row['observed_at']})
+                'nativeTurn':row['native_turn'],'nativeItem':row['item'],'observedAt':row['observed_at']})
             if kind=='answer':
                 result['message']=shown
                 if result['phase'] not in ('problem','unknown') and turn and turn['completed_at'] is not None:
@@ -777,6 +868,10 @@ def serve(path):
         paired_questbooks=[project for project, entry in config.get('questbook_access',{}).items() if entry.get('paired')],
         review_ownership_reader=review_reader(config['review_owner'],config.get('world_service_key')) if 'review_owner' in config else None,
         machine_sources=config.get('machine_sources',False))
+    # Log once which Gateway binding this provider source supplies.
+    fallback=isinstance(bridge.gateway,LegacyJournalBinding)
+    print('holodeck native bridge: originals via '+('legacy journal fallback ('+bridge.gateway.reason+')' if fallback
+        else 'Gateway client v1 owner-local LocalClient from '+str(gateway_module)),file=sys.stderr,flush=True)
     slots=threading.BoundedSemaphore(4)
     class Handler(socketserver.StreamRequestHandler):
         def handle(self):
