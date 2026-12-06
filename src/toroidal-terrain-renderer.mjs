@@ -352,11 +352,12 @@ const terrainShading = {
       float wet = exp(-soak*soak)*(1.0-smoothstep(.36,.58,rise))*
         (1.0-smoothstep(.15,1.15,shoreDepth));
       vec3 wetSoil = outgoingLight*.58+vec3(.009,.016,.021)*upright*holodeckDaylight;
-      if (holodeckDaylight < .35) {
-        // Damp soil catches the cool sky at shallow viewing angles.
+      if (holodeckDaylight < .35 && holodeckWaterViewDepth < .08) {
+        // Share the surface's transition as the camera enters the water.
+        float surfaceView = 1.0-smoothstep(0.0,.08,holodeckWaterViewDepth);
         float grazing = 1.0-clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.0,1.0);
         float night = 1.0-smoothstep(.06,.35,holodeckDaylight);
-        wetSoil += vec3(.014,.024,.036)*night*(.24+.76*grazing*grazing);
+        wetSoil += vec3(.014,.024,.036)*surfaceView*night*(.24+.76*grazing*grazing);
       }
       outgoingLight = mix(outgoingLight,wetSoil,wet);
     }

@@ -1153,11 +1153,12 @@ shore. The whole-lake trial lost the pattern in reflection and opaque
 water. Continue that experiment and its comparison in
 [#93](https://github.com/AlterMundi/holodeck/issues/93).
 
-Candidate `3b972c562448` keeps the lakebed caustics in the same shallow
+Candidate `dbf537bf8ffb` keeps the lakebed caustics in the same shallow
 band. The existing foam resolves over the projected depth of a pixel,
 with coverage tapering by 0.55 m. Night adds a dim minimum to the crests
-and cool sky light to the existing wet-soil strip. Full daylight keeps
-the previous lighting. There are no new texture reads or scene objects.
+and cool sky light to the existing wet-soil strip. The added soil reflection
+fades out over the waterline handoff as the camera submerges. Full daylight
+keeps the previous lighting. There are no new texture reads or scene objects.
 
 At a matched grazing camera in Chromium Livianos, with the solar clock
 and water phase fixed, sampled night luma rose from 9.55 to 12.45 at the
