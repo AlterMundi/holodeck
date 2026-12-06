@@ -1,5 +1,20 @@
 # Current MVP work
 
+## Room map recovery during WebGL loss · 2026-12-06
+
+Protected release `82ff4e4dbd19` serves [#203](https://github.com/AlterMundi/holodeck/pull/203)
+from main `26966fb`. Installed rollback is `a07f694cdaf4`. All 103
+installed members, both served client encodings and the review worker
+matched. Receiving configuration, room run and edition matched across
+deployment, and HTTPS continues to require shared sign-in.
+
+The [room map handoff](a2ui-migration.md#room-map-during-renderer-recovery)
+passed controlled Chromium using the exact client on a physical Pi 5
+in Normal and Livianos. Separate software Chromium fixture identities
+in the same room kept independent destination selections. Independently
+signed-in participant acceptance stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Settings recovery during WebGL loss · 2026-12-06
 
 Protected release `a07f694cdaf4` serves [#201](https://github.com/AlterMundi/holodeck/pull/201)

@@ -23,7 +23,8 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
-The [room-map recovery candidate](a2ui-migration.md#room-map-during-renderer-recovery)
+The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
+serves in `82ff4e4dbd19` with `a07f694cdaf4` installed for rollback. It
 preserves the destination and existing focus owner when both WebGL
 contexts fail. Recovery remains tracked in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
