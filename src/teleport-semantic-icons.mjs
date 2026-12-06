@@ -116,6 +116,14 @@ const MOTIFS={
   plaza(b,y){b.cylinder(srgb(.72,.66,.55),{p:[0,y+.01,0],s:[.95,.02,.95]},10);
     b.cylinder(PORCELAIN,{p:[0,y+.2,0],s:[.12,.36,.12]},4,.5).cone(GOLD,{p:[0,y+.41,0],s:[.07,.06,.07]},4);
     for(const x of [-.3,.3])b.cylinder(GRAPHITE,{p:[x,y+.07,.12],s:[.03,.12,.03]},5).ball(LEAF,{p:[x,y+.18,.12],s:[.2,.2,.2]},6);},
+  ship(b,y){
+    const bronze=srgb(.41,.25,.12);
+    b.ball(bronze,{p:[0,y+.24,-.10],s:[.62,.43,.69]},10)
+      .ball(GRAPHITE,{p:[0,y+.24,.23],s:[.44,.31,.10]},10)
+      .ring(GOLD,{p:[0,y+.24,.27],r:[Math.PI/2,0,0],s:[.53,.09,.40]},12,.10)
+      .box(TEAL,{p:[0,y+.079,.37],r:[.28,0,0],s:[.25,.035,.27]});
+    for(const x of [-.24,.24])b.box(bronze,{p:[x,y+.05,-.08],s:[.08,.10,.18]});
+  },
   home(b,y,a){b.box(a,{p:[0,y+.15,0],s:[.55,.3,.4]}).cone(TEAL,{p:[0,y+.38,0],r:[0,Math.PI/4,0],s:[.62,.18,.62]},4).box(AMBER,{p:[0,y+.1,.205],s:[.12,.2,.01]});},
   conversation(b,y,a){b.box(a,{p:[-.08,y+.3,0],s:[.5,.28,.12]}).cone(a,{p:[-.22,y+.13,0],r:[0,0,Math.PI],s:[.1,.1,.1]},3)
     .box(PORCELAIN,{p:[.14,y+.5,-.05],s:[.42,.22,.1]}).cone(PORCELAIN,{p:[.26,y+.36,-.05],r:[0,0,Math.PI],s:[.08,.08,.08]},3);

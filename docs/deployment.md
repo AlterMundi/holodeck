@@ -580,14 +580,13 @@ to the retired palace lot `parcel-west-1`. Keep `moiaShip.parcel` on a
 parcel the rollback release accepts. See
 [street lots](houses.md#street-lots-on-the-toroidal-receiver).
 
-For the ship's audience, `?lugar=moia-trek` on the ordinary Holodeck URL and
-the Moia Trek place in Teleport land at the ramp foot, facing the mouth. Other
-visitors have no such place; they meet the ship in the world. In the Bridge a
+Any admitted observer can use `?lugar=moia-trek` on the ordinary Holodeck URL or
+the Moia Trek place in Teleport to land at the ramp foot, facing the mouth.
+The exterior arrival leaves the visitor in the ordinary world scope. In the Bridge a
 station chooses a project and either cabin door opens its topic cabin, the
 only dedicated visit. Returning from the cabin lands at that door inside the
 hall, facing in. The Command surface and the Pilot above the dais open the
-general conversation. The previous 1.1 release remains the rollback for the
-antechamber, hatch and room graph.
+general conversation.
 
 ## Browser caching and the asset worker
 
