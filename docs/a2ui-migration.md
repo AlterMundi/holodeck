@@ -160,3 +160,17 @@ renderer use the existing browser button. Reduced motion keeps the plate
 still. The status describes actual travel and has a live region.
 
 [Package evidence and rollback](STATUS.md#selected-receiving-release)
+
+## Teleport during renderer recovery
+
+The teleport catalog keeps the same destination, favorites, and route
+confirmation while one context still draws. If both WebGL contexts fail,
+the accessible projection of the existing A2UI catalog becomes visible.
+Q and the exposed toolbelt action reopen that same catalog. Touch and keyboard
+still select a destination and the server confirms the move. Tab cycles within
+Teleport while it is open. After paint, the spatial controls resume using the
+saved view preference. A cold catalog timeout remains tracked separately.
+
+The [protected release](STATUS.md#teleport-recovery-during-webgl-loss--2026-12-06)
+records the Pi 5 and independent fixture checks. Participant acceptance remains
+in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).

@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Teleport recovery during WebGL loss · 2026-12-06
+
+Protected release `f4f906202e5b` serves
+[#264](https://github.com/AlterMundi/holodeck/pull/264) from main `3a46898`.
+Browser revision is `d4f75d82a6d7` and the installed rollback is `4319d665c318`.
+All 105 installed files, the served client, receiving configuration, world run
+and edition, and protected HTTPS sign-in matched the rollout checks.
+Exact-head CI passed the build and 736 tests, with 11 optional skips.
+
+On Pi 5 V3D, Normal and Livianos retained the selected destination after
+dual WebGL loss. Touch operated favorites, close, reopen and confirm.
+The spatial controls returned on a painted frame. Two separately
+authenticated Chromium fixture visitors shared the world. One performed
+one server-confirmed jump and the other stayed at the original position.
+The [qualification record](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7464550706) tracks independent signed-in
+participant and phone acceptance.
+
 ## Matter worktable recovery · 2026-12-06
 
 Protected release `4319d665c318` serves
