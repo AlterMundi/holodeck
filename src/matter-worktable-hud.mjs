@@ -588,6 +588,7 @@ export class MatterWorktableHud{
     if(this.mode===mode)return;
     const leaving=this.active;
     if(leaving){
+      this.pendingToolFocus=null;
       if(this.windows.drag?.id===surfaceId)this.windows.cancelDrag();
       this.table.stop?.();
       this.send('deleteSurface',{});
@@ -645,7 +646,6 @@ export class MatterWorktableHud{
   }
 
   leave(){
-    this.pendingToolFocus=null;
     this.setMode(this.table.available&&!this.blocked?'enter':null);
     this.syncToolbelt(this.toolsVisible);
     this.focusWorld();
@@ -1645,7 +1645,9 @@ export class MatterWorktableHud{
     if(painted&&this.toolGroup&&this.pendingToolFocus){
       const name=this.pendingToolFocus;
       this.pendingToolFocus=null;
-      if(!this.focusTool(name))this.focusWorld();
+      const focused=this.document.activeElement;
+      if((focused===this.document.body||focused===this.canvas)&&!this.focusTool(name))
+        this.focusWorld();
     }
   }
 
