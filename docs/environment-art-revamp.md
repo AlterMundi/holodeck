@@ -288,6 +288,31 @@ pair comparable but does not establish sustained throughput at the
 default adaptive resolution or show what independently signed-in
 visitors see.
 
+The sustained adaptive Normal trial used the exact protected and guarded
+archives on one physical Pi 5. Keyboard travel climbed from the opposite
+bank toward the lookout, turned and returned without repositioning.
+All four walks covered about 153 m and stayed within 3 cm of the track
+center. The endpoints and steering policy were the same. The table summarizes only
+moving frames after the entry warm-up and excludes the pause at the turn.
+
+| Order | Build | Start °C | Move s | Buffer during motion | Median / p95 / p99 ms |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | Protected | 72.2 | 32.6 | 374 × 250 throughout | 29.0 / 48.3 / 62.8 |
+| 2 | Guarded | 74.9 | 29.0 | 475 × 319 for 5.1 s, then 374 × 250 | 36.8 / 62.1 / 84.3 |
+| 3 | Guarded | 76.0 | 29.1 | 475 × 319 for 0.5 s, then 374 × 250 | 35.9 / 63.9 / 89.5 |
+| 4 | Protected | 74.9 | 28.8 | 374 × 250 throughout | 36.1 / 62.2 / 89.4 |
+
+A sensor sampled temperature and current flags every two seconds using
+the Pi clock. The host bracketed the Pi clock during the run. All four
+walks reached 85.35 °C and registered current limit flags. At the two
+74.9 °C starts (runs 2 and 4), p95 was nearly equal. The guarded run used
+about 11% more pixels on average over time, while its slowest 1% averaged
+128.2 ms against 104.1 ms on stock. Starting temperature alone does not
+match the thermal history or the scaler's pre-walk state. These are adaptive
+results under thermal load, separate from the fixed-buffer test. They
+leave sustained performance without thermal limits and independent
+participant acceptance open. The draft remains undeployed.
+
 ### Air and light
 
 Link the horizon, the terrain's distant color and the low-angle sun.
