@@ -1,5 +1,25 @@
 # Current MVP work
 
+## Live reduced motion in Teleport · 2026-12-06
+
+Protected release `95ec7abfa3e3` serves
+[#269](https://github.com/AlterMundi/holodeck/pull/269) from main `ef3279b`.
+Browser revision is `6781f90ed96d` and the installed rollback is `467f44320c94`.
+The served bundle and all 105 installed members matched. The receiving
+configuration, world run, edition and HTTPS sign-in were verified.
+
+On the physical Pi 5 V3D, enabling Reduce Motion while Teleport was open
+retained the Moia Trek selection and focus. The confirmed request began
+after 38 ms in Normal and 37 ms in Livianos in the fixture.
+In desktop Chromium the preference also changed after confirmation.
+The existing confirmation produced one request 54 ms after the media change.
+Escape cancelled a pending trip with no request before a subsequent confirmation,
+and compact touch accepted the preference before the station warmed.
+A separate authenticated fixture visitor retained their world state.
+
+The [receiver record](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7465313295) covers these trials. Independent
+signed-in and actual phone acceptance remain open.
+
 ## Teleport catalog on a cold opening · 2026-12-06
 
 Protected release `467f44320c94` serves

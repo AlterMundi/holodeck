@@ -182,3 +182,16 @@ tracks the analysis and exact browser checks.
 The [protected release](STATUS.md#teleport-recovery-during-webgl-loss--2026-12-06)
 records the Pi 5 and independent fixture checks. Participant acceptance remains
 in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+## Live reduced motion in Teleport
+
+Teleport applies the current browser Reduce Motion preference to the open
+station. Its pose settles without moving the focus or destination
+selection. A confirmation can travel immediately with reduced motion,
+including when the preference changes during the optional travel clip.
+Both completion paths consume the same confirmed action. Escape or an
+explicit access denial clears the pending action. The server still confirms
+travel.
+
+The [protected release](STATUS.md#live-reduced-motion-in-teleport--2026-12-06)
+records the physical, cold touch and independent fixture checks.
