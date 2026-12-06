@@ -849,7 +849,7 @@ workshop route and participant acceptance remain in
 
 ## Active Moia Trek ramp and Bridge
 
-The selected ITACA receiver serves Moia Trek on the retired Residencia lot.
+The selected receiver serves Moia Trek on the retired Residencia lot.
 The ordinary exterior scopes the ramp, hull and Bridge shell as one place.
 The human and owning daimon receive the installed Bridge fittings. An
 admitted visitor outside that pair receives the same walkable shell.
@@ -859,8 +859,9 @@ outdoor ground to the Bridge and back with locomotion. The paired-human
 fixture kept its exterior scope through the threshold. There were no
 navigation or passage requests during the walk. At a Bridge station the
 same fixture selected a project, used the cabin door and returned to the
-hall facing inward. Both cabin and return requests returned 200. The
-former Matter room, Lab and foyer were absent from door and
+hall facing inward. Both cabin and return requests returned 200. In a
+separate Node 24 HTTP replay of the same archive, the former Matter room,
+Lab and foyer were absent from door and
 Teleport options. A paired-human fixture retaining an old guest grant
 received 404 for the archived scene and 409 for direct travel.
 
@@ -872,14 +873,18 @@ run and at 7.1 s on the later warm run. The cold run supplied the ramp
 capture. The warm run supplied the full walk. These are individual samples
 and include terrain, art and browser work. In the warm run, 109 moving
 centreline samples measured 73.0 ms median and 138.5 ms p95 between
-browser frames. Both timings are baselines for further profiling.
+browser frames. Both timings are baselines for further profiling. The
+fanless Pi reached 86.2 °C and reported its soft temperature limit at
+teardown, so these runs do not isolate the graphics-profile cost.
 
 The guest Livianos fixture drew the shell at the exterior start. It missed
 the ramp centreline twice under the scripted straight-ahead input, drifting
 about 2 m sideways before stopping at the jamb. The harness used a saved
 world pose for the guest and a server-selected facing for the paired
-human. This leaves the physical guest walk open. The exact package's
-desktop guest run on the preceding ship release did complete the walk.
+human. Profile, identity and initial facing differ and the drift's cause
+remains open. A desktop guest fixture completed the walk on the preceding
+release `f3cce77623b1`. This release's desktop walk used the paired-human
+fixture.
 
 The cabin visit also exposes a distinct visual gap. Its current kit
 composes a floor, two jambs and workstation furniture. The enclosure is
