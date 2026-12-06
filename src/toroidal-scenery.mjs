@@ -315,7 +315,15 @@ export function approachCover(lightweight,{x:doorX,z:doorZ=15.5,facing=-1}={},gr
   return plants;
 }
 
-function useSceneryDaylight(material, daylight, vegetationHeight=0) {
+function useSceneryDaylight(material, daylight, vegetationHeight=0, nightLightScale=.45) {
+  const liftTrees=nightLightScale!==.45;
+  const liftDeclaration=liftTrees?'\nuniform float sceneryNightLightScale;':'';
+  // Keep the existing night balance before the woodland hands off to its
+  // skyline geometry, whose lighting is authored separately.
+  const liftFadeStart=(160**2).toFixed(1),liftFadeEnd=(440**2).toFixed(1);
+  const nightBalance=liftTrees
+    ?`mix(sceneryNightLightScale,.45,smoothstep(${liftFadeStart},${liftFadeEnd},dot(vViewPosition,vViewPosition)))`
+    :'.45';
   material.onBeforeCompile=shader=>{
     shader.uniforms.sceneryDaylight=daylight;
     shader.fragmentShader=shader.fragmentShader
@@ -325,6 +333,7 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
         'outgoingLight *= mix(.45,1.0,sceneryDaylight);\n#include <opaque_fragment>');
       return;
     }
+    if(liftTrees)shader.uniforms.sceneryNightLightScale={value:nightLightScale};
     const varyings='varying vec4 vegetationFrame;';
     shader.vertexShader=shader.vertexShader
       .replace('#include <common>','#include <common>\n'+varyings)
@@ -335,7 +344,7 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
         #endif
         vegetationFrame=vec4(mat3(viewMatrix)*normalize(radialUp),max(position.y,0.0)*length(radialUp));`);
     shader.fragmentShader=shader.fragmentShader
-      .replace('#include <common>','#include <common>\n'+varyings)
+      .replace('#include <common>','#include <common>\n'+varyings+liftDeclaration)
       .replace('#include <opaque_fragment>',`
         float day=sceneryDaylight;
         float bladeHeight=vegetationFrame.w/${vegetationHeight.toFixed(2)};
@@ -345,14 +354,14 @@ function useSceneryDaylight(material, daylight, vegetationHeight=0) {
         float twilight=smoothstep(.015,.22,day)*(1.0-smoothstep(.46,.80,day));
         vec3 shaded=vec3(.42,.41,.39);
         vec3 sky=vec3(.64,.72,.81);
-        vec3 balance=vec3(mix(.45,1.0,day));
+        vec3 balance=vec3(mix(${nightBalance},1.0,day));
         vec3 bounce=mix(shaded,sky,exposed)+vec3(.17*day);
         balance=mix(balance,bounce,twilight*lowerPlant);
         float contact=mix(.83,1.0,smoothstep(0.0,.28,bladeHeight));
         outgoingLight*=balance*contact;
         #include <opaque_fragment>`);
   };
-  if(vegetationHeight)material.customProgramCacheKey=()=> 'vegetation-daylight-'+vegetationHeight;
+  if(vegetationHeight)material.customProgramCacheKey=()=> 'vegetation-daylight-'+vegetationHeight+(liftTrees?'-night-lift':'');
 }
 
 export class ToroidalScenery {
