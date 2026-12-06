@@ -327,12 +327,14 @@ gait, run, flight and landing clips and respects reduced motion.
 
 In the world, nearby visitors in the same room can see the Eko companion
 while the assigned visitor is connected. The same rule shares the Navegante
-with Sai while the paired CompAII visitor is present. Companions follow the received
-position and flight state. It is hidden across transitions, at the separate
-review table, and when the visitor leaves. Eko's full display stands about
-0.90 m tall in the world. The Studio uses its own review framing. Verified
-assigned humanoid models retain their authored texture in the world,
-including on remote players.
+with Sai while the paired CompAII visitor is present. Companions follow the
+received position and flight state. A nearby viewer sees both bodies at the
+shared miniature scale while the visitor uses the Matter or Character
+Studio table. The follower stays hidden during a transition or while the
+table state and position disagree. Leaving the table restores world scale.
+Eko's full display stands about 0.90 m tall in the world. The Studio uses
+its own review framing. Verified assigned humanoid models retain their
+authored texture in the world, including on remote players.
 
 ## Favorite gestures
 
