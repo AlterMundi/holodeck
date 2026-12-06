@@ -56,15 +56,15 @@ retain their own theme across reload in both Pi 5 graphics profiles.
 stay local and Escape restores the world controls. A
 [cold catalog](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456238448)
 could time out reading a successful response on that historical build.
-The internal ready mark can precede usable targets in other openings. The instrument also snapshots
-[Reduce Motion](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7455888714)
-at page load. A [change with Teleport open](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456532143)
-still left roughly 1.2 s between confirmation and the travel request,
-including on Pi 5 Livianos when the change reached the page before
-confirmation. Chromium also reproduced the wait when the preference
-changed after confirmation. Escape cancelled the queued travel and
-restored canvas focus in the browser fixture. The reduced-motion and pointer readiness regressions remain
-open under HUD #16.
+The internal ready mark can precede usable targets in other openings.
+The earlier [Reduce Motion regression](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7456532143)
+held a confirmation for about 1.2 s after a preference change on the old build.
+The [live preference release](STATUS.md#live-reduced-motion-in-teleport--2026-12-06)
+serves `95ec7abfa3e3` with `467f44320c94` installed for rollback.
+The open instrument applies the change and a pending confirmed trip
+completes once. [Qualification evidence](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7465313295)
+tracks independent participants and actual phones. Projected pointer readiness
+remains open under HUD #16.
 
 [Two-viewer motion](https://github.com/AlterMundi/holodeck/issues/21#issuecomment-7455772659)
 shows takeoff and landing at full world scale on the physical Pi 5
@@ -259,6 +259,13 @@ contributed to it.
 The [world art evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465075944) tracks qualification of the cold first
 visit on the actual artistic scene. A device or browser configuration change
 has its own acceptance.
+
+The [GPUCache isolation](visual-play.md#moia-trek-gpucache-isolation)
+reproduced the long stall after parking only the Chromium GPUCache and
+removed it after restoring the exact original directory.
+A separate hold on Bridge, crew and Teleport model requests left the
+longest startup task at 11.9 s and delayed Bridge and crew visibility.
+[Follow-up evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465220120) tracks the remaining cold program cost.
 
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull

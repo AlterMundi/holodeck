@@ -462,3 +462,23 @@ results come from controlled fixtures. They establish neither sustained
 motion throughout the world nor independent participant acceptance. The
 [world art qualification record](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465075944) tracks cold first-use renderer
 cost and the case that refetched the measured assets.
+
+### Moia Trek GPUCache isolation
+
+On the same exact protected package `467f44320c94`, a clean Pi 5 Livianos
+fixture walked at 46.9 s. Restarting the same Chromium profile while parking
+only its Default/GPUCache gave 45.7 s. Restoring that exact directory gave
+13.6 s. The longest main-thread task fell from 11.8 s with the directory
+parked to 0.7 s after restoration. The test used fresh browser processes,
+the same loopback origin and the same Moia Trek arrival.
+
+Both restart arms revalidated the protected ship models with HTTP 304. The
+parked arm refetched the client script. The separate full-refetch comparison
+with the graphics cache retained also observed a 0.7 s longest task.
+The ordered trials show a cache-sensitive graphics stall. Individual
+program and compiler-stage cost remains open.
+
+A cold fixture withholding the Bridge, crew and Teleport models did
+not shorten the longest startup task. It delayed casting the full scene
+and introduced a 1.1 s task after the first movement sample. The test
+was not advanced to the runtime. [Exact-package evidence](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465220120).
