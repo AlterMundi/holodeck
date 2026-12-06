@@ -90,7 +90,7 @@ function opticalRole(surface,id,component){
 // Use text for tools that have no distinct glyph in the installed catalog.
 const toolIcons={map:'map',cinema:'video',talk:'conversation',appearance:'appearance',activity:'activity',
   fullscreen:'resize'};
-const toolPriority=['flight','open','map','mic','speaker','talk','projects','home','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
+const toolPriority=['flight','open','mic','speaker','map','talk','projects','home','teleport','cinema','activity','video','appearance','fullscreen','visit','endVisit','bridge','plant','undo'];
 const compactToolPixels={open:86,map:110,teleport:150,talk:116,appearance:122,video:96,activity:110};
 function pixelsForTool(id,{compact,iconOnly}){
   if(iconOnly&&Object.hasOwn(toolIcons,id))return iconToolPixels;
