@@ -29,6 +29,9 @@ async function until(fn,ms=15000,label='condition'){const start=Date.now();while
 async function bytes(name){const value=await readFile(join(web,name));served.set(name,digest(value));return value;}
 async function body(req,max=65536){let all=Buffer.alloc(0);for await(const chunk of req){all=Buffer.concat([all,chunk]);if(all.length>max)throw Error('Fixture body bound');}return all;}
 const cursor={delivery:0,native:0,matrix:0,inbox:0,responses:0,publications:0};
+// Gateway client API v1 serves the same original bodies as the legacy routes;
+// the hosted page may use either while the live release changes.
+const legacyConversationPath=path=>path.replace(/^\/api\/gateway\/v1\/originals(?=\/|$)/,'/api/interaction/inputs');
 function apiResponse(path){
  if(path==='/api/interaction/access')return {csrf:'fixture-csrf',actor_ref:actor,label:'Controlled participant'};
  if(path==='/api/interaction')return {binding,csrf:'fixture-csrf',items:[],cursor,newest:cursor,more:false,can_listen:true,can_speak:true,can_send:true,can_decide_requests:false,can_download_files:false,activity:{state:'idle'},presentation_profile:'simple'};
@@ -44,6 +47,7 @@ try{
  frameServer=createHttpsServer({key:await readFile(join(tls,'key.pem')),cert:await readFile(join(tls,'cert.pem'))},async(req,res)=>{
   try{
    const url=new URL(req.url,frameOrigin);requests.push({kind:'canonical',method:req.method,path:url.pathname});if(requests.length>4000)throw Error('Fixture request bound');
+   const path=legacyConversationPath(url.pathname);
    if(url.pathname==='/'){
     loads++;let html=(await bytes('index.html')).toString();
     html=html.replace('<html lang="en"',`<html lang="en" data-shared-auth="true" data-style-policy="authored" data-surface-parent="${worldOrigin}" data-surface-visit="${url.searchParams.get('surface_visit')}"`)
@@ -61,11 +65,11 @@ try{
     if(ref.sha256!==digest(content)||ref.size!==content.length)throw Error('Synthetic original file mismatch');fileWrites.push(ref);
     releaseFile=()=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(ref));releaseFile=null;};return;
    }
-   if(url.pathname==='/api/interaction/inputs'&&req.method==='POST'){
+   if(path==='/api/interaction/inputs'&&req.method==='POST'){
     const value=JSON.parse((await body(req)).toString());if(value.binding!==binding)throw Error('Canonical binding mismatch');
     const result={...value,phase:'accepted',received_at:new Date().toISOString(),entry:1,files:value.files||[]};accepted.push(result);res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result));return;
    }
-   res.setHeader('Content-Type','application/json');res.end(JSON.stringify(apiResponse(url.pathname)));
+   res.setHeader('Content-Type','application/json');res.end(JSON.stringify(apiResponse(path)));
   }catch(error){res.writeHead(503,{'Content-Type':'application/json'}).end(JSON.stringify({detail:error.message}));}
  });
  await new Promise((r,j)=>{frameServer.once('error',j);frameServer.listen(18945,'127.0.0.1',r)});

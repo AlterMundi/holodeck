@@ -5,10 +5,12 @@ import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import unittest
+from unittest import mock
 import uuid
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 spec=importlib.util.spec_from_file_location('holodeck_native_bridge',Path(__file__).parents[1]/'integrations/native_bridge.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
@@ -36,6 +38,46 @@ class Provider:
     def conversation_file_read(self,ident,index):
         ref=self.originals[ident]['files'][index]
         return ref,next(data for data,stored in self.uploads if stored['sha256']==ref['sha256'])
+
+class Refusal(Exception):
+    def __init__(self,status,reason):super().__init__(reason);self.status=status;self.reason=reason
+
+class FakeLocalClient:
+    """Controlled stand-in for DaimonApp's Gateway client v1 owner-local binding."""
+    OPERATIONS=('original.list','original.submit','original.receipt','original.lookup','original.trace','original.updates','topic.history')
+    def __init__(self,provider):self.provider=provider;self.calls=[]
+    def journal(self):return sqlite3.connect(self.provider.receiver['db_path'])
+    def submit(self,body):self.calls.append('original.submit');return self.provider.conversation_input_submit(body)
+    def receipt(self,original):self.calls.append('original.receipt');return self.provider.conversation_input_status(original)
+    def trace(self,original):self.calls.append('original.trace');return self.provider.conversation_input_trace(original)
+    def lookup(self,original):
+        self.calls.append('original.lookup')
+        db=self.journal()
+        try:row=db.execute('SELECT human_id FROM conversation_inputs WHERE id=?',(original,)).fetchone()
+        finally:db.close()
+        if row is None:return None
+        if row[0]!=self.provider.human:raise Refusal(409,'original_foreign')
+        return self.provider.conversation_input_status(original)
+    def updates(self,original,entry,local_turn):
+        self.calls.append('original.updates');human=self.provider.human
+        db=self.journal()
+        try:
+            turn=db.execute('''SELECT t.status,t.completed_at FROM turns t JOIN sessions s ON s.id=t.session_id
+                WHERE t.id=? AND t.from_user_id=? AND s.creator_user_id=? AND t.session_id=? AND t.native_thread_id=?''',
+                (local_turn,human,human,entry[2],entry[3])).fetchone()
+            rows=db.execute('''SELECT m.rowid,m.text,m.native_thread,m.native_turn,m.item_id,m.phase,m.observed_at
+                FROM interaction_native_messages m JOIN turns t ON t.id=m.local_turn JOIN sessions s ON s.id=t.session_id
+                WHERE m.local_turn=? AND m.presentation_input=? AND t.from_user_id=? AND s.creator_user_id=?
+                AND t.session_id=? AND m.native_thread=? AND s.codex_thread_id=m.native_thread AND s.force_fresh_thread=0
+                AND (m.phase IN ('commentary','final_answer') OR m.phase IS NULL)
+                ORDER BY m.rowid DESC LIMIT 8''',(local_turn,original,human,human,entry[2],entry[3])).fetchall()
+        finally:db.close()
+        return {'schema':'daimon.gateway-original-updates/v1','original':original,
+                'turn':None if turn is None else {'status':turn[0],'completed_at':turn[1]},
+                'items':[{'source':'native:'+str(r[0]),'text':r[1],'native_thread':r[2],'native_turn':r[3],
+                          'item':r[4],'phase':r[5],'observed_at':r[6]} for r in reversed(rows)]}
+    def list(self,before=0,direction='before'):raise AssertionError('Holodeck does not list originals')
+    def topic_history(self,topic,**window):raise AssertionError('Holodeck does not read topic history')
 
 class BridgeContracts(unittest.TestCase):
     def test_delegated_review_reader_uses_the_fixed_world_grant(self):
@@ -629,5 +671,76 @@ class BridgeContracts(unittest.TestCase):
         self.provider.config={'application_id':'10000000-0000-4000-8000-000000000003'}
         auth=SimpleNamespace(enabled=True,origin='https://fixture.dmn.homes',entry='/interaction/')
         with self.assertRaises(ValueError):module.NativeBridge(self.provider,lambda:PAIR,home_auth=auth)
+
+
+class GatewayClientBindingContracts(BridgeContracts):
+    """Every bridge contract again, through the Gateway client v1 owner-local binding."""
+    def setUp(self):
+        self.clients=[]
+        def select(provider):
+            client=FakeLocalClient(provider);self.clients.append(client);return client
+        for patch in (mock.patch.object(module,'gateway_binding',select),
+                      mock.patch.object(module.LegacyJournalBinding,'journal',side_effect=AssertionError('journal read'))):
+            patch.start();self.addCleanup(patch.stop)
+        super().setUp()
+
+    def test_originals_flow_only_through_the_gateway_client(self):
+        ident=str(uuid.uuid4());text='Gateway client fixture'
+        self.assertIsInstance(self.bridge.gateway,FakeLocalClient)
+        self.bridge.submit(self.actor,self.frozen,{'id':ident,'text':text},self.observation)
+        self.bridge.status(self.actor,self.frozen,ident)
+        self.bridge.lookup(self.actor,ident,hashlib.sha256(text.encode()).hexdigest())
+        self.assertEqual(set(self.bridge.gateway.calls),{'original.lookup','original.submit','original.receipt',
+            'original.trace','original.updates'})
+        self.assertEqual(len(self.provider.inputs),1)
+
+    def test_foreign_original_refusal_keeps_the_id_reuse_contract(self):
+        ident=str(uuid.uuid4())
+        with sqlite3.connect(self.provider.receiver['db_path']) as db:
+            db.execute('INSERT INTO conversation_inputs VALUES(?,?)',(ident,2))
+        for call in (lambda:self.bridge.lookup(self.actor,ident),
+                     lambda:self.bridge.prepare_context(self.actor,self.frozen,ident,self.observation),
+                     lambda:self.bridge.submit(self.actor,self.frozen,{'id':ident,'text':'fixture'},self.observation)):
+            with self.assertRaises(module.BridgeError) as refused:call()
+            self.assertEqual(refused.exception.code,'id-reuse')
+        self.assertEqual(self.provider.inputs,[]);self.assertEqual(self.provider.uploads,[])
+
+    def test_other_gateway_failures_are_not_read_as_absence(self):
+        self.bridge.gateway.lookup=lambda _:(_ for _ in ()).throw(Refusal(503,'unavailable'))
+        with self.assertRaises(Refusal):self.bridge.lookup(self.actor,str(uuid.uuid4()))
+        with self.assertRaises(module.BridgeError) as unconfirmed:
+            self.bridge.submit(self.actor,self.frozen,{'id':str(uuid.uuid4()),'text':'fixture'},self.observation)
+        self.assertEqual(unconfirmed.exception.code,'preflight-unavailable')
+        self.assertFalse(unconfirmed.exception.known_not_submitted)
+        self.assertEqual(self.provider.inputs,[]);self.assertEqual(self.provider.uploads,[])
+
+    def test_updates_for_another_original_or_beyond_the_bound_are_refused(self):
+        ident=str(uuid.uuid4());updates=self.bridge.gateway.updates
+        item={'source':'native:1','text':'x','native_thread':'fixture-native','native_turn':'t','item':'i','phase':None,'observed_at':None}
+        for change in ({'original':str(uuid.uuid4())},{'schema':'other/v1'},{'items':[item]*9},
+                       {'items':[{**item,'source':'delivery:1'}]},{'turn':{'status':'running'}}):
+            with self.subTest(change=change):
+                self.bridge.gateway.updates=lambda *args,change=change:{**updates(*args),**change}
+                with self.assertRaises(module.BridgeError):self.bridge.status(self.actor,self.frozen,ident)
+
+
+class GatewayBindingSelection(unittest.TestCase):
+    def selected(self,gateway_module):
+        package=ModuleType('dashboard');package.__path__=[]
+        modules={'dashboard':package}
+        if gateway_module is not None:modules['dashboard.gateway_client']=gateway_module
+        with mock.patch.dict(sys.modules,modules):
+            return module.gateway_binding(Provider('unused.sqlite'))
+
+    def test_provider_source_with_local_client_selects_the_v1_owner_local_binding(self):
+        gateway=ModuleType('dashboard.gateway_client');gateway.LocalClient=FakeLocalClient
+        self.assertIsInstance(self.selected(gateway),FakeLocalClient)
+
+    def test_older_provider_source_keeps_the_marked_rollback_fallback(self):
+        for gateway in (ModuleType('dashboard.gateway_client'),None):
+            with self.subTest(gateway=gateway):
+                selected=self.selected(gateway)
+                self.assertIsInstance(selected,module.LegacyJournalBinding)
+                self.assertIn('dashboard.gateway_client',selected.reason)
 
 if __name__=='__main__':unittest.main()

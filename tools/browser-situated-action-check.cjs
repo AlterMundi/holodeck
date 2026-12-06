@@ -162,8 +162,11 @@ const owner='dm:being:v1:'+'m'.repeat(43), guest='human:guest';
       ({binding,homeRef:home}=freeze);
       console.error('Isolated canonical Conversation owner is ready');
     }
+    // Gateway client API v1 serves the same original bodies as the legacy routes;
+    // the hosted page may use either while the live release changes.
+    const legacyConversationPath=path=>path.replace(/^\/api\/gateway\/v1\/originals(?=\/|$)/,'/api/interaction/inputs');
     const handleConversation=async(req,res)=>{
-      const url=new URL(req.url,frameOrigin);
+      const url=new URL(req.url,frameOrigin),route=legacyConversationPath(url.pathname);
       if(canonicalRequests.length<160)canonicalRequests.push(req.method+' '+url.pathname);
       if(url.pathname==='/'){
         const html=readFileSync(join(web,'index.html'),'utf8')
@@ -189,7 +192,7 @@ const owner='dm:being:v1:'+'m'.repeat(43), guest='human:guest';
         result={...result,...nativePage,items:nativePage?.items??finals.map(({originalId,...card})=>card),cursor:nativePage?.cursor??newest,newest,
           can_send:true,can_speak:true,can_listen:true,activity:{state:'idle'},presentation_profile:'simple'};
       }
-      if(url.pathname==='/api/interaction/inputs'&&req.method==='POST'){
+      if(route==='/api/interaction/inputs'&&req.method==='POST'){
         canonicalPosts++;
         const chunks=[];let size=0;
         for await(const chunk of req){size+=chunk.length;if(size>65536)return res.writeHead(413).end();chunks.push(chunk);}
@@ -205,7 +208,7 @@ const owner='dm:being:v1:'+'m'.repeat(43), guest='human:guest';
           {...original,phase:'accepted',received_at:new Date().toISOString(),entry:originals.length+1};
         originals.push(result);
       }
-      if(url.pathname==='/api/interaction/inputs'&&req.method==='GET'){
+      if(route==='/api/interaction/inputs'&&req.method==='GET'){
         const items=canonical?await Promise.all(originals.map(row=>canonical.call('original',{id:row.id}))):originals;
         result={...result,items,cursor:items.length,newest:items.length,routing_choices:[]};
       }
@@ -340,9 +343,11 @@ const owner='dm:being:v1:'+'m'.repeat(43), guest='human:guest';
         await new Promise(resolve=>setTimeout(resolve,50));
       if(!fixtureSurfaceEvents.includes('connect'))throw Error('World context handshake unavailable');
     });
-    for(let step=0;!canonicalRequests.includes('GET /api/interaction/inputs')&&step<150;step++)
+    const listedOriginals=()=>canonicalRequests.some(request=>
+      request==='GET /api/interaction/inputs'||request==='GET /api/gateway/v1/originals');
+    for(let step=0;!listedOriginals()&&step<150;step++)
       await new Promise(resolve=>setTimeout(resolve,100));
-    assert.ok(canonicalRequests.includes('GET /api/interaction/inputs'));
+    assert.ok(listedOriginals());
     await compose.locator('#conversation-message').fill(playerText);
     await compose.locator('#conversation-compose').evaluate(form=>form.requestSubmit());
     await keyboard.waitForFunction(()=>document.querySelector('#companion-status'),null);
