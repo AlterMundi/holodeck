@@ -276,7 +276,9 @@ trace puts most of the wait in CPU work on Chromium's graphics thread.
 The native samples show V3D shader compilation and register allocation
 in both intervals. Decoder timing and the submitted programs point to
 the first coarse terrain and water draws. Individual driver variants
-remain open. The
+remain open. A [regional terrain control](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7466339627)
+isolated about six seconds of first-draw cost in the regional color
+calculation. Limiting its GLSL scope left the timing unchanged. The
 [sky capture trial](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7465537873)
 kept the trial client outside the release after mixed arrival timings.
 
