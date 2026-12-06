@@ -565,6 +565,48 @@ candidate. These whole-avatar observations are distinct from the fixed rig
 comparison. The [protected deployment](STATUS.md#arm-motion-from-flight-to-surface-swimming--2026-12-06)
 keeps the existing world and access.
 
+## Dry descent and flight contact
+
+On dry ground the shoulders and elbows carry their displayed local
+orientations into descent and contact over 0.18 s. A short drop can begin
+the contact blend while the descent blend is still running. Entering the
+water uses the existing waterline blend from the current arm pose.
+Reducing motion clears the dry transition. The Explorer's authored
+brace eases in over the same interval for its arms. Its pelvis, legs
+and support correction use their original timing.
+
+The 60 Hz toroidal locomotion and mixer comparison sampled body A,
+body B and Explorer in local and peer paths. The low flight release
+reduced the largest first shoulder step from 29.05° to 0.70°.
+The following contact changed from 13.38–16.38° to 0.34–1.71°.
+In Explorer, the contact after the longer drop went from 16.10°
+to 1.72° and the following peak from 19.74° to 14.22°.
+Ground state, physical height and both displayed foot trajectories
+matched on the recorded routes.
+In both builds the Explorer's ankle joints were about 0.34 m above
+the local terrain on the first supported frame of the longer drop,
+compared with 0.11 m at the sampled standing beat. This is a joint
+height on the mixer route. The boot sole contact and time to plant
+remain open and need a dedicated terrain comparison.
+
+The rig regression exercises direct contact and descent before
+contact at 20, 60 and 120 Hz, including leg equivalence and settling
+into the same authored pose. Existing water-entry and water-exit tests
+cover the surface constraints.
+
+Two Chromium fixture identities used the exact bundle outdoors. The
+pilot took off with the regular keyboard controls and a second client
+observed the flight and return. On Pi 5 V3D the observer measured
+about 1.44 m of ascent in Normal and 1.45 m in Livianos. The avatar's
+and companion's scales matched at standing, flight and return. The
+existing pose endpoint confirmed ground, flight and ground. Normal
+observer frame intervals were 40.6/73.6 ms median/p95 in the baseline
+and 64.4/82.2 ms in the candidate, and Livianos measured 20.8/51.2 ms
+and 22.8/50.0 ms. The profiles ran at differing temperatures, GPU
+clocks and flight heights. These whole-scene samples do not isolate
+the animation cost or resolve the joint-level measurements above.
+Independently signed-in acceptance remains open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

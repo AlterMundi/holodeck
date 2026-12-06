@@ -1,5 +1,20 @@
 # Current MVP work
 
+## Airborne arm transition into descent and contact · 2026-12-06
+
+Protected release `ab7ce8ae1796` serves
+[#257](https://github.com/AlterMundi/holodeck/pull/257) from main `96724ca`.
+Browser revision is `f7ac1e9ea95a`. The installed rollback is
+`6d4c14f1e59d`. All 105 installed files and the exact served client
+matched. The receiving configuration, world run and edition, and
+protected HTTPS sign-in were verified. CI passed the build and 732
+tests with 11 optional skips.
+
+The [dry descent and contact record](character-motion.md#dry-descent-and-flight-contact)
+covers the three measured rigs, the dry–water interruption and Pi 5
+V3D observer trials in Normal and Livianos. It records the remaining
+validation of sole contact and an independent signed-in visit.
+
 ## Themed release availability flag · 2026-12-06
 
 Protected release `6d4c14f1e59d` serves
