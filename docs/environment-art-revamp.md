@@ -1425,6 +1425,40 @@ participants remain separate checks.
 Only the browser bundle and its inventory entry differ in the package.
 [Selected release and recovery](STATUS.md#selected-receiving-release)
 
+## Sand3D on the moving flagstone approach
+
+The exact receiving package `7f4ea6703736` ran on a physical Raspberry
+Pi 5 with Broadcom V3D in a loopback world fixture. Normal reused the
+same Chromium tab and masked only the render layers of the three live
+Sand3D batches. The route followed the flagstone approach in both
+directions. Each arm took three round trips at the same starting point
+and camera headings. The order was masked, visible, visible, masked.
+The Normal requests and model memory are shared by both conditions.
+A fresh Livianos profile walked the same approach with zero Sand3D
+batches and zero Sand3D asset requests.
+
+The 14 placements add 12,916 triangles across three model batches. The
+three Brotli files total 84,010 bytes. Their glTF geometry buffers total
+302,828 bytes and the models contain no images. The verified buffer
+total measures the model payload in the GLBs.
+
+At the same walking-height pose the near plants add distinct low shapes
+next to the trail by day. The leaves and pumice have a weaker silhouette
+at night. A 3,750-pixel control crop in the middle of the flagstones matched
+exactly in each day and night pair. The art comparison covers this verge
+at that pose.
+
+At 473 × 286, both comparisons found three additional median draw calls
+across 36 matched direction and position bins. The visible-minus-masked
+median frame-interval delta was +1.1 ms in the first pair and −2.0 ms in
+the reversed pair. The two visible arms themselves differed by −1.2 ms
+under the same matching. Median whole-composer GPU time across the legs
+was 40.3 and 41.4 ms with plants visible and 42.0 and 40.7 ms with them
+masked. The board reached 83.7–85.4 °C with thermal limiting. The variation
+and the endpoint-only temperature readings leave the sustained timing
+cost unresolved. The placement stays on this approach. A wider planting
+pass and a reference-quality art review remain open.
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
