@@ -814,7 +814,11 @@ The [horizontal cut face change](STATUS.md#materializer-horizontal-cut-faces--20
 makes the exposed material legible on closed CAD workpieces. The
 [comparison](playtest-iteration.md#exposed-cad-surfaces-at-the-horizontal-cut)
 checks the same camera and section position, the open hole and local
-selection on the source part.
+selection on the source part. The
+[cut-face colour release](STATUS.md#materializer-cut-face-colour--2026-12-06)
+keeps dark graphite distinct from bronze and ivory under the same table
+lighting. Matching Pi 5 views cover both profiles. The uncut CAD
+and authored glTF swatches retain their sampled colours.
 
 The [tabletop lighting candidate](playtest-iteration.md#active-tabletop-lighting-candidate)
 demonstrates the cyan accent and inspection key in the normal and lightweight

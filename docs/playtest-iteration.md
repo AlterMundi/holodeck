@@ -2554,3 +2554,36 @@ uses the normal table entry and controls, then clicks the annular face,
 hides the sleeve and clears the section. The Raspberry Pi 5 fixture passes in Normal and Livianos using Chromium
 with hardware V3D. Simultaneous signed-in acceptance remains open in
 [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
+## Materializer cut-face colour across finishes
+
+A matched 860 × 560 tabletop fixture loaded the same shapes as CAD
+and as a complete glTF presentation. The swatches pair dark graphite,
+ivory and bronze. The authored glTF contains rough graphite, glazed
+ivory and metallic bronze. In the unchanged browser comparison the
+original CAD and authored-material patches measured the same colours
+before and after. Rotating the authored glTF exercised its existing
+worktable presentation. The sampled ivory faces had no RGB near-white
+clipping. The room's environment was present in both graphics
+profiles. The screen is a focused three-material comparison.
+
+At a 55% horizontal cut the previous graphite face acquired a tan
+finish through a fixed blend toward gold. The new section material
+uses a bounded brightness adjustment to the source colour. The matte
+surface remains distinguishable from the original side. The change
+only affects the section's display material. It retains the section's
+hole, geometry and picking behavior from #188.
+
+The browser captures and the Pi 5 V3D runs used the existing table
+entry and controls. The controlled device sessions are separate from
+a simultaneous visit by two authenticated participants.
+
+At the matched positions on Pi 5 V3D, the graphite cap's CIELAB b*
+changed from +32.9 to −8.3 in Normal and +25.7 to −5.0 in Livianos.
+In both profiles the graphite cap remains about 11 L* lighter than
+its own unchanged side. The bronze cap remains lighter and yellow,
+and the sampled ivory cap has no near-white clipping. Position,
+orientation, projection, draw count and triangle count matched
+within each before/after pair. The uncut preview screen sampled
+frame times in separate short runs. These samples do not measure
+a frame-time delta for the colour-only change.
