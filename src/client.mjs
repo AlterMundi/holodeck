@@ -36,6 +36,7 @@ const selectSpaceTerrain=space=>{if(space?.outdoorTerrain===TOROIDAL_TERRAIN.id)
 import {TOROIDAL_SUN,ToroidalTerrainRenderer,toroidalSunDirection} from './toroidal-terrain-renderer.mjs';
 import {bindFlightSpaceGesture} from './flight-space-gesture.mjs';
 import {bindToroidalMml, readToroidalCameraBookmark} from './toroidal-mml.mjs';
+import {toroidalTravelYaw} from './toroidal-locomotion.mjs';
 import {FlightWake} from './flight-wake.mjs';
 import {WaterSplash} from './water-splash.mjs';
 import {exteriorSample} from './avatar-medium.mjs';
@@ -1489,15 +1490,22 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           item={avatar,connection:peer.connectionId,previous:peerAnchor.clone(),yaw:0};
           peerCompanions.set(pair.participant,item);
         }
-        if(item.tracking&&item.atTable===atTable){
+        const outdoor=!atTable&&outsideRing();
+        if(item.tracking&&item.atTable===atTable&&item.outdoor===outdoor){
           const dx=peerAnchor.x-item.previous.x,dz=peerAnchor.z-item.previous.z;
-          if(dx*dx+dz*dz>(atTable?.00004:.001))item.yaw=Math.atan2(dx,dz);
+          if(outdoor){
+            const dy=peerAnchor.y-item.previous.y;
+            item.yaw=toroidalTravelYaw(peerAnchor,dx,dy,dz)??item.yaw;
+          }else if(dx*dx+dz*dz>(atTable?.00004:.001)){
+            item.yaw=Math.atan2(dx,dz);
+          }
         }
         item.previous.copy(peerAnchor);
         item.atTable=atTable;
+        item.outdoor=outdoor;
         item.tracking=true;
         const flying=!atTable&&(pose==='fly'||pose==='fly-fast');
-        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor:!atTable&&outsideRing(),colliders,
+        item.avatar.update({position:peerAnchor,yaw:item.yaw,outdoor,colliders,
           table:atTable?peerTable:null,explicitFlight:flying,grounded:!atTable&&!flying,visible:pair.kind!=='eko'||
             item.avatar.figure?.root.name==='Eko companion',seconds:presentationSeconds});
       }
