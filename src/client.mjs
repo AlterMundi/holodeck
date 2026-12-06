@@ -68,7 +68,7 @@ import {projectRoomSurface} from '../art/collection/appearance-study/viewer/surf
 import {nearestCreationPosition} from './world-layout.mjs';
 import { Networked3dWebExperienceClient, DefaultVirtualJoystickPlugin } from '@mml-io/3d-web-experience-client';
 import { ThreeJSWorldRenderer } from '@mml-io/3d-web-threejs';
-import {Box3, Color, DirectionalLight, PCFShadowMap, SpotLight, Vector3 } from 'three';
+import {Box3, Color, DirectionalLight, PCFShadowMap, Ray, SpotLight, Vector3 } from 'three';
 import { WORKSHOP, workshopColour } from './workshop.mjs';
 import { saveIntent, loadIntent, archiveIntent, sameActor, nativeRetryRoute } from './client-intents.mjs';
 import { NativeAvatarLayer } from './native-avatar.mjs';
@@ -1720,9 +1720,18 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const groundCrouch=()=>!tableFlight.active&&(!outsideRing()||!flightEnabled&&radialMovementMode==='ground')&&
       client.getCharacterManager().localController?.characterOnGround&&
       (client.keyInputManager?.isKeyPressed('alt')||touchControls.crouching());
+    const landingSupportRay=new Ray();
     const releaseFlightAnimation=bindFlightAvatarAnimation(renderer.characterManager,()=>({
       outdoor:outsideRing(),flying:flightEnabled,boosting:localFlightBoost(),grounded:client.getCharacterManager().localController?.characterOnGround,table:tableFlight.active,tabletopPlayers:tabletopPlayers(),
       steeringFlight,
+      hasColliderSupport:(position,up)=>{
+        const collisions=client.getCharacterManager().localController?.config.collisionsManager;
+        if(!collisions)return false;
+        landingSupportRay.origin.copy(position).addScaledVector(up,.06);
+        landingSupportRay.direction.copy(up).negate();
+        const hit=collisions.raycastFirst(landingSupportRay,.10);
+        return Boolean(hit&&up.dot(hit[1])>.45);
+      },
       peerPoses:poses.peers,gestures:poses.gestures,peerGaze:points.gazes,gaze:tableGaze,wake:!entering&&!moving&&drawWorld?flightWake:null,trample:!entering&&!moving&&drawWorld?grass:null,glanceMotion:!companion.motion.matches&&!document.hidden,
       trickAge:(performance.now()-trickStarted)/1000,
       aimPitch:aiming()?Math.PI/2-options.coreCameraManager.phi:null,loopPitch:flightEnabled?releaseOrbit.steerPhi()-Math.PI/2:releaseOrbit.pitch(),

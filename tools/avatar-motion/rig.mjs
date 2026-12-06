@@ -80,6 +80,15 @@ export function humanAvatar(file){
   return {root,mesh};
 }
 
+export async function skinnedHumanAvatar(file){
+  const {scene}=await parseGlb(new URL(file,assets));
+  const root=new Group();
+  root.add(scene);
+  root.getMesh=()=>scene;
+  scene.userData.file=file;
+  return {root,mesh:scene};
+}
+
 // The stock locomotion clips, blended over the rig the way a mixer would.
 export async function stockLocomotion(mesh){
   const mixer=new AnimationMixer(mesh);

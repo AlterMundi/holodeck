@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {AnimationClip,Bone,Group,QuaternionKeyframeTrack,Vector3,VectorKeyframeTrack} from 'three';
+import {AnimationClip,Bone,BufferAttribute,BufferGeometry,Group,QuaternionKeyframeTrack,Skeleton,SkinnedMesh,Vector3,VectorKeyframeTrack} from 'three';
 import {bindPersonalAvatarLanding,landingBlendWeight} from '../src/personal-avatar-landing.mjs';
 
 test('the authored landing layers onto the animated bones and restores their prior pose',()=>{
@@ -56,4 +56,36 @@ test('landing keeps the lowest boot at ground-gait height while the knees bend',
   landing.restore();
   assert.ok(mesh.position.length()<1e-9);
   assert.equal(pelvis.quaternion.z,0);
+});
+
+test('terrain contact follows the loaded sole and restores the prior mesh offset',()=>{
+  const character=new Group(),mesh=new Group(),foot=new Bone();
+  character.rotation.z=.42;
+  character.scale.setScalar(.7);
+  character.add(mesh);
+  mesh.add(foot);
+  foot.name='foot_l';
+  foot.position.y=.2;
+  mesh.animations=[new AnimationClip('hero_landing',1,[
+    new QuaternionKeyframeTrack('foot_l.quaternion',[0,1],[0,0,0,1,0,0,0,1]),
+  ])];
+  const geometry=new BufferGeometry();
+  geometry.setAttribute('position',new BufferAttribute(new Float32Array([0,.1,0]),3));
+  geometry.setAttribute('skinIndex',new BufferAttribute(new Uint16Array([0,0,0,0]),4));
+  geometry.setAttribute('skinWeight',new BufferAttribute(new Float32Array([1,0,0,0]),4));
+  const skin=new SkinnedMesh(geometry);
+  mesh.add(skin);
+  character.updateMatrixWorld(true);
+  skin.bind(new Skeleton([foot]));
+  const landing=bindPersonalAvatarLanding(mesh),point=new Vector3();
+  const up=new Vector3(0,1,0).applyQuaternion(character.quaternion);
+  const clearance=()=>skin.localToWorld(skin.getVertexPosition(0,point)).dot(up);
+  landing.settleOnTerrain(up,p=>p.dot(up),.1,0);
+  character.updateMatrixWorld(true);
+  assert.ok(Math.abs(clearance()-.005)<1e-7);
+  landing.restore();
+  character.updateMatrixWorld(true);
+  assert.ok(Math.abs(clearance()-.07)<1e-7);
+  assert.ok(mesh.position.length()<1e-9);
+  assert.deepEqual(character.position.toArray(),[0,0,0]);
 });
