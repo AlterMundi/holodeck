@@ -180,15 +180,12 @@ Continue the wider moving scene and independent participant acceptance
 through [world art #3](https://github.com/AlterMundi/holodeck/issues/3) and
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
-The [shoreline candidate](https://github.com/AlterMundi/holodeck/pull/222)
-`dbf537bf8ffb` keeps the treatment near the waterline and fades its new
-bank reflection as the camera submerges. The exact candidate matched the
-existing browser along the
-[touch swim and flight round trip](https://github.com/AlterMundi/holodeck/pull/222#issuecomment-7456333480)
-on Pi 5 Livianos. The
-[two-viewer depth check](https://github.com/AlterMundi/holodeck/pull/222#issuecomment-7456290076)
-confirmed independent camera effects in the same exterior. The candidate
-remains a draft pending Opus review and signed-in participant checks.
+The [shoreline release](STATUS.md#shore-contact-readability--2026-12-06)
+keeps the treatment near the waterline and fades its new bank reflection as
+the camera submerges. Both Pi 5 graphics profiles verified the night view.
+Two browser fixtures verified independent camera depth in the same exterior.
+Independent signed-in participant acceptance remains open in
+[water effects #93](https://github.com/AlterMundi/holodeck/issues/93).
 The [Moia ramp at night](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7455943958)
 remains walkable in both physical graphics profiles. Its illuminated
 hatch reads farther away than the dark foot of the ramp. The

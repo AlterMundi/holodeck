@@ -1,5 +1,25 @@
 # Current MVP work
 
+## Shore contact readability · 2026-12-06
+
+Protected release `b2373ed46c19` serves
+[#222](https://github.com/AlterMundi/holodeck/pull/222) from main `1ec2223`.
+The installed rollback is `fa31ea61b8fd`. The 41,594,880-byte archive
+changes the Brotli client and its inventory entry. All 105 installed members
+and the served client matched. Receiving configuration, world run and edition
+matched, and protected HTTPS still uses shared sign-in.
+
+At night, both Pi 5 graphics profiles showed more definition where water
+meets damp ground. The offshore samples matched. The new bank reflection
+fades when the camera submerges. Two simultaneous browser fixtures verified
+independent camera depth, and a touch-emulated browser completed the flight,
+dive and surface round trip. The current physical timing samples were
+affected by thermal throttling. The earlier controlled timing comparison in
+[#222](https://github.com/AlterMundi/holodeck/pull/222) used the same shader.
+GitHub CI passed. Local Node 24 reported 727 passes and seven optional skips.
+Independent signed-in participant acceptance remains open in
+[#93](https://github.com/AlterMundi/holodeck/issues/93).
+
 ## Map and Topics pointer ownership · 2026-12-06
 
 Protected release `fa31ea61b8fd` serves
