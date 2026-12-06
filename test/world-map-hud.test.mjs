@@ -88,7 +88,7 @@ test('rotating an open room map keeps its current destination and action scope',
   ]);
   assert.deepEqual(updates[0].components.find(({id})=>id==='body').children,['map','controls']);
   assert.equal(updates[2].value.destination,'1');
-  assert.equal(updates[2].value.heading,'Mapa · 2/2');
+  assert.equal(updates[2].value.heading,'2 de 2');
   const portrait=updates[3].components;
   assert.deepEqual(portrait.find(({id})=>id==='title').label,{'@path':'/heading'});
   assert.equal(portrait.find(({id})=>id==='previous').label,'Destino anterior');

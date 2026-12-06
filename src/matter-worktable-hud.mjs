@@ -970,16 +970,17 @@ export class MatterWorktableHud{
     const mapTakesFocus=this.mapPresented&&(this.workspace?.compact()||this.map.compact);
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
     const mapOwnsDock=focusedSurface===worldMapId&&this.map.layout==='portrait-short';
+    const moveDockFocus=mapOwnsDock&&!this.mapOwnsDock&&this.hud.currentFocus()?.surfaceId===toolbeltId;
     if(this.toolGroup&&this.toolGroup.visible===mapOwnsDock){
       this.toolGroup.visible=!mapOwnsDock;
       this.layer.invalidate();
     }
     if(focusedSurface===this.modalScope&&mapOwnsDock===this.mapOwnsDock)return;
     const enteringMap=focusedSurface===worldMapId&&this.modalScope!==worldMapId;
-    const moveDockFocus=mapOwnsDock&&!this.map.layoutFocus&&this.hud.currentFocus()?.surfaceId!==worldMapId;
     if(this.windows.drag?.id===worldMapId)this.windows.cancelDrag();
     this.modalScope=focusedSurface;
     this.mapOwnsDock=mapOwnsDock;
+    this.document.body.toggleAttribute('data-compact-map',mapOwnsDock);
     this.hud.setInteractionScope(focusedSurface?{
       surfaceIds:focusedSurface===teleportHudId?[teleportHudId,teleportViewId,toolbeltId,worldMapId]:
         !mapOwnsDock&&[worldMapId,settingsId].includes(focusedSurface)?[focusedSurface,toolbeltId]:[focusedSurface],
@@ -1669,6 +1670,7 @@ export class MatterWorktableHud{
     this.document.body.removeAttribute('data-touch-moving');
     this.document.body.removeAttribute('data-compact-matter');
     this.document.body.removeAttribute('data-native-settings-available');
+    this.document.body.removeAttribute('data-compact-map');
     this.document.body.style.removeProperty('--holodeck-notice-bottom');
     this.collectionTable.panel.removeAttribute('data-spatial');
   }

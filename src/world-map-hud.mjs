@@ -121,7 +121,7 @@ export class WorldMapHud{
     const canvas=this.panel.querySelector('#world-minimap');
     this.raster=!map&&!canvas.hidden;
     const mapLabel=(this.raster&&canvas.getAttribute('aria-label'))||'Mapa y posición actual';
-    const heading=count>1?'Mapa · '+String(this.index+1)+'/'+count:'Mapa';
+    const heading=count>1?String(this.index+1)+' de '+count:'Mapa';
     const value={scope:this.scope,mapLabel,heading,hasTerrain:this.raster,hasRoomMap:!this.raster,
       formatLabel:this.circular?'Vista cuadrada':'Vista circular',marks:map?.marks??[],viewer:map?.viewer??null,selected:map?.selected??'',
       bounds:{minX:-6,maxX:6,minZ:-6,maxZ:6},destination:current?.id??'',
