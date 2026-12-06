@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Materializer cut-face colour · 2026-12-06
+
+Protected release `704d6aa00a03` applies
+[#190](https://github.com/AlterMundi/holodeck/pull/190). The installed
+rollback is `056320b68f87`. All 103 installed files and the served client
+and review worker matched. The receiving configuration, world run and
+edition matched. The HTTPS entry retains the existing sign-in. The
+archive remains the same size, and the Brotli client is 684 bytes smaller.
+
+The cut surface preserves the underlying CAD part colour. The
+[swatch comparison](playtest-iteration.md#materializer-cut-face-colour-across-finishes)
+covers ivory, graphite and bronze at a fixed 55% cut and the authored
+glTF presentation at normal inspection. On Pi 5 V3D, both profiles
+preserve the dark graphite tone and a distinct cut face with identical
+draw and triangle counts within each pair. Simultaneous signed-in
+visitor evidence remains in [Matter #20](https://github.com/AlterMundi/holodeck/issues/20).
+
 ## Materializer horizontal cut faces · 2026-12-06
 
 Protected release `056320b68f87` applies the browser change from
