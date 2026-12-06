@@ -1031,8 +1031,10 @@ The [current-build Pi 5 comparison](https://github.com/AlterMundi/holodeck/issue
 isolated three draw calls and 12,916 triangles from the same camera.
 The [cooled follow-up](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7456058009)
 found median GPU times within 0.41 ms across the three steady samples.
-The short fixed-camera result leaves sustained moving cost and wider
-placement open.
+The [moving Pi 5 comparison](environment-art-revamp.md#sand3d-on-the-moving-flagstone-approach)
+recorded the same three extra calls along the walked approach. Frame
+intervals varied in both directions on the hot board. Sustained timing
+and wider placement remain open, and the 14 plants stay on this verge.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
