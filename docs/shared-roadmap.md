@@ -133,8 +133,13 @@ the Residencia and its former Matter route. The
 leads to its Bridge and
 [enclosed topic cabins](environment-art-revamp.md#moia-trek-topic-cabin-enclosure).
 The physical guest round trip passed in Normal and Livianos from the public
-ramp arrival. Independent signed-in participant checks remain open.
-Keep the playable-workshop requirement in [#12](https://github.com/AlterMundi/holodeck/issues/12)
+ramp arrival. The paired-human fixture on the same package walked from the
+ramp to the Bridge, entered an authorized topic cabin and returned facing
+the hall. Independent signed-in participant checks remain open. The cabin
+has a project station. The Materializador worktable and collection still
+belong to the archived room, and Taller Claymon belongs to a separate house.
+Track the reachable Materializador route and its exact project editions in
+[#12](https://github.com/AlterMundi/holodeck/issues/12#issuecomment-7455813290)
 and the material comparisons in [#20](https://github.com/AlterMundi/holodeck/issues/20).
 
 The [night woodland comparison](environment-art-revamp.md#woodland-readability-at-night)
