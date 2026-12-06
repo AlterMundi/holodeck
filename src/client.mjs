@@ -1239,7 +1239,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       pinned:Boolean(activeSpace?.topic)&&['talk','map','projects'].includes(id),
       disabled:element.disabled,
       pressed:element.getAttribute(['fullscreen','mic','speaker'].includes(id)?'aria-pressed':'aria-expanded')==='true',
-    }])),{cinema:{label:'Cine',visible:!operating,disabled:moving||entering||renderer.composer.renderer.xr.isPresenting,pressed:cinemaMode},
+    }])),{topics:{label:$('#topics-open').textContent.trim(),
+      visible:operating&&!$('#topics-open').hidden&&$('#conversation-panel').hidden&&
+        !document.querySelector('#content-visit:not([hidden]):not(.is-walking)'),
+      disabled:moving||entering},
+      cinema:{label:'Cine',visible:!operating,disabled:moving||entering||renderer.composer.renderer.xr.isPresenting,pressed:cinemaMode},
       flight:{label:'Volar',visible:!operating&&touchFlightAvailable(),pinned:true,pressed:flightEnabled},
       teleport:{label:'Teletransporte',visible:!operating,disabled:moving||entering,
       pressed:Boolean(matterHud?.teleport.group)}});
@@ -1335,6 +1339,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
           toggleTeleport();return;
         }
         if(id==='resumeTable'){workspace.set('table',true);syncWorkspace();focusWorkspace();return;}
+        if(id==='topics'){$('#topics-open').click();return;}
         if(id==='mic')matterHud.teleport.close();
         if(id==='endVisit'){if(visitAllowed())void contentVisitor?.endVisit();return;}
         if(id!=='activity'&&id!=='visit'){tools[id]?.click();return;}
@@ -1369,6 +1374,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         workspace.set('table',active);
         syncWorkspace();
         document.body.classList.toggle('is-operating-matter',active);
+        if(active&&document.activeElement===$('#topics-open'))matterHud.focusWorld();
         if(!active){
           pointRequest?.controller.abort();
           worktableNavigation.unmount(tableFlight);
@@ -2869,6 +2875,11 @@ async function enterTopicRoom(topic,hall=false,home=false,slot){
 topicExplorer=mountTopicExplorer(document,query=>ensureSharedConversation().readTopicRooms(query),enterTopicRoom,{
   canOpenNative:()=>!moving&&!entering&&matterHud?.canOpenTopics(),
   releaseInput:()=>releaseBeaconInput(client),
+  restoreLauncherFocus:()=>{
+    if(!document.body.matches('.is-operating-matter[data-a2ui-toolbelt]'))return false;
+    if(!matterHud?.focusTool('topics'))focusWorkspace();
+    return true;
+  },
 });
 async function paintGeneralCompanion(host){
   const portrait=$('#conversation-companion');
