@@ -72,6 +72,27 @@ test('descent and contact continue each arm from the displayed pose on both rigs
   }
 });
 
+test('water can interrupt a partially weighted descent without reweighting the visible arms',()=>{
+  for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb']){
+    const {root,mesh}=avatar(file),rig=bindHumanoidFlightRig(mesh);
+    root.rotateZ(.21);root.rotateY(1.37);
+    const arms=['upperarm_l','lowerarm_l','upperarm_r','lowerarm_r'].map(name=>mesh.getObjectByName(name));
+    const up=new Vector3(0,1,0).applyQuaternion(root.quaternion);
+    const point=arms[0].getWorldPosition(new Vector3()).addScaledVector(up,-.06);
+    const step=1/60;
+    const draw=(mode,time,water=null)=>{
+      rig.restore();
+      rig.apply(root,{mode,time,water,step,weight:.43,stroke:1,forward:.85,boost:mode==='hover'?1:0});
+      return arms.map(bone=>bone.quaternion.clone().normalize());
+    };
+    for(let i=0;i<30;i++)draw('hover',i*step);
+    draw('descend',0);
+    const before=draw('descend',step);
+    const after=draw('swim',0,{up,point});
+    after.forEach((q,i)=>assert.ok(q.angleTo(before[i])<.055,file+' '+i+' '+q.angleTo(before[i])));
+  }
+});
+
 for(const file of ['avatar-1-bodyA-skin01.glb','avatar-2-bodyB-skin03.glb','avatar-3-bodyA-skin05.glb','avatar-4-bodyB-skin07.glb']){
   test('authored flight retargets and restores '+file,()=>{
     const {root,mesh}=avatar(file);

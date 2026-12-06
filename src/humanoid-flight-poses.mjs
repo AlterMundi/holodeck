@@ -243,11 +243,11 @@ export function bindHumanoidFlightRig(mesh){
   const shoulder=new Vector3(),waterUp=new Vector3();
   const constrainedArms=[false,false];
   const blendingArms=[false,false];
-  let blendTime=0,blendDuration=.24,blendLocal=false;
+  let blendTime=0,blendDuration=.24,blendKind=null;
   let previousSurface=false,previousAir=false,previousClip=null;
   function clearArmTransition(){
     blendTime=0;
-    blendLocal=false;
+    blendKind=null;
     previousSurface=previousAir=false;
     previousClip=null;
   }
@@ -279,7 +279,7 @@ export function bindHumanoidFlightRig(mesh){
     apply(character,{mode,time,forward=0,weight,lowerWeight=weight,torsoWeight=weight,step,bank=0,boost=0,boostRelease=0,style=null,climb=0,rest=null,restAmount=0,
       stroke:strokeWeight=0,strokeTime=time,water=null,softLanding=true}){
       if(weight<=0)clearArmTransition();
-      if(blendLocal&&!softLanding){blendTime=0;blendLocal=false;}
+      if(blendKind==='dry'&&!softLanding){blendTime=0;blendKind=null;}
       if(weight<=0&&lowerWeight<=0)return;
       const name=mode==='swim'?'tread':clips[mode]?mode:'hover';
       sample(name,time);
@@ -330,12 +330,16 @@ export function bindHumanoidFlightRig(mesh){
       const landing=softLanding&&!submergedArms&&!leaving&&previousAir&&previousClip!==name&&
         (name==='descend'||name==='land');
       if(entering||leaving||landing){
+        // Water normally blends body-frame targets. If it interrupts a
+        // displayed local blend, keep that space so the mixer weight is
+        // not applied a second time to its starting pose.
+        const local=landing||blendTime>0&&blendKind!=='water-body';
         for(let side=0;side<limbs.length;side++){
           blendingArms[side]=landing||entering||constrainedArms[side]||(blendTime>0&&blendingArms[side]);
           if(blendingArms[side])for(const limb of limbs[side].slice(0,2))
-            limb.transitionPose.copy(landing?limb.armShown:limb.armPose);
+            limb.transitionPose.copy(local?limb.armShown:limb.armPose);
         }
-        blendLocal=landing;
+        blendKind=landing?'dry':local?'water-local':'water-body';
         blendDuration=landing?.18:.24;
         blendTime=blendDuration;
       }
@@ -384,7 +388,7 @@ export function bindHumanoidFlightRig(mesh){
           if(lane<2){
             // Recover from the pose that was actually shown. On entry the
             // arms cross the surface, then obey the full waterline constraint.
-            if(release>0&&blendingArms[side]&&!blendLocal)target.slerp(item.transitionPose,release);
+            if(release>0&&blendingArms[side]&&blendKind==='water-body')target.slerp(item.transitionPose,release);
             item.armPose.copy(target);
           }
           target.premultiply(bodyWorld).premultiply(parentWorld.invert());
@@ -392,11 +396,8 @@ export function bindHumanoidFlightRig(mesh){
           if(lane<2){
             // Decelerate from the displayed arm at descent and on contact.
             // The base gait and the landing rig keep ownership of the feet.
-            if(release>0&&blendLocal){
+            if(release>0&&blendingArms[side]&&blendKind!=='water-body'){
               item.bone.quaternion.slerp(item.transitionPose,release);
-              // If water interrupts this blend, start at the displayed arm
-              // in the body frame expected by the waterline transition.
-              item.armPose.copy(item.bone.quaternion).premultiply(parentWorld.invert()).premultiply(bodyInverse);
             }
             item.armShown.copy(item.bone.quaternion);
           }
