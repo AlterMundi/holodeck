@@ -150,9 +150,11 @@ test('every admitted visitor walks through the public ship; only its audience se
     interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[],links:[]}],
     matterCollection:{room:matter,projects:[{id:'fixture',resources:['a'.repeat(32)]}]},
     moiaShip:{actorRef:owner,parcel:'parcel-east-3'},moiaShipParcel:'parcel-west-1',releaseControllerRef:owner,
+    worldSocketBeingRef:being,
     identityResolver:async req=>{
-      const id=req.headers.cookie?.includes('as=owner')?owner:req.headers.cookie?.includes('as=guest')?guest:null;
-      return id&&{id,ref:id,kind:'human',rights:['observe']};
+      const cookie=req.headers.cookie??'';
+      const id=cookie.includes('as=owner')?owner:cookie.includes('as=daimon')?being:cookie.includes('as=guest')?guest:null;
+      return id&&{id,ref:id,kind:id===being?'daimon':'human',rights:['observe']};
     },
     nativeFactory:()=>({availability:async()=>({available:true}),topicRoom:async(actor,ref,includeProjects)=>{
       if(actor.ref!==owner)throw Object.assign(Error('Unavailable'),{code:'topic-room-unavailable'});
@@ -171,7 +173,7 @@ test('every admitted visitor walks through the public ship; only its audience se
     return {Cookie:cookie+'; '+entry.headers.get('set-cookie').split(';')[0],Origin:'https://world.test','Content-Type':'application/json'};
   };
   const request=(headers,path,body)=>fetch(base+'api/'+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
-  const own=await login('owner'),other=await login('guest');
+  const own=await login('owner'),peer=await login('daimon'),other=await login('guest');
   const parts=await splitWalkIn(readFileSync(new URL('moia-v10.glb',kitDir)));
 
   // The guest: public hull, hall and colliders; nothing of the Bridge.
@@ -214,6 +216,11 @@ test('every admitted visitor walks through the public ship; only its audience se
   assert.equal(mine.moiaShip.stations.length,6);
   assert.equal(mine.moiaShip.doors.length,2);
   assert.equal(mine.orchestrationBridge,true);
+  const daimonView=await (await request(peer,'space?live=1')).json();
+  assert.deepEqual(daimonView.moiaShip,mine.moiaShip);
+  assert.equal(daimonView.orchestrationBridge,true);
+  assert.equal((await asset(peer,WALK_IN_PARTS.bridge)).status,200);
+  assert.equal((await request(peer,'bridge-project?room='+topic)).status,404,'topic access still requires native authorization');
   const bridge=await asset(own,WALK_IN_PARTS.bridge);
   assert.equal(bridge.status,200);
   assert.ok(Buffer.from(await bridge.arrayBuffer()).equals(parts[WALK_IN_PARTS.bridge]));

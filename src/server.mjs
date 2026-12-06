@@ -683,8 +683,8 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     }
     return [...seen.values()];
   }
-  const bridgeReader=actor=>actor?.kind==='human'&&actor.ref===releaseControllerRef&&
-    inScope(actor,bridgeScope)&&(ship?ship.allows(actor):!hallBridge||allowedResidenceHall(actor));
+  const bridgeReader=actor=>inScope(actor,bridgeScope)&&(ship?ship.allows(actor):
+    actor?.kind==='human'&&actor.ref===releaseControllerRef&&(!hallBridge||allowedResidenceHall(actor)));
   function describeSpace(actor,includeSky=false){
     if(spaces.fenced)throw new RoomError('space-uncertain','Room placement needs recovery');
     const view=spaces.view(actor),selectedRoom=spaces.room(view.id),
