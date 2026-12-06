@@ -1588,7 +1588,10 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     const render=renderer.render.bind(renderer),dispose=renderer.dispose.bind(renderer);
     const filterSelf=createSelfAvatarFilter(id=>client.getUserProfile(id));
     const draw=renderer.composer.render.bind(renderer.composer);
-    const mainCamera=renderer.threeJSCameraManager.mainCamera;
+    const {mainCamera,flyCamera}=renderer.threeJSCameraManager;
+    // The cinematic view shares the world's horizon with the player camera.
+    flyCamera.far=mainCamera.far;
+    flyCamera.updateProjectionMatrix();
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
       readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
