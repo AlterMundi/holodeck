@@ -521,10 +521,23 @@ with `CrGpuMain` on one clock. Both traces reported zero loss.
 | Normal water | 7.46 s | 7.26 s | 139 ms |
 | Normal hull marker | 2.63 s | 2.61 s | 3 ms |
 
-The trace does not identify individual commands or driver functions
-inside those longer batches. The traced movement samples took 50.6 s
+The process trace does not identify individual commands inside those
+longer batches. The traced movement samples took 50.6 s
 and 82.4 s. Use the earlier untraced runs to compare ordinary visit
 latency. The captures trace one fixture walker per run.
+
+A separate Livianos visit aligned Chromium's trace with 49 Hz
+user-mode samples from the GPU process's main thread. Symbols came from
+the installed Mesa Gallium build ID
+`7a805b07bc4fff50534211c2b465dce7a2d29397`.
+Gallium was executing in 354 of the 379 samples during the water query
+and 114 of the 128 samples during the hull-marker query. Both intervals
+included native V3D shader compilation, register allocation and
+copy propagation. The water interval also repeatedly contained
+`v3d_update_compiled_fs` and register spilling. The sample window
+identifies late driver compilation in the command stream. Attribution
+to the initiating draw and individual shader variants remains open.
+[Raspberry Pi Mesa symbol packages](https://archive.raspberrypi.com/debian/pool/main/m/mesa/).
 
 In a separate comparison, the trial client preserved the MML composer's
 initial sky capture and skipped its first scheduled refresh unless a
