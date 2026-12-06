@@ -792,7 +792,11 @@ addresses the prompt and dock overlap in #16 and is
 The [packaged Sand3D verge](playtest-iteration.md#packaged-sand3d-verge-on-the-flagstone-approach)
 is selected for the near approach in Normal. The exact device screens
 covered the running game, route clearance and zero model fetches
-in Livianos on Raspberry Pi 5. The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
+in Livianos on Raspberry Pi 5. The December 6 browser regression screen
+kept all 14 placements and the walkable path on the served
+`7de4526ab182` and the street-lot and passage candidate `4543ebfe8782`.
+Both Normal runs used the same 84,010 encoded model bytes.
+The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
 adds filtered colour variation around the existing route, with matched
