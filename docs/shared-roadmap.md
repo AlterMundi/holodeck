@@ -265,7 +265,10 @@ The [topic map labels](STATUS.md#topic-map-marking-and-return--2026-12-06)
 are live. Fixture recovery preserved keyboard focus and the marked exit.
 The [Topics overlap fix](STATUS.md#map-and-topics-pointer-ownership--2026-12-06)
 is live. The spatial and browser maps keep pointer priority while visible.
-The [Topics launcher candidate](a2ui-migration.md#room-map-during-renderer-recovery) moves ordinary navigation to the spatial toolbelt and keeps the browser launcher for recovery. Track qualification and receiving in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+The [spatial Topics launcher](STATUS.md#spatial-topics-launcher--2026-12-06)
+is live. A topic cabin fixture confirmed the map and recovery handoffs.
+Physical handset and independent participant checks remain in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 The preceding [night sky and water treatment](https://github.com/AlterMundi/holodeck/pull/138)
 first served in `2b7eebd7cbf8`.

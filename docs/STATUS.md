@@ -1,5 +1,26 @@
 # Current MVP work
 
+## Spatial Topics launcher · 2026-12-06
+
+Protected release `0f6c91d25e13` serves
+[#235](https://github.com/AlterMundi/holodeck/pull/235) from main `21679a7`.
+Installed rollback is `f3c8d8c8aebe`. The 41,605,120-byte archive changes
+the HTML, compressed browser client and package inventory. The 105
+installed members and served client matched. Receiving configuration, world
+run and edition matched. Protected HTTPS still uses shared sign-in.
+
+Topics opens from the spatial toolbelt during ordinary navigation. The
+visible map takes pointer priority, and the compatible browser launcher
+takes over when both WebGL contexts are lost. The exact SwiftShader cabin
+fixture confirmed mouse and keyboard activation, focus on closing, map
+priority, dual loss and restoration with the same Topics focus. The exact
+Pi 5 V3D fixture used emulated touch at 360px portrait in Livianos and
+667px landscape in Normal. Both profiles completed activation and focus
+return. At 360px the explorer uses the existing browser dialog. GitHub CI
+passed and local Node 24 passed 727 tests with seven optional skips.
+Independent signed-in participant and physical handset checks remain open
+under [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Dry spur readability · 2026-12-06
 
 Protected release `f3c8d8c8aebe` serves
