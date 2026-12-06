@@ -824,7 +824,7 @@ export class MatterWorktableHud{
 
   restoreTopicsFocus(){
     if(!this.layer.canRender)return false;
-    return this.focusTool('topics',{afterPaint:true});
+    return this.focusTool('topics')||this.focusTool('topics',{afterPaint:true});
   }
 
   focusTool(name,{afterPaint=false}={}){

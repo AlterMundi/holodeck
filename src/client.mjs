@@ -2051,7 +2051,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       matterComposerHadFocus=matterComposerFocused;
       matterHud.update((!collectionRoom&&!characterRoom)||needsSync||
         opaqueVisit||otherToolModal||topicsDialogOpen&&!matterHud.active||settingsOpen,
-        !entering&&!moving&&drawWorld&&!opaqueVisit&&!toolModal,quietTouch&&!settingsOpen);
+        !entering&&!moving&&drawWorld&&!opaqueVisit&&!otherToolModal,quietTouch&&!settingsOpen);
       if(matterHud.actionWheel.active&&!favoriteWheelAvailable())matterHud.actionWheel.close();
       characterTable.render(tableNow);
       garden.update(inside&&!moving&&activeSpace.playableInterior?activeSpace.id:null);gardenMarkers();
