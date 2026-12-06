@@ -1,4 +1,5 @@
 import {indexMatterPart} from './matter-contact.mjs';
+import {MatterSectionSurface} from './matter-section-surface.mjs';
 import {pointingBounds} from './tabletop-point-view.mjs';
 import {AnimationMixer,Box3,BufferAttribute,BufferGeometry,DoubleSide,Group,Mesh,MeshStandardMaterial,Plane,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -131,6 +132,7 @@ function options(select,rows){
 export class CollectionWorktable{
   constructor({base,scene,panel,webgl,onSharedChange,onReference,onPoint}){
     Object.assign(this,{base,scene,panel,webgl,onSharedChange,onReference,onPoint,yaw:0,editions:[],hidden:new Set()});
+    this.sectionSurface=new MatterSectionSurface();
     this.details=panel.querySelector('details');
     this.project=panel.querySelector('[data-project]');
     this.sceneChoice=panel.querySelector('[data-scenes]');
@@ -270,6 +272,7 @@ export class CollectionWorktable{
 
   update(player,anchor,canDiscuss){
     const now=performance.now();
+    this.sectionSurface.update(this.model,now);
     if(this.model?.mixer)this.model.mixer.update(Math.min(.1,(now-(this.lastFrame??now))/1000));
     this.lastFrame=now;
     this.anchor=anchor;
@@ -460,13 +463,17 @@ export class CollectionWorktable{
       // The inspection cut opens the mesh. It still casts from the remaining faces.
       mesh.material.shadowSide=clipping?DoubleSide:null;
     }
-    if(frameChanged)this.model.frameRevision=(this.model.frameRevision??0)+1;
+    if(frameChanged){
+      this.model.frameRevision=(this.model.frameRevision??0)+1;
+      this.sectionSurface.invalidate();
+    }
     this.discuss.textContent=this.part.value?'Conversar sobre esta pieza':'Conversar sobre este modelo';
     this.visibility.disabled=!this.part.value;
     this.visibility.textContent=this.hidden.has(this.part.value)?'Mostrar pieza':'Ocultar pieza';
   }
 
   removeModel(){
+    this.sectionSurface.clear();
     this.model?.mixer?.stopAllAction();
     if(this.model)disposeModel(this.model.group);
     this.model=null;this.shown=null;this.review=null;

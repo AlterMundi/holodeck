@@ -87,7 +87,7 @@ export class CollectionContactShadow{
     model.updateWorldMatrix(true,true);
     this.maskMaterial.clippingPlanes=null;
     model.traverseVisible(object=>{
-      if(!object.isMesh)return;
+      if(!object.isMesh||object.userData.matterSection)return;
       if(!this.proxies.has(object)){
         const proxy=new Mesh(object.geometry,this.maskMaterial);
         proxy.matrixAutoUpdate=false;

@@ -64,7 +64,10 @@ export class PublicWorldPicker{
   if(!targets?.size)return null;
   const parts=[...targets].filter(([,record])=>record.kind==='worktable-part').map(([mesh])=>mesh);
   if(!parts.length||!this.aim(x,y))return null;
-  const hit=firstMatterHit(parts,this.ray.ray);
+  const source=firstMatterHit(parts,this.ray.ray);
+  const caps=parts.flatMap(mesh=>mesh.visible?mesh.children.filter(child=>child.userData.matterSection&&child.visible):[]);
+  const cap=caps.length?this.ray.intersectObjects(caps,false).find(visibleHit):null;
+  const hit=cap&&cap.distance<(source?.distance??Infinity)?{object:cap.object.parent,point:cap.point,distance:cap.distance}:source;
   if(!hit)return null;
   const companion=this.companion();
   const worktable=this.worktable();

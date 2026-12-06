@@ -128,3 +128,26 @@ test('raycasts use the rendered off-axis projection during tabletop framing',()=
  assert.equal(f.picker.pick((1+projected.x)*50,(1-projected.y)*50),null);
  f.picker.dispose();
 });
+
+test('a visible derived section selects its source part while its hole exposes the scene behind',()=>{
+ const f=fixture();
+ const original=f.scene.children[0].children[0],nearby=f.scene.children[1].children[0];
+ f.scene.children[1].visible=false;
+ original.geometry=new BoxGeometry(.9,.9,.9);
+ original.material.clippingPlanes=[new Plane(new Vector3(0,0,-1),-3.2)];
+ const surface=new Mesh(new BoxGeometry(.15,.9,.01),new MeshBasicMaterial());
+ surface.position.set(.28,0,-.2);
+ surface.userData.matterSection=true;
+ original.add(surface);
+ f.picker.tabletop=()=>true;
+ const originalRecord={kind:'worktable-part',id:'sectioned',mesh:original};
+ f.picker.collection=()=>new Map([[original,originalRecord],[nearby,{kind:'worktable-part',id:'nearby',mesh:nearby}]]);
+ assert.equal(f.picker.pick(50,50),null);
+ assert.equal(f.picker.pick(57.6,50)?.id,'sectioned');
+ nearby.parent.position.z=-4;
+ nearby.parent.visible=true;
+ assert.equal(f.picker.pick(50,50)?.id,'nearby');
+ surface.visible=false;
+ assert.equal(f.picker.pick(57.6,50),null);
+ f.picker.dispose();
+});
