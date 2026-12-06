@@ -23,6 +23,13 @@ qualifying across profiles. Several accepted changes can share one
 cross-device pass. Record trial access, human approval and device
 qualification separately.
 
+The [touch ground-turn release](STATUS.md#touch-ground-turn-handoff--2026-12-06)
+is served in `2d563ebe5574`. It keeps camera-relative movement immediate
+while easing the avatar's visual turn when the touch stick engages or
+re-engages. Pi 5 V3D checks covered both graphics profiles, and a
+separate software-browser visitor observed the rendered turn. Actual
+phone acceptance stays in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 The [Topics and worktable update](STATUS.md#topics-beside-the-worktable--2026-12-06)
 is served in `35e710f96532`. The active worktable keeps its inspection
 and exit affordance while Topics opens from the dock. Both fixture

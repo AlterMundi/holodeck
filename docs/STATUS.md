@@ -1,5 +1,26 @@
 # Current MVP work
 
+## Touch ground-turn handoff · 2026-12-06
+
+Protected release `2d563ebe5574` serves source `a1ab751` with
+`35e710f96532` retained for rollback. The browser client and all
+103 installed members matched. The receiving configuration and world
+run and edition were retained.
+
+Touch walking takes its direction from the current camera immediately.
+The avatar takes the shorter turn at a bounded rate. At matched
+667 × 375 Pi 5 V3D input sweeps, the largest sampled start or restart
+turn fell from about 1.92 rad to 0.33 rad in Livianos and 0.67 rad in
+Normal. The median alignment of moving displacement to the camera
+remained above 0.997 in both profiles. The held-look idle and neutral
+phases kept body yaw fixed. A separately admitted software-browser
+observer received the moving avatar and rendered its turn.
+
+The test held the same look contact while the joystick engaged,
+returned to center and engaged again. It used emulated touch events
+and did not lift the joystick contact independently. Actual phone
+acceptance remains open in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## Topics beside the worktable · 2026-12-06
 
 Protected release `35e710f96532` serves browser-only source `f41f437`
