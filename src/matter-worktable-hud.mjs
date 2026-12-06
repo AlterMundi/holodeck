@@ -1028,7 +1028,7 @@ export class MatterWorktableHud{
     const focusedSurface=scope||(mapTakesFocus?worldMapId:null);
     const mapOwnsDock=focusedSurface===worldMapId&&this.map.layout==='portrait-short';
     const moveDockFocus=mapOwnsDock&&!this.mapOwnsDock&&this.hud.currentFocus()?.surfaceId===toolbeltId;
-    const hideDock=mapOwnsDock||focusedSurface===topicHudId&&this.compactTopicLayout;
+    const hideDock=mapOwnsDock||focusedSurface===topicHudId&&this.compactTopicsOpen;
     if(this.toolGroup&&this.toolGroup.visible===hideDock){
       this.toolGroup.visible=!hideDock;
       this.layer.invalidate();
@@ -1275,11 +1275,17 @@ export class MatterWorktableHud{
     return width<=480&&width<height;
   }
 
-  get compactTopicsOpen(){return this.topics.opened&&this.compactTopicLayout;}
+  compactTopicsFit({left,right,top,bottom}=this.toolInsets()){
+    const {clientWidth:width,clientHeight:height}=this.canvas;
+    return (compactTopicHudWidth+.12)*compactTopicScale+16<=width-left-right&&compactTopicHeight+20<=height-top-bottom;
+  }
+
+  get compactTopicsOpen(){return this.topics.opened&&this.compactTopicLayout&&this.compactTopicsFit();}
 
   canOpenTopics(){
     return Boolean(this.layer.overlay&&!this.layer.lost&&!this.active&&!this.modalScope&&!this.map.group&&
-      this.document.getElementById('conversation-panel').hidden&&this.canvas.clientWidth>=340&&this.canvas.clientHeight>=370);
+      this.document.getElementById('conversation-panel').hidden&&this.canvas.clientWidth>=340&&this.canvas.clientHeight>=370&&
+      (!this.compactTopicLayout||this.compactTopicsFit()));
   }
 
   draw(additional){
@@ -1596,9 +1602,7 @@ export class MatterWorktableHud{
       const availableHeight=height-top-bottom;
       const availableWidth=width-left-right;
       const scale=compactTopics?compactTopicScale:Math.min(170,(availableWidth-24)/topicHudWidth,(availableHeight-20)/1.98);
-      const fits=compactTopics?
-        (compactTopicHudWidth+.12)*scale+16<=availableWidth&&compactTopicHeight+20<=availableHeight:
-        scale>=128;
+      const fits=compactTopics?this.compactTopicsFit({left,right,top,bottom}):scale>=128;
       if(fits){
         const y=compactTopics?top+(availableHeight-compactTopicHeight)/2:Math.max(top+10,(height-1.83*scale)/2);
         this.place(this.topics.group,'topicPlacement',viewport,(width+left-right)/2,y,scale);
