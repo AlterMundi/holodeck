@@ -333,12 +333,17 @@ still select the existing behavior.
 Candidate package `d576fb9c5762` serves browser `053302dc5955`.
 Pi 5 V3D ran Body B in Livianos and Body A in Normal through the
 public Moia threshold, static crouch and release, a camera reversal
-and the walk out. The Pi reached its soft thermal limit during
-each pass. A distinct fixture browser saw the guest cross and
-recover the standing pose. Its crouch in the hall was shallower
-than the local rendering. The guest still received only the public
-shell, with private Bridge assets denied and no passage navigation.
-The total run passed 729 Node 24 checks with seven optional skips.
+and the walk out. The Pi reported soft thermal limiting at the end
+of both passes. The device traces measure pose, speed and heading.
+The renderer test and the earlier instrumented A/B provide phase
+evidence. A separate software fixture pair showed the observer the
+guest's crossing, crouch and standing recovery. Its inward walk
+paced at about 4.9 m/s, outside the Pi crouch range of 1.4–1.6 m/s.
+Sparse aligned rest frames showed different crouch depths in those
+two views. This run leaves matched-speed peer comparison open.
+Guests still received only the public shell, with private Bridge
+assets denied and no passage navigation. The total run passed
+729 Node 24 checks with seven optional skips.
 
 The samples do not demonstrate planted sole contact or a smooth
 ground pivot. Starting after the stopped camera reversal produced
