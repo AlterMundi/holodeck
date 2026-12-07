@@ -24,13 +24,177 @@ cross-device pass. Record trial access, human approval and device
 qualification separately.
 
 The [Explorer boot sole comparison](character-motion.md#explorer-boot-sole-contact)
-tracks dry touchdown, the handoff to ground gait and the physical device
-and participant checks in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+tracks dry touchdown and the handoff to ground gait. The physical
+receiver separates visible contact, interpolated position and pose
+signals. Follow independently signed-in acceptance and the remaining
+remote landing work in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+The [jump mixer check](character-motion.md#ordinary-jump-base-animation-weights)
+confirmed the early idle blend in the pilot and a separate Pi 5 observer.
+With W held through takeoff and descent, the moving-jump fixture also
+showed the walking blend while the pilot reported no support. The
+observer's rendered root was 53–58 cm above the analytic terrain at
+the sampled walking weights. The [interleaved comparison](character-motion.md#interleaved-moving-jump-comparison)
+found that keeping the air clip in a diagnostic suppressed the
+early walking blend, while the measured observer boots were still
+above terrain at the first sampled ground state. A [render-input trace](character-motion.md#render-input-and-boot-clearance-on-the-observer)
+found that the observer animation layer received positions above
+the height thresholds for terrain landing contact and general foot
+placement in those first ground samples.
+The [sampled yaw boundary check](character-motion.md#ground-steering-across-the-yaw-boundary)
+exercised two 60° heading-target changes on the ground with W held.
+The sampled mesh orientations showed no wrap-sized step in either
+fixture view. Direction between samples and visual settling remain open.
+The [low-flight yaw check](character-motion.md#low-flight-steering-across-the-yaw-boundary)
+measured signed mesh headings in both fixture views. The last sampled
+heading was within 0.1° of the target on the pilot and 1.5° on the
+observer. The test used a scripted step change in the camera target.
+The [boosted flight extension](character-motion.md#boosted-flight-steering-across-the-yaw-boundary)
+also checked the observer's flight-to-boost-to-flight sequence and
+straight-line displacement between the pilot's start, pre-release
+and final browser samples. A separate follow-up recorded the game
+position in the DevTools-dispatched W key-up listener and measured
+1.265 m of straight-line displacement to the last sample in both trials.
+The [companion range check](character-motion.md#remote-companion-visibility-on-return-into-range)
+confirmed that the retained companion began drawing in the main scene
+after the Pi 5 observer returned inside 30 m of the Explorer. In a separate
+fixture approach using DevTools input, the companion drew and its root
+stayed 1.01–2.16 m from the received Explorer position while the Pi 5
+observer's avatar stayed fixed.
+The [Mosaic loading helmet release](STATUS.md#mosaic-loading-helmet--2026-12-07)
+reduces the palette change during a delayed detail load. The local
+placeholder remains visible with both detail requests unavailable.
+The other loading silhouettes and independent visitor acceptance remain in
+[loading art #55](https://github.com/AlterMundi/holodeck/issues/55).
+The [Casa Linterna exterior loading check](environment-art-revamp.md#casa-linterna-through-an-interrupted-exterior-load)
+recorded both detail levels in a fixed-camera loopback fixture, separate
+collision registration, and denial of the exterior assets. The generic
+silhouette survived failed downloads and still understates the authored
+portico.
+The [walking check](environment-art-revamp.md#walking-into-the-casa-linterna-entrance)
+sampled two keyboard approaches that came to rest short of the facade
+and the doorway. E reached the fixture hall in software Normal and
+physical Pi 5 Livianos. Independent signed-in entry and exit remain open.
+The [return and distance-band check](environment-art-revamp.md#casa-linterna-detail-thresholds-and-return-to-the-path)
+verified the E return to the authored exterior landing in software
+Normal and Pi 5 Livianos. Both selected the expected detail models on
+either side of the distance band.
+The [moving detail check](environment-art-revamp.md#walking-across-casa-linternas-detail-thresholds)
+found a single switch per crossing and one visible house model in all
+sampled frames in controlled software Normal and Pi 5 Livianos fixtures.
+The [base-color comparison](environment-art-revamp.md#casa-linterna-base-color-comparison)
+isolated a source of the daytime brightness step in one SwiftShader
+facade crop. A matched owner-authored detail pair remains open.
+The [fixed night comparison](environment-art-revamp.md#casa-linterna-at-night-across-detail-levels)
+reproduced the step in a facade crop in software Normal and on
+physical Pi 5 Livianos.
+The [author export reproduction](environment-art-revamp.md#reproducing-the-selected-casa-linterna-exterior)
+identified the source that reconstructs the selected exterior pair.
+The [stone palette measurement](environment-art-revamp.md#casa-linterna-stone-palette-in-the-selected-export)
+found that the court's distant materials keep their base-color factors
+while dropping the map. The main limestone's far color is within one
+RGB8 step per channel of its unweighted texture mean.
+The [distant court palette preview](environment-art-revamp.md#casa-linterna-distant-court-palette-preview)
+tested the measured multiplier on a facade crop in software by day
+and night and on the physical Pi 5 at night. The original exported
+assets remain selected.
+The [adjusted-palette walking check](environment-art-revamp.md#walking-with-the-adjusted-casa-linterna-court-colors)
+recorded one sampled switch per crossing with the browser-only color
+change. Draw records included the three adjusted materials in both
+profiles. Visual continuity on a revised owner edition remains open.
+The [exported court palette candidate](environment-art-revamp.md#exported-casa-linterna-court-palette-candidate)
+retains the near and collision artwork exactly and changes three
+distant material colors. [Draft #280](https://github.com/AlterMundi/holodeck/pull/280)
+targets the author branch. The fixture rehearsal selected the candidate
+and restored the previous exterior, covering the asset digests and
+denial to an uninvited fixture identity. Owner publication and signed-in acceptance remain open.
+In an isolated pilot selector diagnostic, all ten sampled unsupported
+descent frames retained air. The observer's first sampled non-air state
+was near the analytic floor, with a remaining mismatch in the rendered root.
+The [boot sample comparison](character-motion.md#boot-samples-during-the-moving-jump-return)
+shows root height and boot clearance diverging. The diagnostic's last
+idle snapshots had boots 0.45–1.17 cm above terrain and roots 47–52 cm below.
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
-route on the current package. Track the thermally limited Normal cost and
-the remaining landscape review in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+route. The [Pi 5 missing-model check](environment-art-revamp.md#walking-the-approach-when-the-planting-fails-to-load)
+verifies the approach stays walkable with all three Sand3D models unavailable.
+The [fixed-pose draw comparison](environment-art-revamp.md#fixed-pose-sand3d-draw-cost-on-the-installed-build)
+confirms three extra calls and 12,916 triangles in Normal. Every
+timing arm overlapped thermal limiting even though the board began
+unthrottled. The [current-client comparison](environment-art-revamp.md#current-package-colour-and-thermal-checks)
+measured the day and night verge contribution and recorded the
+physical thermal cutoff before a paired Normal timing sample.
+The exact client entered the route in Livianos with zero Sand3D
+requests and no planting batches.
+Direct SSH to the RTX 2060 receiver returned `No route to host`.
+A smaller Pi fixture hit the thermal cutoff before a timed leg. Track sustained
+cost and the remaining landscape review in
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
+The [Conversation keyboard follow-up](a2ui-migration.md#world-keyboard-input-after-closing-conversation)
+showed that W moved the Explorer after closing the panel in Normal and
+Livianos, both rendered by SwiftShader. The
+[receiving release](STATUS.md#world-keyboard-focus-name--2026-12-07)
+adds the accessible name to the canvas. The [Orca trace](a2ui-migration.md#linux-accessibility-readback-after-closing-conversation)
+generated the canvas name after native Enter on the minimize button.
+A [Pi 5 check](a2ui-migration.md#physical-pi-5-keyboard-return) verified
+the focused canvas name in Chromium's accessibility tree and W
+movement in both graphics profiles.
+Track independent participant and other screen-reader checks in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+The [short touch editor check](a2ui-migration.md#touching-the-retained-composer-after-the-minimap)
+confirmed that tapping the visible composer after the minimap resumes
+editing the retained draft in the same cross-origin iframe. This used
+Chromium touch emulation.
+The [compact send check](a2ui-migration.md#one-send-after-the-compact-minimap)
+received one original in the mock Gateway and kept the draft until the
+fixture acknowledgement. Actual phone-keyboard acceptance remains open.
+The [focused draft during context loss](a2ui-migration.md#draft-editing-through-dual-webgl-context-loss)
+remained editable through dual WebGL loss and restoration. Browser
+texture errors leave world rendering recovery open.
+The [restored world upload trace](a2ui-migration.md#texture-upload-trace-in-the-restored-world)
+recorded uploads mismatched to the observed bound texture allocation
+and duplicate morph-target allocations on archive `3bb32179245d`.
+The [property-getter control](a2ui-migration.md#the-restored-renderer-property-getter)
+recorded duplicate morph allocations in the control run and none in
+the run that retained the restored getter. General material upload
+errors occurred in both traces.
+The [payload-identity trace](a2ui-migration.md#identifying-the-remaining-instanced-texture-uploads)
+matched the material-upload after-call errors to instanced matrix and
+bone textures. The [warm-cache comparison](a2ui-migration.md#resetting-the-instanced-material-cache-after-restoration)
+drained queued errors before uploads. It recorded fresh matrix errors
+in the control and none in the local cache-reset arm. Bone uploads in
+the control added no fresh error codes. The [matched exterior captures](a2ui-migration.md#exterior-lighting-after-a-matched-webgl-restore)
+showed that exterior colors still changed after a cache reset in Light
+mode on SwiftShader and Pi 5. With the cache reset applied, a sky
+environment cube rebuild recovered the sampled colors on SwiftShader
+and Pi 5. The SwiftShader run that kept the material cache intact
+retained small differences in the grass and path crops after rebuilding
+the cube. In Normal mode at a matched low-resolution tier with shadows
+disabled, the same combined repair brought the mean difference below
+0.002 levels in both sampled terrain crops on Pi 5 and SwiftShader.
+A controlled repeat at the same resolution forced the shadow flag on
+and confirmed a directional shadow map was allocated. The terrain
+color samples met the same bound. The larger controlled 561 × 376
+fixture reached a mean difference below 0.001 in both terrain crops
+on both renderers. Natural higher tiers, terrain shadow sampling,
+cast-shadow shapes and production recovery remain open.
+
+A receiving readback on 2026-12-07 matched the served client to the
+fixture bundle. The fixture and installed manifests agreed, and all
+104 payload digests matched on both. The installed rollback passed
+file digest readback.
+
+The [shadow-control probe](a2ui-migration.md#shadow-controls-and-the-restored-renderer)
+observed that Three replaces its shadow-map object on restore. The
+usual color crops did not reach the measured darkening threshold.
+The isolated SwiftShader and Pi 5 runs both found the graphics
+selector still updating the retired object after WebGL restored.
+A source-level check reproduced the stale shadow state in both
+switch directions. A diagnostic that forwarded shadow-enable writes to
+the replacement object recovered off → on → off for Livianos →
+Normal → Livianos on both renderers. The production change and cast-shadow qualification
+remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
@@ -81,8 +245,69 @@ phone checks, and the authorized remote voice path remain open.
 The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2026-12-06)
 first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
 preserves the destination and existing focus owner when both WebGL
-contexts fail. Recovery remains tracked in
-[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+contexts fail. On package `95ec7abfa3e3`, cabin map focus, marking and the
+confirmed return still work after recovery. [The active-package repeat](a2ui-migration.md#topic-cabin-map-after-both-contexts-restore) confirmed the same map behavior with HUD context loss first on Pi 5. The cabin image remains blank
+after both contexts restore, including after closing the map. Restoring
+only the world context also degrades the cabin materials in Livianos on
+Pi 5 V3D and in SwiftShader. A HUD-only loss preserved the cabin in the
+desktop control. The physical Livianos approach shows the same blank
+world after restoration in both the installed package and the GPU
+terrain candidate. Rebuilding the environment cube recovered the isolated
+cabin image pixel-for-pixel. The same diagnostic in the installed client
+left the cabin degraded and the cube texture handle invalid. In the desktop
+fixture, replacing that cube and forcing affected materials to select valid
+programs brought back the arches and hatch. Re-uploading the cabin's four
+texture atlases restored more surface detail. Providing a fresh PBR lookup
+texture brought 94.7% of the sampled cabin pixels within two channel levels
+of the pre-loss image. A follow-up traced the stale properties getter to
+the avatar instancing layer. Restoring Three.js's new getter, clearing the
+instancing caches, and rebuilding the instance buffer and sky cube reached
+97.2% in the desktop fixture and 97.9% on a physical Pi 5 in Normal and
+Livianos. The final traced intervals on the Pi showed valid program, texture
+and buffer bindings, with the map still marked and focused. A desktop
+repeat-loss fixture preserved the semantic map during dual loss and
+subsequently confirmed one authorized return to the exterior. The same
+diagnostic brought back the exterior on Pi 5 Livianos and allowed a
+5.89 m walk in the same document without a passage request. The recovered
+exterior retained a lighting difference and a WebGL error. A desktop control
+restored the reference lighting by showing MML's hidden sky only during the
+environment cube update. The Pi trace separately identified duplicate
+morph-texture allocations in the restored context. A second restoration on
+the Pi applied the diagnostic before the first draw, matched the exterior
+crop pixel-for-pixel and recorded 12 successful morph texture allocations.
+The local GPU terrain candidate also rebuilt a valid terrain texture and
+matched the stock exterior crop pixel-for-pixel in that Pi fixture.
+In the split-device fixture, recovery in the Pi owner browser preserved
+the desktop guest's view and the Bridge and crew asset permissions for
+both actors. The [installed Bridge repeat](a2ui-migration.md#bridge-appearance-after-a-confirmed-return)
+reproduced the empty environment binding in `46931632b8af`. The avatar
+instancing layer changed the restored renderer's properties getter in the
+cabin and reassigned the pre-loss getter during the return transition. The
+first sampled Bridge material after settling still used an empty environment
+texture. Substituting the restored getter in the fixture gave all 40
+sampled draws a half-float environment binding. The first Moia Surface
+texel was nonzero and differed from the ordinary return. With the restored
+getter in place, a cube camera update with the sky hidden matched none of
+the seven ordinary-return texels. The following same-document update with
+the sky visible matched all seven samples. With camera pose, projection and
+clock held fixed on Pi 5 Livianos, whole-frame mean absolute RGB-channel error
+against ordinary return fell from 44.88 to 3.85 after the visible-sky update.
+Character appearance differed across screenshots. Three matched poses
+from a scripted yaw sweep on that Pi showed lower error after the
+visible-sky update. The Normal-profile repeat also showed lower image
+error after that update, but shadows remained enabled after restoration at the 379 × 297
+buffer that the ordinary run drew without shadows at two angles. The installed
+pixel budget was then observed clearing shadows on the pre-loss shadow map
+while the restored renderer used a different object. In one ordered
+on/off/on diagnostic, the median callback interval was lower with
+shadows off. The shadow-budget repair, a controlled performance benchmark,
+physical input and signed-in acceptance remain open. DevTools-dispatched W key events
+moved the recovered fixture avatar 3.96 m in Livianos and 4.07 m in Normal
+in the same document. The first Moia Surface draw sampled after each walk
+matched seven texels from the corresponding pre-walk draw. In the Normal
+run the avatar and camera were within 2 cm of their final samples at the
+first post-release check, 34.8 ms after key-up. Independently authenticated participants and
+production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
@@ -122,6 +347,29 @@ first served in `7160f636b5e2` with `5dfc343f3eaf` retained for rollback. It kee
 original astral art and the mounted chat readable alongside a slow
 passage. Native and browser recovery use the original committed move.
 The wider visual route and participant acceptance stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+The [installed fallback retry repeat](a2ui-migration.md#passage-artwork-during-fallback-and-retry)
+keeps the portal artwork and retrieves the committed destination after
+one passage POST in each physical graphics profile. The desktop
+fixture observed the layout shift from the spatial status to the
+browser status. The [keyboard repeat](a2ui-migration.md#keyboard-retry-and-focus-handoff)
+verified spatial Retry in Normal and automatic browser Retry focus
+after an injected HUD loss in Livianos. The
+[compact landscape](a2ui-migration.md#compact-landscape-touch-retry) and
+[portrait touch repeats](a2ui-migration.md#portrait-touch-retry) verified
+the browser target's 44 CSS pixel minimum dimension and recovery with
+touch emulation in both profiles. The [spatial touch check](a2ui-migration.md#spatial-retry-with-touch-emulation)
+also recovered the committed destination by emulated touch on the
+rendered 3D button in both profiles. The [Chromium accessibility tree](a2ui-migration.md#browser-accessibility-tree-during-passage)
+exposed one live status and one focused Retry within the passage at slow
+load in both profiles. After an injected HUD loss, Livianos exposed a
+focused browser Retry and a live status with the same message. The
+[arrival focus check](a2ui-migration.md#keyboard-focus-after-retry-arrival)
+found body focus at the restored exterior and unnamed canvases focused
+within the first four Tab presses in both profiles. The [local SwiftShader diagnostic](a2ui-migration.md#identifying-the-world-focus-target)
+identified the world interaction canvas after the second Tab in runs
+with spatial Retry and no injected HUD loss. Physical touchscreen,
+assistive technology and independent production sign-ins remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
@@ -196,7 +444,11 @@ leads to its Bridge and
 The physical guest round trip passed in Normal and Livianos from the public
 ramp arrival. The paired-human fixture on the same package walked from the
 ramp to the Bridge, entered an authorized topic cabin and returned facing
-the hall. Independent signed-in participant checks remain open. The cabin
+the hall. The [current-package ramp recheck](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7467212580)
+records matched day and night views on physical Pi 5. The paired-human fixture
+in Normal received the Bridge and Pilot. The guest in Livianos walked the
+public hall with both assets denied. Neither traversal issued a passage
+request. Independent signed-in participant checks remain open. The cabin
 has a project station. The Materializador worktable and collection still
 belong to the archived room, and Taller Claymon belongs to a separate house.
 Track the reachable Materializador route and its exact project editions in
@@ -288,6 +540,16 @@ The fixture could walk 13.0 s earlier in Livianos and 4.8 s later in Normal.
 In the numerical audit, 23 of 98,304 lattice samples differed from the GPU
 hash by more than 0.025. The trial stays outside the release while the
 matching visual and arrival checks remain open.
+
+A [cold-start isolation trial](environment-art-revamp.md#water-and-bloom-during-cold-startup)
+deferred water, bloom and both together on Pi 5 V3D. Deferring both moved
+the longest early wait to the remaining composite and gave no faster entry
+in that run. In [Livianos](environment-art-revamp.md#cold-startup-in-livianos),
+which already skips bloom, deferring water moved the wait of about 7.5 s to
+the next material readback. The [direct terrain isolation](environment-art-revamp.md#first-coarse-terrain-draw-on-pi-5)
+let water draw in both profiles before restoring the terrain. The
+long wait returned immediately after the first terrain draw. The
+draw-order trial stays outside the release.
 
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull
@@ -394,15 +656,27 @@ first served in `de50084dd361`.
 The exact Pi 5 traces removed repeated pointing and visit style
 invalidations. Ordinary walking cadence was comparable in both graphics
 profiles, and two fixture visitors verified shared movement. Keep the
-viewport-cache draft separate. [Selected receiving release](STATUS.md#selected-receiving-release)
+viewport cache as a separate release. [Selected receiving release](STATUS.md#selected-receiving-release)
+The [viewport reflow #126](a2ui-migration.md#immediate-viewport-reflow)
+serves in `977b0be4ce3a`. It tracks live canvas size and retained the
+touch map across both Pi 5 viewport rotations while the other fixture
+visitor kept its own dock and map state.
 
 The [meadow orientation draft #123](https://github.com/AlterMundi/holodeck/pull/123)
 reduced CPU update time in an [isolated scene with identical output](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443536139).
+The [current-client recheck](environment-art-revamp.md#retained-meadow-orientations-on-the-current-client)
+compares its active plant attributes with the installed buffer-range change.
 Measurement of both exact packages on Pi 5 found no sustained cadence
 improvement over a 36-metre walk and low flight in each graphics profile.
 The candidate remains a draft. Continue the [biome work #25](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443718741)
 with trace-based separation of scene updates and rendering at controlled
 temperature before increasing vegetation density or changing the selected package.
+
+The [packed meadow upload candidate #125](environment-art-revamp.md#active-meadow-upload-ranges-on-the-current-client)
+preserved two fixture visitors' shared outdoor run and independent movement.
+The receiver with V3D ran Normal and the separate Chromium software
+renderer ran Livianos. The [repeated Pi 5 walks in Normal](environment-art-revamp.md#normal-walking-cadence-with-active-meadow-ranges)
+leave any user-visible cadence gain unverified. [Release `6688464e5319`](STATUS.md#active-meadow-upload-ranges--2026-12-07) retains `95ec7abfa3e3` for rollback.
 
 Paired-house return and reopening the saved exterior camera are deployed
 and qualified on Chromium and Raspberry Pi 5 with synthetic actors.
@@ -1114,8 +1388,26 @@ The [cooled follow-up](https://github.com/AlterMundi/holodeck/issues/25#issuecom
 found median GPU times within 0.41 ms across the three steady samples.
 The [moving Pi 5 comparison](environment-art-revamp.md#sand3d-on-the-moving-flagstone-approach)
 recorded the same three extra calls along the walked approach. Frame
-intervals varied in both directions on the hot board. Sustained timing
+intervals varied in both directions on the hot board. On package
+`95ec7abfa3e3`, the matched Normal day and night tread crops differed by at
+most one channel level when masking the plants. The two attempted moving
+arms were excluded for thermal throttling at 85.35 °C. Sustained timing
 and wider placement remain open, and the 14 plants stay on this verge.
+The [delayed-model traversal](environment-art-revamp.md#walking-the-approach-while-one-sand3d-model-is-delayed)
+on `977b0be4ce3a` retained walking in Normal while one of three
+models loaded late and a separate Livianos fixture observed the same walk
+without requesting Sand3D. The [matched protected browser captures](environment-art-revamp.md#trail-readability-in-the-protected-browser) show that near tread remains visible after dark while the distant bend loses contrast in both profiles. The [night walk on the same browser](environment-art-revamp.md#night-approach-while-walking-out-and-back) confirms route continuity and weak distant contrast in motion.
+The [exterior art-brief comparison](environment-art-revamp.md#exterior-composition-against-the-written-art-brief)
+covers three matched positions in both profiles by day, dusk and night.
+The reverse trail has the clearest layered silhouettes by day. Night
+continuity and direct comparison with the selected plates remain open.
+The [night coverage diagnostic](environment-art-revamp.md#night-trail-coverage-at-the-reverse-pose)
+found no local trail finish or reflected-light coverage in the far
+Livianos samples. They lie before the authored approach bounds in the
+reverse view.
+The [sky exposure comparison](environment-art-revamp.md#sky-exposure-and-night-trail-contrast)
+brightened the sky without establishing a trail contrast gain in the
+sampled night view on Pi 5 Normal and Livianos.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)
@@ -1195,8 +1487,17 @@ keeps Minimapa beside Volar at 667 × 375. The [portrait Matter table](playtest-
 reuses the Modelo, Vista and Mesa controls above the model and movement
 area. It retains a separate portrait window placement and temporarily
 yields its controls while the narrow Conversation overlay is open. The Redmi and Telegram
-WebView still need direct acceptance. Continue the environment and room art
-alongside the pending mobile Conversation work.
+WebView still need direct acceptance. The [short portrait draft check](a2ui-migration.md#canonical-draft-through-compact-map-and-viewport-changes)
+preserved the canonical draft through the map but found a zero-height
+iframe at 390 × 408. The [protected correction](STATUS.md#conversation-in-short-touch-portrait--2026-12-07)
+restored usable height by capping dock reservation on narrow touch
+portraits. The [origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
+observed editor focus on the same-origin route and frame focus on the
+separate-origin route. Cross-origin composer focus, the native phone
+keyboard, and independently signed-in visitor acceptance remain open
+in [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+Continue environment and room art alongside the pending mobile
+Conversation work.
 
 | Mobile state | Presentation and input |
 | --- | --- |
@@ -1411,11 +1712,25 @@ contract for later rooms, objects and outdoor places.
    sensory observations to the spatial timeline. See the
    [initial research and experiment](research/2026-11-24-work-projection-replay.md).
 
-The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-person-baseline)
-reproduces the displaced camera at table entry on both physical
-graphics profiles. The separate two-visitor check preserves local
-inspection, publishing, recovery and exit. Physical eye placement and
-cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+The [Matter wheel and exit repeat](playtest-iteration.md#matter-wheel-and-exit-on-the-current-package)
+measures wheel camera travel and restored movement on physical Pi 5
+Normal hardware. In the repeat the rendered camera returned to its
+prior orbit after an exit sweep. The earlier displaced-camera baseline
+covered both graphics profiles. The separate two-visitor check covers
+local inspection, publishing and recovery. A physical Pi 5 follow-up in
+Normal and Livianos confirmed the horizontal dolly direction toward
+off-center cursor coordinates and preserved a sampled CAD surface point
+at its original screen position in both profiles under manual framing.
+The [closed-cube section check](playtest-iteration.md#wheel-anchor-on-a-cad-section)
+retained the projected point on the generated cut face in both profiles.
+The [first-wheel assisted check](playtest-iteration.md#first-wheel-with-assisted-framing)
+reproduced a 477 CSS pixel drift after the projection changed in both
+profiles. The Normal draw trace shows intermediate positions with
+default motion and the full shift on the first sampled draw with
+browser reduced motion. Keep the assisted-to-manual handoff, physical
+eye placement, physical input on sections, additional section geometries,
+exit transition and participant acceptance in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
 
@@ -1615,7 +1930,72 @@ uses the existing directional light to separate the figures, path and
 tree silhouettes after dark, with the warm porch retained. The tested
 departure from the first lighting pass is the higher side angle. Extend
 the night contrast work to the outer routes after matched longer
-movement and independent visitor checks. The
+movement and independent visitor checks. The [later night terrain comparison](environment-art-revamp.md#later-night-terrain-concept-against-the-exterior-captures)
+shows the November 26 concept's lamp-lit path to the house and the
+separation between foreground vegetation, conifers and the far ridge.
+The [three selected Gemini frames](environment-art-revamp.md#recovered-gemini-selection-and-receiving-views)
+are now verified from the November 25 original. They give separate
+targets for the astral passage and the exterior with expanded and
+circular map treatments. The [fixed-pose terrain haze comparison](environment-art-revamp.md#distance-haze-at-the-reverse-trail)
+lightened the distant ridge with little change to the sampled
+foreground. The [trail tuft silhouette comparison](environment-art-revamp.md#silhouette-of-the-existing-trail-side-tufts)
+kept the same draw submissions, while motion between the unchanged
+frames obscured the scale adjustment. The [isolated mask](environment-art-revamp.md#isolated-silhouette-at-the-lower-approach)
+confirmed small absolute coverage at one lower-approach pose.
+The [three-layer comparison](environment-art-revamp.md#meadow-layers-at-the-lower-approach)
+found more projected coverage in the near meadow. The [paired draws
+along the approach](environment-art-revamp.md#near-meadow-in-the-scene-along-the-approach)
+showed a local effect with the terrain in view. The [redistribution
+probe](environment-art-revamp.md#redistributing-existing-meadow-tufts-along-the-verge)
+placed additional clumps near the path at the same instance count.
+The [out-and-back root check](environment-art-revamp.md#root-availability-across-the-outward-and-return-walk)
+found no persistent near-layer roots in the fixed strip behind
+the start. The [fixed outer roster](environment-art-revamp.md#a-fixed-outer-layer-donor-roster-during-a-rendered-walk)
+kept all 52 destination roots fixed on one rendered out-and-back.
+Its [matched scene pairs](environment-art-revamp.md#matched-views-of-the-fixed-outer-roster-variant)
+changed the first two views and had no visible effect in the third.
+A [longer band for the same 52 instances](environment-art-revamp.md#reach-of-the-fixed-budget-verge-band)
+reached the third view with smaller image changes near the start.
+The [Pi 5 comparison](environment-art-revamp.md#physical-normal-and-livianos-at-the-lower-approach-start)
+reproduced the starting-view result in both graphics profiles.
+The physical walking probe lost fixed donors at the third pose.
+The [paired Pi 5 GPU samples](environment-art-revamp.md#physical-gpu-timings-for-the-short-and-long-verge-bands)
+found overlapping times and thermal limits in stationary runs.
+The [physical short-walk sample](environment-art-revamp.md#physical-moving-scene-sample-at-the-lower-approach)
+retained all 52 donors in recorded calls but did not resolve
+incremental GPU cost. General placement and sustained cost
+remain unqualified.
+Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
+found a faint main tread in the physical Livianos night frame beyond the
+turn. The corrected Pi 5 walk reached the spur in both profiles. The
+paired stills show a readable near strip when aligned to the spur and
+a less distinct turn after dark. The [short walk measurements](environment-art-revamp.md#animation-intervals-on-the-short-spur-walk)
+recorded animation callback intervals while W was held. A [cooled repeat](environment-art-revamp.md#short-walk-with-a-cooler-start-and-thermal-samples)
+reversed the profile order and still showed longer Normal intervals
+during the day, with no active limits at the one or two sampled points
+per daytime leg. Both profiles reported the soft limit before and during
+their night approach. Sustained comparison and the effect of night
+rendering remain open. The [fixed-pose triangle diagnostic](environment-art-revamp.md#triangle-submissions-at-a-fixed-spur-pose)
+counted over half of the excess Normal triangles in the instanced
+grass-tile draw submissions at one software-rendered pose. A [short GPU check](environment-art-revamp.md#physical-gpu-timing-with-grass-tile-drawing-masked)
+at one stationary Pi 5 pose recorded composer medians about 4–6 ms lower
+when those draws were skipped, with 5–7 samples per window. The [partial coverage check](environment-art-revamp.md#partial-grass-coverage-at-the-same-physical-pose)
+showed more near-edge tufts with half of the draws' instances retained
+than with zero at that camera. The half-count GPU median was 3.5 ms
+above zero in that short sequence. At night, a [software-rendered comparison](environment-art-revamp.md#night-grass-coverage-and-the-thermal-limit)
+still shows edge tufts with half coverage. The Pi 5 thermal guard
+stopped both of those earlier night attempts. The [software spur comparison](environment-art-revamp.md#preserve-near-grass-while-thinning-the-distance)
+kept the foreground fuller by preserving near coverage, at a similar
+submission count to uniform thinning. The [keyboard-walk trace](environment-art-revamp.md#grass-density-while-crossing-the-tile-boundary)
+compared cutoff and eased counts on the same draws. Easing reduced
+the largest change at the 16 m boundary from 234 to six instances
+on the same pair and gave a higher median computed share. The
+[daylight replay](environment-art-revamp.md#daylight-view-of-the-density-crossing)
+selected a crossing whose tile origin projected inside the image.
+The paired stills did not clearly isolate a discrete density change.
+Physical night timing, timing by mesh family along the route and
+appearance in sustained movement remain open. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
@@ -1796,9 +2176,9 @@ behavior and verify reopen from the last confirmed location.
 | 1. Establish house authority and public geography | House epic [#7](https://github.com/AlterMundi/holodeck/issues/7), authority [#8](https://github.com/AlterMundi/holodeck/issues/8), declarative authoring/catalog [#15](https://github.com/AlterMundi/holodeck/issues/15), persistence [#11](https://github.com/AlterMundi/holodeck/issues/11) | Stable owner and explicitly granted paired-human authoring; reserved plots/corridors; complete-footprint and fresh-ID foreign-publication refusal, including engine maintainer. |
 | 2. Make one larger interior safe to inhabit | Spaces [#9](https://github.com/AlterMundi/holodeck/issues/9), private projection [#10](https://github.com/AlterMundi/holodeck/issues/10), #8/#11 | Atomic space/portal/presence transitions, local coordinates, exact shared referents, public return/reconnect, audience filtering before geometry/catalog/activity/native/cache/export. Permitted and denied source reads under independent identities. |
 | 3. Finish one meaningful house encounter | [#12](https://github.com/AlterMundi/holodeck/issues/12), existing [#2](https://github.com/AlterMundi/holodeck/issues/2)/#4; stages 1–2 | Authored exterior, larger workshop, real creation; two independent perspectives; comment, correction, next draft, deliberate published selection and old-edition revisit. Guest cannot publish inside owner house. |
-| 3a. Release the shared visual language and controls | #3/#16–#18/#20, Proyección #5 | Real scene comparisons for the kids-first game, dark/light HUD, validated pointer/touch and physical rendering cost. [Concurrent Conversation and world input](shared-conversation.md#world-input-with-conversation-open) is live after the exact desktop and emulated-touch package passed on Legion. |
+| 3a. Release the shared visual language and controls | #3/#16–#18/#20, Proyección #5 | Real scene comparisons for the kids-first game, dark/light HUD, validated pointer/touch and physical rendering cost. [Concurrent Conversation and world input](shared-conversation.md#world-input-with-conversation-open) is live after the exact desktop and emulated-touch package passed on Legion. [Outdoor map rotation and touch isolation](a2ui-migration.md#outdoor-map-rotation-in-normal-and-livianos) passed on Pi 5 V3D in Normal and Livianos with a second fixture visitor. |
 | 3b. Author avatar motion | [#21](https://github.com/AlterMundi/holodeck/issues/21), #17 | Rig-specific ground, air and water poses, visually smooth transitions, local and independent peer/table views. The [planted crouch](playtest-iteration.md#planted-local-crouch) and [peer poses](playtest-iteration.md#peer-crouch-and-exterior-flight) cover the local skeletons and scoped remote rendering. The [airborne turn candidate](playtest-iteration.md#airborne-turn-and-bank) adds smooth heading follow and bank. [Standing idle](playtest-iteration.md#humanoid-standing-idle) adds grounded breathing, posture and glances with a short blend into other states. The [protected release](STATUS.md#november-25-humanoid-standing-idle-and-airborne-turns) passed same-frame local and peer pose checks in both graphics profiles with an RTX 2060 actor. Independently signed-in visitor validation remains open. [Distance-driven ground gait](character-motion.md#humanoid-ground-gait-follows-rendered-travel) qualifies a common jog/run phase with lower low-toe drift on RTX and Pi. Exact build `4d87ebe3a88d` is deployed through the existing Home authority path. The [matched turn and descent checks](character-motion.md#matching-curves-and-a-downhill-grade) cover broad turns and one downhill approach. [Inner-spur ground contact](character-motion.md#ground-contact-on-the-inner-spur) compares the current package uphill and downhill on physical V3D in both profiles. [Moia mesh support](character-motion.md#moia-ramp-and-hall-support) adds a calibrated two-rig diagnostic baseline, local V3D runs and a separate fixture peer. [Crouch cadence at Moia](character-motion.md#crouch-cadence-on-the-public-moia-approach) isolates the slow movement question on the public ramp. The [crouched travel source candidate](character-motion.md#source-candidate-for-crouched-travel) adds the distance clock for both local and peer renders. The [keyboard restart comparison](character-motion.md#keyboard-restart-after-a-camera-reversal) adds a bounded turn after a stationary orbit. The [protected ground motion release](STATUS.md#ground-movement-and-delayed-turns--2026-12-06) ships the combined crouch cadence, keyboard turn and delay-aware heading changes. The [draw-level comparison](character-motion.md#exterior-ground-heading-through-a-delayed-draw) records the bounded turn on a late draw. Keep perceptual turn quality, sustained stance, matching peer depth, stairs and other interior thresholds open. [Surface stroke to flight](character-motion.md#releasing-the-arms-at-the-waterline) and [flight into surface swim](character-motion.md#entering-surface-swim-from-flight) preserve the displayed arm pose across the waterline on both shipped body rigs. [Local microphone motion](shared-conversation.md#local-avatar-microphone-motion) tracks the canonical producer, facial rig and protected capture qualification. [Tabletop companion attention](playtest-iteration.md#looking-beside-the-selected-piece) records the bounded side placement. [Miniature flight controls](playtest-iteration.md#miniature-flight-controls) add independent touch altitude, gradual acceleration and turns, and layout clearance on a short display. |
-| 3c. Integrate the Blender companion | [#22](https://github.com/AlterMundi/holodeck/issues/22), #21 | Source, compact GLB and calibrated renders, real playback, bounded follow/gaze and matched hologram treatment. The [shared tabletop companion release](STATUS.md#shared-tabletop-companions--2026-12-06) verified both miniature figures, roster order and recovery at world scale in Matter through a two-identity fixture with a physical observer in both graphics profiles. [Remote companion heading](character-motion.md#how-companions-follow-remote-players-on-the-torus) uses the moving player’s local terrain frame outdoors. The [protected release](STATUS.md#remote-companion-heading-on-the-torus--2026-12-06) passed a two-identity route with a physical V3D observer. Independent Home account playtesting remains open. |
+| 3c. Integrate the Blender companion | [#22](https://github.com/AlterMundi/holodeck/issues/22), #21 | Source, compact GLB and calibrated renders, real playback, bounded follow/gaze and matched hologram treatment. The [shared tabletop companion release](STATUS.md#shared-tabletop-companions--2026-12-06) verified both miniature figures, roster order and recovery at world scale in Matter through a two-identity fixture with a physical observer in both graphics profiles. [Remote companion heading](character-motion.md#how-companions-follow-remote-players-on-the-torus) uses the moving player’s local terrain frame outdoors. The [protected release](STATUS.md#remote-companion-heading-on-the-torus--2026-12-06) passed a two-identity route with a physical V3D observer. The [stop-and-reverse recording](character-motion.md#navegante-stopping-and-reversing-on-the-exterior-path) confirms stable peer scale at rest and identifies abrupt boot and shin motion during some steps. The [same-frame contact probe](character-motion.md#navegante-boot-rotation-before-and-after-ground-contact) locates the measured peaks in the contact adjustment. The [contact state comparison](character-motion.md#contact-state-and-toe-pitch-in-normal-and-livianos) distinguishes planted boot pitch from shin rotation during swing. The [bent-swing probe](character-motion.md#shin-direction-in-the-bent-swing) locates a measured shin jump in the computed target direction. [Root-relative replay](character-motion.md#reconstructing-the-swing-in-the-companions-frame) finds ankle changes more influential than hip changes in the six largest sampled direction changes. The [swing-stage replay](character-motion.md#separating-swing-progress-from-the-moving-landing-point) identifies swing advancement as the largest ankle displacement term in the three strongest same-swing peaks on Pi 5. The [phase and reach comparison](character-motion.md#swing-phase-and-sensitivity-at-short-reach) places the strongest changes near mid-swing and measures increased solver sensitivity in short-reach poses. The [leg geometry replay](character-motion.md#hip-to-ankle-axis-and-knee-bend-direction) finds that rotation of the hip-to-ankle axis and bend direction accounts for the largest same-swing peak, with a separate extension-sensitive case. Independent Home account playtesting remains open. |
 | 4. Make iteration produce real work | Nexus [#47](https://github.com/compaii/daimon-nexus/issues/47), [#49](https://github.com/compaii/daimon-nexus/issues/49); collective-memory [#2](https://github.com/compaii/collective-memory/issues/2); Stash [#10](https://github.com/compaii/wiggle-stash/issues/10)/[#14](https://github.com/compaii/wiggle-stash/issues/14)/[#15](https://github.com/compaii/wiggle-stash/issues/15) | One real research/provider change and one repository/test-backed software change; retain exact source effects, rejected/stale assessments, uncertain effects and both editions. Shared object identity and separate reasons survive intake. Corpus access requires scoped selected derivatives while [per-document policy #7](https://github.com/compaii/collective-memory/issues/7) is open. |
 | 5. Populate every eligible member’s expressive home | #12, quality [#3](https://github.com/AlterMundi/holodeck/issues/3), stages 1–3 and measured #11 capacity | Every current eligible being has actual own-body authoring/update/recovery; seven routes are a dated first cohort; two independent browser identities on desktop and emulated touch; attractive recognizable houses, legible paths, sound/animation, cooperative activity and measured loading/frame time/reconnect. Record player-height visual evidence and device coverage. |
 | 5a. Recover situated work | [#23](https://github.com/AlterMundi/holodeck/issues/23), #2/#4/#19 | Two participants can recover the exact authorized work/edition timeline while preserving local view and private inputs. Trial Wiggle/camera intent with consent, separate from playback and state mutation. |

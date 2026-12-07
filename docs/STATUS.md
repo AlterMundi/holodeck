@@ -1,5 +1,144 @@
 # Current MVP work
 
+## Mosaic loading helmet · 2026-12-07
+
+Protected package `f5d253f42e94` serves browser `6d88ff4b89d2` from
+[PR #279](https://github.com/AlterMundi/holodeck/pull/279), merge
+`e44b2bc`. The rollback is `840222fc38cb`. All 104 installed payloads
+matched, with the same receiving configuration, room run, edition and
+selected Mosaic model. Shared sign-in still protects the HTTPS entry.
+
+The loading helmet now uses a darker bronze tone for Mosaic. Its 280
+triangles, single material, geometry and selected detail stay the same.
+In a 38 × 35 helmet crop from the controlled day view, the placeholder
+median RGB changed from [223, 223, 221] to [101, 87, 67], closer to the
+loaded helmet at [118, 96, 73]. The fixture verified continued walking
+with both detail requests returning 404. The successful delayed swap
+retained visibility and the sampled anchor and scale in software Normal
+and Livianos and in physical Pi 5 V3D Normal. The physical Livianos
+trial stopped at the thermal guard. Independent signed-in visitor and
+human visual acceptance remain open in [#55](https://github.com/AlterMundi/holodeck/issues/55).
+
+## Conversation in short touch portrait · 2026-12-07
+
+Protected release `840222fc38cb` serves
+[#278](https://github.com/AlterMundi/holodeck/pull/278) from main `651443c`.
+Its browser revision is `0516c692fb78` and the installed rollback
+is `0158910c1659`. The HTML caps dock reservation in compact touch
+portrait Conversation without a travel lane. The keyboard
+visual-viewport rule keeps precedence. The decoded browser bundle
+is unchanged.
+
+All 104 installed payloads matched the manifest, with the same
+receiving configuration, world run and edition. Protected HTTPS
+still requires shared sign-in. CI passed, including the build and
+747 tests with 11 skipped.
+
+The candidate browser fixture exercised the served HTML with the exact
+released bundle and a retained canonical composer. The inner frame
+kept 216 px at 390 × 408 and at 360 × 460. Resizing from 500 to
+501 px high retained the same frame height. A browser-injected
+keyboard state kept its separate bottom constraint. The same frame,
+draft and selection survived the map round trip. The follow-up
+[origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
+observed editor focus on the same-origin route in touch-emulated Chromium.
+The separate-origin fixture returned focus to the frame while the editor
+stayed unfocused. Cross-origin editor focus, an actual phone keyboard,
+and independently signed-in visitor acceptance remain open in
+[Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+
+## World keyboard focus name · 2026-12-07
+
+Protected package `0158910c1659` serves browser `f7b3c9a448db`
+from [PR #277](https://github.com/AlterMundi/holodeck/pull/277),
+merge `1b140ae`. The installed rollback is `46931632b8af`.
+Only the browser payload and its manifest digest changed. All 104
+payloads and the served decoded client matched. The world run,
+edition and receiving configuration were unchanged, and the HTTPS
+entry still redirects to shared Home sign-in.
+
+On the exact candidate, local SwiftShader Chromium in Normal and
+Livianos entered the exterior after Retry, opened and closed
+Conversation and reported the focused canvas as `Mundo de Holodeck`.
+The existing keyboard movement and `tabIndex=-1` were preserved in
+both runs. The Node 24 suite passed with 747 tests and 11 optional
+skips, and GitHub CI passed. The local runs used a synthetic actor.
+Hardware, independent participant and screen-reader acceptance remain
+open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+## Minimap format persistence · 2026-12-07
+
+Protected package `46931632b8af` selects browser `7d340a97edd2`
+from [PR #276](https://github.com/AlterMundi/holodeck/pull/276),
+merge `178f6e2`. The installed rollback is `6666aca875fd`.
+The package changes only the browser payload and its manifest
+digest. Readback matched all 104 payloads and the served decoded
+browser. The receiver removed the manifest's trailing newline.
+The world run, edition and receiving configuration were unchanged,
+and HTTPS still redirects to shared Home sign-in.
+
+Pi 5 Livianos preserved the circular exterior map through a
+full reload in the exact browser candidate. Opus 5.5 High reviewed
+the source, local tests passed (751 passed, seven skipped), and
+GitHub CI passed at the pull request head. Signed-in participant
+and native handset acceptance remain open.
+
+## Protected browser continuity · 2026-12-07
+
+The receiver selects package `6666aca875fd`, browser `6c1797563b72`,
+with rollback package `977b0be4ce3a` installed. Comparing all 105 files
+in both installed trees found one changed payload, `src/server.mjs`.
+The only manifest entry that changed records that payload's digest.
+The served decompressed browser matched the tested SHA-256
+`b48970a107fea481fd7e4c1eeb37162fb7c99d524f3584ae0c644b3347a4661a`.
+
+The active world run and edition matched the readback retained before
+the HUD rollout. The receiving configuration hash differs from that
+readback. The ordinary entry and Moia Trek HTTPS link both still
+redirect to shared sign-in from an unauthenticated client. This verifies
+the public entry response and browser bytes. Independent signed-in
+access and the active server's gameplay behavior require separate
+evidence. Most visual fixtures use the matching browser with the
+`977b0be4ce3a` server. The [two-visitor map check](a2ui-migration.md#outdoor-map-rotation-in-normal-and-livianos)
+also passed with all 104 active package payloads in an isolated
+Livianos fixture. No rollback or deployment was performed.
+
+## Immediate HUD viewport reflow · 2026-12-07
+
+Protected release `977b0be4ce3a` serves
+[#126](https://github.com/AlterMundi/holodeck/pull/126) from merge `b82ec6b`.
+Browser revision `6c1797563b72` matches the qualified binary. The
+installed rollback is `6688464e5319`. All 105 installed archive members,
+the served browser, shared HTTPS sign-in, receiving configuration, world
+run and edition matched their checks.
+
+The corrected HUD uses live canvas dimensions before the resize observer
+notification and caches safe-area insets at fixed geometry. Opus 5.5 High
+reviewed the corrected diff. The build, 745 local tests with 11 skipped,
+and exact-head CI passed. Pi 5 V3D verified inset-only reflow in Livianos,
+and map rotation, touch ownership and a concurrent fixture visitor in
+Normal. A Chromium fixture checked delayed, equal-width inset swapping.
+Phone safe-area settling and independent production sign-in remain open.
+See [HUD viewport evidence](a2ui-migration.md#immediate-viewport-reflow).
+
+## Active meadow upload ranges · 2026-12-07
+
+Protected release `6688464e5319` serves
+[#125](https://github.com/AlterMundi/holodeck/pull/125) from merge `83e63dd`.
+Browser revision is `0051c6ab3534` and the installed rollback is
+`95ec7abfa3e3`. The served browser and all 105 installed archive members
+matched. Receiving configuration, world run and edition matched the
+predecessor and HTTPS continued to use shared sign-in.
+
+The packaged candidate retained two separately authenticated fixture
+visitors and matched the tested visible meadow instances on Pi 5 V3D.
+It submitted about 64% fewer instance-buffer bytes in the matched Normal
+refills and about 82% fewer in Livianos. Repeated walking samples do
+not establish a sustained cadence improvement. Opus 5.5 High reviewed
+the accepted code, and the remaining capacity, ownership and upload
+checks passed. Independent production participant checks remain open.
+See [meadow ranges evidence](environment-art-revamp.md#active-meadow-upload-ranges-on-the-current-client).
+
 ## Live reduced motion in Teleport · 2026-12-06
 
 Protected release `95ec7abfa3e3` serves

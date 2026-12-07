@@ -2312,6 +2312,117 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+### Matter wheel and exit on the current package
+
+A Normal Chromium fixture on physical Pi 5 V3D loaded the exact browser
+from installed package `46931632b8af` (decoded SHA-256 prefix
+`6df387f37785`). Its isolated server mounted the archived Matter route
+with two synthetic project options. The browser opened the table with
+Enter and selected a part. Chromium automation sent wheel events over
+the world canvas. In the repeat, the rendered camera moved 24 cm in
+one direction and 16 cm in reverse. The requested orbit distance
+changed from 0.81 m to 0.61 m and back to 0.78 m at constant FOV.
+
+After Escape, the first sample showed the avatar at its pre-table
+position and the near plane restored from 2 cm to 10 cm. The camera
+was still sweeping toward the restored orbit. It remained about 0.8 m from its initial
+location on the first run and 2.0 m away at the first sample in the
+repeat, where the final sample was within 0.6 mm. The test sampled
+poses, without timestamping rendered frames.
+Holding S after the exit moved the avatar 4.55 m in the room. That
+confirms movement returned, without measuring input-to-motion latency.
+
+The test used fixture authentication, desktop pointer and keyboard
+events, and browser reduced-motion emulation. The live route remains
+archived. Livianos was not repeated here. Native touch, participant
+acceptance and camera settling performance still need verification.
+The exit transition remains open in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+
+A follow-up used the same installed payload on Pi 5 with a
+1200 × 800 CSS pixel viewport. With Pieza Alfa selected, Chromium sent
+one wheel event at 28% and one at 72% of the width on the centerline.
+With the same automation wheel input, the camera moved 6.69 cm forward
+and 2.73 cm laterally toward each corresponding side, in both Normal
+and Livianos. The starts in each pair matched. The measured horizontal
+angle agreed within 0.5° with the ray calculated from the viewport
+aspect and sampled FOV. The recorded orientation and FOV stayed fixed,
+and no view offset was active at the sampled endpoints. The probe did
+not read camera aspect separately, identify a struck CAD surface or
+track an exact surface point's pixel during the gesture.
+
+The next probe selected a visible point on the fixture CAD triangle
+and confirmed the native world picker resolved the worktable part.
+It independently intersected that triangle's plane at the cursor and
+reprojected the same world point after the wheel move. In both
+graphics profiles the projected point differed by less than one CSS
+pixel at the sampled endpoints, with camera orientation, FOV, aspect
+and zoom unchanged. The camera advanced 5.71 cm in the forward
+direction, consistent with the selected surface depth. Using the
+orbit distance would predict 6.69 cm.
+
+The capture also corrected the earlier input units. A wheel delta
+of −75 passed to the automation generated a browser event with
+`deltaY` −50 in pixel mode in the recorded run for each profile. The
+comparison uses the captured browser value. The test used steady
+manual framing, a single synthetic CAD triangle and separate fixture
+runs, with no physical mouse or touch input. Sectioned surfaces and
+intermediate frames remain outside this check.
+
+
+### Wheel anchor on a CAD section
+
+A follow-up with exact installed package `46931632b8af` on Pi 5
+Normal and Livianos used a closed synthetic cube with its horizontal
+section set to 35%. The probe read a triangle from the application's
+generated cap mesh and independently intersected it with the cursor
+ray. The measured point was inside the triangle. By geometry, the
+uncut front face would have been hit first at 1.514 m, above the
+1.382 m cut plane.
+
+With assisted framing already disabled, the point reprojected within
+one CSS pixel of its original position after a wheel input. The camera
+movement had a 6.12 cm forward component in both profiles, matching
+the forward travel calculated from the measured cap depth and the
+browser wheel delta. Using the generic orbit distance in that
+calculation gives 6.81 cm. Sampled camera orientation, aspect, FOV and
+zoom stayed fixed. These were fixture endpoints with an automated
+desktop wheel event and one closed model at one cut height. Physical
+wheel and touch input and other section geometries remain open in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
+
+### First wheel with assisted framing
+
+The same exact package on Pi 5 in Normal and Livianos reproduced the
+anchor loss at the first wheel input with the assisted projection
+active. Both 1200 × 800 CSS pixel desktop fixtures used the same CAD
+triangle and default motion preference. Chromium reported one trusted
+wheel event over the world canvas at (417, 429). The fixture dispatched
+it through browser automation.
+
+At the post-wheel sample the view offset was disabled and the same
+surface point projected to (618.6, 861.3), a 477 CSS pixel displacement
+that put it below the canvas. Camera orientation, aspect, zoom and FOV
+stayed the same. Forward travel was 5.31 cm, matching the surface-depth
+rule. Computing the neutral projection of the point with the original
+camera pose reproduced the final screen position within one CSS pixel
+in both profiles. This isolates the screen-space discrepancy to the
+change of projection at the sampled endpoints.
+
+A follow-up on Pi 5 Normal sampled the main-world camera projection
+after draw submission. One run per motion preference used matching
+initial camera, viewport, CAD point and delivered wheel event. The
+projected point stayed under the cursor through roughly 0.9 s of
+pre-wheel observations in each run. With
+default motion, the first post-event draw still projected the anchor
+to its original pixel. Three subsequent draws had intermediate
+positions before the point reached its final position 477 CSS px
+away. With the browser reduced-motion preference emulated, the first
+post-event draw already projected the point 477 CSS px away and no
+intermediate positions were sampled. These are renderer observations,
+without measuring presentation, input latency or real participants.
+The assisted-to-manual handoff remains open in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

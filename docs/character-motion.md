@@ -158,7 +158,8 @@ Open before acceptance:
   on stairs and house floors, and a frame cost on a physical GPU.
 - The human gait on slopes keeps the stock feet. Foot sliding of the stock clips
   under the host's own playback rate was not measured.
-- The robot remains viewer-local. Peers do not see each other's companion.
+- The companion was viewer-local in this initial study. [Remote companion
+  heading](#how-companions-follow-remote-players-on-the-torus) covers the later shared exterior path.
 - Mouths follow a signal level. No phoneme shapes exist on either rig.
 - Nicolás's judgement of the motion.
 
@@ -627,6 +628,403 @@ On a separate slope of about 44%, the local closest sole began 3.0 to
 frame, including the transition to walking. Each probe samples the ground
 directly beneath it so slope changes across a boot affect contact.
 
+### Visible sole contact in a receiving browser
+
+The published browser `6781f90ed96d` from package `95ec7abfa3e3`
+was exercised in two independent fixture sessions. The Explorer took
+off and landed outdoors by keyboard. The Pi 5 V3D observer ran
+Livianos and sampled the lowest rendered vertex influenced by each
+boot's bones. In 129 observer samples, when the received character
+position first reached the resting terrain level, the visible boots
+were still about 41 cm above the terrain. Both came within 5 cm after
+289 ms, 3 cm after 400 ms and 1.5 cm after 601 ms. In the pilot,
+the first observed grounded frame was already within 1 cm, but the
+software-rendered browser supplied only eight samples over the sequence.
+
+This measures visible support relative to received character position
+in one outdoor landing, with a fixture identity on each side. It leaves
+independently signed-in visits open. The timing includes
+the receiver's presentation and any rendering stalls. The Pi reported a
+live thermal flag at the end, so the result does not isolate latency or
+contradict the 60 Hz rig replay. Investigate the remote touchdown in
+[motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
+A second physical run recorded the received altitude, the rendered
+character transform and both boot vertices together. At the first
+received resting sample the character transform was still 26.3 cm
+above its target in Normal and 53.4 cm in Livianos. The boot
+clearances were 26.8–27.9 cm and 54.4–54.5 cm. During the constant
+resting target, median exponential decay rates of the rendered
+height offset were 7.984 and 8.008 s⁻¹. The bundled MML remote
+controller uses 8 s⁻¹. The boots followed the interpolated
+character height in these landings. The fixture used one landing
+per profile, and the Pi reported live thermal limiting, so the
+different starting gaps do not measure a quality-tier difference.
+
+A third fixture landing on Livianos recorded the pose broadcast and
+the base animation state in the same observing browser. The base state
+changed from air to idle while the received position was still 1.51 m
+above its resting altitude. The Holodeck `ground` pose arrived on the
+separate broadcast 1.78 s before the first sampled resting position.
+The base state stayed idle through that contact. The rendered boots
+were still 35.6 cm up when the received position reached the floor.
+In this route both existing pose signals precede physical contact.
+The relative timings describe one fixture landing and are not
+measurements of internet latency.
+
+Three ordinary jumps served as a control on the same Pi 5 and
+published browser. They peaked at 82–83 cm. The observer received
+only air and idle from the base movement stream, with no pose
+broadcast during the jumps. Idle resumed at 79–83 cm, approximately
+1.11–1.17 s before the first sample within 8 cm of resting altitude.
+In that first near-ground sample the rendered character remained
+13–16 cm above rest. The bundled MML selector uses a 20 cm threshold
+while ascending and 180 cm otherwise for the air animation,
+even when the controller still reports unsupported. The Holodeck
+toroidal bridge passes that animation state through the movement
+stream, so ordinary jumps also have an early idle transition.
+
+With reduced motion enabled in both browser contexts, the same
+published client still interpolated the remote descent. The physical
+Pi 5 observer in Livianos measured a median constant-target decay of
+7.984 s⁻¹ across ten frame intervals. Both visible boots were 10.9 cm
+above the terrain at the first exact floor coordinate received, and
+settled within 1.2 cm. The upper-arm rotations after the received
+near-ground sample differed from their settled poses by at most
+1.21°, versus 2.71° in one earlier default-motion run. These are
+separate single landings with different incoming trajectories. The
+interpolation coefficient is comparable; elapsed times to plant
+the feet and maximum joint movement are fixture observations.
+
+### Ordinary jump transitions on the active server
+
+Three ordinary jumps reproduced early remote idle against an
+isolated copy of active package `6666aca875fd`, with all 104 payload
+files matching the installed manifest. The pilot ran Chromium in
+Livianos and the physical Pi 5 V3D observer ran Normal. Both
+fixture visitors remained outdoors. Explorer and companion
+scales matched before and after the sequence.
+
+The observer registered 214 frames across the three jumps. It switched
+back to idle at 81–82 cm above the resting altitude, 0.89–1.30 s
+before the first sample within 8 cm of rest. At that near-ground
+sample the rendered Explorer transform was still 16.8–22.9 cm above
+the resting altitude. The observer received no companion pose changes
+during the sequence. The logged pose requests contained only the
+ground state. This repeats the earlier Livianos observation in
+Normal and narrows the discrepancy to the base movement state and
+the rendered remote transform. It is fixture evidence and does not
+measure latency over the production transport.
+
+### Where the ordinary jump changes to idle
+
+A read-only probe on the pilot in the active-package fixture sampled
+the movement state prepared for transmission. In all three jumps it
+changed from air to idle while the pilot still reported unsupported
+and descending, 81.6–82.5 cm above the ground. The separate Pi 5
+Normal observer switched to idle at 81–82 cm above rest. The switch
+therefore occurs before transmission. The observer does not originate
+that choice.
+
+The toroidal controller records support, height and vertical
+velocity before assigning the result of the MML animation selector to
+its network state. The selector allows an unsupported air pose above
+20 cm on ascent, but requires 180 cm on descent. These jumps remain
+below the descending threshold. The selector also supplies the local
+animation mixer. The pilot sampled transitions coarsely, with
+283–533 ms between the adjacent air and idle frames. Those intervals
+do not measure exact transition timing or network latency. No
+animation code was changed.
+
+### Ordinary jumps with reduced motion enabled
+
+The active-package fixture repeated the three ordinary jumps with
+`prefers-reduced-motion: reduce` confirmed in both browsers. The Pi 5
+V3D observer used Normal. It returned to idle at 80–81 cm above rest
+and still rendered Explorer 19.2–35.7 cm up when the received
+position first came within 8 cm of rest. Both scales stayed stable and
+the run produced no browser errors.
+
+After the received target stopped at floor level, consecutive frame
+intervals up to 50 ms yielded median apparent decay rates of
+7.996 s⁻¹ with the default preference and 7.288 s⁻¹ with reduced
+motion, across 14 and 18 intervals respectively. The distributions
+overlap and the frame intervals differ. The runs confirm continued
+remote interpolation under both preferences. They do not establish
+a preference-dependent rate or a like-for-like timing difference.
+
+### Ordinary jump base animation weights
+
+A fixture on installed package `46931632b8af` repeated three standing
+Explorer jumps. The pilot ran Chromium SwiftShader in Livianos and
+the Pi 5 V3D observer ran Normal. The first sampled descent in each
+jump reported idle in the pilot's network state while its model
+still reported the air clip. In all three jumps, a subsequent
+unsupported descending sample gave the running idle action at least
+90% effective weight at 52–71 cm of controller-reported height.
+
+On the observer, the first sample after the air state with the idle
+clip and its running action at 90% or higher showed the received position
+73–82 cm above its first resting sample in world Y. The rendered mesh root was still
+22–36 cm above its first resting sample in world Y. The pilot and peer used
+independent fixture identities in the same exterior space, with 65 and
+233 samples respectively. These observations cover the base mixer.
+Exact switch times, signed-in acceptance and a product repair remain open.
+
+The same installed package also exercised three ordinary moving
+jumps. The pilot held W, waited for the network walking state, then
+pressed Space and kept W held until the controller reported support again. In each trial a sampled
+unsupported descent showed walking in the pilot's network state and
+at least 90% effective weight on the running walking action. The first
+such sampled action weights were at 38–62 cm of controller-reported height.
+
+On the Pi 5 Normal observer, the first sample after a received air
+state with a received walking state, a walking clip and at least 90%
+effective weight on the running walking action showed 74–76 cm of
+received radial height above the analytic torus terrain. Its rendered
+mesh root was 53–58 cm above that terrain at the sampled positions.
+These are root heights relative to the terrain function, with the
+separate pilot support flag measured only in the pilot. The comparison
+does not mark the exact contact frame or infer transport timing.
+The two distinct fixture identities shared the exterior and kept their
+avatar and companion scales. In standing and moving jumps alike,
+the pilot's base mixer played a ground action at high weight while
+the controller still reported no support.
+
+A pilot-only diagnostic substituted air for walking in the ordinary
+selector after it had first selected air, while unsupported and
+descending. It used all 104 verified payloads of installed package
+`46931632b8af` in the fixture (decoded client SHA-256 prefix
+`6df387f37785`). The two fixture identities were a SwiftShader
+Livianos pilot and a Pi 5 V3D Normal observer. The three moving jumps
+held W into landing. All ten sampled unsupported descent frames
+used air in the network state with effective air weight 1.0. The
+first supported sample in each trial still had W held and reported
+walking in the pilot's network state.
+
+The observer sampled air followed by walking in two trials and air
+followed by idle in the third. Each trial's first sampled received
+non-air position was within 1 mm of the analytic terrain height.
+In the two trials with a walking state, the first received walking
+sample came with a rendered mesh root 20.5 cm below and 14.4 cm above
+the analytic terrain, respectively. The test measured the mesh root.
+Boot contact and the effect of a product repair remain open. The
+received state improved under the diagnostic and the rendered root
+still differed from the received position in these samples.
+
+### Boot samples during the moving-jump return
+
+Both moving-jump records include the per-boot minimum world-Y vertex
+among vertices with at least 0.7 combined foot and toe skin weight.
+The readback measures radial clearance at each respective vertex
+against the analytic toroidal terrain. At the first received position
+within 1 mm of terrain sampled after air, six boot samples per run
+(two per jump) ranged from 17.6 to 34.4 cm above terrain in the ordinary
+run and from 6.9 to 38.3 cm in the selector diagnostic. The runs used
+separate approach and arrival samples.
+
+In the last idle snapshot of each ordinary trial, boot samples were
+2.7–4.6 cm above terrain and rendered mesh roots ranged from 14.3 cm
+below to 2.6 cm above it. In the diagnostic's last idle snapshots,
+boot samples were 0.45–1.17 cm above terrain while roots were
+47.1–52.4 cm below. Root height and boot clearance diverged in these
+captures. A direct visual landing check should track the boots. The
+vertex sample does not establish contact across the whole sole or
+identify the exact plant frame.
+
+### Interleaved moving-jump comparison
+
+The exact deployed archive `0158910c1659` with decoded client
+`87acc6efb655` was run in loopback with two distinct synthetic actors
+on Chromium SwiftShader. The pilot
+used Livianos throughout. Two sequences interleaved the current
+selector and the diagnostic hold-air selector, using a Normal
+observer in one sequence and Livianos in the other. Each sequence
+contained three jumps per selector with W held into first support.
+The only diagnostic intervention was keeping air after the selector
+had already entered air and tried to return walking while unsupported
+at or after the apex. The probe only wrapped the animation selector.
+The two conditions used separately executed jumps.
+
+With the current selector, all six jumps sampled a running walking
+action at 90% weight or higher during unsupported descent. The
+controller's reported height at the first such sample was 42–62 cm.
+The hold-air trials sampled no such frame across 20 unsupported
+descending samples. The pilot's first supported sample still had W
+held and reported walking in all twelve jumps.
+
+| Selector | First sampled observer ground state after air | Received radial position above terrain | Observer boot samples above terrain |
+| --- | ---: | ---: | ---: |
+| Current | 6 of 6 trials | 67–75 cm | 62–87 cm |
+| Hold air diagnostic | 5 of 6 trials | 0 cm reported | 19–47 cm |
+
+The Normal observer recorded no ground state in its remaining
+hold-air trial. The Normal observer windows had 4–8 samples and the
+Livianos windows 16–20. In the observed hold-air transitions the received
+position reached terrain at the first sampled ground state. The boot column measures one skinned vertex per boot at the first
+sampled ground state. It does not identify the exact contact frame.
+The sampled clearance shows that the selector change alone did not
+ensure the displayed boots were near terrain at those samples. The diagnostic
+did not change or qualify the product, and this repeat did not use
+physical graphics or independently signed-in participants.
+
+### Render input and boot clearance on the observer
+
+A further six-jump loopback comparison on exact deployed archive
+`0158910c1659` (decoded client `87acc6efb655`) used Livianos and
+SwiftShader on both browsers. It sampled the remote subject's input
+to the character render manager, received state, mesh root and one
+skinned vertex per boot. The pilot interleaved three ordinary jumps
+with three hold-air diagnostic jumps.
+
+At the first sampled ground state in each hold-air trial, the received
+position was on the analytic terrain. The position passed to the
+render manager was still **13.7–17.7 cm** above terrain and the
+sampled boot vertices were **21.2–40.9 cm** above it. In the ordinary
+trials the first sampled ground state had render inputs **70.0–73.0 cm**
+above terrain.
+
+The existing terrain-landing contact path checks for less than 4 cm
+of clearance at its input position. The general foot placement path
+has a 10 cm threshold. At each first hold-air ground sample the input
+was outside both height thresholds. As a proxy for the source clearance check, the first later sampled
+ground inputs within 10 cm appeared **167–200 ms** after the first
+ground sample. Inputs within 4 cm, with a render-call interval at or
+below 350 ms and displacement below 5 m, were first sampled
+**333–400 ms** after it. The ground states at that later sample were
+idle in two trials and walking in one, and the boot vertices were
+**2.5–26.4 cm** above terrain. These intervals separate observer
+samples and do not identify threshold crossing times. The check
+reconstructs a subset of the conditions from render inputs. It does not trace execution of the
+solver, measure actual collision contact, or establish which remaining
+pose layer accounts for all boot clearance. The diagnostic changed
+no deployed software and used synthetic actors.
+
+### Ground steering across the yaw boundary
+
+The isolated fixture used all 104 verified server payloads from
+installed package `46931632b8af`. Both browsers also verified the
+decoded client bundle (SHA-256 prefix `6df387f37785`). Chromium W
+key events moved the SwiftShader Livianos pilot while the probe set
+camera-heading targets from 150° to 210° and back, one trial each
+way. A Pi 5 V3D Normal observer used a separate fixture identity in
+the same exterior.
+
+For each browser the analysis window starts at the last sampled
+network heading within 0.5° of the starting target before wrapping
+and ends at the first such sample of the destination after wrapping.
+The raw heading samples jump about 303° on the pilot and 310° on
+the observer at the representation boundary. Using the shortest
+signed difference, the sampled network steps sum to +60° and
+−60°, consistent with the selected endpoints. Over three to six
+samples per window the largest unsigned orientation difference
+between adjacent sampled mesh quaternions was 19.0° on the pilot
+and 5.3° on the observer. The snapshots do not establish the
+direction taken between frames or the final settled orientation.
+Physical camera input, flight turns and signed-in acceptance remain
+open.
+
+### Low-flight steering across the yaw boundary
+
+The installed-package fixture ran 150° to 210° and back in low
+flight. The SwiftShader Livianos pilot took off through Chromium
+keyboard input and steered with W and a programmatic camera target.
+The Pi 5 Normal observer received the flight pose in both windows.
+The pilot remained in flight throughout its sampled windows. The
+sampled position stayed at least 1.47 m above the analytic terrain.
+
+The browser probe projected the mesh's right axis onto the torus
+tangent plane and used the shortest signed change between adjacent
+samples. Net sampled signed change was +59.9° and −59.9° on the pilot
+and +61.4° and −61.0° on the observer. In the last samples, projected
+heading was within 0.1° of the targets on the pilot and 1.5° on the
+observer. The largest sampled step was 51.8° on the pilot and 8.7°
+on the observer. The pilot windows contained 12–14 samples and the
+observer windows 40 each. The camera target changed in one step.
+Settling time, latency, physical camera input, high-speed flight and
+participant acceptance remain open.
+
+### Boosted-flight steering across the yaw boundary
+
+Two fixture identities on package `46931632b8af` repeated the
+heading changes with W and Shift held until the observer sampled
+the peer's `fly-fast` pose near the scripted target heading. The
+SwiftShader Livianos pilot
+started above 5 m of analytic terrain clearance. The Pi 5 V3D
+Normal observer sampled `fly → fly-fast → fly` for both changes.
+The last projected mesh headings were within 0.6° of their targets
+on both clients.
+
+Straight-line pilot displacement was 11.0–11.5 m between the start
+and pre-release samples and 5.4–7.1 m between the pre-release and
+last samples, an interval of 1.3–1.47 s. Release latency, peak speed
+and braking distance were outside this measurement. The observed
+visitor distance was 40.5 m at the final check. Avatar and companion
+scales both matched their starting values. The avatar remained
+loaded and the companion reported `visible: false`. Physical camera
+input and independent sign-in remain open.
+
+A repeat on the same installed package read the pilot's game
+position in a page listener when the Chromium DevTools W key-up
+arrived. The straight-line displacement from that position to the
+last sample rounded to 1.265 m in each trial. The pilot remained
+in flight. The first position samples after which all later samples
+stayed within 10 cm of the final position were recorded 130.3 and
+202.9 ms after the listener timestamp. The observation windows
+extended 2.06 and 2.11 s after the event, with 32 and 34 post-release
+samples. The observer again sampled `fly → fly-fast → fly` in both trials.
+
+The earlier 5.4–7.1 m estimate came from separate trials and started
+at a sample collected before key-up. Exact stopping time, physical
+input latency and participant acceptance remain open.
+
+### Remote companion visibility on return into range
+
+The installed client (package `46931632b8af`, decoded bundle
+SHA-256 prefix `6df387f37785`) applies a 30 m distance gate between
+avatar positions for remote companions in the ordinary exterior
+path with no table active. In the isolated two-visitor fixture, the
+Pi 5 V3D Normal observer recorded the remote companion's `visible`
+flag as false at 41.84 m after the SwiftShader Livianos pilot's boost
+run. The avatar mesh was still loaded. DevTools-dispatched W events
+and a scripted heading moved the observer toward the pilot. The first
+recorded sample with `visible: true` was at 29.88 m. The companion had
+the same Three.js object UUID and root scale [1, 1, 1] in both samples.
+Both browsers stayed in the exterior scope. The visibility flag was
+verified at one re-entry, with its appearance in motion, physical
+input and independent sign-in still open.
+
+A second Pi 5 Normal fixture run captured the observer's scene on both
+sides of the threshold in a dark exterior. The last hidden
+sample was at 30.08 m and the first with `visible: true` was at
+29.92 m. The companion logged no main scene mesh draws during the
+sampled hidden interval. After the crossing it drew with the active world camera.
+Both screenshots show the Explorer. The second shows the companion
+beside it, with the same companion root UUID and scale recorded
+across the crossing.
+
+The root jumped 29.39 m between the last hidden and first visible
+samples. Over the 74 visible samples that followed, including the
+first, the probe recorded a constant world root position. This
+describes one reappearance next to the Explorer with the tracking
+camera. Re-entry across wider motion conditions and independent
+sign-in remain open.
+
+Another fixture run kept the Pi 5 Normal observer's avatar stationary
+with a tracking camera. The pilot approached with DevTools W input and
+a scripted heading. Distance between the observing avatar and the
+received Explorer position was 30.43 m at the companion's last hidden
+sample and 29.94 m at its first visible sample. The same root UUID and
+scale were retained and main-scene draws resumed. The after-crossing
+image shows the Explorer in flight with the companion beside it.
+
+During the 141 visible samples, the received Explorer position
+changed 6.25 m and the companion root changed 4.18 m from first to
+last. Sampled companion root-to-received-Explorer separation ranged
+from 1.01 to 2.16 m. The sampled window spans 5.27 s. This is one
+approach in the exterior fixture using browser-generated input.
+Signed-in participant acceptance remains open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
@@ -657,3 +1055,228 @@ The local companion's matched Livianos side offset stayed near 0.97 m.
 The fixture used real browsers and the packaged presence server. Its actors
 used fixture identities. Independent signed-in visits remain under
 [#22](https://github.com/AlterMundi/holodeck/issues/22).
+
+## Navegante stopping and reversing on the exterior path
+
+Two fixture visitors ran the exact browser from protected package
+`977b0be4ce3a` (`6c1797563b72`). The pilot used Chromium
+SwiftShader in Livianos and the observer used Pi 5 V3D in Normal.
+The pilot walked from the approach to the end of the tested section,
+waited and walked back. The remote companion retained its scale and
+visibility in every captured step. Its root settled to the same
+position in the last 700 ms of each stop in both recordings.
+
+The first recording caught a 126.8° change in the left ankle's
+parent-local rotation between observer samples 33.4 ms apart on
+the return. The companion root turned 1.3° in that interval.
+A second recording sampled the boot and shin in world coordinates.
+In that run the largest left boot turn in an interval of at most
+50 ms on the return was 42.8° over 33.1 ms, with only 0.6° of root
+turn and about 12.5 cm of boot travel. A separate outward step
+changed the local ankle rotation by 60.7° while the boot's world
+rotation changed 7.2° and the shin turned 67.1°. The local ankle
+angle alone therefore overstates the visible boot turn. The
+remaining fast shin and boot movements need perceptual verification.
+Both runs used live fixture presence and do not establish participant
+acceptance.
+
+### Navegante boot rotation before and after ground contact
+
+A diagnostic browser from the same `977b0be4ce3a` client recorded
+world boot and shin rotations immediately before and after the existing
+contact adjustment. It composed the bone quaternions without changing
+scene matrices. The post-adjustment boot rotation matched the following
+observer readback to within 0.008°. A separate fixture identity drove
+the pilot, and the observer used Pi 5 V3D in Normal.
+
+| Phase | Sample interval | Boot rotation before contact adjustment | Boot rotation after contact adjustment | Companion root rotation |
+| --- | ---: | ---: | ---: | ---: |
+| Outward walk | 29.9 ms | 2.1° | 37.8° | 1.4° |
+| Braking | 30.1 ms | 1.2° | 42.3° | 0.7° |
+| Return walk | 39.5 ms | 3.8° | 34.0° | 0.1° |
+
+The table uses the largest post-adjustment boot change in each phase
+among intervals of at most 50 ms. In a different return sample, the shin
+changed 7.7° before contact adjustment and 66.5° after it, while the boot
+changed 2.5° after adjustment. The rapid boot and shin rotation in these
+samples appears during the contact pass. This separates it from the
+incoming mixed pose and root heading. It does not yet distinguish
+foot-contact transitions from the joint solve or qualify a change to
+either. The existing 32 companion and character motion tests passed.
+
+### Contact state and toe pitch in Normal and Livianos
+
+One additional run per graphics profile used a physical Pi 5 observer
+and a second fixture browser as pilot. The diagnostic browser preserved
+the original motion logic from package `977b0be4ce3a` and recorded
+planted/swing state, the solved toe pitch, and world joint rotations.
+
+| Observer profile | Largest boot change at intervals ≤50 ms | Time | Contact state | Toe pitch change | Largest shin change |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Normal | 36.8° | 41.6 ms | Planted throughout | 36.8° | 89.7° in 39.1 ms |
+| Livianos | 40.3° | 22.9 ms | Planted throughout | 40.3° | 109.6° in 16.3 ms |
+
+Across the selected 418 Normal and 924 Livianos sample pairs, 17 of
+20 boot rotations of 25° or more occurred without a change between
+plant and swing. The largest shin rotations occurred during continuous
+swing, with boot turns of 7.5° and 9.4° respectively. That separates
+the planted toe roll from the largest observed shin rotations. The
+data do not isolate what causes the shin solve to move that quickly.
+The first Normal attempt was excluded because it collected too few
+rest samples from the pilot. Neither successful run selected new
+runtime code or established participant acceptance.
+
+### Shin direction in the bent swing
+
+With the same published browser revision `6c1797563b72`, a Livianos
+observer on Pi 5 V3D recorded the hip, requested ankle, calculated knee
+and shin aim in the contact solve. The fixture used the `977b0be4ce3a`
+server composition. The receiver had subsequently selected
+`6666aca875fd`, changing the server bundle while retaining identical
+decoded browser bytes.
+
+Seven of 1,007 observer sample pairs at intervals of at most 50 ms had
+at least 40° of left shin rotation. In the largest, the foot stayed in
+swing, and the shin rotated 73.2° over 23.9 ms. The incoming mixed
+shin pose changed by 6.0°, and the target direction from knee to ankle
+changed by 70.6°. The solve's bend direction changed 61.0°. The
+hip-to-requested-ankle distances in those samples were 21.5% and
+18.0% of combined leg length. Neither used a reach clamp.
+
+For this sample the large rotation is already present in the geometry
+the joint is asked to reach. It is not predominantly axial twist from
+aligning the shin to an otherwise stable axis. The two requested
+ankle positions differed by 17.8 cm and the hip positions differed
+by 12.6 cm. The test does not establish why the ankle target and
+hip moved relative to one another or how often this happens across
+terrain. No motion behavior was deployed.
+
+### Reconstructing the swing in the companion's frame
+
+An offline replay of 1,007 same-phase sample pairs reproduced the
+recorded shin target directions within 0.001°. It used the recorded
+hip, requested ankle, forward direction and segment lengths, and
+the production knee geometry. To isolate the leg from common body
+movement, it also expressed both endpoint positions in the companion
+root's frame before holding one endpoint fixed.
+
+| Sample | Observed shin target change | Ankle moved alone | Hip moved alone |
+| --- | ---: | ---: | ---: |
+| Return, 23.9 ms | 70.6° | 36.9° | 22.2° |
+| Return, 16.7 ms | 64.0° | 50.6° | 2.9° |
+| Walk, 41.4 ms | 60.2° | 59.6° | 6.2° |
+
+The relative ankle change moved the target direction more than the
+relative hip change in the six largest sampled direction changes, although both
+moved and their angle effects are nonlinear. For the largest, the
+ankle moved 5.6 cm and the hip 3.4 cm relative to the body. Linear
+interpolation between the captured endpoints implies a minimum
+hip-to-ankle distance of 16.6% of the combined leg length in that
+interval. This replay identifies which input the close-range solution
+is sensitive to. It does not establish whether the ankle trajectory
+comes from ordinary swing progress, moving the intended landing point,
+or grounding against the terrain.
+
+### Separating swing progress from the moving landing point
+
+An isolated two-identity run on a physical Pi 5 V3D observer in Livianos
+recorded the left foot's swing stages using the browser bytes selected by
+release `6666aca875fd`. The probe reads the landing target before and
+after terrain placement, the interpolated sole before and after ground
+lift, and the requested ankle before the reach solve. The analysis selects
+consecutive samples within one swing, at most 50 ms apart. It reconstructs
+the observed world-space ankle displacement as five vectors, including
+the ankle offset from the sole, and checks the computed shin direction
+within 0.001°.
+
+In 377 qualifying pairs, the three largest shin target changes were:
+
+| Phase | Target direction change | Ankle movement from swing progress | Ankle movement from landing retarget | Recomputed direction change with progress held | With landing retarget held |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Return | 45.27° in 16.7 ms | 12.62 cm | 1.15 cm | 13.96° | 35.72° |
+| Stop | 42.84° in 16.3 ms | 21.82 cm | 6.53 cm | 7.96° | 54.78° |
+| Walk | 41.85° in 23.9 ms | 13.44 cm | 1.67 cm | 31.44° | 32.09° |
+
+Terrain placement and ground lift together contributed at most 0.01 cm
+to these three pairs at the recorded precision. Each recomputation keeps
+the new frame's hip and bend direction and removes one vector from the
+new ankle request. The angles are nonlinear. Holding the landing retarget
+can also amplify the change, as it did during the stop. This prioritizes
+the rate of advancement through the swing and its interaction with the
+bent leg geometry for the next investigation. The trace covers a specific
+path and foot and does not qualify a correction.
+
+The first recording tripped the fixture's strict 1.2 m stop-phase
+threshold at a measured 1.2000000000000028 m while the remote player
+converged to its resting position. Both players had zero longitudinal
+movement in the final 700 ms. A repeat used an inclusive boundary with
+roundoff tolerance and separately asserted late-window settlement.
+It passed with 0.75 m of remote convergence, zero late-window movement
+at both stops, unchanged companion scale, and no browser errors.
+
+The repeat added 365 qualifying pairs. The three largest direction
+changes, 67.15°, 50.42°, and 41.80°, again had swing progress as the
+largest ankle displacement term. Removing that term increased the
+second-largest angle to 71.97° and reduced the other two. The result
+narrows the diagnosis to the interaction between swing advancement
+and the bent-leg solve. It does not show that simply slowing the swing
+will reduce all peaks. The instrumented recordings were fixture-only
+and did not change the running client.
+
+### Swing phase and sensitivity at short reach
+
+All six strongest changes across the two recordings occurred with the
+later sample at 43–59% of the swing timer. The last quarter contained
+four of the 23 pairs with a direction change of at least 30°. A fix
+confined to touchdown timing would leave the six strongest sampled
+changes to explain.
+
+To quantify sensitivity separately from the actual ankle velocity,
+the replay also displaced the later frame's requested ankle by 1 cm
+in each positive and negative world-axis direction while holding the
+hip, forward vector, and segment lengths fixed. For each frame it
+kept the largest of the six computed shin-direction changes:
+
+| Later-frame hip-to-ankle distance as fraction of combined leg length | Frames | Median maximum change |
+| --- | ---: | ---: |
+| Below 25% | 8 | 9.33° |
+| 25–50% | 78 | 4.65° |
+| 50–75% | 139 | 3.23° |
+| 75–95% | 272 | 3.38° |
+| At least 95% | 245 | 1.83° |
+
+The short-reach sample is small and contains frames from the same
+swings. It demonstrates measured amplification in those poses.
+Other configurations also produced abrupt motion, including a
+38.45° change in a pair whose hip-to-ankle distance stayed above
+79% in both samples. These finite perturbations are diagnostic and
+do not establish a safe reach threshold or a gait change.
+
+### Hip-to-ankle axis and knee bend direction
+
+The replay reconstructed both recorded shin directions to within 0.001°
+from the source solver's two unit vectors and reach. The first unit
+vector runs from hip to requested ankle. The second points in the knee's
+bend direction, computed by projecting the companion's forward vector
+onto the plane perpendicular to the first vector. At fixed reach, a
+change in either vector rotates the shin. At fixed vectors, reach changes
+the weight of each vector in the solution.
+
+In the largest same-swing change from the two Pi 5 recordings, the
+67.15° change coincided with a 75.18° turn in the hip-to-ankle axis
+and a 74.51° turn in the projected bend direction. The input forward
+direction moved 0.69°. Holding that input at its previous value still
+produced 67.08°. Changing only reach, with both vectors held, produced
+8.06°. Holding reach and changing both vectors produced 75.17°.
+All four recomputations describe the sampled pair rather than an
+alternative animation. Their angles do not add linearly.
+
+Among all 23 pairs that changed by at least 30°, the projected forward
+vector had a length of at least 0.338 in both frames. The solver skips
+the bend when the squared length falls below 0.000001. The measured
+peaks are well outside that cutoff. One 38.45° case was more responsive
+to reach changes alone (29.76°) than to rotating both directions at fixed
+reach (18.44°). The strongest recorded peak can therefore be attributed
+to a large rotation of the leg geometry under a nearly fixed heading.
+The 38.45° case demonstrates a separate sensitivity to extension on the
+same route. These findings are specific to the recorded left-foot motion.

@@ -69,7 +69,18 @@ Once the authenticated Conversation surface is known, C uses the same
 recorder while the world is loading or moving between rooms. Recording can
 begin during the transition. Sending a situated message still requires a
 confirmed place, and the Conversation draft remains available if it cannot
-capture that context yet.
+capture that context yet. While the current Conversation surface
+is available, the world shortcut uses it without requiring the passage
+to finish. When a different room is applied, the world cancels a
+held press through the canonical stop control. Releasing that key
+does not automatically send across the room change. A separately
+latched recording stays under the canonical composer's controls.
+
+The shortcut and host checks pass for a held release, a latched tap,
+an aborted opening, focused editor isolation and a single delegated
+send. These tests exercise the key and composer logic. A live
+recording started or interrupted during a passage remains to be
+verified with an independently signed-in visitor.
 
 During a room transition the open Conversation stays above the loading view
 and keeps its mounted surface. A slow passage offers a manual retry while the
