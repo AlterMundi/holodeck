@@ -2305,6 +2305,35 @@ toward the conifers.
 These are paired stills after keyboard travel at nearby poses. They
 leave sustained timing and independent visitor judgment open.
 
+### Animation intervals on the short spur walk
+
+The physical Pi 5 fixture used the same verified package and the corrected
+keyboard route. A temporary browser probe recorded consecutive
+`requestAnimationFrame` callbacks while W was held, and read player
+position to verify displacement. Image capture stayed outside the timed
+intervals. These are callback intervals for a short walk, including
+input startup. They do not measure GPU time or display presentation.
+
+All legs ended on the authored path at a 374 × 250 drawing buffer.
+The approach displaced the player 14.4–15.0 m and the spur leg
+4.8–5.3 m between the first and final callback samples.
+
+| Leg | Livianos p95 and interval count | Normal p95 and interval count |
+| --- | ---: | ---: |
+| Day approach | 33.4 ms, 152 | 66.2 ms, 65 |
+| Day spur | 34.6 ms, 48 | 59.6 ms, 21 |
+| Night approach | 33.3 ms, 148 | 93.0 ms, 57 |
+| Night spur | 38.8 ms, 41 | 108.3 ms, 18 |
+
+The nearest-rank p95 for the 18-interval Normal night spur is the sample
+maximum. Livianos ran first, with 70.8 °C before and 82.9 °C after.
+Normal started at 81.8 °C and its post-run snapshot was 82.9 °C. Of
+the four snapshots, only that last one showed the active soft
+temperature limit bit (`0x8`). Historical limiting bits were already
+set before both runs. These boundary snapshots cannot isolate limiting
+during either walk. A sustained comparison with matched thermal
+conditions remains open. [Firmware flag definition](https://www.raspberrypi.com/documentation/computers/os.html#get_throttled)
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view

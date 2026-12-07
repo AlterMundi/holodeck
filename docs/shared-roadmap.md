@@ -1802,7 +1802,10 @@ The first three selected Gemini frames are still unlocated. The
 found a faint main tread in the physical Livianos night frame beyond the
 turn. The corrected Pi 5 walk reached the spur in both profiles. The
 paired stills show a readable near strip when aligned to the spur and
-a less distinct turn after dark. The
+a less distinct turn after dark. The [short walk measurements](environment-art-revamp.md#animation-intervals-on-the-short-spur-walk)
+recorded animation callback intervals while W was held. A matched
+sustained comparison remains open because Normal started warmer and
+showed the active soft temperature limit afterward. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
