@@ -2420,6 +2420,34 @@ the Sand3D models were outside this comparison. The variant remains
 a software diagnostic. It has no physical timing or participant result
 and was not installed.
 
+#### Near meadow in the scene along the approach
+
+The exact installed client `87acc6efb655` drew the main world scene
+into a 374 × 250 color and depth target at two poses in the Normal
+SwiftShader fixture. One was the lower-approach start, and the other
+was captured while W was held after the Explorer moved 3.41 m.
+For each pose, one synchronous browser task drew factors 1, the
+candidate (width ×1.18 and height ×1.30), and factors 1 again.
+Only the near meadow's main material received the scale. Terrain
+and actors are visible in the retained PNGs. The direct render
+reused baseline shadow maps without drawing a candidate shadow pass.
+It bypassed compositor post-processing and the HUD.
+
+| Pose | Near meadow instances | Pixels changed by at least 12 | Of those, lower half | Changed after restoring |
+| --- | ---: | ---: | ---: | ---: |
+| Start | 385 | 525 | 92 | 0 |
+| 3.41 m into the walk | 378 | 621 | 317 | 0 |
+
+The pixel threshold is the largest absolute RGB-channel difference
+from the factor-1 capture on a 0–255 scale. The lower half means
+rows 125–249. A binary comparison verified identical original and
+restored PNG bytes within each pose. At both poses, the matched
+PNGs show local changes to blade silhouettes and the same broad
+gaps in the verge next to the tread. This comparison samples two
+poses along one walk. They do not establish continuous animation quality,
+performance on physical hardware, or participant acceptance.
+This renderer probe was not installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
