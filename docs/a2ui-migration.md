@@ -82,6 +82,18 @@ Both browsers used the published package. This is a fixture isolation
 check; independently authenticated participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+A repeat using the browser bytes selected by protected release
+`6666aca875fd` passed with the physical Pi 5 V3D visitor in Normal
+and the separate software Chromium visitor in Livianos. Both
+identities saw each other in the same exterior. The Pi visitor
+opened Appearance through the touch-emulated toolbelt, selected
+Light, then fully reloaded. The control and HUD both restored
+Light at the same exterior position. The second visitor retained
+Dark, its original document and its original connection after
+the first rejoined. Both documents loaded the same decoded
+client and recorded no browser errors. This is fixture evidence
+for per-browser appearance and reload isolation.
+
 The safe-area invalidation gap from [draft #126](https://github.com/AlterMundi/holodeck/pull/126)
 still reproduces on `95ec7abfa3e3`. In a Pi 5 Livianos fixture at
 667 × 375, a simulated inset change increased the probe width from
