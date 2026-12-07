@@ -82,6 +82,16 @@ Both browsers used the published package. This is a fixture isolation
 check; independently authenticated participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+The safe-area invalidation gap from [draft #126](https://github.com/AlterMundi/holodeck/pull/126)
+still reproduces on `95ec7abfa3e3`. In a Pi 5 Livianos fixture at
+667 × 375, a simulated inset change increased the probe width from
+24 to 116 CSS px while the dock position and inset read count
+stayed unchanged. Changing the viewport width by one pixel then
+caused one inset read and moved the dock by 58.5 px horizontally
+and 26 px vertically. This exercises a CSS safe-area change without
+a viewport resize. It does not measure native mobile browser behavior
+or overall frame time.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
