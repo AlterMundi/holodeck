@@ -2,6 +2,7 @@ import {CanvasTexture,CircleGeometry,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBCo
 import {spatialHudCatalog} from 'proyeccion/spatial-hud';
 
 export const worldMapId='world-map',worldBearingId='world-bearing',terrainPeekId='terrain-peek';
+const terrainFormatKey='holodeck.terrainMapFormat';
 const path=name=>({'@path':'/'+name});
 const button=(id,label,fields={},context)=>({id,component:'HudButton',label,
   action:{event:{name:id,...(context?{context}:{})}},...fields});
@@ -68,6 +69,8 @@ export class WorldMapHud{
   constructor({send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate}){
     this.rendererAvailable=true;
     Object.assign(this,{send,panel,mapState,selectDestination,returnOutside,readBearing,dismissBearing,bearingAdapter,focusBearing,focusLauncher,currentFocus,restoreFocus,invalidate,scope:0,bearingEpoch:0,index:0,circular:false});
+    try{this.circular=panel.ownerDocument.defaultView?.localStorage.getItem(terrainFormatKey)==='circle';}catch{}
+    panel.dataset.terrainFormat=this.circular?'circle':'square';
   }
 
   message(type,content){
@@ -260,6 +263,7 @@ export class WorldMapHud{
     if(name==='format'&&this.raster){
       this.circular=!this.circular;
       this.panel.dataset.terrainFormat=this.circular?'circle':'square';
+      try{this.panel.ownerDocument.defaultView?.localStorage.setItem(terrainFormatKey,this.panel.dataset.terrainFormat);}catch{}
       this.invalidate();
     }
     if(name==='exit'&&state.canExit&&!state.busy)this.returnOutside();

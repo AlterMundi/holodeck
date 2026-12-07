@@ -19,6 +19,24 @@ function fixture(panel={open:true,hidden:false,dataset:{},ownerDocument:{},hasAt
   return {hud,panel,state,effects,action,setBearing:value=>{bearing=value;}};
 }
 
+test('terrain map format restores from the same browser storage',()=>{
+  const {window}=new JSDOM('<dialog open></dialog>',{url:'https://fixture.test'});
+  try{
+    const panel=window.document.querySelector('dialog');
+    const first=fixture(panel);
+    assert.equal(first.hud.circular,false);
+    first.hud.raster=true;
+    first.action('format');
+    assert.equal(panel.dataset.terrainFormat,'circle');
+
+    const reopened=fixture(panel);
+    assert.equal(reopened.hud.circular,true);
+    reopened.hud.raster=true;
+    reopened.action('format');
+    assert.equal(fixture(panel).hud.circular,false);
+  }finally{window.close();}
+});
+
 test('map actions retain the exact drawn destination and reject an old room',()=>{
   const {state,effects,action}=fixture();
   action('navigation',{destination:'0'});
