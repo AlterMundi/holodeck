@@ -1678,6 +1678,16 @@ Normal and 2.7 L* brighter in Livianos. The contrast issue
 affects both profiles in the distance. The nearer path detail
 depends on the profile and the viewpoint.
 
+The existing Sky Exposure setting was checked at 25%, 150% and
+400% at the same nighttime approach pose in Livianos. On Pi 5,
+the terrain silhouette stayed at 4.90 L* and near road contrast
+stayed at 6.88 L*. The low sky changed from 5.27 to 5.67 L*,
+less than 0.8 L* away from the terrain at every setting. The upper
+sky sample changed from 1.41 to 3.85 L*. Returning to 150%
+reproduced the original sample values. The existing control changes
+celestial brightness in this view and leaves the low horizon
+contrast unresolved.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
