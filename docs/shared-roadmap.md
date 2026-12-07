@@ -1378,8 +1378,11 @@ keeps Minimapa beside Volar at 667 × 375. The [portrait Matter table](playtest-
 reuses the Modelo, Vista and Mesa controls above the model and movement
 area. It retains a separate portrait window placement and temporarily
 yields its controls while the narrow Conversation overlay is open. The Redmi and Telegram
-WebView still need direct acceptance. Continue the environment and room art
-alongside the pending mobile Conversation work.
+WebView still need direct acceptance. The [short portrait draft check](a2ui-migration.md#canonical-draft-through-compact-map-and-viewport-changes)
+preserved the canonical draft through the map but found a zero-height
+iframe at 390 × 408. An isolated CSS rule restored its height.
+Continue the environment and room art alongside the pending mobile
+Conversation work.
 
 | Mobile state | Presentation and input |
 | --- | --- |

@@ -566,6 +566,39 @@ returned to within 1 mm of its prior position. This checks
 browser-local preference isolation with emulated touch.
 Independent Home sign-ins and native phone input remain open.
 
+### Canonical draft through compact map and viewport changes
+
+A Chromium touch fixture on exact Holodeck client `87acc6efb655`
+mounted the retained canonical Conversation shell
+(`conversation-surface.js` SHA-256 prefix `55b3af270e69`) through
+synthetic loopback services. One draft and the backward selection
+at character offsets 4–12 survived portrait, landscape, short
+portrait, and reopening after dismissing the circular map. The
+same iframe loaded once and the same document stayed active. No
+message, attachment, or context preparation was sent.
+
+| Active Conversation view | Viewport | Inner iframe height | Composer focused |
+| --- | --- | ---: | --- |
+| Portrait | 390 × 844 | 280 px | Yes |
+| Landscape | 844 × 390 | 225 px | Yes |
+| Short portrait | 390 × 408 | 0 px | Yes |
+| Short portrait with browser-only CSS candidate | 390 × 408 | 216 px | Yes |
+| Short portrait after removing candidate | 390 × 408 | 0 px | Yes |
+| Reopened after touching the map and closing it | 390 × 844 | 280 px | No |
+
+In short portrait the compact Conversation panel still reserved space
+below it even though no travel lane was present. The browser-only
+candidate removed that reservation for compact, shared Conversation
+at heights up to 500 px and widths up to 740 px. It applied only without a travel lane
+or the keyboard-viewport state. The inner Send button bottom was
+188 px, inside the candidate's 216 px iframe. The candidate covered
+the dock area in this pose, so the run does not qualify dock hit
+targets. Removing the rule reproduced the zero-height iframe. The test shrinks the layout
+viewport. It does not exercise a native phone keyboard or prove the
+separate visual-viewport handler. The retained draft recovered on
+reopening, while focus remained outside the composer. The CSS
+candidate was not included in a build or installed.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
