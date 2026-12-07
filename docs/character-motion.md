@@ -942,6 +942,21 @@ describes one reappearance next to the Explorer with the tracking
 camera. Re-entry across wider motion conditions and independent
 sign-in remain open.
 
+Another fixture run kept the Pi 5 Normal observer's avatar stationary
+with a tracking camera. The pilot approached with DevTools W input and
+a scripted heading. Distance between the observing avatar and the
+received Explorer position was 30.43 m at the companion's last hidden
+sample and 29.94 m at its first visible sample. The same root UUID and
+scale were retained and main-scene draws resumed. The after-crossing
+image shows the Explorer in flight with the companion beside it.
+
+During the 141 visible samples, the received Explorer position
+changed 6.25 m and the companion root changed 4.18 m from first to
+last. Sampled companion root-to-received-Explorer separation ranged
+from 1.01 to 2.16 m. The sampled window spans 5.27 s. This is one
+approach in the exterior fixture using browser-generated input.
+Signed-in participant acceptance remains open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

@@ -50,7 +50,10 @@ position in the DevTools-dispatched W key-up listener and measured
 1.265 m of straight-line displacement to the last sample in both trials.
 The [companion range check](character-motion.md#remote-companion-visibility-on-return-into-range)
 confirmed that the retained companion began drawing in the main scene
-after the Pi 5 observer returned inside 30 m of the Explorer.
+after the Pi 5 observer returned inside 30 m of the Explorer. In a separate
+fixture approach using DevTools input, the companion drew and its root
+stayed 1.01–2.16 m from the received Explorer position while the Pi 5
+observer's avatar stayed fixed.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
