@@ -1842,6 +1842,34 @@ The atlas response callback was delayed by those first draws. This
 identifies the render passes to isolate during a startup trial and
 leaves the cause of the driver wait open.
 
+### Water and bloom during cold startup
+
+Four Normal starts on Pi 5 V3D used fresh Chromium profiles and
+the same instrumented sky-atlas candidate. The diagnostic switches
+kept the water meshes out of rendering or set the bloom pass and its
+composite strength to zero. All arms kept the scene, final composite
+and sky atlas. Each skipped pass was restored after the browser
+reported entry and the first animation callback after atlas upload.
+
+| Deferred until entry | Callback after atlas upload | Entry observed | Longest program log wait before entry |
+| --- | ---: | ---: | ---: |
+| Control | 27.57 s | 27.60 s | 7.52 s |
+| Water | 29.89 s | 23.54 s | 7.33 s |
+| Bloom | 24.80 s | 31.11 s | 7.47 s |
+| Water and bloom | 28.15 s | 28.17 s | 7.35 s |
+
+The control's 7.52 s wait was recorded when Three first used the
+water program. With both passes deferred, a 7.35 s wait surfaced
+at the final composite's matching shader signature. This is
+consistent with a synchronous query draining earlier GPU work.
+Both effects deferred together left entry 0.57 s later than the
+control in this run. Deferring water alone made the entry sample
+4.06 s earlier while the callback after atlas upload came 2.32 s
+later. The test was one visit per arm in fixed order,
+with the board at 71.9–78.5 °C at launch. Entry is a harness
+observation and not a direct measurement of a visually complete
+frame. No code or renderer setting was deployed.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward

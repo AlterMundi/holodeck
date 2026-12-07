@@ -331,6 +331,11 @@ In the numerical audit, 23 of 98,304 lattice samples differed from the GPU
 hash by more than 0.025. The trial stays outside the release while the
 matching visual and arrival checks remain open.
 
+A [cold-start isolation trial](environment-art-revamp.md#water-and-bloom-during-cold-startup)
+deferred water, bloom and both together on Pi 5 V3D. Deferring both moved
+the longest early wait to the remaining composite and gave no faster entry
+in that run. It stays outside the release.
+
 The [matched Livianos captures](https://github.com/AlterMundi/holodeck/issues/3#issuecomment-7457660118)
 separate an early hull from a settled ramp. The candidate draws the hull
 much earlier, while the complete scene improves by only one to two seconds.
