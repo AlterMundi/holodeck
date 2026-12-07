@@ -685,6 +685,28 @@ the draft cleared in the same iframe. This verifies touch activation
 and acknowledgement in the compact UI. Native admission, real context
 contents and the phone keyboard remain to be checked.
 
+#### Draft editing through dual WebGL context loss
+
+A separate Chromium touch-emulation run used archived client
+`3bb32179245d`, installed Gateway `2026.12.07.10` assets and local
+fixture APIs. The editor kept focus after returning from the compact
+minimap at 390 × 408 CSS pixels. The fixture injected loss on the
+spatial HUD canvas first, then the world composer renderer canvas,
+and restored them in the same order. The browser recorded
+all four context events and reported both contexts lost and later
+both restored.
+
+The same 216 CSS px Conversation iframe retained focus, draft and
+caret across the loss. The fixture inserted one character at that
+caret while both contexts were lost. Restoration preserved the edited
+draft and caret, and the fixture inserted another character after
+restoration without touching the editor again. There was one iframe
+load and no submission, file upload or context preparation.
+
+Chromium logged texture upload errors during the run. The evidence
+covers editor continuity. World rendering and a native phone keyboard
+remain separate receiving checks.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
