@@ -1841,8 +1841,9 @@ The admissible view first drew the colored 32-triangle silhouette. In
 Normal, releasing the distance model and then the near model switched
 the visible child at a fixed camera. The four states retained the same
 parent root position, scale and yaw. The invisible collision model
-loaded separately and registered one collider for the house. No walking
-collision or distance-based detail switch was exercised. In Livianos,
+loaded separately and registered one collider for the house. This
+fixed-camera test compared staged responses. A distance-based detail
+switch remains untested here. In Livianos,
 all three model requests returned 404 on the first attempt and retry,
 and the loading silhouette stayed visible. A second fixture session
 without house access received 404 for each exact asset route.
@@ -1863,6 +1864,24 @@ and response order were controlled in the fixture. Independent Home
 sign-in and participant acceptance remain open. Track them and the
 silhouette proportions in
 [loading art #55](https://github.com/AlterMundi/holodeck/issues/55).
+
+### Walking into the Casa Linterna entrance
+
+On packed client `3bb32179245d` and exterior edition `2e67ade32f80`, a
+synthetic visitor held W at a 3 m lateral offset from the entrance and
+then along the centerline. With the collider registered, the final
+grounded samples came to local approach depths of 2.21 m and 2.07 m,
+respectively, in both SwiftShader Normal and physical Pi 5 V3D Livianos.
+The last 380 ms or more of each sampled approach changed horizontal
+position by at most 7 cm. The Pi doorway approach drifted at most 36 cm
+sideways. At the entrance, pressing E returned the fixture hall with
+HTTP 200 in both runs. The second fixture identity received 404 for all
+three exterior models.
+
+A separate ray probe of the approved collider hit the offset line at
+1.60 m depth and the centerline at 1.465 m, at body heights of 0.7, 1.0
+and 1.5 m. These are controlled exterior-input and transition results.
+Independent signed-in entry and exit acceptance remains open.
 
 ### Retained meadow orientations on the current client
 

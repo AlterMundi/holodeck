@@ -70,6 +70,10 @@ recorded both detail levels in a fixed-camera loopback fixture, separate
 collision registration, and denial of the exterior assets. The generic
 silhouette survived failed downloads and still understates the authored
 portico.
+The [walking check](environment-art-revamp.md#walking-into-the-casa-linterna-entrance)
+sampled two keyboard approaches that came to rest short of the facade
+and the doorway. E reached the fixture hall in software Normal and
+physical Pi 5 Livianos. Independent signed-in entry and exit remain open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
