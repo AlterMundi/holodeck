@@ -1803,9 +1803,12 @@ found a faint main tread in the physical Livianos night frame beyond the
 turn. The corrected Pi 5 walk reached the spur in both profiles. The
 paired stills show a readable near strip when aligned to the spur and
 a less distinct turn after dark. The [short walk measurements](environment-art-revamp.md#animation-intervals-on-the-short-spur-walk)
-recorded animation callback intervals while W was held. A matched
-sustained comparison remains open because Normal started warmer and
-showed the active soft temperature limit afterward. The
+recorded animation callback intervals while W was held. A [cooled repeat](environment-art-revamp.md#short-walk-with-a-cooler-start-and-thermal-samples)
+reversed the profile order and still showed longer Normal intervals
+during the day, with no active limits at the one or two sampled points
+per daytime leg. Both profiles reported the soft limit before and during
+their night approach. Sustained
+comparison and the effect of night rendering remain open. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched

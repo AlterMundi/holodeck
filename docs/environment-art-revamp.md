@@ -2334,6 +2334,37 @@ set before both runs. These boundary snapshots cannot isolate limiting
 during either walk. A sustained comparison with matched thermal
 conditions remains open. [Firmware flag definition](https://www.raspberrypi.com/documentation/computers/os.html#get_throttled)
 
+### Short walk with a cooler start and thermal samples
+
+A repeat on the same Pi 5 and package ran Normal before Livianos with
+a cooldown between the profiles. The browser recorded callback
+timestamps while W was held at a 374 × 250 drawing buffer.
+The fixture also sampled the board temperature and firmware flags
+about every two seconds and aligned those samples with the browser's
+walk timestamps.
+
+| Leg | Normal p95 and interval count | Livianos p95 and interval count |
+| --- | ---: | ---: |
+| Day approach | 67.9 ms, 63 | 24.6 ms, 157 |
+| Day spur | 74.5 ms, 22 | 33.6 ms, 44 |
+| Night approach | 74.9 ms, 67 | 37.9 ms, 139 |
+| Night spur | 75.8 ms, 21 | 38.8 ms, 43 |
+
+Launch temperatures were 71.9 °C in Normal and 73.0 °C in Livianos.
+The samples nearest the initial walk were 76.3 °C and 77.9 °C,
+respectively. Each daytime leg contained one or two samples with clear
+active flags. The Normal p95 was already higher in these short daytime
+legs. Livianos showed the soft limit about one second after its day spur.
+Both profiles showed the soft limit before and during their night
+approaches, which followed the daytime legs. The two short night spur
+windows had no internal thermal sample. Livianos reported frequency
+capping and throttling shortly after its night spur.
+
+The Normal thermal sampler remained active for part of the Livianos
+run, adding another small telemetry workload. The samples cannot rule
+out transient limits or isolate rendering cost from warming and observer
+load. A sustained comparison remains open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
