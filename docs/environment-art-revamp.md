@@ -1883,6 +1883,31 @@ A separate ray probe of the approved collider hit the offset line at
 and 1.5 m. These are controlled exterior-input and transition results.
 Independent signed-in entry and exit acceptance remains open.
 
+### Casa Linterna detail thresholds and return to the path
+
+The same Casa Linterna edition and packed client ran the return and
+distance check in the SwiftShader Normal fixture. With both exterior
+files loaded, nominal offsets of 70, 85, 104, 85 and 70 m selected near,
+near, distant, distant and near. Within the 75–95 m band the previous
+model stayed visible. The collider deregistered at 104 m and returned at 85 m even
+while the distant model remained visible. All five samples used the
+same exterior root. These fixed-position probes cover the change by
+distance. Animation cadence and visible pop while walking remain open.
+
+The physical Pi 5 V3D Livianos fixture used the same decoded bundle and
+recorded the same model and collider sequence. The second identity
+received HTTP 409 when trying the ordinary entrance command and remained
+outside. All three asset requests from that identity returned 404.
+
+In the SwiftShader Normal fixture, W brought the player to the entrance.
+After entering by E, that player pressed E at the exit in the hall. Both
+requests returned HTTP 200. Once the world was playable again, the
+player was back outside, 1.1 cm from the authored landing in the
+horizontal plane. A separate Pi 5 V3D Livianos visit repeated the entry
+and return and landed within 1.2 cm. The room's return anchor matched
+the exterior entrance descriptor. Real signed-in visitor acceptance
+remains open.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)

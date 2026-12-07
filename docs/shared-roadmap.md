@@ -74,6 +74,10 @@ The [walking check](environment-art-revamp.md#walking-into-the-casa-linterna-ent
 sampled two keyboard approaches that came to rest short of the facade
 and the doorway. E reached the fixture hall in software Normal and
 physical Pi 5 Livianos. Independent signed-in entry and exit remain open.
+The [return and distance-band check](environment-art-revamp.md#casa-linterna-detail-thresholds-and-return-to-the-path)
+verified the E return to the authored exterior landing in software
+Normal and Pi 5 Livianos. Both selected the expected detail models on
+either side of the distance band.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
