@@ -774,3 +774,25 @@ samples appears during the contact pass. This separates it from the
 incoming mixed pose and root heading. It does not yet distinguish
 foot-contact transitions from the joint solve or qualify a change to
 either. The existing 32 companion and character motion tests passed.
+
+### Contact state and toe pitch in Normal and Livianos
+
+One additional run per graphics profile used a physical Pi 5 observer
+and a second fixture browser as pilot. The diagnostic browser preserved
+the original motion logic from package `977b0be4ce3a` and recorded
+planted/swing state, the solved toe pitch, and world joint rotations.
+
+| Observer profile | Largest boot change at intervals ≤50 ms | Time | Contact state | Toe pitch change | Largest shin change |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Normal | 36.8° | 41.6 ms | Planted throughout | 36.8° | 89.7° in 39.1 ms |
+| Livianos | 40.3° | 22.9 ms | Planted throughout | 40.3° | 109.6° in 16.3 ms |
+
+Across the selected 418 Normal and 924 Livianos sample pairs, 17 of
+20 boot rotations of 25° or more occurred without a change between
+plant and swing. The largest shin rotations occurred during continuous
+swing, with boot turns of 7.5° and 9.4° respectively. That separates
+the planted toe roll from the largest observed shin rotations. The
+data do not isolate what causes the shin solve to move that quickly.
+The first Normal attempt was excluded because it collected too few
+rest samples from the pilot. Neither successful run selected new
+runtime code or established participant acceptance.
