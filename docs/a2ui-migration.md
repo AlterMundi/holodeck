@@ -232,6 +232,17 @@ passage request and reached the exterior.
 The restoration screenshot still shows the cabin background
 without its rendered interior behind the recovered HUD. The map and
 return remain usable while the cabin rendering defect stays open.
+A repeat captured the rendered cabin before the loss and again
+with the restored map closed. The cabin floor, arches and props
+were visible before the loss. After closing the restored map,
+its scene area was black while the HUD and marked exit still
+drew. Reopening the map and returning produced one successful
+passage and an exterior scope. The screenshot 1.8 s after
+confirming the exterior scope still showed the transition with
+the Retry control; the run ended before observing a usable
+exterior frame. This distinguishes server-confirmed passage
+from a completed visual return.
+
 The fixture used an admitted test identity and intentional WebGL
 context loss. It did not test a production Home sign-in.
 
