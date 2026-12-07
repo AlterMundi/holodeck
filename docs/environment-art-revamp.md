@@ -1823,6 +1823,18 @@ establishes that the driver can report readiness without the
 large blocking wait in this fixture. It does not establish a
 startup gain from postponing any draw, which was not changed.
 
+The two initial programs that waited 7.49 and 2.65 s during
+world drawing were captured from the same candidate browser.
+A fresh disposable Pi 5 Chromium profile linked their exact
+GLSL in a standalone V3D WebGL 2 context. Both links completed
+after about 215 ms while the main thread continued delivering
+animation callbacks. Submitting both programs took 3.0 ms,
+the slowest completion probe was 0.3 ms, and the longest
+observed animation callback interval was 16.74 ms. This
+isolates linking the programs alone. It excludes rendering
+and the other GPU work from the original startup, and cannot
+predict the cold-world improvement.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
