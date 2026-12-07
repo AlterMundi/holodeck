@@ -230,9 +230,12 @@ fixture observed the layout shift from the spatial status to the
 browser status. The [keyboard repeat](a2ui-migration.md#keyboard-retry-and-focus-handoff)
 verified spatial Retry in Normal and automatic browser Retry focus
 after an injected HUD loss in Livianos. The
-[compact landscape touch repeat](a2ui-migration.md#compact-landscape-touch-retry)
-verified the 44 CSS pixel browser target and recovery with touch
-emulation in both profiles. Participant checks remain open.
+[compact landscape](a2ui-migration.md#compact-landscape-touch-retry) and
+[portrait touch repeats](a2ui-migration.md#portrait-touch-retry) verified
+the browser target's 44 CSS pixel minimum dimension and recovery with
+touch emulation in both profiles. Native spatial touch, physical
+touchscreen, assistive technology and independent production sign-ins
+remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched

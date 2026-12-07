@@ -629,9 +629,31 @@ The browser recorded touch pointer-down and pointer-up on that button.
 The tap was followed by a new document before release of the held
 response. The server still reported the committed exterior with one
 passage POST in each run. This covers the browser retry in compact
-landscape. It does not establish native spatial touch, a physical
-touchscreen result or portrait coverage. Those checks remain in
+landscape. Native spatial touch and a physical touchscreen result remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+### Portrait touch retry
+
+The runner matched all 104 fixture payloads to the installed manifest
+for `46931632b8af`. Both Pi 5 V3D runs checked the decoded client
+(`6df387f37785`). The Chromium fixture used a 390 × 844 CSS pixel
+viewport with touch emulation and configured reduced motion. It waited
+for HTTP 200 from the Matter exit and held that response from the
+page. In both traces the slow-load message and retry availability
+appeared while the spatial surface was still active. The browser
+button became active on the next recorded state without an injected
+renderer outage. Its 106.77 × 44 CSS pixel target fit inside the
+viewport and passed the center and four inset corner hit tests.
+
+The browser recorded the emulated touch pointer-down, pointer-up, and
+click on Retry. A main-frame navigation and the disappearance of the
+old document marker confirmed a new document before the held response
+was released. The fixture observed one POST to the space travel routes
+per run, and a fresh server read confirmed the exterior in both. This
+qualifies the browser button in a portrait viewport with fixture
+authorization. Spatial Retry by touch, a physical touchscreen,
+assistive technology and independent production sign-ins still need
+checks in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 ## Matter worktable during renderer recovery
 
