@@ -139,6 +139,9 @@ The [short touch editor check](a2ui-migration.md#touching-the-retained-composer-
 confirmed that tapping the visible composer after the minimap resumes
 editing the retained draft in the same cross-origin iframe. This used
 Chromium touch emulation.
+The [compact send check](a2ui-migration.md#one-send-after-the-compact-minimap)
+received one original in the mock Gateway and kept the draft until the
+fixture acknowledgement. Actual phone-keyboard acceptance remains open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

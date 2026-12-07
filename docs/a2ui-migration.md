@@ -668,6 +668,23 @@ viewport and hit target with an active draft. A native phone keyboard
 and an independent signed-in visit remain open in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+#### One send after the compact minimap
+
+On the same archived client and installed Conversation assets, a
+separate 390 × 408 touch-emulation fixture tapped Send after returning
+from the circular minimap and editing the retained draft. The mock
+Gateway held its acknowledgement. The editor kept the draft while
+Send was disabled. A second tap during that wait did not produce
+another submission.
+
+The mock server received one original containing the exact edited
+text. The fixture received one context-preparation call with the same
+original ID and handed back one synthetic `holodeck-situation.json`
+reference, included in the original. After the mock acknowledgement,
+the draft cleared in the same iframe. This verifies touch activation
+and acknowledgement in the compact UI. Native admission, real context
+contents and the phone keyboard remain to be checked.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
