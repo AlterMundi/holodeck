@@ -111,6 +111,15 @@ remained within the viewport. These fixture checks use emulated
 touch and viewport rotation. Physical phone input remains open
 in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+A follow-up tapped the circular format control on the same published
+client in Livianos. The circle persisted after closing and reopening
+the map in one document. After a complete reload the map reopened
+square, and the format control again offered a circular view.
+The exterior scope, map caption for the house, cave and lookout, and
+player position were recovered. The measured displacement was under
+1 mm. Persistent map format across reloads remains open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
