@@ -2045,8 +2045,32 @@ two RGB8 levels of the near model. On the Pi, the red and blue
 differences fell from 9 to 6 and 12 to 0, while green moved from no
 difference to 1 level.
 This was a fixed-pose test of existing model bytes with a browser-only
-color adjustment. It leaves the owner export, a walking comparison and
-a signed-in visit on a revised edition to be verified.
+color adjustment.
+
+### Walking with the adjusted Casa Linterna court colors
+
+Isolated keyboard fixtures on client `3bb32179245d` and exterior
+edition `2e67ade32f80` applied the same three distant color changes
+in the browser. They used S to cross 95 m outward and W to cross 75 m
+inward with the house in view. Chromium SwiftShader Normal sampled 17 outward and 15 inward
+animation callbacks. Physical Pi 5 V3D Livianos sampled 120 and 148.
+Every sample reported exactly one visible detail model. The sampled
+selection changed once per crossing. Separate draw callbacks included
+both models and each of the three adjusted materials on both crossings
+in each profile. The separate draw counts were 17 outward and 15
+inward in Normal, and 119 and 140 on the Pi. The Pi used a 198 × 145
+drawing buffer. The two streams were sampled independently, without
+a per-frame pairing between visibility samples and draw records.
+
+In Normal the switches fell between samples at 94.84 and 95.34 m
+outward and 75.23 and 74.73 m inward. The Pi brackets were 94.89 and
+95.06 m outward and 75.01 and 74.90 m inward. In both runs, a second,
+uninvited fixture identity received no exterior descriptor and got
+404 for all three protected assets.
+
+The test covers model selection and drawing with a local material
+change. Visual continuity while moving and real signed-in visitor
+acceptance still need a revised owner edition.
 
 ### Retained meadow orientations on the current client
 

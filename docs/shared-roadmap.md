@@ -97,6 +97,10 @@ The [distant court palette preview](environment-art-revamp.md#casa-linterna-dist
 tested the measured multiplier on a facade crop in software by day
 and night and on the physical Pi 5 at night. The original exported
 assets remain selected.
+The [adjusted-palette walking check](environment-art-revamp.md#walking-with-the-adjusted-casa-linterna-court-colors)
+recorded one sampled switch per crossing with the browser-only color
+change. Draw records included the three adjusted materials in both
+profiles. Visual continuity on a revised owner edition remains open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
