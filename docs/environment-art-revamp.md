@@ -1814,6 +1814,15 @@ This is evidence that skipping the first diagnostic moves the
 synchronization point. It does not remove the underlying driver
 wait or qualify a diagnostic change for release.
 
+The same Pi 5 browser exposed `KHR_parallel_shader_compile` on
+both measured contexts. A `COMPLETION_STATUS_KHR` probe immediately
+before each first program log read returned incomplete in all
+30 cases and took at most 0.1 ms. The following log reads for
+the two largest initial programs took 7.47 and 2.72 s. This
+establishes that the driver can report readiness without the
+large blocking wait in this fixture. It does not establish a
+startup gain from postponing any draw, which was not changed.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
