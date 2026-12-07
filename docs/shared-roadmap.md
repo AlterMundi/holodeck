@@ -38,6 +38,10 @@ The [sampled yaw boundary check](character-motion.md#ground-steering-across-the-
 exercised two 60° heading-target changes on the ground with W held.
 The sampled mesh orientations showed no wrap-sized step in either
 fixture view. Direction between samples and visual settling remain open.
+The [low-flight yaw check](character-motion.md#low-flight-steering-across-the-yaw-boundary)
+measured signed mesh headings in both fixture views. The last sampled
+heading was within 0.1° of the target on the pilot and 1.5° on the
+observer. The test used a scripted step change in the camera target.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

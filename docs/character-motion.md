@@ -856,6 +856,26 @@ direction taken between frames or the final settled orientation.
 Physical camera input, flight turns and signed-in acceptance remain
 open.
 
+### Low-flight steering across the yaw boundary
+
+The installed-package fixture ran 150° to 210° and back in low
+flight. The SwiftShader Livianos pilot took off through Chromium
+keyboard input and steered with W and a programmatic camera target.
+The Pi 5 Normal observer received the flight pose in both windows.
+The pilot remained in flight throughout its sampled windows. The
+sampled position stayed at least 1.47 m above the analytic terrain.
+
+The browser probe projected the mesh's right axis onto the torus
+tangent plane and used the shortest signed change between adjacent
+samples. Net sampled signed change was +59.9° and −59.9° on the pilot
+and +61.4° and −61.0° on the observer. In the last samples, projected
+heading was within 0.1° of the targets on the pilot and 1.5° on the
+observer. The largest sampled step was 51.8° on the pilot and 8.7°
+on the observer. The pilot windows contained 12–14 samples and the
+observer windows 40 each. The camera target changed in one step.
+Settling time, latency, physical camera input, high-speed flight and
+participant acceptance remain open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
