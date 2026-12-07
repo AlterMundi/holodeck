@@ -627,6 +627,27 @@ On a separate slope of about 44%, the local closest sole began 3.0 to
 frame, including the transition to walking. Each probe samples the ground
 directly beneath it so slope changes across a boot affect contact.
 
+### Visible sole contact in a receiving browser
+
+The published browser `6781f90ed96d` from package `95ec7abfa3e3`
+was exercised in two independent fixture sessions. The Explorer took
+off and landed outdoors by keyboard. The Pi 5 V3D observer ran
+Livianos and sampled the lowest rendered vertex influenced by each
+boot's bones. In 129 observer samples, when the received character
+position first reached the resting terrain level, the visible boots
+were still about 41 cm above the terrain. Both came within 5 cm after
+289 ms, 3 cm after 400 ms and 1.5 cm after 601 ms. In the pilot,
+the first observed grounded frame was already within 1 cm, but the
+software-rendered browser supplied only eight samples over the sequence.
+
+This measures visible support relative to received character position
+in one outdoor landing, with a fixture identity on each side. It leaves
+Normal and independently signed-in visits open. The timing includes
+the receiver's presentation and any rendering stalls. The Pi reported a
+live thermal flag at the end, so the result does not isolate latency or
+contradict the 60 Hz rig replay. Investigate the remote touchdown in
+[motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
