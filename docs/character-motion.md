@@ -847,3 +847,49 @@ interval. This replay identifies which input the close-range solution
 is sensitive to. It does not establish whether the ankle trajectory
 comes from ordinary swing progress, moving the intended landing point,
 or grounding against the terrain.
+
+### Separating swing progress from the moving landing point
+
+An isolated two-identity run on a physical Pi 5 V3D observer in Livianos
+recorded the left foot's swing stages using the browser bytes selected by
+release `6666aca875fd`. The probe reads the landing target before and
+after terrain placement, the interpolated sole before and after ground
+lift, and the requested ankle before the reach solve. The analysis selects
+consecutive samples within one swing, at most 50 ms apart. It reconstructs
+the observed world-space ankle displacement as five vectors, including
+the ankle offset from the sole, and checks the computed shin direction
+within 0.001°.
+
+In 377 qualifying pairs, the three largest shin target changes were:
+
+| Phase | Target direction change | Ankle movement from swing progress | Ankle movement from landing retarget | Recomputed direction change with progress held | With landing retarget held |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Return | 45.27° in 16.7 ms | 12.62 cm | 1.15 cm | 13.96° | 35.72° |
+| Stop | 42.84° in 16.3 ms | 21.82 cm | 6.53 cm | 7.96° | 54.78° |
+| Walk | 41.85° in 23.9 ms | 13.44 cm | 1.67 cm | 31.44° | 32.09° |
+
+Terrain placement and ground lift together contributed at most 0.01 cm
+to these three pairs at the recorded precision. Each recomputation keeps
+the new frame's hip and bend direction and removes one vector from the
+new ankle request. The angles are nonlinear. Holding the landing retarget
+can also amplify the change, as it did during the stop. This prioritizes
+the rate of advancement through the swing and its interaction with the
+bent leg geometry for the next investigation. The trace covers a specific
+path and foot and does not qualify a correction.
+
+The first recording tripped the fixture's strict 1.2 m stop-phase
+threshold at a measured 1.2000000000000028 m while the remote player
+converged to its resting position. Both players had zero longitudinal
+movement in the final 700 ms. A repeat used an inclusive boundary with
+roundoff tolerance and separately asserted late-window settlement.
+It passed with 0.75 m of remote convergence, zero late-window movement
+at both stops, unchanged companion scale, and no browser errors.
+
+The repeat added 365 qualifying pairs. The three largest direction
+changes, 67.15°, 50.42°, and 41.80°, again had swing progress as the
+largest ankle displacement term. Removing that term increased the
+second-largest angle to 71.97° and reduced the other two. The result
+narrows the diagnosis to the interaction between swing advancement
+and the bent-leg solve. It does not show that simply slowing the swing
+will reduce all peaks. The instrumented recordings were fixture-only
+and did not change the running client.
