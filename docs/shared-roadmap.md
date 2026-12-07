@@ -126,7 +126,9 @@ measured the day and night verge contribution and recorded the
 physical thermal cutoff before a paired Normal timing sample.
 The exact client entered the route in Livianos with zero Sand3D
 requests and no planting batches.
-Track sustained cost and the remaining landscape review in
+Direct SSH to the RTX 2060 receiver returned `No route to host`.
+A smaller Pi fixture hit the thermal cutoff before a timed leg. Track sustained
+cost and the remaining landscape review in
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
 The [Conversation keyboard follow-up](a2ui-migration.md#world-keyboard-input-after-closing-conversation)

@@ -1704,6 +1704,15 @@ before it could recheck the model requests. These checks establish
 zero-download entry and a short walk. The end-of-walk request count
 and a timed profile comparison remain open.
 
+A direct SSH attempt to the earlier Legion RTX 2060 receiver returned
+`No route to host` before authentication. The Pi 5 retry selected a
+455 × 330 viewport at browser density 0.55, down from a 560 × 380
+viewport, and tried freezing the page before the first timed leg.
+The guard sampled 82.05 °C and closed the test browser. The harness
+reported a closed target on resume and wrote no timed-leg result.
+This attempt gives no paired timing and does not isolate Sand3D's
+contribution to the temperature rise.
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
