@@ -1815,8 +1815,10 @@ the night contrast work to the outer routes after matched longer
 movement and independent visitor checks. The [later night terrain comparison](environment-art-revamp.md#later-night-terrain-concept-against-the-exterior-captures)
 shows the November 26 concept's lamp-lit path to the house and the
 separation between foreground vegetation, conifers and the far ridge.
-The first three selected Gemini frames are still unlocated. The
-[walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
+The [three selected Gemini frames](environment-art-revamp.md#recovered-gemini-selection-and-receiving-views)
+are now verified from the November 25 original. They give separate
+targets for the astral passage and the exterior with expanded and
+circular map treatments. The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the
 turn. The corrected Pi 5 walk reached the spur in both profiles. The
 paired stills show a readable near strip when aligned to the spur and

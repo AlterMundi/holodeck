@@ -2232,8 +2232,8 @@ fixture with Normal and Livianos. The 18 images match position,
 orientation, FOV, aspect and the 374 × 250 drawing buffer across the
 profiles. Each profile covers meadow, reverse trail and rocky bend at
 13:00, 19:42 and 23:10 Argentina. This comparison uses the retained
-brief's path and landscape criteria. The original Gemini plates were
-unavailable for direct comparison.
+brief's path and landscape criteria. At the time the selected
+Gemini frames had not yet been recovered.
 
 | Brief criterion | What the in-game views show |
 | --- | --- |
@@ -2250,14 +2250,58 @@ and [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 The Normal run started with live thermal limiting. No render timing
 conclusion was taken from this check.
 
+### Recovered Gemini selection and receiving views
+
+The three images selected in Nicolás's visual direction on November 25
+were recovered from the retained original and verified against its
+SHA-256 records. The November 26 night-residence concept remains
+a later reference.
+
+| Selected frame | Dimensions | SHA-256 prefix | Visible reference |
+| --- | ---: | --- | --- |
+| Astral passage | 1331 × 743 | `e17c570e4487` | Gold and cyan threshold against a dark sky, with a luminous opening and a `Cambiando de lugar…` caption. |
+| Exterior and expanded map | 1207 × 673 | `66b85fc4d7f4` | Shaded terrain map layered above meadow, conifers and distant ridges. A masonry path leads to the house while the celestial arc stays above the horizon. |
+| Exterior and circular minimap | 1376 × 768 | `74eed29aabd2` | The same composition with a compact compass ring and framed HUD. |
+
+The passage artwork in the physical Pi 5 retry capture
+(`46931632b8af`) follows the palette and central threshold, with
+centered waiting text and Retry legible in the later stills. The reference has a stronger
+interior swirl and radiating light; the receiving still has a calmer,
+darker opening. The shot does not compare perceived motion or passage
+duration. [Waiting and retry captures](a2ui-migration.md#passage-artwork-during-fallback-and-retry)
+
+The 374 × 250 physical exterior views on `46931632b8af` preserve a
+readable near trail in daylight and dusk and distinguish the pine
+line in the reverse view. The two reference exteriors show deeper
+layering: dense and varied blades close to the avatars, a darker
+middle band of trees, several desaturated ridges and a warm,
+distinct celestial streak. The live views show a sparser, smoother
+daytime foreground, and the bend has distinct rock pinnacles.
+Those reference frames are over 1200 pixels wide. The camera,
+scene and lighting differ. The exterior captures do
+not establish parity of the house facade or the full lighting route.
+
+On exact deployed client `87acc6efb655`
+([package `0158910c1659`](STATUS.md#world-keyboard-focus-name--2026-12-07)), an isolated Normal SwiftShader visit used one outdoor camera for
+both map shapes at 1207 × 673. Both live shapes use the same top-right framed panel
+with close and format controls. The references distinguish a
+larger expanded map with more terrain-relief detail from a small circular
+compass with less surrounding chrome. In the capture the current
+dock expands into labeled controls over the lower scene. The
+selected concepts distribute tools between smaller strips and side
+panels. Their portraits, character levels, quest markers, chat text,
+skill bars and combat orders are illustrative. The quality target
+concerns visual hierarchy and material depth around real controls.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
 the proposed residence, alongside separate plan and material studies.
 The retained JPEG candidates match the corresponding photo records by
 byte count and image dimensions, and their contents align with the
-captions. These are later references. The initial three selected Gemini
-frames are still unlocated.
+captions. These are later references. See the separate
+[November 25 Gemini selection](#recovered-gemini-selection-and-receiving-views)
+for the original quality target.
 
 The night view shows a curving cobbled path that remains legible between
 warm lamps all the way to the door. Cool highlights pick out foreground
