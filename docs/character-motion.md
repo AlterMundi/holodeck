@@ -922,3 +922,32 @@ Other configurations also produced abrupt motion, including a
 38.45° change in a pair whose hip-to-ankle distance stayed above
 79% in both samples. These finite perturbations are diagnostic and
 do not establish a safe reach threshold or a gait change.
+
+### Hip-to-ankle axis and knee bend direction
+
+The replay reconstructed both recorded shin directions to within 0.001°
+from the source solver's two unit vectors and reach. The first unit
+vector runs from hip to requested ankle. The second points in the knee's
+bend direction, computed by projecting the companion's forward vector
+onto the plane perpendicular to the first vector. At fixed reach, a
+change in either vector rotates the shin. At fixed vectors, reach changes
+the weight of each vector in the solution.
+
+In the largest same-swing change from the two Pi 5 recordings, the
+67.15° change coincided with a 75.18° turn in the hip-to-ankle axis
+and a 74.51° turn in the projected bend direction. The input forward
+direction moved 0.69°. Holding that input at its previous value still
+produced 67.08°. Changing only reach, with both vectors held, produced
+8.06°. Holding reach and changing both vectors produced 75.17°.
+All four recomputations describe the sampled pair rather than an
+alternative animation. Their angles do not add linearly.
+
+Among all 23 pairs that changed by at least 30°, the projected forward
+vector had a length of at least 0.338 in both frames. The solver skips
+the bend when the squared length falls below 0.000001. The measured
+peaks are well outside that cutoff. One 38.45° case was more responsive
+to reach changes alone (29.76°) than to rotating both directions at fixed
+reach (18.44°). The strongest recorded peak can therefore be attributed
+to a large rotation of the leg geometry under a nearly fixed heading.
+The 38.45° case demonstrates a separate sensitivity to extension on the
+same route. These findings are specific to the recorded left-foot motion.
