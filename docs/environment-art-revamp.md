@@ -1722,6 +1722,25 @@ remained readable nearby and the worn continuation was harder
 to follow. These captures test visual continuity in motion.
 They do not measure frame cost or visitor wayfinding success.
 
+### Active meadow upload ranges on the current client
+
+The existing [#125 patch](https://github.com/AlterMundi/holodeck/pull/125)
+was carried onto the current source in [candidate 90a1cbd](https://github.com/AlterMundi/holodeck/commit/90a1cbd).
+Only the packaged browser was replaced in the comparison with
+`95ec7abfa3e3`. In Normal on Pi 5 V3D, the two browsers walked
+30.02 and 29.80 m with five field refreshes each. Four single
+refills had identical near and far instance counts, no buffer
+allocations and positions within 0.23 m. The median number of
+bytes passed to WebGL `ARRAY_BUFFER bufferSubData` fell from
+679,824 to 245,334 across those refills. This measures submitted
+bytes rather than hardware bus traffic. The geometry counters
+were not identical across the separately sampled frames.
+
+The 21 focused tests and browser build passed. Different starting
+thermal states and a single arm per version leave cadence unresolved.
+Livianos on physical hardware and the actual Opus 5.5 High review
+remain open. Production is unchanged.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
