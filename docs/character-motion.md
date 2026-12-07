@@ -736,6 +736,23 @@ animation mixer. The pilot sampled transitions coarsely, with
 do not measure exact transition timing or network latency. No
 animation code was changed.
 
+### Ordinary jumps with reduced motion enabled
+
+The active-package fixture repeated the three ordinary jumps with
+`prefers-reduced-motion: reduce` confirmed in both browsers. The Pi 5
+V3D observer used Normal. It returned to idle at 80–81 cm above rest
+and still rendered Explorer 19.2–35.7 cm up when the received
+position first came within 8 cm of rest. Both scales stayed stable and
+the run produced no browser errors.
+
+After the received target stopped at floor level, consecutive frame
+intervals up to 50 ms yielded median apparent decay rates of
+7.996 s⁻¹ with the default preference and 7.288 s⁻¹ with reduced
+motion, across 14 and 18 intervals respectively. The distributions
+overlap and the frame intervals differ. The runs confirm continued
+remote interpolation under both preferences. They do not establish
+a preference-dependent rate or a like-for-like timing difference.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
