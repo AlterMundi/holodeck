@@ -1648,6 +1648,25 @@ repeats the Livianos night comparison over the exact installed street-lot
 package. The new browser client keeps the other deployed files and the
 existing world and access state.
 
+### Reading the current approach at night
+
+The published `95ec7abfa3e3` client `6781f90ed96d` drew
+three matched positions and headings on Pi 5 V3D Livianos,
+at 13:00, 19:42 and 23:10 in Córdoba. The 680 × 456
+captures use a 374 × 250 world buffer and fixed weather.
+The visual check covered two opposite headings on the flagstone
+approach and a view 65 m along the ring on the meadow shoulder.
+
+On the forward approach the near trail stayed readable at night.
+Its sampled lightness was 6.8 CIE L* above the neighboring grass.
+The sampled far land silhouette was 10.8 L* darker than the
+adjacent sky by day and just 0.5 L* darker at night. On the
+meadow shoulder, the same contrast shrank from 11.4 to 0.2 L*,
+and the nearby trail was 2.7 L* above the sampled grass at
+night. These are local screen patches at fixed camera poses.
+The loss of middle-distance definition and horizon separation
+keeps the reference-art match open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
