@@ -135,6 +135,10 @@ the focused canvas name in Chromium's accessibility tree and W
 movement in both graphics profiles.
 Track independent participant and other screen-reader checks in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+The [short touch editor check](a2ui-migration.md#touching-the-retained-composer-after-the-minimap)
+confirmed that tapping the visible composer after the minimap resumes
+editing the retained draft in the same cross-origin iframe. This used
+Chromium touch emulation.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

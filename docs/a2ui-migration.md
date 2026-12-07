@@ -645,6 +645,29 @@ separate visual-viewport handler. The retained draft recovered on
 reopening, while focus remained outside the composer. The CSS
 candidate was not included in a build or installed.
 
+### Touching the retained composer after the minimap
+
+A loopback Chromium fixture loaded packed Holodeck client `3bb32179245d`
+and installed Conversation assets from Gateway `2026.12.07.10`. It
+used an HTTPS cross-origin iframe and simulated touch. The fixture
+bootstrapped the HTML for a mock Gateway and seeded the initial draft,
+focus and selection. At 390 × 844,
+844 × 390 and 390 × 408 CSS pixels, the same iframe kept an unsent
+draft and backward selection. The circular minimap round trip kept one
+iframe load. Conversation reopened at 390 × 408 with a 216 CSS px
+iframe. The Send control ended 188 CSS px from the top of the frame.
+
+The editor lacked focus immediately after reopening. A single touch
+at the editor's visible coordinates entered the same iframe, focused
+the editor and placed the caret. Input inserted one character at that
+caret in the existing draft. The tapped point was inside the visible
+iframe. No message, file or context-preparation write occurred.
+
+The input used Chromium's touch and text emulation. This covers the
+viewport and hit target with an active draft. A native phone keyboard
+and an independent signed-in visit remain open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
