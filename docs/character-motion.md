@@ -838,7 +838,7 @@ root's frame before holding one endpoint fixed.
 | Walk, 41.4 ms | 60.2° | 59.6° | 6.2° |
 
 The relative ankle change moved the target direction more than the
-relative hip change in the six largest sampled swings, although both
+relative hip change in the six largest sampled direction changes, although both
 moved and their angle effects are nonlinear. For the largest, the
 ankle moved 5.6 cm and the hip 3.4 cm relative to the body. Linear
 interpolation between the captured endpoints implies a minimum
