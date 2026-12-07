@@ -1709,6 +1709,19 @@ shows that global fill is weak at separating it from the sky
 while also changing the foreground. The test adjusted only the
 disposable renderer and used the published Livianos client on Pi 5.
 
+The published Livianos client then walked the approach at 23:10
+Córdoba on Pi 5 V3D. The avatar started at 9.50 m on the route
+axis, passed 48.4 m and returned past 0 m with keyboard input.
+It stayed in the exterior and the same document. Capture position
+was recorded before and after each screenshot while the key stayed
+held. In the outbound capture intervals of 15.9–23.4 m and
+39.9–48.4 m, the screen-centre trail patches were 8.9 and 1.3 L*
+above the average flanking patches, respectively. The three
+return captures were 2.3–2.9 L* above their flanks. The paving
+remained readable nearby and the worn continuation was harder
+to follow. These captures test visual continuity in motion.
+They do not measure frame cost or visitor wayfinding success.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
