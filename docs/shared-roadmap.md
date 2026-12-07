@@ -1807,8 +1807,11 @@ recorded animation callback intervals while W was held. A [cooled repeat](enviro
 reversed the profile order and still showed longer Normal intervals
 during the day, with no active limits at the one or two sampled points
 per daytime leg. Both profiles reported the soft limit before and during
-their night approach. Sustained
-comparison and the effect of night rendering remain open. The
+their night approach. Sustained comparison and the effect of night
+rendering remain open. The [fixed-pose triangle diagnostic](environment-art-revamp.md#triangle-submissions-at-a-fixed-spur-pose)
+counted over half of the excess Normal triangles in the instanced
+grass-tile draw submissions at one software-rendered pose. Timing by
+mesh family remains unmeasured. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched

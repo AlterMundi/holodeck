@@ -2365,6 +2365,40 @@ run, adding another small telemetry workload. The samples cannot rule
 out transient limits or isolate rendering cost from warming and observer
 load. A sustained comparison remains open.
 
+### Triangle submissions at a fixed spur pose
+
+The earlier Pi 5 reports include a rendering-counter snapshot at the
+daytime spur: 247 calls and 814,270 triangles in Normal, and 126 calls
+and 349,441 triangles in Livianos. The snapshots are counters from the
+browser renderer at adjacent poses.
+
+A local Chromium/SwiftShader fixture then checked the same package and
+the same exterior spur pose in both profiles. The position, camera,
+camera orientation, field of view and 374 × 250 sample buffer matched.
+Normal had a larger entry buffer before it adapted. Over 25 animation
+callback waits, the fixture observed the
+draw-call and triangle counter increments inside `renderBufferDirect`
+on the world renderer. These are aggregate submissions in the
+instrumented window, including repeated submissions in different
+passes.
+
+| Observed triangle submissions | Normal | Livianos | Difference |
+| --- | ---: | ---: | ---: |
+| Total | 12,518,838 | 5,925,685 | 6,593,153 |
+| `grass-tile` | 3,562,410 | 0 | 3,562,410 |
+| Ground cover from the named meadow banks and cover groups | 3,665,225 | 2,445,435 | 1,219,790 |
+| Woodland | 2,465,525 | 1,679,500 | 786,025 |
+| Terrain group | 887,250 | 308,350 | 578,900 |
+| Other, excluding `grass-tile` | 1,938,428 | 1,492,400 | 446,028 |
+
+The object-name read separates `grass-tile` from the ancestry-based
+`other` group. The source creates those instanced meshes under
+`holodeck-grass-carpet`, separate from the named ground-cover groups.
+Their submitted triangles equal 54% of the observed arithmetic
+difference between the runs. Both windows showed zero Sand3D
+submissions. Timing by mesh family, the effect of removing the grass
+and coverage of the full physical route remain open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
