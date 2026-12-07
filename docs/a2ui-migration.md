@@ -458,6 +458,26 @@ The fixture confirmed one return passage. The comparison covers three
 poses on the scripted sweep. Frame cadence, player-controlled motion,
 the Normal profile and signed-in acceptance remain open for this run.
 
+A Pi 5 V3D repeat used the default Normal profile on the same installed
+package. Across the three matched yaw offsets, mean absolute RGB-channel
+error against the ordinary return was 49.451–50.346 before the visible-sky
+update and 3.780–5.963 afterward. In the ordinary run the drawing buffer
+went from ratio 0.70 at 482 × 378 with shadows enabled to ratio 0.55 at
+379 × 297 with shadows disabled. The recovered run reported ratio 0.55
+at 379 × 297 with shadows enabled in all six captures (three angles
+before and after the sky update). At the first angle the ratio differed
+and the shadow state matched. At the other two angles the ratio matched
+and the shadow state differed.
+
+The installed bundle's pixel budget captures the shadow-map object at
+setup. The pinned Three.js renderer creates a fresh shadow-map object on
+restoration. That is a candidate explanation for the observed shadow
+state. The fixture did not trace writes to either object. Frame cadence
+was outside the measurements. The Pi reported 75.2 °C before the
+ordinary run and 82.9 °C before the recovered run. Both recorded one
+confirmed return passage. The recovered run also showed the same map
+focus and marked exit at the before-loss and restored checks.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
