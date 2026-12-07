@@ -839,8 +839,25 @@ instanced-material cache intact. It still substituted the restored
 renderer getter on 60 old-getter assignments. The grass and path
 differences went from 22.74 and 24.05 to 0.61 and 0.57. The two new
 runs recorded zero browser page errors. These comparisons cover selected
-crops in the local Light-mode fixture. Production recovery and a
-matched Normal-mode comparison remain open.
+crops in the local Light-mode fixture.
+
+A Normal-mode repeat on Pi 5 V3D started with a 578 × 387 drawing
+buffer on entry. Its ordinary adaptive budget settled at 374 × 250
+before the first capture and held there for all three captures with
+the shadow pass disabled. The SwiftShader repeat used a test device
+scale factor of 0.55 to hold the same buffer, also with the shadow
+pass disabled. Both retained the same pose and world time within
+each run and recorded zero browser page errors.
+
+After the cache reset but before rebuilding the sky cube, the grass
+and path differed by 25.41 and 28.71 mean channel levels on Pi 5 and
+25.56 and 28.85 on SwiftShader. After the cube rebuild, only 11
+of 31,200 grass RGB channels and 9 of 21,600 path channels differed
+on Pi 5, each by one level. SwiftShader had 43 and 4 such differences.
+The sky crop had a mean residual of 0.009 on Pi 5 and 0.005 on
+SwiftShader after the rebuild. The Normal-mode comparison covers the sampled
+adaptive tier with shadows off. Higher tiers with shadows enabled
+and production recovery remain open.
 
 ## Passage artwork during fallback and retry
 

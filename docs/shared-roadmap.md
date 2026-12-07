@@ -163,8 +163,10 @@ mode on SwiftShader and Pi 5. With the cache reset applied, a sky
 environment cube rebuild recovered the sampled colors on SwiftShader
 and Pi 5. The SwiftShader run that kept the material cache intact
 retained small differences in the grass and path crops after rebuilding
-the cube. Production recovery and matched Normal-mode visual verification
-remain open.
+the cube. In Normal mode at a matched low-resolution tier with shadows
+disabled, the same combined repair brought the mean difference below
+0.002 levels in both sampled terrain crops on Pi 5 and SwiftShader.
+Higher tiers with shadows enabled and production recovery remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
