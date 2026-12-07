@@ -111,7 +111,10 @@ environment cube update. The Pi trace separately identified duplicate
 morph-texture allocations in the restored context. A second restoration on
 the Pi applied the diagnostic before the first draw, matched the exterior
 crop pixel-for-pixel and recorded 12 successful morph texture allocations.
-Production scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+In the split-device fixture, recovery in the Pi owner browser preserved
+the desktop guest's view and the Bridge and crew asset permissions for
+both actors. Independently authenticated participants and production scene
+recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
