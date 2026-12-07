@@ -243,6 +243,16 @@ the Retry control; the run ended before observing a usable
 exterior frame. This distinguishes server-confirmed passage
 from a completed visual return.
 
+In a follow-up on the same active package, the first snapshot after
+the confirmed passage still showed Retry and a connected world.
+After an additional 18-second wait, the passage HUD had closed
+without intervention, the Bridge and avatar were visible, and
+the document was unchanged. Exactly one passage POST returned 200.
+This proves that one fixture run made a visual return after the
+slow-state warning. The warning had disappeared before the
+planned Retry check, so that control was not used. The frame was
+not compared to a matched pre-loss Bridge image.
+
 The fixture used an admitted test identity and intentional WebGL
 context loss. It did not test a production Home sign-in.
 
