@@ -80,6 +80,23 @@ tufts and match their root tint and lighting to distant ground coverage.
 Compare Normal and Livianos on the same route before increasing density.
 Instance counts and distance fade ranges are tuning outputs of that comparison.
 
+An isolated Chromium WebGL run on Raspberry Pi 5 V3D compared baseline and
+retained root orientations twice each in alternating order. On cell-change
+frames, CPU update medians for a Normal meadow crossing were 10.55 → 8.65 ms
+(6 frames per arm) and 14.90 → 13.10 ms for a low woodland flight (22 per arm).
+Livianos measured 4.10 → 3.00 ms and 8.65 → 7.95 ms. The scene used the actual
+scenery renderer with fixed poses and clock, without the full Holodeck runtime.
+Its final framebuffer hashes, per-frame draw and triangle counts, and active
+plant counts matched. On desktop Chromium SwiftShader the hashes and counts
+also matched, including a wrap crossing. A separate 375-state comparison
+matched active instance matrices, colours and root UVs across both wraps,
+cave clearance, door changes and profile changes.
+
+The prototype keeps rotations with the existing bounded tile samples. It still
+fills and uploads the same buffers on a tile change. The findings support a
+small CPU saving in this fixture. Sustained frame pacing, complete world
+startup, GPU upload cost and signed-in play remain open.
+
 #### Branchlets in nearby pine crowns (local draft)
 
 Candidate `2f857516e807` from `81b7210` splits the nearby and middle

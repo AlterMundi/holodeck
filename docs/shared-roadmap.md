@@ -15,6 +15,11 @@ camera and hardware. The shared release needs the resulting exact
 versions together. Keep the wider creation, conversation, authoring
 and XR milestones available to resume. [Environment research and screening route](environment-art-revamp.md)
 
+The [toroidal biome work #25](https://github.com/AlterMundi/holodeck/issues/25)
+has a measured draft that reuses grass-root orientation. Pi 5 V3D measured
+lower CPU update time on two isolated movement routes with matching output.
+Full-world movement and release qualification remain open.
+
 While Nicolás is actively playtesting, put a reachable visual iteration in
 his hands after one device verifies entry and the changed view. Share the
 existing playable URL and where to look. Keep the deployed audience, world

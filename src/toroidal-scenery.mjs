@@ -7,7 +7,7 @@ import {ToroidalMeadowBanks} from './toroidal-meadow-banks.mjs';
 import {useToroidalRockDetail} from './toroidal-surface-detail.mjs';
 import {
   BufferGeometry, Color, DodecahedronGeometry, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, Group,
-  InstancedBufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, Vector2, Vector3,
+  InstancedBufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, Quaternion, Vector2, Vector3,
 } from 'three';
 import {CAVE} from './toroidal-cave.mjs';
 import {caveExitCellCapacity,caveExitCover,intersectsCaveExitCover} from './toroidal-cave-verge.mjs';
@@ -551,17 +551,18 @@ export class ToroidalScenery {
           const root=terrainPosition(plant.u,plant.v,plant.h);
           const litter=sampleWoodlandLitter(this.woodland.shadeTexture,root);
           if(random(tile,i,1601)<litter*.67)continue;
-          samples.push({...plant,root,size:plant.size*scale*(1-.34*litter)});
+          // The orientation belongs to the root, independently of the moving render anchor.
+          const rotation=toroidalRotation(this.transform.position.fromArray(root),plant.yaw,new Quaternion());
+          samples.push({...plant,root,rotation,size:plant.size*scale*(1-.34*litter)});
         }
       }
       retained.set(indexed,samples);
       const mesh=!lightweight&&Math.max(Math.abs(dx),Math.abs(dy))<=FIELD_NEAR?this.field:this.fieldFar;
       const rootUV=mesh.geometry.getAttribute('meadowRootUV');
-      for(const {u,v,root,size,yaw,color} of samples){
+      for(const {u,v,root,size,rotation,color} of samples){
         const transform=this.transform;
-        transform.position.fromArray(root);
-        toroidalRotation(transform.position,yaw,transform.quaternion);
-        transform.position.sub(this.anchor);
+        transform.position.fromArray(root).sub(this.anchor);
+        transform.quaternion.copy(rotation);
         transform.scale.set(size*.86,size,size*.86);
         transform.updateMatrix();
         mesh.setMatrixAt(mesh.count,transform.matrix);
