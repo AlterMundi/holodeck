@@ -157,8 +157,11 @@ matched the material-upload after-call errors to instanced matrix and
 bone textures. The [warm-cache comparison](a2ui-migration.md#resetting-the-instanced-material-cache-after-restoration)
 drained queued errors before uploads. It recorded fresh matrix errors
 in the control and none in the local cache-reset arm. Bone uploads in
-the control added no fresh error codes. Production
-repair and visual verification remain open.
+the control added no fresh error codes. The [matched exterior captures](a2ui-migration.md#exterior-lighting-after-a-matched-webgl-restore)
+showed that exterior colors still changed after a cache reset in Light
+mode on SwiftShader and Pi 5. With the cache reset applied, a sky
+environment cube rebuild recovered the sampled colors on SwiftShader.
+Hardware verification of the rebuild and the production repair remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

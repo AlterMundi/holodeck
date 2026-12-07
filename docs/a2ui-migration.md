@@ -808,6 +808,31 @@ one Conversation iframe. The fixture inserted text during loss and
 after restoration in both runs. A production
 repair and rendered-scene verification remain open.
 
+#### Exterior lighting after a matched WebGL restore
+
+Local tests of archived bundle `3bb32179245d` captured the arrival trail
+at the same camera and player poses and fixed world time before and after
+restoring WebGL. In Light mode, the drawing buffer stayed at 374 × 250
+on SwiftShader and 250 × 181 on Pi 5 V3D. The Normal-mode SwiftShader pair
+was excluded from the pixel comparison because adaptive resolution
+changed the drawing buffer from 578 × 387 to 475 × 319.
+
+The mean absolute difference per RGB channel on a 0–255 scale was
+22.74 in the sampled grass and 24.05 on the path in all three
+SwiftShader runs before any cube rebuild. The probes substituted the
+restored renderer getter for the pre-loss getter. Resetting the
+instanced-material cache eliminated attempts to reassign the old getter
+(70 to zero), with the same differences in the terrain samples. On
+Pi 5 the cache-reset arm recorded 22.66 and 24.29 in its own grass and
+path crops. The sampled sky pixels matched before and after in every
+Light-mode arm.
+
+In a separate SwiftShader run with the cache reset applied, regenerating
+the sky environment cube brought all three sampled crops back to zero
+difference. The result covers those
+crops in the local Light-mode fixture. The cube rebuild still needs
+validation on physical hardware, and production recovery remains open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
