@@ -1033,6 +1033,27 @@ Independent signed-in use is still pending. The former worktop route
 remains evidence for the reusable Matter lighting, and the current playable
 route is tracked in [#12](https://github.com/AlterMundi/holodeck/issues/12).
 
+### Walk-in and Bridge visibility with the active server
+
+The isolated copy of protected package `6666aca875fd` matched all
+104 payload files in its installed manifest. Two test identities
+walked from the exterior up the ramp into the hall and back on
+Pi 5 V3D, one after the other. The paired-human fixture used
+Normal and the invited account used Livianos. Neither walk made
+a travel or passage POST, and neither produced a browser error.
+
+The paired-human run loaded the hull, Bridge fittings, and crew
+assets successfully. The guest loaded the hull and received 404
+when explicitly requesting either restricted asset. The guest's
+ordinary walk issued neither restricted request. The day and night
+captures at the foot of the ramp, entrance, and hall show the
+fitted Bridge to the paired-human fixture and the unfurnished
+lit hall to the guest fixture. The [original release](STATUS.md#moia-trek-walk-in-release--2026-12-06)
+established this access split. This repeat verifies it against
+the currently installed server with fixture authorization.
+It does not exercise the real Home grants or the owning daimon's
+separate sign-in.
+
 ## Night detail on the Moia Bridge fittings
 
 Plate 09 places warm bronze fittings under the amber vault and separates
