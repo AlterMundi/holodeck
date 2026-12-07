@@ -791,6 +791,27 @@ avatar and companion scales. In standing and moving jumps alike,
 the pilot's base mixer played a ground action at high weight while
 the controller still reported no support.
 
+A pilot-only diagnostic substituted air for walking in the ordinary
+selector after it had first selected air, while unsupported and
+descending. It used all 104 verified payloads of installed package
+`46931632b8af` in the fixture (decoded client SHA-256 prefix
+`6df387f37785`). The two fixture identities were a SwiftShader
+Livianos pilot and a Pi 5 V3D Normal observer. The three moving jumps
+held W into landing. All ten sampled unsupported descent frames
+used air in the network state with effective air weight 1.0. The
+first supported sample in each trial still had W held and reported
+walking in the pilot's network state.
+
+The observer sampled air followed by walking in two trials and air
+followed by idle in the third. Each trial's first sampled received
+non-air position was within 1 mm of the analytic terrain height.
+In the two trials with a walking state, the first received walking
+sample came with a rendered mesh root 20.5 cm below and 14.4 cm above
+the analytic terrain, respectively. The test measured the mesh root.
+Boot contact and the effect of a product repair remain open. The
+received state improved under the diagnostic and the rendered root
+still differed from the received position in these samples.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

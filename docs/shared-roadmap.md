@@ -34,6 +34,9 @@ With W held through takeoff and descent, the moving-jump fixture also
 showed the walking blend while the pilot reported no support. The
 observer's rendered root was 53–58 cm above the analytic terrain at
 the sampled walking weights.
+In an isolated pilot selector diagnostic, all ten sampled unsupported
+descent frames retained air. The observer's first sampled non-air state
+was near the analytic floor, with a remaining mismatch in the rendered root.
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
