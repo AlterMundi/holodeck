@@ -367,8 +367,13 @@ the map in one document. After a complete reload the map reopened
 square, and the format control again offered a circular view.
 The exterior scope, map caption for the house, cave and lookout, and
 player position were recovered. The measured displacement was under
-1 mm. Persistent map format across reloads remains open in
-[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+1 mm. [PR #276](https://github.com/AlterMundi/holodeck/pull/276)
+stores this exterior format as a browser-local preference. In the
+isolated Pi 5 Livianos candidate, the circular map survived a
+complete reload with the same exterior scope and less than 1 mm
+of position drift. The client build and 751 local tests passed
+with seven skipped. Opus 5.5 High reviewed the source diff.
+The protected release has not been changed.
 
 ## Matter worktable during renderer recovery
 
