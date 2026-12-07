@@ -1,5 +1,29 @@
 # Current MVP work
 
+## Conversation in short touch portrait · 2026-12-07
+
+Protected release `840222fc38cb` serves
+[#278](https://github.com/AlterMundi/holodeck/pull/278) from main `651443c`.
+Its browser revision is `0516c692fb78` and the installed rollback
+is `0158910c1659`. The HTML caps dock reservation in compact touch
+portrait Conversation without a travel lane. The keyboard
+visual-viewport rule keeps precedence. The decoded browser bundle
+is unchanged.
+
+All 104 installed payloads matched the manifest, with the same
+receiving configuration, world run and edition. Protected HTTPS
+still requires shared sign-in. CI passed, including the build and
+747 tests with 11 skipped.
+
+The candidate browser fixture exercised the served HTML with the exact
+released bundle and a retained canonical composer. The inner frame
+kept 216 px at 390 × 408 and at 360 × 460. Resizing from 500 to
+501 px high retained the same frame height. A browser-injected
+keyboard state kept its separate bottom constraint. The same frame,
+draft and selection survived the map round trip. Reopened editor
+focus and a native phone keyboard remain open in
+[Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+
 ## World keyboard focus name · 2026-12-07
 
 Protected package `0158910c1659` serves browser `f7b3c9a448db`

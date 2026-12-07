@@ -1380,8 +1380,10 @@ area. It retains a separate portrait window placement and temporarily
 yields its controls while the narrow Conversation overlay is open. The Redmi and Telegram
 WebView still need direct acceptance. The [short portrait draft check](a2ui-migration.md#canonical-draft-through-compact-map-and-viewport-changes)
 preserved the canonical draft through the map but found a zero-height
-iframe at 390 × 408. An isolated CSS rule restored its height.
-Continue the environment and room art alongside the pending mobile
+iframe at 390 × 408. The [protected correction](STATUS.md#conversation-in-short-touch-portrait--2026-12-07)
+restored usable height by capping dock reservation on narrow touch
+portraits. Actual phone keyboard behavior and reopened editor focus
+remain open. Continue the environment and room art alongside the pending mobile
 Conversation work.
 
 | Mobile state | Presentation and input |
