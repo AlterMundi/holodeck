@@ -261,7 +261,6 @@ export class MatterWorktableHud{
     this.toolInset.className='holodeck-tool-inset';
     this.toolInset.setAttribute('aria-hidden','true');
     document.body.append(this.a11y,this.toolInset);
-    this.observeToolViewport();
     this.map=new WorldMapHud({...navigation,send:(type,content,id)=>this.send(type,content,id),
       focusBearing:()=>this.hud.focusAccessibleControl(worldBearingId,'dismiss'),
       currentFocus:()=>{
@@ -524,6 +523,7 @@ export class MatterWorktableHud{
     if(this.tableFallbackClose)this.tableFallbackClose.onclick=()=>this.leave();
     this.tableFallbackFrame=table.panel.querySelector(worktableFallbackControls.frame);
     if(this.tableFallbackFrame)this.tableFallbackFrame.onclick=()=>this.onFramePart?.();
+    this.observeToolViewport();
   }
 
   setTeleportMode(mode,remember=false){
@@ -957,6 +957,7 @@ export class MatterWorktableHud{
   observeToolViewport(){
     const view=this.document.defaultView,signal=this.events.signal;
     const invalidate=()=>{
+      if(signal.aborted)return;
       this.cachedToolViewport=null;
       this.layer.invalidate();
     };
@@ -967,19 +968,29 @@ export class MatterWorktableHud{
     // either the inner size or the outer size, depending on its axis.
     const insetResize=new view.ResizeObserver(invalidate);
     insetResize.observe(this.toolInset,{box:'border-box'});
+    let orientationFrame=0;
+    const orientationChanged=()=>{
+      invalidate();
+      view.cancelAnimationFrame(orientationFrame);
+      // The safe-area environment can settle after the rotation event.
+      orientationFrame=view.requestAnimationFrame(invalidate);
+    };
     signal.addEventListener('abort',()=>{
       contentResize.disconnect();
       insetResize.disconnect();
+      view.cancelAnimationFrame(orientationFrame);
     },{once:true});
     // Left and right safe areas can swap without changing their sum.
     if(view.screen.orientation?.addEventListener)
-      view.screen.orientation.addEventListener('change',invalidate,{signal});
-    else view.addEventListener('orientationchange',invalidate,{signal});
+      view.screen.orientation.addEventListener('change',orientationChanged,{signal});
+    else view.addEventListener('orientationchange',orientationChanged,{signal});
   }
 
   toolViewport(){
-    if(!this.cachedToolViewport){
-      const {clientWidth:width,clientHeight:height}=this.canvas;
+    const {clientWidth:width,clientHeight:height}=this.canvas;
+    const cached=this.cachedToolViewport;
+    // A consumer can run in the same frame before ResizeObserver delivery.
+    if(cached?.width!==width||cached.height!==height){
       const style=this.document.defaultView.getComputedStyle(this.toolInset);
       const insets={left:parseFloat(style.paddingLeft),right:parseFloat(style.paddingRight),
         top:parseFloat(style.paddingTop),bottom:parseFloat(style.height)};
