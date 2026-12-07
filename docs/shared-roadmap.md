@@ -124,7 +124,9 @@ reproduced the empty environment binding in `46931632b8af`. The avatar
 instancing layer changed the restored renderer's properties getter in the
 cabin and reassigned the pre-loss getter during the return transition. The
 first sampled Bridge material after settling still used an empty environment
-texture. Independently authenticated participants and
+texture. Substituting the restored getter in the fixture gave all 40
+sampled draws a half-float environment binding. The first Moia Surface
+texel was nonzero and differed from the ordinary return. Independently authenticated participants and
 production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)

@@ -396,6 +396,21 @@ empty texture. The map retained its focus and marked exit and the
 fixture recorded one successful return passage. The effect of any
 repair remains unverified.
 
+A single-variable fixture on the same package replaced assignments of
+the pre-loss getter with the one captured at the restoration event.
+It passed through assignments of all other getter values. After return, all
+40 sampled Bridge draws matched the active program through the exposed
+properties and sampled a half-float environment texture. The first Moia
+Surface sample no longer matched the empty texture. Its first texel
+read approximately (0.729, 0.761, 0.792, 1.000), compared with
+(1.103, 1.433, 1.602, 1.000) after the ordinary return at the same solar
+time. The exposed properties no longer held either the scene environment
+handle or the sky cube handle. Substituting the getter recovered the
+material lookup and a nonzero first texel on Moia Surface in this run.
+Radiance differed from the ordinary return and image parity remains open. The map kept its focus and marked
+exit, with one confirmed passage for the fixture identity. The
+substitution was applied only in the isolated browser probe.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
