@@ -425,6 +425,25 @@ the map's marked exit and focus and made one confirmed return passage.
 Camera positions differed across runs. Visual frame parity and
 production qualification remain open.
 
+A Pi 5 Livianos comparison on `46931632b8af` captured ordinary return
+and recovery using an identical camera position, rotation, projection,
+viewport and solar time. The initial attempt pinned position and
+rotation only, and the two returned scenes still reported different
+projection matrices. The comparison explicitly pinned the ordinary
+projection during the recovered capture. The browser probe used the
+restored getter and took a screenshot before and after the visible-sky
+cube update, both after returning to the Bridge.
+
+Against the ordinary return, whole-frame mean absolute RGB-channel
+error on the 0–255 scale fell from 44.88 to 3.85. The wall, canopy
+and console crops ended at 1.33, 0.53 and 0.74 respectively.
+The share of pixels with at most two levels of error in each RGB
+channel was 67.13% across the frame, 73.04% on the wall, 99.52% on the
+canopy and 98.87% on the console. Character visibility and poses differ
+in the captures. The comparison covers selected surfaces in a fixed view.
+In-motion parity and production qualification remain open. The recovery fixture
+kept the map's focus and marked exit and confirmed one return passage.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
