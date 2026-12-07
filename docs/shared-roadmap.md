@@ -93,6 +93,10 @@ The [stone palette measurement](environment-art-revamp.md#casa-linterna-stone-pa
 found that the court's distant materials keep their base-color factors
 while dropping the map. The main limestone's far color is within one
 RGB8 step per channel of its unweighted texture mean.
+The [distant court palette preview](environment-art-revamp.md#casa-linterna-distant-court-palette-preview)
+tested the measured multiplier on a facade crop in software by day
+and night and on the physical Pi 5 at night. The original exported
+assets remain selected.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

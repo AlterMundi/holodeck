@@ -2012,6 +2012,42 @@ per channel of that mean. Both measurements use whole-texture averages
 and precede UV coverage, scene lighting and tone mapping. A new palette
 and its rendered color match remain open.
 
+### Casa Linterna distant court palette preview
+
+A browser-only comparison on client `3bb32179245d` and exterior
+`2e67ade32f80` multiplied the distant base, lime and ivory colors by
+the unweighted linear mean of the near court stone texture. Each of
+the three original factors matched exactly one distant material. The
+fixture changed only those material colors in memory and restored
+them after the comparison.
+
+Chromium SwiftShader Normal captured the existing 22 × 12 facade crop
+at nominally 85 m. The player and camera positions matched in all four
+captures within each run. Camera readback also matched rotation and FOV
+between the original near and distant captures. Shadow maps were
+disabled.
+
+| Profile and light | Near | Distant | Distant with adjusted court colors | Distant restored |
+| --- | --- | --- | --- | --- |
+| SwiftShader Normal day | [196, 202, 200] | [210, 212, 214] | [198, 203, 200] | [210, 212, 214] |
+| SwiftShader Normal night | [50, 54, 57] | [62, 70, 81] | [51, 52, 56] | [62, 70, 81] |
+
+The physical Pi 5 V3D Livianos night replay used a 12 × 7 crop at
+(157, 122) in a 360 × 264 screenshot, with a 198 × 145 drawing buffer.
+The same checks confirmed matching positions in all four captures,
+matching rotation and FOV for the original pair, three changed
+materials, and disabled shadow maps. The near,
+distant, adjusted distant and restored distant medians were
+[59, 64, 60], [68, 64, 72], [65, 63, 60] and [68, 64, 72].
+
+The adjustment brought every channel in the two software crops within
+two RGB8 levels of the near model. On the Pi, the red and blue
+differences fell from 9 to 6 and 12 to 0, while green moved from no
+difference to 1 level.
+This was a fixed-pose test of existing model bytes with a browser-only
+color adjustment. It leaves the owner export, a walking comparison and
+a signed-in visit on a revised edition to be verified.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)
