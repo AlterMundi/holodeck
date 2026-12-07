@@ -2387,6 +2387,39 @@ and motion. It provides no physical performance or visibility result
 for the composite scene. The isolated pass made no change to the
 installed build.
 
+#### Meadow layers at the lower approach
+
+A second isolated SwiftShader pass used the exact same package and
+lower-approach camera. The cloned meadow materials retained their
+existing wind and distance-fade shader code, with viewer and wind
+values fixed during the capture. The measured reduced-motion wind
+multiplier was zero. Only the near meadow's blade geometry was
+scaled (width ×1.18 and height ×1.30). The viewport, projection
+and the 374 × 250 mask target matched across the seven renders.
+
+| Drawn layers | Submitted instances | Mask pixels | Lower-half pixels |
+| --- | ---: | ---: | ---: |
+| Trail-side tufts | 36 | 111 | 89 |
+| Near meadow | 385 | 1,041 | 258 |
+| Outer meadow | 1,796 | 602 | 0 |
+| All three at baseline | 2,217 | 1,743 | 347 |
+| Near meadow with scale | 385 | 1,496 | 348 |
+| All three with scale applied to near meadow | 2,217 | 2,188 | 437 |
+
+Recounting the saved masks verified the lower-half column (rows
+125–249). Both combined masks equal the pixel unions of their
+three individually drawn layers, including the scaled near mask
+for the scaled variant. Returning to the baseline scales reproduced
+the original combined mask byte for byte. In this view, the near meadow has the largest projected footprint
+of the three layers. Scaling it adds 445 net pixels to their combined
+mask, from 1.86% to 2.34% of the frame. Its effect is measurable
+without adding instances to the cloned meshes. Terrain and other objects
+were absent from the mask, so these pixel counts do not measure
+how much grass a player sees. Detailed grass tiles, flowers and
+the Sand3D models were outside this comparison. The variant remains
+a software diagnostic. It has no physical timing or participant result
+and was not installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
