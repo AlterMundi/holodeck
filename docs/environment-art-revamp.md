@@ -1863,6 +1863,17 @@ Median elapsed work fell from 8.7 to 5.7 ms in Normal and from 4.5 to
 candidate runs took 21.4 and 26.8 ms against 14.6 and 20.2 ms for the
 controls. This diagnostic excludes GPU submission and frame pacing.
 
+The full-world V3D timing run stopped at the thermal guard. A separate
+CPU-only Chromium trial on the physical Pi 5 then called `placeField`
+at eight fixed cells with GPU rendering disabled. Two control–candidate–
+candidate–control sequences gave 28 retained updates and four first fills
+per variant and profile. The median retained-call cost fell from 8.30 to
+5.75 ms in Normal and from 3.30 to 2.20 ms in Livianos. First-fill medians
+rose from 32.00 to 35.25 ms and from 13.50 to 13.65 ms, respectively. The board
+went from 71.4 to 72.5 °C with no active throttle flags at either read.
+This isolates tile update cost on the device. Keep #123 in draft until
+an actual moving view establishes the benefit with the regeneration cost.
+
 The retained rotation uses the absolute root, yaw and frozen torus
 edition. `placeField` is the sole writer of these samples and replaces
 its tile map with the current window on each refill. Instancing copies
