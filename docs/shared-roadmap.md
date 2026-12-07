@@ -238,9 +238,11 @@ also recovered the committed destination by emulated touch on the
 rendered 3D button in both profiles. The [Chromium accessibility tree](a2ui-migration.md#browser-accessibility-tree-during-passage)
 exposed one live status and one focused Retry within the passage at slow
 load in both profiles. After an injected HUD loss, Livianos exposed a
-focused browser Retry and a live status with the same message. Physical
-touchscreen, assistive technology and independent production sign-ins
-remain open.
+focused browser Retry and a live status with the same message. The
+[arrival focus check](a2ui-migration.md#keyboard-focus-after-retry-arrival)
+found body focus at the restored exterior and unnamed canvas stops
+within the first four Tabs in both profiles. Physical touchscreen,
+assistive technology and independent production sign-ins remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched

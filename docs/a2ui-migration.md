@@ -691,9 +691,34 @@ Chromium exposed one focused browser button with the same name and one
 live status with the delay message. Enter recovered the committed
 exterior in both runs, using spatial Retry in Normal and browser Retry
 in Livianos. No second POST to the measured space routes was observed.
-The samples do not establish live announcements, navigation with
-assistive technology, or the focus and announcement at arrival after
-reload. Those checks remain open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+The samples do not establish live announcements during the passage or
+at arrival, or navigation with assistive technology. Those checks remain open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
+### Keyboard focus after retry arrival
+
+The isolated Pi 5 V3D repeat checked the 104 payload files listed in
+the installed `46931632b8af` manifest and verified the decoded client
+(`6df387f37785`). It sampled the new document before releasing the
+held response, then again after the exterior was ready. Normal used
+spatial Retry. Livianos used the browser Retry after injected HUD loss.
+The DOM active element was the body at both points in each run.
+Chromium exposed the focused web area `Holodeck · Plaza de llegada`.
+
+After readiness, the first Tab reached `Minimizar conversación` in both
+runs. The installed client gives unmodified Tab a Conversation shortcut
+when the world can accept it. These samples record focus after each
+keypress with that shortcut enabled.
+
+| Profile | Second Tab | Third Tab | Fourth Tab |
+| --- | --- | --- | --- |
+| Normal | Unnamed canvas | `Conversación con tu daimon` iframe | Unnamed canvas |
+| Livianos | `Ocultar contexto de Holodeck` | Unnamed canvas | `Conversación con tu daimon` iframe |
+
+In both runs all four focus samples were outside the passage. The
+samples do not identify whether the two Normal canvas stops refer to
+the same element, isolate the cause of the different sequence from the
+different retry paths, or verify what a screen reader announces.
 
 ## Matter worktable during renderer recovery
 
