@@ -1894,6 +1894,34 @@ at 73.6 °C and 76.8 °C when Chromium started. The result supports
 investigating the earlier terrain draw and GPU queue rather than
 shipping a draw-order change from these samples.
 
+### First coarse terrain draw on Pi 5
+
+This diagnostic changed only the terrain material's visibility during
+startup. The water child meshes stayed in the scene and used their
+ordinary material. The four fresh Chromium profiles used identical
+diagnostic browser bytes in paired Normal and Livianos runs. The
+fixture restored the terrain after observing programmatic entry and
+the animation callback after atlas upload.
+
+| Profile | Condition | First terrain draw | First water draw | Longest program log wait before restoration | First program log wait after terrain draw |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Livianos | Existing order | 7.84 s | 15.61 s | 7.74 s | 7.74 s |
+| Livianos | Terrain deferred | 29.78 s | 7.74 s | 2.47 s | 7.66 s |
+| Normal | Existing order | 8.30 s | 15.86 s | 7.52 s | 7.52 s |
+| Normal | Terrain deferred | 40.69 s | 7.98 s | 2.66 s | 7.44 s |
+
+The earlier readback at the water program includes time from the
+preceding terrain draw. Water already drew before the terrain in
+both deferred runs. After the terrain was restored, the long wait
+reappeared at the following program readback. This separates the
+dominant first-draw cost from the earlier water and bloom query
+locations in the browser trace. The terrain program source lengths
+matched within each profile. Each condition ran once. Chromium
+started at 74.1–79.6 °C, and the adaptive Normal drawing buffer
+observed at entry differed between runs. The fixture renders an
+incomplete scene before restoration. These measurements isolate a
+wait and leave complete cold walks with both avatars unqualified.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
