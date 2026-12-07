@@ -1184,7 +1184,7 @@ and wider placement remain open, and the 14 plants stay on this verge.
 The [delayed-model traversal](environment-art-revamp.md#walking-the-approach-while-one-sand3d-model-is-delayed)
 on `977b0be4ce3a` retained walking in Normal while one of three
 models loaded late and a separate Livianos fixture observed the same walk
-without requesting Sand3D.
+without requesting Sand3D. The [matched protected browser captures](environment-art-revamp.md#trail-readability-in-the-protected-browser) show that near tread remains visible after dark while the distant bend loses contrast in both profiles.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
 existing placements under the day and night approach. The live [meadow material](playtest-iteration.md#meadow-material-around-the-house)

@@ -2152,3 +2152,28 @@ frames kept exactly one instance at that root. The representation switched
 between 529.53 and 528.43 m. The 38.9 ms p95 describes this warm flight
 and is not a matched performance comparison. The [protected release](STATUS.md#night-skyline-crown-balance--2026-12-06) retains the running world
 and the preceding rollback.
+
+## Trail readability in the protected browser
+
+The Pi 5 V3D fixture captured 18 frames on the browser bytes selected by
+protected release `6666aca875fd`. It tested the meadow approach, the
+reverse view along the path and the bend toward the rock pinnacles in
+Normal and Livianos. Player and camera positions matched across both
+profiles and all three times at each viewpoint. Solar daylight was 1,
+0.572–0.681, and 0 for the three sampled times. Both profiles used the
+same 374 × 250 drawing buffer and completed without browser errors.
+
+The near tread is visible in every night frame. Its continuation at
+distance, especially toward the bend, loses separation from adjoining
+ground in both profiles. Along the near verge, Normal adds visible
+plant detail and retains the 14 instanced Sand3D placements across
+the three batches. Livianos keeps the path and the coarse canopy
+without those batches. The bend has lit plant accents near the player
+in Normal, while the distant turn itself is still difficult to read.
+
+Across the nine frames, Normal submitted 173–256 draws, while Livianos
+submitted 92–105. These are scene-wide renderer counters, not the
+incremental Sand3D cost. The Normal start reported active thermal
+throttling, so these frames supply visual and draw-count evidence only.
+This is a matched stationary fixture rather than a walking or participant
+test. No art asset or release changed.
