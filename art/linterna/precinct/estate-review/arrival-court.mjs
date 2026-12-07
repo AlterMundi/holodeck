@@ -26,9 +26,13 @@ export function makeArrivalCourt({distant=false}={}){
   }
   const stoneMap=distant?null:stoneTexture();
   const mat=(col,roughness=.84,metalness=0)=>new T.MeshStandardMaterial({color:col,roughness,metalness});
-  const ivory=new T.MeshStandardMaterial({color:0xf4ead5,map:stoneMap,roughness:.75});
-  const lime=new T.MeshStandardMaterial({color:0xd9caab,map:stoneMap,roughness:.84});
-  const base=new T.MeshStandardMaterial({color:0xab9772,map:stoneMap,roughness:.84});
+  // Linear RGB mean of the 128 × 128 court stone texture above. Bake
+  // its tint into the distant model's plain materials.
+  const stoneMean=new T.Color().setRGB(0.648616,0.537752,0.375672);
+  const stoneColor=color=>distant?new T.Color(color).multiply(stoneMean):color;
+  const ivory=new T.MeshStandardMaterial({color:stoneColor(0xf4ead5),map:stoneMap,roughness:.75});
+  const lime=new T.MeshStandardMaterial({color:stoneColor(0xd9caab),map:stoneMap,roughness:.84});
+  const base=new T.MeshStandardMaterial({color:stoneColor(0xab9772),map:stoneMap,roughness:.84});
   const terracotta=mat(0xa34d29,.84);
   const darkRoof=mat(0x753018,.86);
   const bronze=mat(0x514629,.55,.46);
