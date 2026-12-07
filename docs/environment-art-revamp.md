@@ -2250,6 +2250,28 @@ and [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 The Normal run started with live thermal limiting. No render timing
 conclusion was taken from this check.
 
+### Later night-terrain concept against the exterior captures
+
+The November 26 Holodeck conversation included a night terrain view of
+the proposed residence, alongside separate plan and material studies.
+The retained JPEG candidates match the corresponding photo records by
+byte count and image dimensions, and their contents align with the
+captions. These are later references. The initial three selected Gemini
+frames are still unlocated.
+
+The night view shows a curving cobbled path that remains legible between
+warm lamps all the way to the door. Cool highlights pick out foreground
+leaves, with distinct conifers at middle distance and a softer ridge
+beyond. In both Pi 5 profiles on `46931632b8af`, the meadow and reverse
+views keep the near tread readable at night, but lose definition farther
+away. The thin stretch in the bend view nearly disappears. The players
+remain visible, with more prominent highlights on the companion. The
+bank silhouettes and tree line separate less clearly, and Livianos
+retains the broad landforms with fewer nearby plants. The concept and
+fixture have different scenes and cameras. The fixture views leave the
+facade, lighting continuity to a destination and participant acceptance
+open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
