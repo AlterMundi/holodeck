@@ -1804,6 +1804,16 @@ previously queued shader linking or other driver work. They
 locate the stall at shader-program status readback and do not
 measure the cost of formatting or retrieving the log alone.
 
+A cold fixture on the same browser and Pi 5 suppressed only
+`getProgramInfoLog` returns, leaving the remaining native diagnostics
+and link checks intact. The two longest initial waits moved to
+`getShaderInfoLog`: 7.48 and 2.65 s for programs in the same
+ordinal slots as the previous 7.49 and 2.66 s waits. The latter
+still overlapped the period between body arrival and reading.
+This is evidence that skipping the first diagnostic moves the
+synchronization point. It does not remove the underlying driver
+wait or qualify a diagnostic change for release.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
