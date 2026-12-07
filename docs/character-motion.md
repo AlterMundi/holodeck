@@ -747,6 +747,30 @@ turn and about 12.5 cm of boot travel. A separate outward step
 changed the local ankle rotation by 60.7° while the boot's world
 rotation changed 7.2° and the shin turned 67.1°. The local ankle
 angle alone therefore overstates the visible boot turn. The
-remaining fast shin and boot movements need perceptual verification
-and attribution to the solver or clip. Both runs used live fixture
-presence and do not establish participant acceptance.
+remaining fast shin and boot movements need perceptual verification.
+Both runs used live fixture presence and do not establish participant
+acceptance.
+
+### Navegante boot rotation before and after ground contact
+
+A diagnostic browser from the same `977b0be4ce3a` client recorded
+world boot and shin rotations immediately before and after the existing
+contact adjustment. It composed the bone quaternions without changing
+scene matrices. The post-adjustment boot rotation matched the following
+observer readback to within 0.008°. A separate fixture identity drove
+the pilot, and the observer used Pi 5 V3D in Normal.
+
+| Phase | Sample interval | Boot rotation before contact adjustment | Boot rotation after contact adjustment | Companion root rotation |
+| --- | ---: | ---: | ---: | ---: |
+| Outward walk | 29.9 ms | 2.1° | 37.8° | 1.4° |
+| Braking | 30.1 ms | 1.2° | 42.3° | 0.7° |
+| Return walk | 39.5 ms | 3.8° | 34.0° | 0.1° |
+
+The table uses the largest post-adjustment boot change in each phase
+among intervals of at most 50 ms. In a different return sample, the shin
+changed 7.7° before contact adjustment and 66.5° after it, while the boot
+changed 2.5° after adjustment. The rapid boot and shin rotation in these
+samples appears during the contact pass. This separates it from the
+incoming mixed pose and root heading. It does not yet distinguish
+foot-contact transitions from the joint solve or qualify a change to
+either. The existing 32 companion and character motion tests passed.
