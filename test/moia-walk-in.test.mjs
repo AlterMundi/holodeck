@@ -16,6 +16,7 @@ import {WALK_IN_PARTS} from '../src/moia-ship-layout.mjs';
 const kitDir=new URL('../runtime/moia-trek/',import.meta.url);
 const installed=existsSync(new URL('moia-v10.glb',kitDir))&&existsSync(new URL('ship.glb',kitDir));
 const skip=!installed&&'Moia Trek v10 handoff not installed in runtime/moia-trek';
+const BASIC_CATALOG='https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
 const glbJson=bytes=>{const b=Buffer.from(bytes);return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());};
 const names=bytes=>new Set(glbJson(bytes).nodes.map(node=>node.name));
 const PRIVATE_NAMES=/^(stations|chairs|lamps|cabin_doors)\.|^collider_table$|^anchor_(command|map|viewport|station_|surface_|door_)/;
@@ -146,11 +147,22 @@ test('every admitted visitor walks through the public ship; only its audience se
   const being='dm:being:v1:2wG9cFk2YwACrjlcc6JFGux_lcGN_thQ5lq4WdDefKU',house=houseId(being),matter='matter-room';
   new RoomStore(join(stateDir,'houses')).save({schema:'holodeck.houses/v1',receipts:[],houses:[
     {id:house,owner:being,parcel:'parcel-west-1',revision:1,facade:{title:'Casa',color:'#4a746f',width:3,depth:1.5,height:2.5}}]});
+  const homeReads=[];
   const runtime=await createHolodeck({stateDir,publicOrigin:'https://world.test',worldTerrain:'toroidal-terrain@1',retireResidence:true,
     interiorSpaces:[{id:matter,house,title:'Materia',entry:true,level:0,guests:[owner],links:[]}],
     matterCollection:{room:matter,projects:[{id:'fixture',resources:['a'.repeat(32)]}]},
     moiaShip:{actorRef:owner,parcel:'parcel-east-3'},moiaShipParcel:'parcel-west-1',releaseControllerRef:owner,
     worldSocketBeingRef:being,
+    // The owning daimon's Home answers as Home would: only the ship's human reads it.
+    resolveHouseHome:Object.assign(async({owner:requested,actor})=>requested!==being?null:{
+      owner:being,homeRef:'home:'+'c'.repeat(32),resource:'pair-home',surface:'house-publications',
+      request:async path=>{
+        homeReads.push([actor.id,path.split('?')[0]]);
+        if(actor.id!==owner)return Response.json({ok:false,reason:'forbidden'},{status:403});
+        if(path==='daimon-app.json')return Response.json({dac:'0',id:'home',
+          projections:{surface:[{id:'house-publications',catalogs:[BASIC_CATALOG]}]},actions:[]});
+        return Response.json({ref:'pair-home',revision:'r1',messages:[{version:'1.0',createSurface:{surfaceId:'home',catalogId:BASIC_CATALOG}}]});
+      }},{supportsOwner:candidate=>candidate===being}),
     identityResolver:async req=>{
       const cookie=req.headers.cookie??'';
       const id=cookie.includes('as=owner')?owner:cookie.includes('as=daimon')?being:cookie.includes('as=guest')?guest:null;
@@ -263,6 +275,14 @@ test('every admitted visitor walks through the public ship; only its audience se
   assert.equal(cabin.returnTo,'outside');
   assert.equal(cabin.moiaShip.scene,'cabina');
   assert.ok(cabin.exitDoor&&cabin.entryLanding);
+  // The cabin mounts the owning daimon's Home for the ship's human.
+  assert.equal(mine.homeSurface,undefined);
+  assert.equal(cabin.homeSurface,true);
+  const mounted=await request(own,'space/home/surface');
+  assert.equal(mounted.status,200);
+  assert.deepEqual((await mounted.json()).messages,[{version:'1.0',createSurface:{surfaceId:'home',catalogId:BASIC_CATALOG}}]);
+  assert.ok(homeReads.some(([id,path])=>id===owner&&path==='surfaces/house-publications'));
+  assert.equal((await request(other,'space/home/surface')).status,404);
   const lining=cabin.moiaShip.enclosure;
   assert.match(lining,/^cabin-shell-[a-f0-9]{12}\.glb$/);
   assert.equal(mine.moiaShip.enclosure,undefined);
@@ -285,4 +305,5 @@ test('every admitted visitor walks through the public ship; only its audience se
   // A topic opened elsewhere is an ordinary topic room, not a ship cabin.
   const ordinary=await (await request(own,'topic-space',{from:'outside',topic})).json();
   assert.equal(ordinary.moiaShip,undefined);
+  assert.equal(ordinary.homeSurface,undefined);
 });

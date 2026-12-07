@@ -335,8 +335,12 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     const location=spaces.current(actor);
     const space=spaces.room(location);
     const houseId=hallBridge&&location===OUTSIDE&&allowedResidenceHall(actor)?COMPAII_HOUSE:
+      space?.topic&&shipTopic(actor)?ship.house:
       space&&spaces.allows(actor,space.id)?space.house:null;
-    const house=houseId&&houseDirectory().find(house=>house.id===houseId);
+    // The registered place (the Moia ship) belongs to the receiving world's
+    // daimon; a topic cabin entered from its Bridge mounts that owner's Home.
+    const house=houseId&&(houseDirectory().find(house=>house.id===houseId)??
+      (ship&&houseId===ship.house&&worldSocketBeingRef?{id:ship.house,owner:worldSocketBeingRef}:null));
     return house&&(!resolveHouseHome?.supportsOwner||resolveHouseHome.supportsOwner(house.owner))?house:null;
   };
 

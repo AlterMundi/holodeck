@@ -1367,14 +1367,23 @@ correctly refuses it. Do not change authentication to accommodate an operator pr
 
 ## Opt-in Home DAC house mount
 
-One home-origin deployment can select one registered installation in its
-private `receiving.json`: `houseHomeDac` with `owner`, `homeRef`,
-`resource`, `surface: "house-publications"` and a loopback HTTP `base`
-ending in a slash. The owner must match the house's authoritative directory
-entry. Use the shared origin of this Holodeck and Home web installation. The
-private Home receiver revalidates the browser session and applies its
-publication policy. The mount is absent without this selection and for
-houses of other owners.
+A deployment selects registered Home installations in its private
+`receiving.json`: `houseHomeDac` is one installation or a list with one
+installation per owner, each with `owner`, `homeRef`, `resource`,
+`surface: "house-publications"` and a loopback HTTP `base` ending in a
+slash. Each house mounts its own owner's Home: the owner must match the
+house's authoritative directory entry. The registered place (the Moia ship)
+belongs to `worldSocketBeingRef`; a topic cabin entered from its Bridge
+mounts that owner's Home. The mount is absent without a selection and for
+owners without one.
+
+The private Home receiver revalidates the browser session and applies its
+publication policy. Holodeck forwards its own origin's `__Host-home`
+session and names that origin in `X-Home-Projection-Origin`. A Home served
+on the same origin needs nothing more. A Home served on another origin must
+select this Holodeck origin with `--projection-origin`; the shared authority
+then revalidates the session for this origin, and an unselected origin is
+refused (the house then stays closed, because Home decides entry).
 
 Home web and the house are two projection surfaces of the same Home. One
 check decides what is available: entry to the selected owner's house derives
