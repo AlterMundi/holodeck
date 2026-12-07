@@ -615,6 +615,24 @@ automation runs with fixture identities. Touch, assistive technology,
 and production participants remain open in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+### Compact landscape touch retry
+
+The same installed browser was exercised in Normal and Livianos on
+Pi 5 V3D using Chromium touch emulation at 667 × 375 CSS pixels. The
+fixture opened the passage with E and held the committed move response.
+It then issued the retry through a touchscreen tap on the browser
+button. The button measured 106.77 × 44 CSS pixels and was fully inside
+the visual viewport. The center and four inset corner hit tests
+resolved to the button in both runs.
+
+The browser recorded touch pointer-down and pointer-up on that button.
+The tap was followed by a new document before release of the held
+response. The server still reported the committed exterior with one
+passage POST in each run. This covers the browser retry in compact
+landscape. It does not establish native spatial touch, a physical
+touchscreen result or portrait coverage. Those checks remain in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
