@@ -868,6 +868,38 @@ ensure the displayed boots were near terrain at those samples. The diagnostic
 did not change or qualify the product, and this repeat did not use
 physical graphics or independently signed-in participants.
 
+### Render input and boot clearance on the observer
+
+A further six-jump loopback comparison on exact deployed archive
+`0158910c1659` (decoded client `87acc6efb655`) used Livianos and
+SwiftShader on both browsers. It sampled the remote subject's input
+to the character render manager, received state, mesh root and one
+skinned vertex per boot. The pilot interleaved three ordinary jumps
+with three hold-air diagnostic jumps.
+
+At the first sampled ground state in each hold-air trial, the received
+position was on the analytic terrain. The position passed to the
+render manager was still **13.7–17.7 cm** above terrain and the
+sampled boot vertices were **21.2–40.9 cm** above it. In the ordinary
+trials the first sampled ground state had render inputs **70.0–73.0 cm**
+above terrain.
+
+The existing terrain-landing contact path checks for less than 4 cm
+of clearance at its input position. The general foot placement path
+has a 10 cm threshold. At each first hold-air ground sample the input
+was outside both height thresholds. As a proxy for the source clearance check, the first later sampled
+ground inputs within 10 cm appeared **167–200 ms** after the first
+ground sample. Inputs within 4 cm, with a render-call interval at or
+below 350 ms and displacement below 5 m, were first sampled
+**333–400 ms** after it. The ground states at that later sample were
+idle in two trials and walking in one, and the boot vertices were
+**2.5–26.4 cm** above terrain. These intervals separate observer
+samples and do not identify threshold crossing times. The check
+reconstructs a subset of the conditions from render inputs. It does not trace execution of the
+solver, measure actual collision contact, or establish which remaining
+pose layer accounts for all boot clearance. The diagnostic changed
+no deployed software and used synthetic actors.
+
 ### Ground steering across the yaw boundary
 
 The isolated fixture used all 104 verified server payloads from
