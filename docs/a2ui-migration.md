@@ -374,8 +374,17 @@ The restored store's membership check did not find any of the sampled
 materials. The map kept its marked exit and focus and the admitted test
 identity returned with one confirmed passage. This records a
 renderer property mismatch during the Bridge draws in the installed build.
-The origin of the getter change and its effect on a lighting repair
-remain unverified.
+A follow-up on the same installed package intercepted assignments to
+that getter from WebGL restoration until the Bridge samples. The first
+eight distinct assignments alternated between the avatar instancing
+layer's `patchMaterial` and `unpatchMaterial` in the topic cabin. At
+those offsets the installed code assigns the getter from a map keyed by
+material and then assigns the function saved as `_propertiesGetBase`.
+The instrument recorded only the first eight changes and preserved each
+assigned value. At the Bridge, the getter differed from the one captured
+at restoration, and the first environment binding matched the empty
+texture again. The probe did not identify the last writer before the
+Bridge drew or establish the effect of a repair.
 
 ### Outdoor minimap and touch locomotion
 
