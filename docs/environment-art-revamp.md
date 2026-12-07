@@ -1783,6 +1783,17 @@ That submission itself took 3.66 s in this run, versus 59 ms
 in the first pair. The second pair used different world drawing
 buffer sizes and does not rank cold-start performance.
 
+A separate Pi 5 CPU profile used the same candidate browser.
+The source map was built without changing the served browser bytes.
+Between the atlas response and the start of reading its body
+(16.79–23.76 s), 6.89 of 6.97 sampled seconds fell in Three.js
+`WebGLProgram.onFirstUse`, called by `getUniforms` on the first
+draw. That routine queries shader and program diagnostics before
+initializing cached uniforms and attributes. The profile identifies
+the path around the wait; it does not separate individual native
+WebGL calls. This points at first-draw program work overlapping
+loading, rather than an atlas decoder consuming that interval.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
