@@ -71,6 +71,12 @@ timing arm overlapped thermal limiting even though the board began
 unthrottled. Track sustained cost and the remaining landscape review
 in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+The [Conversation keyboard follow-up](a2ui-migration.md#world-keyboard-input-after-closing-conversation)
+showed that W moved the Explorer after closing the panel in Normal and
+Livianos, both rendered by SwiftShader. The focused canvas had an empty accessible
+name in Chromium. Track naming and participant checks in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
 Independent participant acceptance remains in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).

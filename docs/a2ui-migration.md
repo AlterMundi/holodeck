@@ -739,6 +739,38 @@ programmatic canvas focus through `focusWorkspace()` and `focusWorld()`.
 The probe sampled the focus result without recording function calls or
 identifying the canvas nodes in the earlier Pi 5 runs.
 
+#### World keyboard input after closing Conversation
+
+The loopback fixture used a synthetic actor in one local Chromium
+SwiftShader run per graphics profile. The launcher checked all 104
+payloads in installed package `46931632b8af` and the fixture checked
+the served client digest `6df387f37785`. DevTools and the client's
+development hooks supplied the focus and locomotion samples.
+
+With spatial Retry focused, Enter loaded a replacement exterior
+document. Focus was on the body at readiness. In both Normal and
+Livianos, Tab opened the hidden Conversation panel and a second Tab
+closed it and moved focus to the world rendering canvas. That canvas
+was focused and the panel hidden at all four samples before,
+during and after the held W key. The test did not click or request
+pointer lock.
+
+The held-key samples found the Explorer 2.02 m from its starting
+point in Normal and 1.41 m in Livianos. The samples were triggered
+after at least 1.2 m of movement. Normal moved another 4.2 cm
+between post-release samples taken after waits of 1.2 s and a further
+0.85 s. Livianos moved less than 1 mm between those samples. Each
+run ended in the exterior with one measured space POST during exit
+and no additional measured POST while walking. Chromium exposed the
+focused canvas with an empty name in both runs. These runs did not
+use a hardware GPU, an independent participant or a screen reader.
+
+A Livianos repeat set the test label `Mundo de Holodeck` on the
+focused canvas at runtime after the walk. Chromium's accessibility
+tree then reported that name for the same backend DOM node, still with
+role Canvas and `tabIndex=-1`. The delivered bundle does not set the
+label. An actual screen reader and product adoption remain open.
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
