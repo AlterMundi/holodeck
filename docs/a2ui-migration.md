@@ -121,6 +121,21 @@ document. That visitor could walk while the Pi visitor's map was
 open. Phone rotation and independent production sign-in remain
 unverified.
 
+### Immediate viewport reflow
+
+Opus review found that the initial #126 candidate could return cached canvas
+dimensions before the resize observer ran. The corrected head `1661285`
+reads the current dimensions before using cached insets. The bearing
+threshold, Conversation dock span and cockpit clearance react immediately
+to width changes. The inset-only change moved the dock 58 px on Pi 5 V3D
+in Livianos at an unchanged 667 × 375 viewport. A Chromium fixture also
+swapped the horizontal insets with the same total after an orientation
+event and then settled without more inset style reads. The corrected
+Normal candidate retained the touch map through both viewport turns and
+let a separate Livianos fixture visitor walk while the first stayed still.
+The [receiving record](STATUS.md#immediate-hud-viewport-reflow--2026-12-07)
+covers the installed version.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the

@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Immediate HUD viewport reflow · 2026-12-07
+
+Protected release `977b0be4ce3a` serves
+[#126](https://github.com/AlterMundi/holodeck/pull/126) from merge `b82ec6b`.
+Browser revision `6c1797563b72` matches the qualified binary. The
+installed rollback is `6688464e5319`. All 105 installed archive members,
+the served browser, shared HTTPS sign-in, receiving configuration, world
+run and edition matched their checks.
+
+The corrected HUD uses live canvas dimensions before the resize observer
+notification and caches safe-area insets at fixed geometry. Opus 5.5 High
+reviewed the corrected diff. The build, 745 local tests with 11 skipped,
+and exact-head CI passed. Pi 5 V3D verified inset-only reflow in Livianos,
+and map rotation, touch ownership and a concurrent fixture visitor in
+Normal. A Chromium fixture checked delayed, equal-width inset swapping.
+Phone safe-area settling and independent production sign-in remain open.
+See [HUD viewport evidence](a2ui-migration.md#immediate-viewport-reflow).
+
 ## Active meadow upload ranges · 2026-12-07
 
 Protected release `6688464e5319` serves
