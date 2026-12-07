@@ -2399,6 +2399,32 @@ difference between the runs. Both windows showed zero Sand3D
 submissions. Timing by mesh family, the effect of removing the grass
 and coverage of the full physical route remain open.
 
+### Physical GPU timing with grass tile drawing masked
+
+The isolated Pi 5 V3D fixture ran protected package `46931632b8af`
+with decoded client `6df387f37785` in Normal at the fixed daytime spur
+pose. The camera and 374 × 250 buffer matched across four 1.75-second
+windows. The browser timed selected full composer calls, including
+their passes, with `EXT_disjoint_timer_query_webgl2`. The inner windows
+skipped `renderBufferDirect` calls for objects named `grass-tile` in any
+pass that submitted them. The outer windows submitted them as usual.
+
+| Window | GPU median | Sample range | Samples | Grass calls submitted / skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 42.22 ms | 41.46–50.48 ms | 5 | 1,027 / 0 |
+| Masked | 38.28 ms | 37.85–43.45 ms | 7 | 0 / 1,617 |
+| Masked repeat | 37.64 ms | 37.47–38.56 ms | 6 | 0 / 1,584 |
+| Baseline restored | 43.54 ms | 43.38–43.84 ms | 6 | 1,386 / 0 |
+
+The differences between the sampled medians were about 4–6 ms, with
+zero disjoint events. The first baseline averaged 28 grass calls per
+composer call. The remaining windows averaged 33 submitted or skipped.
+The 36 thermal snapshots showed no active limit flags and retained the
+historical flag bits. Launch was 68.6 °C, the highest sample was 82.3 °C,
+and the final reading was 80.7 °C. Workload and temperature varied
+within this stationary comparison. Sustained movement, visual tradeoffs
+and savings beyond the sampled composer calls remain open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
