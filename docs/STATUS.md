@@ -22,9 +22,10 @@ kept 216 px at 390 × 408 and at 360 × 460. Resizing from 500 to
 keyboard state kept its separate bottom constraint. The same frame,
 draft and selection survived the map round trip. The follow-up
 [origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
-confirmed editor focus on the same-origin route. A separate origin
-returned focus to the frame without focusing the editor. That route
-and a native phone keyboard remain open in
+observed editor focus on the same-origin route in touch-emulated Chromium.
+The separate-origin fixture returned focus to the frame while the editor
+stayed unfocused. Cross-origin editor focus, an actual phone keyboard,
+and independently signed-in visitor acceptance remain open in
 [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
 
 ## World keyboard focus name · 2026-12-07

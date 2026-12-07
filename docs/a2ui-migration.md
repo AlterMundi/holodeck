@@ -570,9 +570,9 @@ Independent Home sign-ins and native phone input remain open.
 
 Chromium ran two 390 × 844 touch-emulated visits with the same input on
 the exact Holodeck client `87acc6efb655` and the canonical Conversation
-surface `55b3af270e69`. One visit served both pages under the same HTTPS
-origin. The other used a loopback HTTP world and a separate HTTPS
-Conversation origin.
+surface `55b3af270e69`. One visit served both pages through a loopback
+HTTPS reverse proxy under one origin. The other loaded the world over
+loopback HTTP and embedded Conversation from a separate HTTPS origin.
 In both, opening the circular map hid the active conversation. Closing
 the map revealed that same frame with its draft and backward selection
 at offsets 4–12. The frame loaded once in each visit. No message,
@@ -590,20 +590,27 @@ editor, after which the same key inserted one character. The avatar
 stayed in place. Both repeats mounted once and recorded zero original,
 attachment, or context requests.
 
-The same functional check ran on the physical Pi 5 with Broadcom V3D
-and touch emulation. Normal with the same-origin frame resumed typing
-immediately. Livianos with the separate-origin frame required the tap.
-Both kept one frame and the draft, with no scene movement, browser
-errors, or sends. The separate-origin Normal trial stopped at the
-82 °C test cap before typing. These runs establish input behavior in
-the completed cases, with no comparative frame-time measurement.
+A separate-origin control served both pages through the same HTTPS
+listener and proxy, with `localhost` for the world and `127.0.0.1` for
+Conversation. Closing the map still required a tap into the editor to
+resume typing. The same draft, selection and mounted frame survived.
 
-The host can directly focus the same-origin editor after validating the
-frame. For a separate origin it can focus the iframe element, while
-only the canonical child can focus its editor. Track that handoff with
+The same functional check ran on the physical Pi 5 with Broadcom V3D
+and touch emulation. In both Normal and Livianos, the same-origin
+editor resumed typing immediately and the separate-origin editor
+required the tap. All four completed visits kept one frame and the
+draft, with no scene movement, browser errors, or sends. The first
+separate-origin Normal trial stopped at the 82 °C test cap before
+typing. A fresh visit after cooldown completed it. This check measured
+input behavior only.
+
+The [Conversation host](../src/shared-conversation-host.mjs) exposes the
+child document to `focusWorkspace()` only when the frame's origin, path
+and visit match. The separate-origin route can focus the iframe element.
+Focusing its editor requires the canonical child. Track that handoff with
 [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
-These tests used synthetic loopback actors and did not exercise a
-physical keyboard, phone keyboard, or independent signed-in visitors.
+The tests used synthetic fixtures. A physical keyboard, phone keyboard,
+and acceptance with independently signed-in visitors remain unverified.
 
 ### Canonical draft through compact map and viewport changes
 

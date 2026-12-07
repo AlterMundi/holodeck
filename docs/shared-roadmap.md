@@ -1383,9 +1383,12 @@ preserved the canonical draft through the map but found a zero-height
 iframe at 390 × 408. The [protected correction](STATUS.md#conversation-in-short-touch-portrait--2026-12-07)
 restored usable height by capping dock reservation on narrow touch
 portraits. The [origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
-found that only the same-origin route returned focus to the editor.
-Cross-origin composer focus and the native phone keyboard remain open
+observed editor focus on the same-origin route and frame focus on the
+separate-origin route. Cross-origin composer focus, the native phone
+keyboard, and independently signed-in visitor acceptance remain open
 in [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+Continue environment and room art alongside the pending mobile
+Conversation work.
 
 | Mobile state | Presentation and input |
 | --- | --- |
