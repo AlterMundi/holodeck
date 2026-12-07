@@ -355,6 +355,28 @@ the observed zero texture as the renderer's placeholder. It does
 not determine where the intended environment stopped reaching
 the sampler or qualify a scene recovery change.
 
+An isolated Pi 5 Livianos repeat served all 104 verified payloads of
+installed release `46931632b8af`. The ordinary and post-loss runs each recorded
+one successful passage request on the return to the Bridge. In 40 ordinary draws across Moia
+Surface, the amber ribs and cyan inlay, the exposed renderer properties
+listed a valid environment texture and matched the active program.
+The corresponding draws sampled a half-float texture. In all 40 post-loss
+draws the exposed material entries provided neither uniforms nor a matching
+program reference.
+Every sampled environment binding had a handle accepted by
+`gl.isTexture`. The first matched Three.js's empty 2D texture. The client solar time was
+fixed in both runs, with about 18 cm between the camera positions.
+
+The instrumented repeat captured the properties getter in the trusted
+WebGL restoration event. At the Bridge, all 40 sampled draws used the same
+renderer and properties object from that event, with a changed getter.
+The restored store's membership check did not find any of the sampled
+materials. The map kept its marked exit and focus and the admitted test
+identity returned with one confirmed passage. This records a
+renderer property mismatch during the Bridge draws in the installed build.
+The origin of the getter change and its effect on a lighting repair
+remain unverified.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
