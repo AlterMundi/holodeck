@@ -2201,3 +2201,26 @@ angle, shadow or aerial perspective. They provide a repeatable target
 for a local visual comparison. The day contrast also drops with
 distance, and the magnitude of the night difference falls further
 in the far sample.
+
+### Isolating reflected trail light
+
+A Livianos run on Pi 5 V3D took three frames at the same night pose.
+An inspection-only shader uniform multiplied the existing reflected
+trail light by 1, 0, and 1 again. The probe was applied in memory after
+the exact protected browser bytes loaded. All three frames had the same
+camera coordinates, 374 × 250 drawing buffer, and 92 draw calls. The
+initial and restored samples matched at the recorded precision.
+
+| Sample | Tread / neighbouring ground, normal lighting | Tread / neighbouring ground, trail fill disabled |
+| --- | ---: | ---: |
+| Near | 75.36 / 38.05 | 60.27 / 22.07 |
+| Middle | 39.54 / 24.26 | 15.24 / 12.49 |
+| Far | 17.38 / 13.47 | 17.38 / 13.47 |
+
+The existing fill brightens both surfaces in the near sample and
+raises the tread-to-ground difference from 2.75 to 15.27 display levels
+in the middle sample. Neither far crop changes. Multiplying the existing
+fill intensity would therefore have no measured effect there. This
+ablation isolates the current fill term at one viewpoint in Livianos.
+It does not isolate what produces the remaining far contrast or qualify
+a change to the coverage mask.
