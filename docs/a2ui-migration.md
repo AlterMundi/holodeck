@@ -73,6 +73,15 @@ in both the control and the HUD, with the same exterior position.
 The check used touch emulation for the dock and the semantic
 settings control for the theme.
 
+A shared-exterior fixture connected two distinct test identities to
+the same world and confirmed mutual presence. The Pi 5 visitor
+selected Light through Appearance and recovered it after reloading.
+The concurrent visitor stayed on Dark in the same document and
+with the same connection before, during and after that reload.
+Both browsers used the published package. This is a fixture isolation
+check; independently authenticated participant acceptance remains in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
