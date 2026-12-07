@@ -111,6 +111,8 @@ environment cube update. The Pi trace separately identified duplicate
 morph-texture allocations in the restored context. A second restoration on
 the Pi applied the diagnostic before the first draw, matched the exterior
 crop pixel-for-pixel and recorded 12 successful morph texture allocations.
+The local GPU terrain candidate also rebuilt a valid terrain texture and
+matched the stock exterior crop pixel-for-pixel in that Pi fixture.
 In the split-device fixture, recovery in the Pi owner browser preserved
 the desktop guest's view and the Bridge and crew asset permissions for
 both actors. Independently authenticated participants and production scene
