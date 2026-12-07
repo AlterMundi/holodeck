@@ -136,6 +136,28 @@ let a separate Livianos fixture visitor walk while the first stayed still.
 The [receiving record](STATUS.md#immediate-hud-viewport-reflow--2026-12-07)
 covers the installed version.
 
+#### Outdoor map rotation in Normal and Livianos
+
+The same two-visitor fixture passed in both graphics profiles using
+decoded browser SHA-256
+`b48970a107fea481fd7e4c1eeb37162fb7c99d524f3584ae0c644b3347a4661a`
+from package `977b0be4ce3a`. Protected release `6666aca875fd` still
+selects those browser bytes. The physical Pi 5 V3D browser used touch
+and orientation emulation. The concurrent Chromium visitor used
+SwiftShader in Livianos.
+
+| Pi 5 profile | Movement while map open | Movement after closing | Concurrent visitor movement |
+| --- | ---: | ---: | ---: |
+| Normal | 0 m | 5.31 m | 0.92 m |
+| Livianos | 0 m | 5.41 m | 0.86 m |
+
+In both runs the close control stayed inside the 375 × 667 portrait
+viewport, the map stayed open through the rotation back to landscape,
+and closing it returned locomotion without reloading or changing rooms.
+The concurrent visitor's map stayed closed and its viewport, dock and
+document were stable. Both runs finished without browser errors.
+Native phone rotation and independent Home sign-in remain open.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
