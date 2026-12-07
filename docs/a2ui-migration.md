@@ -136,6 +136,17 @@ let a separate Livianos fixture visitor walk while the first stayed still.
 The [receiving record](STATUS.md#immediate-hud-viewport-reflow--2026-12-07)
 covers the installed version.
 
+#### Safe-area changes at a fixed viewport
+
+The protected browser bytes identified below also passed the inset-only
+check in Normal on the physical Pi 5 V3D. At an unchanged 667 × 375,
+the fixture widened the CSS inset probe from 24 to 116 px. The
+toolbelt moved 58 CSS px right and 26 CSS px up after one computed
+style read in each profile. In both cases a subsequent one-pixel
+viewport resize still moved the toolbelt and inset reads stopped
+once geometry settled. The fixture injects CSS insets in Chromium.
+Native browser safe-area reporting remains unverified.
+
 #### Outdoor map rotation in Normal and Livianos
 
 The same two-visitor fixture passed in both graphics profiles using
