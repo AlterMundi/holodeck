@@ -2455,6 +2455,28 @@ sequential timing windows leave the size of any saving unresolved.
 Appearance at different distances, movement, and the night tradeoff
 remain open.
 
+### Night grass coverage and the thermal limit
+
+Two attempts to collect a matching night comparison on Pi 5 stopped
+at the thermal guard with an active soft limit and a reading of 84 °C.
+The first run reached one full-density window before stopping. It did
+not retain a timing report, and the independent-browser retry stopped
+before its first timed window.
+
+A separate Chromium run with SwiftShader used the installed package
+`46931632b8af` in Normal at 23:10 world local time, with one fixed
+spur camera for all four captures. The half-count, zero-count and restored full captures share
+a 374 × 250 drawing buffer. The initial full capture used a larger
+buffer and is excluded from the visual comparison. Half retained
+49.9% of the requested grass-tile instances across its sampled
+submissions. Flowers were left in place. The half-count capture shows
+grass along the verge, particularly in the near foreground. The
+zero-count capture is flatter there. Full coverage looks denser,
+although the requested population varied between the captures.
+There were no completed timing queries for either full window, so
+these captures establish neither a timing difference nor how the
+density change looks in motion.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
