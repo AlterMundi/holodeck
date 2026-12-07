@@ -2635,6 +2635,56 @@ limit. These are two static profile comparisons plus an incomplete walk,
 with no sustained
 GPU timing or visitor result. No variant was installed.
 
+#### Physical GPU timings for the short and long verge bands
+
+The exact `87acc6efb655` fixture timed selected ordinary composer
+calls at the lower-approach start on Pi 5 V3D with
+`EXT_disjoint_timer_query_webgl2`. A matrix and UV update placed
+the 52 donors before each window. No window measured the placement
+update itself. The windows ran in the order baseline, short, long,
+long, short, baseline, separated by an untimed settling interval.
+Only results from the measured composer calls are shown.
+
+| Normal window | GPU median (ms) | Sample range (ms) | Queries |
+| --- | ---: | ---: | ---: |
+| Baseline first | 39.077 | 34.984–132.700 | 15 |
+| Short first | 36.761 | 36.245–37.403 | 14 |
+| Long first | 36.779 | 36.001–39.203 | 14 |
+| Long second | 36.806 | 35.899–37.618 | 14 |
+| Short second | 36.650 | 36.185–39.587 | 14 |
+| Baseline last | 36.245 | 35.789–37.220 | 14 |
+
+All 539 observed Normal composer calls used the same camera, 374 ×
+250 drawing buffer, 1,796 outer instances and expected matrix and UV
+versions. The probe observed no disjoint results while queries were
+pending. Seventeen thermal
+checks over the browser run ranged from 70.3 °C to 84.0 °C with two
+current limit observations. The ending check was 81.8 °C with the
+active soft-temperature bit set. The timer sample medians for the
+short and long variants are closer to one another than the two
+baseline medians. The run does not resolve an incremental GPU cost.
+
+| Livianos window | GPU median (ms) | Sample range (ms) | Queries |
+| --- | ---: | ---: | ---: |
+| Baseline first | 17.656 | 15.726–24.190 | 34 |
+| Short first | 17.725 | 15.720–20.659 | 36 |
+| Long first | 17.902 | 17.186–27.550 | 36 |
+| Long second | 17.842 | 15.775–30.784 | 31 |
+| Short second | 18.003 | 16.235–30.748 | 28 |
+| Baseline last | 17.861 | 17.052–30.882 | 30 |
+
+All 1,036 observed Livianos calls had the same camera, 374 × 250
+buffer, 854 outer instances and expected matrix and UV versions.
+The probe also observed no disjoint results while queries were
+pending. Sixteen thermal
+checks over the browser run ranged from 75.2 °C to 84.5 °C, with
+four current limit observations. The final check read 83.4 °C with
+the active soft-temperature bit set. In Livianos, the full sample
+ranges overlap for baseline, short and long. Both profiles ran
+from a stationary view. The measurements do not establish a causal
+GPU cost difference, sustained walking performance, or participant
+acceptance. No variant was installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
