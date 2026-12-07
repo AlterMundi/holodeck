@@ -523,6 +523,7 @@ export class MatterWorktableHud{
     if(this.tableFallbackClose)this.tableFallbackClose.onclick=()=>this.leave();
     this.tableFallbackFrame=table.panel.querySelector(worktableFallbackControls.frame);
     if(this.tableFallbackFrame)this.tableFallbackFrame.onclick=()=>this.onFramePart?.();
+    this.observeToolViewport();
   }
 
   setTeleportMode(mode,remember=false){
@@ -953,29 +954,61 @@ export class MatterWorktableHud{
     return this.hud.focusAccessibleControl(toolbeltId,target);
   }
 
-  toolInsets(){
-    const width=this.canvas.clientWidth,height=this.canvas.clientHeight;
-    const view=this.document.defaultView;
-    const orientation=view.screen.orientation?.angle??view.orientation;
-    if(this.insetWidth!==width||this.insetHeight!==height||this.insetOrientation!==orientation){
-      const style=view.getComputedStyle(this.toolInset);
-      this.insets={left:parseFloat(style.paddingLeft),right:parseFloat(style.paddingRight),top:parseFloat(style.paddingTop),bottom:parseFloat(style.height)};
-      this.insetWidth=width;
-      this.insetHeight=height;
-      this.insetOrientation=orientation;
-    }
-    return this.insets;
+  observeToolViewport(){
+    const view=this.document.defaultView,signal=this.events.signal;
+    const invalidate=()=>{
+      if(signal.aborted)return;
+      this.cachedToolViewport=null;
+      this.layer.invalidate();
+    };
+    const contentResize=new view.ResizeObserver(invalidate);
+    contentResize.observe(this.canvas);
+    contentResize.observe(this.toolInset);
+    // The probe uses border-box sizing. A padding change can affect
+    // either the inner size or the outer size, depending on its axis.
+    const insetResize=new view.ResizeObserver(invalidate);
+    insetResize.observe(this.toolInset,{box:'border-box'});
+    let orientationFrame=0;
+    const orientationChanged=()=>{
+      invalidate();
+      view.cancelAnimationFrame(orientationFrame);
+      // The safe-area environment can settle after the rotation event.
+      orientationFrame=view.requestAnimationFrame(invalidate);
+    };
+    signal.addEventListener('abort',()=>{
+      contentResize.disconnect();
+      insetResize.disconnect();
+      view.cancelAnimationFrame(orientationFrame);
+    },{once:true});
+    // Left and right safe areas can swap without changing their sum.
+    if(view.screen.orientation?.addEventListener)
+      view.screen.orientation.addEventListener('change',orientationChanged,{signal});
+    else view.addEventListener('orientationchange',orientationChanged,{signal});
   }
+
+  toolViewport(){
+    const {clientWidth:width,clientHeight:height}=this.canvas;
+    const cached=this.cachedToolViewport;
+    // A consumer can run in the same frame before ResizeObserver delivery.
+    if(cached?.width!==width||cached.height!==height){
+      const style=this.document.defaultView.getComputedStyle(this.toolInset);
+      const insets={left:parseFloat(style.paddingLeft),right:parseFloat(style.paddingRight),
+        top:parseFloat(style.paddingTop),bottom:parseFloat(style.height)};
+      this.cachedToolViewport={width,height,insets};
+    }
+    return this.cachedToolViewport;
+  }
+
+  toolInsets(){return this.toolViewport().insets;}
 
   conversationDockSpan(){
     const panel=this.document.getElementById('conversation-panel');
     if(panel.hidden)return null;
-    const {left,right,bottom}=this.toolInsets();
+    const {width,height,insets:{left,right,bottom}}=this.toolViewport();
     if(panel.dataset.travelLane==='side'){
       const edge=parseFloat(panel.style.getPropertyValue('--conversation-travel-edge'));
       return Number.isFinite(edge)?{start:left,end:edge}:null;
     }
-    const {clientWidth:width,clientHeight:height}=this.canvas;
     if(width<720)return null;
     const display=panel.getBoundingClientRect(),canvas=this.canvas.getBoundingClientRect();
     const dockZone=(2*toolRowHeight+toolPadding)*toolScale;
@@ -988,9 +1021,9 @@ export class MatterWorktableHud{
   }
 
   conversationTravelInsets(){
-    const insets=this.toolInsets();
+    const viewport=this.toolViewport();
+    const {insets}=viewport;
     const movementReady=Boolean(this.toolGroup&&this.toolLayout)&&!this.webgl.getContext().isContextLost();
-    const viewport={width:this.canvas.clientWidth,height:this.canvas.clientHeight};
     const dockClearance=this.usesCockpitDocks(viewport)?21:0;
     const dockHeight=this.toolLayout?(this.toolLayout.height+dockBottomMargin)*this.toolLayout.scale:0;
     const dockBottom=Math.ceil(insets.bottom+dockClearance+dockHeight+8);
@@ -1165,8 +1198,9 @@ export class MatterWorktableHud{
   }
 
   updateBearing(visible){
-    const {left,right}=this.toolInsets();
-    this.map.updateBearing(visible&&this.canvas.clientWidth-left-right>=218);
+    if(!visible){this.map.updateBearing(false);return;}
+    const {width,insets:{left,right}}=this.toolViewport();
+    this.map.updateBearing(width-left-right>=218);
   }
 
   syncMovement(visible,lane='',vertical=false){
