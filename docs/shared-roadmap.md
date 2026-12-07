@@ -1546,8 +1546,10 @@ prior orbit after an exit sweep. The earlier displaced-camera baseline
 covered both graphics profiles. The separate two-visitor check covers
 local inspection, publishing and recovery. A physical Pi 5 follow-up in
 Normal and Livianos confirmed the horizontal dolly direction toward
-off-center cursor coordinates. Keep physical eye placement, the exact
-CAD surface anchor, the exit transition and participant acceptance in
+off-center cursor coordinates and preserved a sampled CAD surface point
+at its original screen position in both profiles under manual framing.
+Keep physical eye placement, assisted and sectioned surface anchoring,
+the exit transition and participant acceptance in
 [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects

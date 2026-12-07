@@ -2341,7 +2341,7 @@ The exit transition remains open in [#17](https://github.com/AlterMundi/holodeck
 A follow-up used the same installed payload on Pi 5 with a
 1200 × 800 CSS pixel viewport. With Pieza Alfa selected, Chromium sent
 one wheel event at 28% and one at 72% of the width on the centerline.
-The same −75 CSS pixel wheel delta moved the camera 6.69 cm forward
+With the same automation wheel input, the camera moved 6.69 cm forward
 and 2.73 cm laterally toward each corresponding side, in both Normal
 and Livianos. The starts in each pair matched. The measured horizontal
 angle agreed within 0.5° with the ray calculated from the viewport
@@ -2349,6 +2349,25 @@ aspect and sampled FOV. The recorded orientation and FOV stayed fixed,
 and no view offset was active at the sampled endpoints. The probe did
 not read camera aspect separately, identify a struck CAD surface or
 track an exact surface point's pixel during the gesture.
+
+The next probe selected a visible point on the fixture CAD triangle
+and confirmed the native world picker resolved the worktable part.
+It independently intersected that triangle's plane at the cursor and
+reprojected the same world point after the wheel move. In both
+graphics profiles the projected point differed by less than one CSS
+pixel at the sampled endpoints, with camera orientation, FOV, aspect
+and zoom unchanged. The camera advanced 5.71 cm in the forward
+direction, consistent with the selected surface depth. Using the
+orbit distance would predict 6.69 cm.
+
+The capture also corrected the earlier input units. A wheel delta
+of −75 passed to the automation generated a browser event with
+`deltaY` −50 in pixel mode in the recorded run for each profile. The
+comparison uses the captured browser value. The test used steady
+manual framing, a single synthetic CAD triangle and separate fixture
+runs, with no physical mouse or touch input. First-wheel behavior
+under assisted framing, sectioned surfaces, and intermediate frames
+remain outside this check.
 
 
 ## Miniature flight controls
