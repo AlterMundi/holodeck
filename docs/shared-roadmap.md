@@ -1834,6 +1834,8 @@ The [out-and-back root check](environment-art-revamp.md#root-availability-across
 found no persistent near-layer roots in the fixed strip behind
 the start. The [fixed outer roster](environment-art-revamp.md#a-fixed-outer-layer-donor-roster-during-a-rendered-walk)
 kept all 52 destination roots fixed on one rendered out-and-back.
+Its [matched scene pairs](environment-art-revamp.md#matched-views-of-the-fixed-outer-roster-variant)
+changed the first two views and had no visible effect in the third.
 The general placement policy and physical cost remain unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)

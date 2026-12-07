@@ -2541,6 +2541,33 @@ attributes around each draw are diagnostic methods. They give no
 physical performance measurement, mode parity, or participant result.
 No runtime variant was installed.
 
+#### Matched views of the fixed outer-roster variant
+
+The exact `87acc6efb655` Normal SwiftShader client used the same 52
+outer-layer donor identities and verge destinations as the rendered
+out-and-back. At three points on the outward leg, the probe drew
+baseline, redistributed, and restored states in one synchronous
+task per pose. Terrain and actors are visible in the retained PNGs.
+The direct 374 × 250 scene draw bypasses the post-processing composer
+and disables shadow-map updates. The measured differences therefore
+exclude refreshed shadows for the relocated tufts. Held W input
+advanced the camera between the three captures.
+
+| World Z advance | Outer instances | Pixels changed by at least 12 | Of those, lower half | Pixels changed after restoration |
+| --- | ---: | ---: | ---: | ---: |
+| 0 m | 1,796 | 401 | 295 | 0 |
+| 6.41 m | 1,768 | 212 | 163 | 0 |
+| 12.75 m | 1,723 | 0 | 0 | 0 |
+
+The comparison uses the largest absolute difference of RGB
+channels per pixel on a 0–255 scale. The lower half is rows 125–249.
+At the last pose there was no pixel difference even at threshold 1,
+although the probe applied all 52 relocations. The result distinguishes availability of the fixed
+roots from visible coverage along the route. The comparison does not isolate clipping, occlusion or
+other rendering causes for the zero difference. The first two
+pairs show a local change to verge clumps. It remains a software
+candidate with no physical GPU or visitor result and no installation.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
