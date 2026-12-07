@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Active meadow upload ranges · 2026-12-07
+
+Protected release `6688464e5319` serves
+[#125](https://github.com/AlterMundi/holodeck/pull/125) from merge `83e63dd`.
+Browser revision is `0051c6ab3534` and the installed rollback is
+`95ec7abfa3e3`. The served browser and all 105 installed archive members
+matched. Receiving configuration, world run and edition matched the
+predecessor and HTTPS continued to use shared sign-in.
+
+The packaged candidate retained two separately authenticated fixture
+visitors and matched the tested visible meadow instances on Pi 5 V3D.
+It submitted about 64% fewer instance-buffer bytes in the matched Normal
+refills and about 82% fewer in Livianos. Repeated walking samples do
+not establish a sustained cadence improvement. Opus 5.5 High reviewed
+the accepted code, and the remaining capacity, ownership and upload
+checks passed. Independent production participant checks remain open.
+See [meadow ranges evidence](environment-art-revamp.md#active-meadow-upload-ranges-on-the-current-client).
+
 ## Live reduced motion in Teleport · 2026-12-06
 
 Protected release `95ec7abfa3e3` serves

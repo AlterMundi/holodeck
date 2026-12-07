@@ -463,7 +463,7 @@ The [packed meadow upload candidate #125](environment-art-revamp.md#active-meado
 preserved two fixture visitors' shared outdoor run and independent movement.
 The receiver with V3D ran Normal and the separate Chromium software
 renderer ran Livianos. The [repeated Pi 5 walks in Normal](environment-art-revamp.md#normal-walking-cadence-with-active-meadow-ranges)
-leave any user-visible cadence gain unverified. The candidate remains outside the release.
+leave any user-visible cadence gain unverified. [Release `6688464e5319`](STATUS.md#active-meadow-upload-ranges--2026-12-07) retains `95ec7abfa3e3` for rollback.
 
 Paired-house return and reopening the saved exterior camera are deployed
 and qualified on Chromium and Raspberry Pi 5 with synthetic actors.

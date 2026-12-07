@@ -1743,7 +1743,7 @@ buffer version untouched. The medians fell from 507,528 to 91,686
 submitted bytes. The browser build, 743 local tests and PR CI
 passed on the current tree (11 local skips). Different starting
 thermal states and a single arm per version leave cadence unresolved.
-The required Opus 5.5 High review and release remain open.
+The [receiving record](STATUS.md#active-meadow-upload-ranges--2026-12-07) covers the later review and deployment.
 
 A separate Normal V3D comparison pinned six avatar positions across
 the route, both sides of the torus seam and a return to the route
