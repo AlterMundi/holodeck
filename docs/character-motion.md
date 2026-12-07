@@ -812,6 +812,26 @@ Boot contact and the effect of a product repair remain open. The
 received state improved under the diagnostic and the rendered root
 still differed from the received position in these samples.
 
+### Boot samples during the moving-jump return
+
+Both moving-jump records include the per-boot minimum world-Y vertex
+among vertices with at least 0.7 combined foot and toe skin weight.
+The readback measures radial clearance at each respective vertex
+against the analytic toroidal terrain. At the first received position
+within 1 mm of terrain sampled after air, six boot samples per run
+(two per jump) ranged from 17.6 to 34.4 cm above terrain in the ordinary
+run and from 6.9 to 38.3 cm in the selector diagnostic. The runs used
+separate approach and arrival samples.
+
+In the last idle snapshot of each ordinary trial, boot samples were
+2.7–4.6 cm above terrain and rendered mesh roots ranged from 14.3 cm
+below to 2.6 cm above it. In the diagnostic's last idle snapshots,
+boot samples were 0.45–1.17 cm above terrain while roots were
+47.1–52.4 cm below. Root height and boot clearance diverged in these
+captures. A direct visual landing check should track the boots. The
+vertex sample does not establish contact across the whole sole or
+identify the exact plant frame.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

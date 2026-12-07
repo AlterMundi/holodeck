@@ -37,6 +37,9 @@ the sampled walking weights.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
+The [boot sample comparison](character-motion.md#boot-samples-during-the-moving-jump-return)
+shows root height and boot clearance diverging. The diagnostic's last
+idle snapshots had boots 0.45–1.17 cm above terrain and roots 47–52 cm below.
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
