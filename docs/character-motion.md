@@ -696,6 +696,26 @@ separate single landings with different incoming trajectories. The
 interpolation coefficient is comparable; elapsed times to plant
 the feet and maximum joint movement are fixture observations.
 
+### Ordinary jump transitions on the active server
+
+Three ordinary jumps reproduced early remote idle against an
+isolated copy of active package `6666aca875fd`, with all 104 payload
+files matching the installed manifest. The pilot ran Chromium in
+Livianos and the physical Pi 5 V3D observer ran Normal. Both
+fixture visitors remained outdoors. Explorer and companion
+scales matched before and after the sequence.
+
+The observer registered 214 frames across the three jumps. It switched
+back to idle at 81–82 cm above the resting altitude, 0.89–1.30 s
+before the first sample within 8 cm of rest. At that near-ground
+sample the rendered Explorer transform was still 16.8–22.9 cm above
+the resting altitude. The observer received no companion pose changes
+during the sequence. The logged pose requests contained only the
+ground state. This repeats the earlier Livianos observation in
+Normal and narrows the discrepancy to the base movement state and
+the rendered remote transform. It is fixture evidence and does not
+measure latency over the production transport.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
