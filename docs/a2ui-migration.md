@@ -732,6 +732,32 @@ different call sites. A shared cause remains possible. The same
 Conversation iframe remained editable. A repair for the production renderer and
 visual verification after restoration remain open.
 
+#### The restored renderer property getter
+
+Two isolated SwiftShader runs on `3bb32179245d` observed the renderer
+property getter after its world context restored. The first observed
+writer of the exact pre-loss getter was the avatar instancer's
+`unpatchMaterial`, called from `onAfterRender`. In the control
+run that getter reached the restored store 140 times. In the second
+run, a browser-only setter substituted the freshly restored getter
+on 150 attempts to assign the exact pre-loss reference. It let other
+getter assignments pass through.
+
+| Recorded error after the call | Control | Preserve the fresh getter |
+| --- | ---: | ---: |
+| Morph-target `texStorage3D` | 9 | 0 |
+| Skeleton `boneTexture` upload | 1 | 0 |
+| General material-uniform upload | 24 | 27 |
+
+Both runs kept the compact Conversation editor mounted and editable.
+The recorded windows differ in length, so the table gives counts
+rather than error rates. Preserving the fresh getter removed the
+observed duplicate morph allocations from this trace. Rejected
+general material uploads persisted, with 64 × 64 and 632 × 632
+data targeting textures of other recorded sizes. The browser-only
+substitution is diagnostic. World rendering, a production repair and
+participant acceptance remain open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package

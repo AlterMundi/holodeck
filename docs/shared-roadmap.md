@@ -148,6 +148,10 @@ texture errors leave world rendering recovery open.
 The [restored world upload trace](a2ui-migration.md#texture-upload-trace-in-the-restored-world)
 recorded uploads mismatched to the observed bound texture allocation
 and duplicate morph-target allocations on archive `3bb32179245d`.
+The [property-getter control](a2ui-migration.md#the-restored-renderer-property-getter)
+recorded duplicate morph allocations in the control run and none in
+the run that retained the restored getter. General material upload
+errors occurred in both traces.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
