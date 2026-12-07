@@ -2324,6 +2324,43 @@ dense verge, dark conifer band and successive ridges remain open.
 The probe ran in an isolated fixture. It gives no physical GPU
 cost or independent visitor result.
 
+### Silhouette of the existing trail-side tufts
+
+An isolated Normal SwiftShader browser loaded and hash-checked client
+`87acc6efb655` from [package `0158910c1659`](STATUS.md#world-keyboard-focus-name--2026-12-07).
+The probe patched the `Trail-side tufts` main material during four
+daytime captures: factor 1 for height and
+spread, 1.45 for height alone, 1.45 for height and 1.28 for spread,
+and factor 1 again. The probe checked the original instance matrices and draw counts
+before and after each capture. The probe scales the blade vertices in object
+space and corrects the normals for that scale.
+
+The 374 × 250 drawing buffer, camera, 36 tuft transforms and draw
+counts matched within each viewpoint. The two factor-1 captures
+bracket each run. The table counts pixels in the full 680 × 456
+screenshot with a maximum absolute RGB-channel difference of at
+least 12 on a 0–255 scale relative to the first factor-1 image.
+
+| View | Draw calls | Submitted triangles | Height only | Height and spread | Factor 1 repeated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spur | 247 | 814,032 | 16,558 | 23,962 | 22,966 |
+| Lower approach | 248 | 659,662 | 3,101 | 3,644 | 4,277 |
+
+The spur camera looks across the slope, away from the ribbon's main
+sequence on the lower approach. The lower-approach comparison uses
+a camera facing along that planting. At the spur, the variation between unchanged captures is comparable
+to the adjusted frames. On the lower approach, it exceeds both adjusted
+frames at each of the three thresholds checked (4, 12 and 24). Animated vegetation and avatars continued
+between screenshots. The full-frame comparison cannot resolve the
+incremental effect on the target plants. It gives no reason to adopt
+these scale values. A subsequent isolated comparison needs to locate
+the projected tufts and separate those pixels from moving ground
+cover before the scale can be evaluated in a moving scene.
+
+The test kept the same draw submissions because it changed vertex
+positions within existing instances. It provides no GPU timings or
+participant evidence. The isolated shader was never installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of

@@ -1820,8 +1820,10 @@ are now verified from the November 25 original. They give separate
 targets for the astral passage and the exterior with expanded and
 circular map treatments. The [fixed-pose terrain haze comparison](environment-art-revamp.md#distance-haze-at-the-reverse-trail)
 lightened the distant ridge with little change to the sampled
-foreground. Near vegetation and woodland layering remain open
-in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+foreground. The [trail tuft silhouette comparison](environment-art-revamp.md#silhouette-of-the-existing-trail-side-tufts)
+kept the same draw submissions, while motion between the unchanged
+frames obscured the scale adjustment. Near vegetation and woodland layering
+remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the
 turn. The corrected Pi 5 walk reached the spur in both profiles. The
