@@ -720,6 +720,25 @@ samples do not identify whether the two Normal canvas stops refer to
 the same element, isolate the cause of the different sequence from the
 different retry paths, or verify what a screen reader announces.
 
+#### Identifying the world focus target
+
+A local Chromium/SwiftShader diagnostic checked the 104 payloads in the
+installed `46931632b8af` manifest and the decoded client (`6df387f37785`).
+In both runs Enter recovered the exterior while the spatial Retry button
+had focus. The probe did not inject HUD loss. Conversation was hidden
+at readiness, visible after the first Tab, and hidden again after the
+second. At that second keypress the world interaction canvas got focus
+in each run. It had `tabIndex=-1` and an empty accessible name.
+
+Across six Tab presses, the probe recorded one backend DOM node ID for
+all canvas samples within each browser document. Later presses differed.
+In Normal, one Tab moved to the context control while Conversation
+stayed open. The installed client intercepts unmodified Tab when the
+Conversation shortcut applies. The source's close path accounts for this
+programmatic canvas focus through `focusWorkspace()` and `focusWorld()`.
+The probe sampled the focus result without recording function calls or
+identifying the canvas nodes in the earlier Pi 5 runs.
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics

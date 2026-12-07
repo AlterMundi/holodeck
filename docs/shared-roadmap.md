@@ -240,8 +240,10 @@ exposed one live status and one focused Retry within the passage at slow
 load in both profiles. After an injected HUD loss, Livianos exposed a
 focused browser Retry and a live status with the same message. The
 [arrival focus check](a2ui-migration.md#keyboard-focus-after-retry-arrival)
-found body focus at the restored exterior and unnamed canvas stops
-within the first four Tabs in both profiles. Physical touchscreen,
+found body focus at the restored exterior and unnamed canvases focused
+within the first four Tab presses in both profiles. The [local SwiftShader diagnostic](a2ui-migration.md#identifying-the-world-focus-target)
+identified the world interaction canvas after the second Tab in runs
+with spatial Retry and no injected HUD loss. Physical touchscreen,
 assistive technology and independent production sign-ins remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
