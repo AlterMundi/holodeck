@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Mosaic loading helmet · 2026-12-07
+
+Protected package `f5d253f42e94` serves browser `6d88ff4b89d2` from
+[PR #279](https://github.com/AlterMundi/holodeck/pull/279), merge
+`e44b2bc`. The rollback is `840222fc38cb`. All 104 installed payloads
+matched, with the same receiving configuration, room run, edition and
+selected Mosaic model. Shared sign-in still protects the HTTPS entry.
+
+The loading helmet now uses a darker bronze tone for Mosaic. Its 280
+triangles, single material, geometry and selected detail stay the same.
+In a 38 × 35 helmet crop from the controlled day view, the placeholder
+median RGB changed from [223, 223, 221] to [101, 87, 67], closer to the
+loaded helmet at [118, 96, 73]. The fixture verified continued walking
+with both detail requests returning 404. The successful delayed swap
+retained visibility and the sampled anchor and scale in software Normal
+and Livianos and in physical Pi 5 V3D Normal. The physical Livianos
+trial stopped at the thermal guard. Independent signed-in visitor and
+human visual acceptance remain open in [#55](https://github.com/AlterMundi/holodeck/issues/55).
+
 ## Conversation in short touch portrait · 2026-12-07
 
 Protected release `840222fc38cb` serves

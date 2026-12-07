@@ -60,6 +60,11 @@ after the Pi 5 observer returned inside 30 m of the Explorer. In a separate
 fixture approach using DevTools input, the companion drew and its root
 stayed 1.01–2.16 m from the received Explorer position while the Pi 5
 observer's avatar stayed fixed.
+The [Mosaic loading helmet release](STATUS.md#mosaic-loading-helmet--2026-12-07)
+reduces the palette change during a delayed detail load. The local
+placeholder remains visible with both detail requests unavailable.
+The other loading silhouettes and independent visitor acceptance remain in
+[loading art #55](https://github.com/AlterMundi/holodeck/issues/55).
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
