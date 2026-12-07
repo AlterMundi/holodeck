@@ -675,6 +675,26 @@ read confirmed the exterior in each run. Physical touchscreen,
 assistive technology and independent production sign-ins still need checks in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+### Browser accessibility tree during passage
+
+The Chromium accessibility tree on Pi 5 V3D was sampled inside the
+passage with the 104 payload files verified against the installed
+`46931632b8af` manifest. At 860 × 520 CSS pixels, Normal and Livianos
+both exposed one polite, atomic status with the waiting message and
+no Retry button within the passage at that sample. Focus was on the
+passage container, which had an empty accessible name. In the slow-load
+sample, one status carried the delay message and one button named
+`Reintentar` had focus in the spatial surface.
+
+After the probe deliberately lost the HUD WebGL context in Livianos,
+Chromium exposed one focused browser button with the same name and one
+live status with the delay message. Enter recovered the committed
+exterior in both runs, using spatial Retry in Normal and browser Retry
+in Livianos. No second POST to the measured space routes was observed.
+The samples do not establish live announcements, navigation with
+assistive technology, or the focus and announcement at arrival after
+reload. Those checks remain open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
