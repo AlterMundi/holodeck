@@ -1994,6 +1994,24 @@ material follows the same split. These source differences are consistent
 with the base-color contribution measured in Holodeck. The source
 reproduction used the existing signed edition as its reference.
 
+### Casa Linterna stone palette in the selected export
+
+The first texture in the near GLB of edition `2e67ade32f80`
+has 16,384 opaque texels. Its unweighted mean after sRGB decoding is
+linear RGB [0.649, 0.538, 0.376]. The source assigns this map to the
+court base, lime and ivory materials, exported as near materials 0–2.
+Their distant counterparts retain the same respective factors. The
+distant GLB defines no textures. For
+example, the court ivory factor [0.905, 0.823, 0.665] becomes roughly
+[0.587, 0.442, 0.250] after multiplication by the mean texture value.
+
+The main limestone texture has 196,608 opaque texels and a white
+base-color factor. Its linear mean encodes back to sRGB [218, 202, 172].
+The distant limestone source uses [219, 202, 171], within one RGB8 step
+per channel of that mean. Both measurements use whole-texture averages
+and precede UV coverage, scene lighting and tone mapping. A new palette
+and its rendered color match remain open.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)

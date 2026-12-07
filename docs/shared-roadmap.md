@@ -89,6 +89,10 @@ reproduced the step in a facade crop in software Normal and on
 physical Pi 5 Livianos.
 The [author export reproduction](environment-art-revamp.md#reproducing-the-selected-casa-linterna-exterior)
 identified the source that reconstructs the selected exterior pair.
+The [stone palette measurement](environment-art-revamp.md#casa-linterna-stone-palette-in-the-selected-export)
+found that the court's distant materials keep their base-color factors
+while dropping the map. The main limestone's far color is within one
+RGB8 step per channel of its unweighted texture mean.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
