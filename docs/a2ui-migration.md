@@ -583,6 +583,13 @@ attachment, or context preparation was sent.
 | Same origin | Map control | Conversation editor |
 | Separate origin | Map control | Conversation iframe |
 
+A repeat dispatched a printable key after closing the map. On the
+same-origin route the character replaced the retained selection. On the
+separate-origin route the draft stayed unchanged until a tap focused the
+editor, after which the same key inserted one character. The avatar
+stayed in place. Both repeats mounted once and recorded zero original,
+attachment, or context requests.
+
 The host can directly focus the same-origin editor after validating the
 frame. For a separate origin it can focus the iframe element, while
 only the canonical child can focus its editor. Track that handoff with
