@@ -478,6 +478,25 @@ ordinary run and 82.9 °C before the recovered run. Both recorded one
 confirmed return passage. The recovered run also showed the same map
 focus and marked exit at the before-loss and restored checks.
 
+A follow-up captured the shadow-map object before loss and recorded
+assignments to its `enabled` flag after restoration. In the Normal
+Bridge fixture, the pixel budget's ordinary sampling path wrote
+`false` to the pre-loss object at ratio 0.55. The renderer exposed a
+different shadow-map object with shadows enabled. Calling the existing
+pixel-ratio setter once added another `false` write to the original
+object, with the restored object still enabled. The recorded addresses
+resolve to the budget's sampling and ratio-setting paths in the exact
+installed bundle. The map focus and marked exit matched at the before-loss
+and restored checks. The fixture recorded one successful return passage.
+
+With the camera fixed and the same restored 379 × 297 buffer, a short
+on/off/on diagnostic toggled the active shadow map. The median interval
+between browser animation-frame callbacks was 41.1, 33.2 and 37.2 ms
+respectively over 24 intervals per phase. The Pi read 74.1 °C before
+the run and 85.1 °C after it, and the throttle flags changed from
+`0xe0000` to `0xe0006`. The result describes one ordered run. A
+controlled benchmark, game input and the product repair remain open.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),

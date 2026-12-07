@@ -136,8 +136,12 @@ Character appearance differed across screenshots. Three matched poses
 from a scripted yaw sweep on that Pi showed lower error after the
 visible-sky update. The Normal-profile repeat also showed lower image
 error after that update, but shadows remained enabled after restoration at the 379 × 297
-buffer that the ordinary run drew without shadows at two angles. The shadow-budget discrepancy,
-frame cadence, player-controlled motion and signed-in acceptance remain open. Independently authenticated participants and
+buffer that the ordinary run drew without shadows at two angles. The installed
+pixel budget was then observed clearing shadows on the pre-loss shadow map
+while the restored renderer used a different object. In one ordered
+on/off/on diagnostic, the median callback interval was lower with
+shadows off. The shadow-budget repair, a controlled performance benchmark,
+player-controlled motion and signed-in acceptance remain open. Independently authenticated participants and
 production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
