@@ -2296,6 +2296,33 @@ reflected-light test, this constrains which existing lighting terms
 can explain the loss. The experiment does not measure every night
 pose or change the live material.
 
+### Sky exposure and night trail contrast
+
+On physical Pi 5 V3D, an isolated fixture loaded the exact browser from
+installed package `46931632b8af`. Normal and Livianos used the same
+night scene at 23:10 Argentina, fixed camera and avatar pose, and
+374 × 250 drawing buffer. The existing sky exposure input ran through
+150%, 25%, 400%, then 150% again. Render counters and camera settings
+stayed the same within each profile. The pixel rectangles were chosen
+from the preceding package's view before inspecting these captures.
+
+For the captured sky patch, mean 8-bit display luma rose from 1.67 to
+10.71 in Normal, and from 3.28 to 15.00 in Livianos between 25% and
+400%. The sky patch matched the initial image when exposure returned to
+150% in each profile. The near tread and neighbouring ground patches
+were pixel-identical across the sweep in both profiles. Livianos'
+two far patches were also identical. In Normal, the far tread varied
+by at most one RGB channel level. The far bank varied spatially across
+the two extreme settings by 1.51 mean absolute display luma levels,
+and by 1.64 between the two 150% images. The four Normal far-contrast
+samples ranged from 10.44 to 10.76 levels.
+
+The control sets the atmosphere's sky shader uniform. At this one
+pose, brightening the stars did not establish a reliable improvement
+in trail contrast. This fixture used desktop automation and a single
+night pose. Wider terrain lighting, other paths and participant
+acceptance remain open in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ### Night approach while walking out and back
 
 The protected browser bytes selected by `6666aca875fd` completed
