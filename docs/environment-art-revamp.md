@@ -2425,6 +2425,36 @@ and the final reading was 80.7 °C. Workload and temperature varied
 within this stationary comparison. Sustained movement, visual tradeoffs
 and savings beyond the sampled composer calls remain open.
 
+### Partial grass coverage at the same physical pose
+
+A follow-up kept the same protected package, daytime camera, Normal
+profile and 374 × 250 drawing buffer on Pi 5. During each grass tile
+draw the probe retained all instances, the first half by index, or zero,
+then restored the original count. The half window retained 49.9% of
+the requested grass instances, summed across draw calls. The probe
+left the separately submitted flowers in place.
+
+| Window | Composer GPU median | Sample range | Queries |
+| --- | ---: | ---: | ---: |
+| Full | 48.79 ms | 44.18–49.76 ms | 6 |
+| Half | 41.17 ms | 41.08–41.72 ms | 6 |
+| Zero | 37.70 ms | 37.62–38.67 ms | 7 |
+| Full restored | 44.23 ms | 43.47–52.73 ms | 5 |
+
+In these stills, the half-count retains visible foreground tufts where
+the zero-count verge looks flatter. The captures share a camera and were
+taken outside the timing windows. The first full window averaged about
+6,463 requested instances per composer call. Half, zero and restored
+full averaged 7,088 requested instances per call before masking. Their
+medians were 41.17, 37.70 and 44.23 ms respectively, but the gap between
+the two full windows was larger than the half-to-restored gap.
+
+Five of the 44 periodic thermal snapshots and the post-run snapshot
+showed the active soft limit, with a maximum sampled 85.1 °C. The
+sequential timing windows leave the size of any saving unresolved.
+Appearance at different distances, movement, and the night tradeoff
+remain open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view

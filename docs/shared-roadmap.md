@@ -1812,9 +1812,11 @@ rendering remain open. The [fixed-pose triangle diagnostic](environment-art-reva
 counted over half of the excess Normal triangles in the instanced
 grass-tile draw submissions at one software-rendered pose. A [short GPU check](environment-art-revamp.md#physical-gpu-timing-with-grass-tile-drawing-masked)
 at one stationary Pi 5 pose recorded composer medians about 4–6 ms lower
-when those draws were skipped, with 5–7 samples per window. Sustained
-movement, timing by mesh family across the route and the visual tradeoff
-remain open. The
+when those draws were skipped, with 5–7 samples per window. The [partial coverage check](environment-art-revamp.md#partial-grass-coverage-at-the-same-physical-pose)
+showed more near-edge tufts with half of the draws' instances retained
+than with zero at that camera. The half-count GPU median was 3.5 ms
+above zero in that short sequence. Timing by mesh family along the
+route, sustained movement and the visual tradeoff remain open. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
