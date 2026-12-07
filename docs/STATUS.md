@@ -15,8 +15,10 @@ readback. The ordinary entry and Moia Trek HTTPS link both still
 redirect to shared sign-in from an unauthenticated client. This verifies
 the public entry response and browser bytes. Independent signed-in
 access and the active server's gameplay behavior require separate
-evidence. The visual fixtures use the matching browser with the
-`977b0be4ce3a` server. No rollback or deployment was performed.
+evidence. Most visual fixtures use the matching browser with the
+`977b0be4ce3a` server. The [two-visitor map check](a2ui-migration.md#outdoor-map-rotation-in-normal-and-livianos)
+also passed with all 104 active package payloads in an isolated
+Livianos fixture. No rollback or deployment was performed.
 
 ## Immediate HUD viewport reflow · 2026-12-07
 

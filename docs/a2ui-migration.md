@@ -179,6 +179,14 @@ viewport, the map stayed open through the rotation back to landscape,
 and closing it returned locomotion without reloading or changing rooms.
 The concurrent visitor's map stayed closed and its viewport, dock and
 document were stable. Both runs finished without browser errors.
+A repeat used an isolated copy of active package `6666aca875fd`.
+All 104 payload files matched its installed manifest, including the
+newer server bundle. On Pi 5 Livianos the first test visitor stayed
+still while its map owned touch, retained its map through both
+orientation changes, then moved 5.23 m after closing the map. The
+concurrent visitor moved 1.03 m independently while the first map
+was open. The fixture recorded no browser errors.
+
 Native phone rotation and independent Home sign-in remain open.
 
 ## Room map during renderer recovery
