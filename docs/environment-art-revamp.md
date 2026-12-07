@@ -2477,6 +2477,40 @@ There were no completed timing queries for either full window, so
 these captures establish neither a timing difference nor how the
 density change looks in motion.
 
+### Preserve near grass while thinning the distance
+
+A Normal SwiftShader fixture on exact package `46931632b8af` compared
+the spur and reverse trail at 23:10 world local time. Each view shares the same
+camera, orientation and 374 × 250 buffer across three variants. It
+waited for the original detailed grass count to settle, then verified
+the same near and far counts before and after each capture. The probe
+changed only the number of instances submitted by the detailed grass
+tiles. Flowers, the distant meadow meshes, and the rest of the scene
+continued on the existing renderer.
+
+The distance variant kept all existing instances for tiles whose origins
+were within 16 m of the player in 3D, and about 30% for farther tiles.
+The uniform variant used a half-count prefix throughout. The existing
+grass generator places instances in pseudorandom order within tiles.
+
+| View | Unmodified submissions | Uniform half | Preserve near |
+| --- | ---: | ---: | ---: |
+| Spur | 7,088 | 3,534 (49.9%) | 3,345 (47.2%) |
+| Reverse trail | 4,263 | 2,122 (49.8%) | 1,442 (33.8%) |
+
+Near the spur, the preserve-near still keeps more of the left foreground
+tufts where uniform thinning leaves more bare ground. The reverse
+view has much less near grass to begin with, and the foreground and
+tread are similar across its three stills. The two reduced-coverage
+variants have comparable submission counts at the spur. At the reverse
+view they have different budgets. A renderer submission count does not
+show how many of those instances survive shader thinning.
+
+Keep the near-coverage variant for a moving comparison. The 16 m
+tile-origin split is a probe cutoff. Before adopting a density change,
+check the boundary in motion, the look at daylight, and the cost on
+physical Normal and Livianos profiles.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view

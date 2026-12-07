@@ -1817,8 +1817,10 @@ showed more near-edge tufts with half of the draws' instances retained
 than with zero at that camera. The half-count GPU median was 3.5 ms
 above zero in that short sequence. At night, a [software-rendered comparison](environment-art-revamp.md#night-grass-coverage-and-the-thermal-limit)
 still shows edge tufts with half coverage. The Pi 5 thermal guard
-stopped both night attempts. Physical night timing, timing by mesh
-family along the route, and appearance in sustained movement remain open. The
+stopped both of those earlier night attempts. The [software spur comparison](environment-art-revamp.md#preserve-near-grass-while-thinning-the-distance)
+kept the foreground fuller by preserving near coverage, at a similar
+submission count to uniform thinning. Physical night timing, timing by
+mesh family along the route, and appearance in sustained movement remain open. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
