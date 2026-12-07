@@ -375,6 +375,16 @@ of position drift. The client build and 751 local tests passed
 with seven skipped. Opus 5.5 High reviewed the source diff.
 The [protected release](STATUS.md#minimap-format-persistence--2026-12-07) now serves that exact browser.
 
+A two-visitor repeat used an isolated copy of all 104 payloads
+from the active release `46931632b8af`. Both fixture identities
+shared the same outdoor run. The Pi 5 V3D browser in Normal kept
+its circular map through a full reload. The concurrent Chromium
+visitor in Livianos kept its square map open in the original
+document and with its original connection. The first browser
+returned to within 1 mm of its prior position. This checks
+browser-local preference isolation with emulated touch.
+Independent Home sign-ins and native phone input remain open.
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
