@@ -141,11 +141,12 @@ pixel budget was then observed clearing shadows on the pre-loss shadow map
 while the restored renderer used a different object. In one ordered
 on/off/on diagnostic, the median callback interval was lower with
 shadows off. The shadow-budget repair, a controlled performance benchmark,
-keyboard input in the Normal profile after recovery and signed-in
-acceptance remain open. In Livianos, W key events moved the fixture
-avatar 3.96 m after the visible-sky update in the same document. The
-first Moia Surface draw sampled after the walk matched seven texels
-from the corresponding pre-walk draw. Independently authenticated participants and
+physical input and signed-in acceptance remain open. DevTools-dispatched W key events
+moved the recovered fixture avatar 3.96 m in Livianos and 4.07 m in Normal
+in the same document. The first Moia Surface draw sampled after each walk
+matched seven texels from the corresponding pre-walk draw. In the Normal
+run the avatar and camera were within 2 cm of their final samples at the
+first post-release check, 34.8 ms after key-up. Independently authenticated participants and
 production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)

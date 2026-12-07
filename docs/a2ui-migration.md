@@ -512,6 +512,19 @@ This run used a fixture identity, with the getter and sky diagnostics
 applied only in its browser. Physical keyboard and signed-in
 participant acceptance remain open.
 
+The Normal-profile Pi 5 fixture repeated the W input after releasing
+the camera override. It moved the avatar 4.07 m horizontally, with
+4.07 m of camera displacement. At the first sample after key-up
+(34.8 ms), the avatar and camera were each within 2 cm in 3D distance
+of their last position samples.
+They stayed within that tolerance through all 49 post-release samples
+over about 2 s. The adaptive ratio stayed at 0.55 over those samples.
+The first Moia Surface draw sampled after walking matched the
+seven texels sampled from one pre-walk draw. The fixture stayed in the same document and
+logical exterior space, with no navigation or passage POST during the
+walk. This tests game handling of W events sent by Chromium DevTools.
+Physical input and independently signed-in visits remain open.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
