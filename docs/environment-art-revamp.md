@@ -1601,6 +1601,24 @@ establishes route continuity under asset failure. A matched hardware
 frame-time comparison in motion remains open in
 [#25](https://github.com/AlterMundi/holodeck/issues/25).
 
+### Walking the approach while one Sand3D model is delayed
+
+The test used the exact selected release `977b0be4ce3a` browser
+`6c1797563b72` in an isolated world. A Normal visitor on Pi 5
+V3D had two plant batches and regular meadow when Chromium delayed
+the fern model. The visitor walked from 9.50 m to 17.25 m along
+the path with ten placements visible. After the held request was
+released, the visitor reached 32.16 m and returned to 7.73 m in
+the same document. All 14 placements and three Brotli model responses
+were present at the end.
+
+A separate Livianos fixture visitor observed the moving avatar at
+the start, turn and return. Its own position stayed fixed and it
+requested no Sand3D models. Both identities remained in the same
+outdoor run. This covers partial visual arrival through a delayed
+asset response. The test does not measure sustained cadence, native
+participant sign-in or the effect of wider planting.
+
 ### Thermal limit on a shorter hardware comparison
 
 A follow-up used the same published browser on Pi 5 V3D in Normal at
