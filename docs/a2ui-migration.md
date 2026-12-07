@@ -410,6 +410,24 @@ part and the spatial cut control focused. The [receiver record](STATUS.md#matter
 tracks the keyboard, touch and two-visitor fixture checks, and remaining
 participant acceptance stays in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+
+A two-visitor fixture server used all 104 verified payloads from installed
+release `46931632b8af`. Both browsers verified the decoded client bundle
+(SHA-256 prefix `6df387f37785`) on their first navigation. The primary
+browser ran Chromium with V3D on a physical Pi 5. The peer ran a separate
+local Chromium process with SwiftShader and emulated touch, requesting
+Livianos. The primary render loop was held while the peer loaded.
+
+With both contexts lost on the Pi, the browser form kept project Alfa,
+its selected part and the cut at 64. Arrow Left changed the cut to 63.
+On HUD recovery the spatial slider reflected 63 and regained keyboard
+focus. The primary identity could leave the table during a second loss.
+After the keyboard change the peer still showed project Beta with
+collection revision zero. The primary revision was zero after leaving,
+and the probe observed no POST to the collection endpoint during
+recovery. This repeat covers keyboard recovery. Independent Home
+sign-ins and visual recovery of the 3D scene remain open.
+
 ## Compact topic explorer
 
 The compact portrait explorer uses an inline topic choice inside the same
