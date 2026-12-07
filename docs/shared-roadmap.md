@@ -181,9 +181,11 @@ file digest readback.
 The [shadow-control probe](a2ui-migration.md#shadow-controls-and-the-restored-renderer)
 observed that Three replaces its shadow-map object on restore. The
 usual color crops did not reach the measured darkening threshold.
-One separate local run found the graphics selector still updating
-the retired object after WebGL restored. Correcting the selector
-and qualifying cast shadows remain open.
+The isolated SwiftShader and Pi 5 runs both found the graphics
+selector still updating the retired object after WebGL restored.
+A source-level check reproduced the stale shadow state in both
+switch directions. Correcting the selector and qualifying cast
+shadows remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

@@ -915,9 +915,21 @@ left Livianos as expected and the original shadow object still
 followed off → on → off. The current renderer's shadow flag stayed
 off throughout. Camera, player position, pinned clock and the
 374 × 250 buffer matched at the pre-loss and post-restore samples.
-The fixture recorded zero page errors. The pixel-budget closure
-writes the shadow object it captured at installation. Rebinding the
-policy and checking the settings on a physical device remain open.
+The fixture recorded zero page errors. Pi 5 V3D repeated the full
+settings sequence on the same packed client with a fixed 374 × 250
+buffer. It recorded the same old-object off → on → off pattern, the
+active object remaining off after recovery, and zero page errors.
+Both isolated browser fixtures reproduced Normal failing to enable
+shadows. Starting with a replacement map already enabled was tested
+only in the source-level model below. The pixel-budget closure
+writes the shadow object it captured at installation.
+
+An isolated check of the maintained pixel-budget module modeled
+Three replacing the shadow-map object while carrying over its enabled
+state. It reproduced both directions. Normal → Livianos reduced the
+pixel ratio to 0.55 but left shadows enabled in the replacement
+map. Livianos → Normal set the ratio to 1 but left shadows disabled.
+In each case the previous object received the intended shadow state.
 
 ## Passage artwork during fallback and retry
 
