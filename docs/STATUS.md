@@ -1,5 +1,24 @@
 # Current MVP work
 
+## World keyboard focus name · 2026-12-07
+
+Protected package `0158910c1659` serves browser `f7b3c9a448db`
+from [PR #277](https://github.com/AlterMundi/holodeck/pull/277),
+merge `1b140ae`. The installed rollback is `46931632b8af`.
+Only the browser payload and its manifest digest changed. All 104
+payloads and the served decoded client matched. The world run,
+edition and receiving configuration were unchanged, and the HTTPS
+entry still redirects to shared Home sign-in.
+
+On the exact candidate, local SwiftShader Chromium in Normal and
+Livianos entered the exterior after Retry, opened and closed
+Conversation and reported the focused canvas as `Mundo de Holodeck`.
+The existing keyboard movement and `tabIndex=-1` were preserved in
+both runs. The Node 24 suite passed with 747 tests and 11 optional
+skips, and GitHub CI passed. The local runs used a synthetic actor.
+Hardware, independent participant and screen-reader acceptance remain
+open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Minimap format persistence · 2026-12-07
 
 Protected package `46931632b8af` selects browser `7d340a97edd2`

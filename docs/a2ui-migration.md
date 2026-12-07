@@ -768,8 +768,11 @@ use a hardware GPU, an independent participant or a screen reader.
 A Livianos repeat set the test label `Mundo de Holodeck` on the
 focused canvas at runtime after the walk. Chromium's accessibility
 tree then reported that name for the same backend DOM node, still with
-role Canvas and `tabIndex=-1`. The delivered bundle does not set the
-label. An actual screen reader and product adoption remain open.
+role Canvas and `tabIndex=-1`. At that stage the delivered bundle did not set the label. The
+[receiving release](STATUS.md#world-keyboard-focus-name--2026-12-07)
+now sets it at canvas initialization. Both candidate profiles reported
+the label after closing Conversation, and W moved the Explorer. An
+actual screen reader and independently signed-in visit remain open.
 
 ## Matter worktable during renderer recovery
 
