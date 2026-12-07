@@ -642,11 +642,23 @@ software-rendered browser supplied only eight samples over the sequence.
 
 This measures visible support relative to received character position
 in one outdoor landing, with a fixture identity on each side. It leaves
-Normal and independently signed-in visits open. The timing includes
+independently signed-in visits open. The timing includes
 the receiver's presentation and any rendering stalls. The Pi reported a
 live thermal flag at the end, so the result does not isolate latency or
 contradict the 60 Hz rig replay. Investigate the remote touchdown in
 [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+
+A second physical run recorded the received altitude, the rendered
+character transform and both boot vertices together. At the first
+received resting sample the character transform was still 26.3 cm
+above its target in Normal and 53.4 cm in Livianos. The boot
+clearances were 26.8–27.9 cm and 54.4–54.5 cm. During the constant
+resting target, median exponential decay rates of the rendered
+height offset were 7.984 and 8.008 s⁻¹. The bundled MML remote
+controller uses 8 s⁻¹. The boots followed the interpolated
+character height in these landings. The fixture used one landing
+per profile, and the Pi reported live thermal limiting, so the
+different starting gaps do not measure a quality-tier difference.
 
 ## How companions follow remote players on the torus
 
