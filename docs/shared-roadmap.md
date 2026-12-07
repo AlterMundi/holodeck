@@ -1152,7 +1152,10 @@ The [cooled follow-up](https://github.com/AlterMundi/holodeck/issues/25#issuecom
 found median GPU times within 0.41 ms across the three steady samples.
 The [moving Pi 5 comparison](environment-art-revamp.md#sand3d-on-the-moving-flagstone-approach)
 recorded the same three extra calls along the walked approach. Frame
-intervals varied in both directions on the hot board. Sustained timing
+intervals varied in both directions on the hot board. On package
+`95ec7abfa3e3`, the matched Normal day and night tread crops differed by at
+most one channel level when masking the plants. The two attempted moving
+arms were excluded for thermal throttling at 85.35 °C. Sustained timing
 and wider placement remain open, and the 14 plants stay on this verge.
 The [arrival verge update](STATUS.md#november-26-arrival-trail-verge)
 softens the ground transition in both profiles and verifies all 14
