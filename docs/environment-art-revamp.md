@@ -2248,3 +2248,23 @@ the near-to-far loss observed from this position. Together with the
 reflected-light test, this constrains which existing lighting terms
 can explain the loss. The experiment does not measure every night
 pose or change the live material.
+
+### Night approach while walking out and back
+
+The protected browser bytes selected by `6666aca875fd` completed
+keyboard walking out and back on the same torus in a Pi 5 V3D
+fixture in both graphics profiles. Starting near world z=9.50 m,
+Livianos passed z=41.74 m before the turn and ended at −14.71 m.
+Normal passed z=46.96 m before the turn and ended at −11.16 m.
+Both runs stayed in the exterior and in their original documents.
+Normal retained the three Sand3D batches (14 instances). Livianos
+drew none. Neither run reported browser errors.
+
+The moving frames show the near trail fading out toward the horizon
+in both profiles. Normal makes more of the verge visible, while the
+far tread remains hard to follow. Screenshot requests allowed the
+avatar to advance while captures were in flight. These sequences
+qualify the route and give qualitative evidence in motion, with the
+fixed-pose captures above providing the comparison between profiles.
+The board reported current thermal throttling during the experiment,
+so no frame cadence conclusion was taken from these runs.
