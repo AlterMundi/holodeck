@@ -2312,6 +2312,32 @@ context loss, native touch clearing, denied stale and revoked edits,
 and the return through the foyer door. That run used bundled
 fixtures, desktop and emulated touch, rather than human Home accounts.
 
+### Matter wheel and exit on the current package
+
+A Normal Chromium fixture on physical Pi 5 V3D loaded the exact browser
+from installed package `46931632b8af` (decoded SHA-256 prefix
+`6df387f37785`). Its isolated server mounted the archived Matter route
+with two synthetic project options. The browser opened the table with
+Enter and selected a part. Chromium automation sent wheel events over
+the world canvas. In the repeat, the rendered camera moved 24 cm in
+one direction and 16 cm in reverse. The requested orbit distance
+changed from 0.81 m to 0.61 m and back to 0.78 m at constant FOV.
+
+After Escape, the first sample showed the avatar at its pre-table
+position and the near plane restored from 2 cm to 10 cm. The camera
+was still sweeping toward the restored orbit. It remained about 0.8 m from its initial
+location on the first run and 2.0 m away at the first sample in the
+repeat, where the final sample was within 0.6 mm. The test sampled
+poses, without timestamping rendered frames.
+Holding S after the exit moved the avatar 4.55 m in the room. That
+confirms movement returned, without measuring input-to-motion latency.
+
+The test used fixture authentication, desktop pointer and keyboard
+events, and browser reduced-motion emulation. The live route remains
+archived. Livianos was not repeated here. Native touch, participant
+acceptance and camera settling performance still need verification.
+The exit transition remains open in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+
 ## Miniature flight controls
 
 A miniature visitor can steer, rise or descend using independent

@@ -1539,11 +1539,14 @@ contract for later rooms, objects and outdoor places.
    sensory observations to the spatial timeline. See the
    [initial research and experiment](research/2026-11-24-work-projection-replay.md).
 
-The [ordinary Matter first-person baseline](playtest-iteration.md#matter-first-person-baseline)
-reproduces the displaced camera at table entry on both physical
-graphics profiles. The separate two-visitor check preserves local
-inspection, publishing, recovery and exit. Physical eye placement and
-cursor-targeted dolly remain in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+The [Matter wheel and exit repeat](playtest-iteration.md#matter-wheel-and-exit-on-the-current-package)
+measures wheel camera travel and restored movement on physical Pi 5
+Normal hardware. In the repeat the rendered camera returned to its
+prior orbit after an exit sweep. The earlier displaced-camera baseline
+covered both graphics profiles. The separate two-visitor check covers
+local inspection, publishing and recovery. Keep physical eye placement,
+cursor-targeted dolly, the exit transition and participant acceptance in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
 
