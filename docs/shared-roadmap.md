@@ -456,6 +456,11 @@ The candidate remains a draft. Continue the [biome work #25](https://github.com/
 with trace-based separation of scene updates and rendering at controlled
 temperature before increasing vegetation density or changing the selected package.
 
+The [packed meadow upload candidate #125](environment-art-revamp.md#active-meadow-upload-ranges-on-the-current-client)
+preserved two fixture visitors' shared outdoor run and independent movement.
+The receiver with V3D ran Normal and the separate Chromium software
+renderer ran Livianos. The candidate remains outside the release.
+
 Paired-house return and reopening the saved exterior camera are deployed
 and qualified on Chromium and Raspberry Pi 5 with synthetic actors.
 Independent signed-in visitor and phone acceptance remain in the visual

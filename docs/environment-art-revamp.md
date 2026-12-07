@@ -1754,6 +1754,18 @@ transform reduced the maximum root-position difference to
 3.7 micrometres. This checks the live scene's active instance
 attributes independently of animated shading and framebuffer output.
 
+A two-visitor packed-client check used PR head `dbd4c2e` and decoded
+browser SHA-256
+`39c4c62c5e20d27bd3fd0ccbcdb86ebff46fa90fe4bd31bd9d765ed5966f92bd`.
+A Pi 5 V3D visitor in Normal walked 36.35 m over seven meadow
+refills, and a separate Chromium SwiftShader visitor in Livianos
+walked 10.34 m. Both fixture identities stayed in the same outdoor
+run. Each client observed the other's final position within 7 mm
+and its own position remained fixed while the other visitor walked.
+This checks presence and independent movement with the packed
+candidate. The visitors used fixture authentication, so independent
+production sign-in and sustained rendering cadence remain open.
+
 ### Cold sky atlas on the current browser
 
 The existing [#106 bitmap-loading patch](https://github.com/AlterMundi/holodeck/pull/106)
