@@ -65,6 +65,17 @@ serves that package. Its server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+An isolated copy of active package `46931632b8af` repeated this
+in Livianos on a physical Pi 5 V3D. The world renderer kept the
+spatial Settings controls usable when the overlay context failed.
+With both contexts down, the browser dialog took focus on the
+same sensitivity control and one Right Arrow raised it from
+105% to 110%. After both contexts were restored, Escape closed
+the browser dialog and the next spatial opening still showed
+110%. The fixture used keyboard input and reduced motion. No
+browser errors were recorded. The scene's visual parity after
+context recovery remains a separate check.
+
 On the published package `95ec7abfa3e3` (browser `6781f90ed96d`),
 a physical Pi 5 V3D fixture opened Appearance from the short
 landscape toolbelt via More. Changing the accessible Theme control
