@@ -383,8 +383,18 @@ material and then assigns the function saved as `_propertiesGetBase`.
 The instrument recorded only the first eight changes and preserved each
 assigned value. At the Bridge, the getter differed from the one captured
 at restoration, and the first environment binding matched the empty
-texture again. The probe did not identify the last writer before the
-Bridge drew or establish the effect of a repair.
+texture again.
+
+A separate run on the same installed package counted assignments that
+changed the getter and kept the latest caller. At the first sampled Moia
+Surface `onAfterRender` after settling, the last recorded assignment
+was number 3,180, from avatar instancing's `unpatchMaterial` during the
+return transition. The assigned getter was the function captured before
+the probe induced WebGL loss and differed from the one in the WebGL
+restoration event. The sampled environment binding matched Three.js's
+empty texture. The map retained its focus and marked exit and the
+fixture recorded one successful return passage. The effect of any
+repair remains unverified.
 
 ### Outdoor minimap and touch locomotion
 

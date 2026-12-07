@@ -121,8 +121,10 @@ In the split-device fixture, recovery in the Pi owner browser preserved
 the desktop guest's view and the Bridge and crew asset permissions for
 both actors. The [installed Bridge repeat](a2ui-migration.md#bridge-appearance-after-a-confirmed-return)
 reproduced the empty environment binding in `46931632b8af`. The avatar
-instancing layer changed the restored renderer's properties getter while the
-fixture was still in the cabin. Independently authenticated participants and
+instancing layer changed the restored renderer's properties getter in the
+cabin and reassigned the pre-loss getter during the return transition. The
+first sampled Bridge material after settling still used an empty environment
+texture. Independently authenticated participants and
 production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
