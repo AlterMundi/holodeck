@@ -447,6 +447,9 @@ The exact Pi 5 traces removed repeated pointing and visit style
 invalidations. Ordinary walking cadence was comparable in both graphics
 profiles, and two fixture visitors verified shared movement. Keep the
 viewport-cache draft separate. [Selected receiving release](STATUS.md#selected-receiving-release)
+The [viewport-cache candidate #126](a2ui-migration.md#safe-area-rotation-with-two-visitors)
+also retained the touch map across a Pi 5 viewport rotation without
+moving the dock or opening a map for the other fixture visitor.
 
 The [meadow orientation draft #123](https://github.com/AlterMundi/holodeck/pull/123)
 reduced CPU update time in an [isolated scene with identical output](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443536139).

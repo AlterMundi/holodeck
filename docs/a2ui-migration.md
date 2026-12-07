@@ -106,6 +106,21 @@ locomotion while open and returned control without reloading.
 the exact tested tree. This is a candidate validation on Pi 5 with touch
 emulation. Opus 5.5 High review and release remain open.
 
+### Safe-area rotation with two visitors
+
+A second packed check used `d07ce17` and the decoded SHA-256
+`348ca0b8514cf504c3609fb883cf68703dfb600073c3bff0bac8b02c12dfaaa1`
+in two authenticated fixture browsers in the same outdoor run.
+The Normal Pi 5 V3D touch viewport turned from 667 × 375 to
+375 × 667 and back with its map open. The close control stayed
+within the portrait viewport, and the player stayed still with
+the map open. After closing it, touch moved the player 5.86 m
+in the same document. Meanwhile, the separate Livianos Chromium
+visitor kept its 820 × 520 viewport, dock bounds, closed map and
+document. That visitor could walk while the Pi visitor's map was
+open. Phone rotation and independent production sign-in remain
+unverified.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
