@@ -65,6 +65,11 @@ reduces the palette change during a delayed detail load. The local
 placeholder remains visible with both detail requests unavailable.
 The other loading silhouettes and independent visitor acceptance remain in
 [loading art #55](https://github.com/AlterMundi/holodeck/issues/55).
+The [Casa Linterna exterior loading check](environment-art-revamp.md#casa-linterna-through-an-interrupted-exterior-load)
+recorded both detail levels in a fixed-camera loopback fixture, separate
+collision registration, and denial of the exterior assets. The generic
+silhouette survived failed downloads and still understates the authored
+portico.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

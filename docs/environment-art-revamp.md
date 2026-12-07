@@ -1831,6 +1831,39 @@ This checks presence and independent movement with the packed
 candidate. The visitors used fixture authentication, so independent
 production sign-in and sustained rendering cadence remain open.
 
+### Casa Linterna through an interrupted exterior load
+
+The decoded client `3bb32179245d` from the
+[verified protected release `f5d253f42e94`](STATUS.md#mosaic-loading-helmet--2026-12-07)
+ran in a two-identity loopback fixture with the actual selected Casa
+Linterna exterior manifest `2e67ade32f80` and all three hashed models.
+The admissible view first drew the colored 32-triangle silhouette. In
+Normal, releasing the distance model and then the near model switched
+the visible child at a fixed camera. The four states retained the same
+parent root position, scale and yaw. The invisible collision model
+loaded separately and registered one collider for the house. No walking
+collision or distance-based detail switch was exercised. In Livianos,
+all three model requests returned 404 on the first attempt and retry,
+and the loading silhouette stayed visible. A second fixture session
+without house access received 404 for each exact asset route.
+
+The same controlled handoff completed on physical Pi 5 V3D in Normal at
+365 × 263. The root transform stayed fixed, and the invisible collider
+registered after the separate collision download. The fixture's second
+identity again received 404 for all three models. Livianos at 236 × 170
+kept the silhouette through the three failed model downloads and their
+retry, without registering a collider for the house.
+
+The paired 620 × 468 Normal captures of the placeholder and near model
+use the same player and camera positions. The [exterior loader](../src/toroidal-house-exteriors.mjs)
+passes the saved facade dimensions to the generic silhouette. In these
+captures, that silhouette is visibly smaller than the authored portico,
+and its warm walls give way to lighter detailed stone. The identities
+and response order were controlled in the fixture. Independent Home
+sign-in and participant acceptance remain open. Track them and the
+silhouette proportions in
+[loading art #55](https://github.com/AlterMundi/holodeck/issues/55).
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)
