@@ -793,6 +793,29 @@ second Tab, with the panel still open. The successful check
 exercises the explicit minimize button. Independent user input and
 other screen-reader/browser combinations remain open.
 
+#### Physical Pi 5 keyboard return
+
+The exact protected package `0158910c1659` was mounted in a
+loopback fixture and its 104 payloads were verified. Chromium on
+Pi 5 V3D served the same decoded client `87acc6efb655`. Each
+profile made a fresh exterior visit with a synthetic actor. Tab
+opened Conversation and Enter activated the explicit minimize
+button. Chromium's accessibility tree named the focused
+canvas `Mundo de Holodeck` in both profiles. The canvas retained
+`tabIndex=-1`; W moved the avatar while the panel stayed hidden.
+
+| Profile | Forward displacement before W release | Peak sampled temperature |
+| --- | ---: | ---: |
+| Livianos | 2.58 m | 73.6 °C |
+| Normal | 2.41 m | 77.4 °C |
+
+Both visits ended in the exterior. Horizontal movement between the two
+settling samples after releasing W was below 1 mm in both runs.
+No thermal limit was active at the sampled times. Historical thermal
+flags were already set before both runs. The fixture drove key events through browser automation and did not run a screen reader
+on the Pi. The Orca speech result above is from a separate software
+fixture. Independent signed-in and handset acceptance remain open.
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
