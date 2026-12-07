@@ -593,6 +593,28 @@ in alignment on fallback are still visible in the image comparison.
 Participant acceptance with signed-in accounts stays open in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+### Keyboard retry and focus handoff
+
+A Pi 5 V3D repeat used the exact installed browser for
+`46931632b8af` in Normal and Livianos, at 860 × 520 CSS pixels
+with browser reduced motion enabled. The fixture committed the same
+Matter-to-exterior move, held its response, and took no screenshots
+during the passage. The spatial Retry control received focus on its
+own in both runs, before the first Tab. Tab left focus on Retry.
+
+Normal used Enter on the spatial Retry control. In Livianos, the
+fixture forced WebGL context loss on the focused HUD. Focus transferred
+to the browser Retry button without a focus call from the probe.
+Enter opened a new document before the fixture released the held
+response in both runs. A server scope read then confirmed the
+exterior. Each run saw one passage POST.
+
+The focus trace records the observed states and does not rule out
+a transient drop between samples. These were desktop keyboard
+automation runs with fixture identities. Touch, assistive technology,
+and production participants remain open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics

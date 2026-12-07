@@ -227,7 +227,9 @@ The [installed fallback retry repeat](a2ui-migration.md#passage-artwork-during-f
 keeps the portal artwork and retrieves the committed destination after
 one passage POST in each physical graphics profile. The desktop
 fixture observed the layout shift from the spatial status to the
-browser status. Native retry and real participant checks remain open.
+browser status. The [keyboard repeat](a2ui-migration.md#keyboard-retry-and-focus-handoff)
+verified spatial Retry in Normal and automatic browser Retry focus
+after an injected HUD loss in Livianos. Participant checks remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
