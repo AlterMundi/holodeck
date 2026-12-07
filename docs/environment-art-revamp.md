@@ -2177,3 +2177,27 @@ incremental Sand3D cost. The Normal start reported active thermal
 throttling, so these frames supply visual and draw-count evidence only.
 This is a matched stationary fixture rather than a walking or participant
 test. No art asset or release changed.
+
+### Night contrast along the reverse view
+
+Rectangles sampled at the same pixel coordinates in the reverse view
+confirm that the apparent night contrast loss is present at a fixed
+camera and drawing-buffer size. The figures are differences between
+mean display luma on the tread and on nearby ground at the same image
+height, on a 0–255 scale. The sample positions were selected after
+viewing the daylight image. They describe this view only.
+
+| Profile | Near, night | Middle, night | Far, night | Far, day |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 41.01 | 15.92 | 1.74 | 8.40 |
+| Livianos | 37.30 | 15.27 | 3.91 | 15.34 |
+
+The terrain shader already adds cool reflected light through
+`holoApproachSkylight`, weighted by the path and verge mask and
+suppressed in daylight. The main approach applies that weight inside
+its authored placement bounds, and the spur and apron have their own
+weights. The screenshots do not isolate this term from distance, grazing
+angle, shadow or aerial perspective. They provide a repeatable target
+for a local visual comparison. The day contrast also drops with
+distance, and the magnitude of the night difference falls further
+in the far sample.
