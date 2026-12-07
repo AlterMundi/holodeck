@@ -1827,8 +1827,10 @@ confirmed small absolute coverage at one lower-approach pose.
 The [three-layer comparison](environment-art-revamp.md#meadow-layers-at-the-lower-approach)
 found more projected coverage in the near meadow. The [paired draws
 along the approach](environment-art-revamp.md#near-meadow-in-the-scene-along-the-approach)
-showed a local effect with the terrain in view. Motion continuity
-and physical cost remain unmeasured.
+showed a local effect with the terrain in view. The [redistribution
+probe](environment-art-revamp.md#redistributing-existing-meadow-tufts-along-the-verge)
+placed additional clumps near the path at the same instance count.
+Continuous placement and physical cost remain unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the

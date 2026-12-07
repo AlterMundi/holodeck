@@ -2448,6 +2448,43 @@ poses along one walk. They do not establish continuous animation quality,
 performance on physical hardware, or participant acceptance.
 This renderer probe was not installed.
 
+#### Redistributing existing meadow tufts along the verge
+
+A browser-only variant moved 52 near-meadow tuft instances whose
+roots projected outside the current camera with a margin. It placed
+them in two irregular bands, one on each side of the lower approach.
+It retained the donor matrix scale and left vertex and instance colors
+in place. Each new root used the terrain elevation, toroidal
+orientation and matching UV. Positions were about 5.91–7.60 m
+laterally from the centerline. They passed the fixture's tread and
+residence-clearance checks and the Linterna grass-cover gate (≥0.97). This was a foreground placement
+probe using the original budget, without changing the plant generator.
+
+The Normal SwiftShader browser used exact client `87acc6efb655` and
+matched the camera positions and orientations from the scale probe.
+Within each pose, baseline, redistribution and restore were drawn to
+one 374 × 250 target from one scene state. Terrain and actors are
+visible in the retained PNGs. The direct scene draw bypassed the
+compositor and reused baseline shadow maps without redrawing shadows.
+
+| Pose | Near meadow instances | Pixels changed by at least 12 | Of those, lower half | Changed after restoration |
+| --- | ---: | ---: | ---: | ---: |
+| Start | 385 | 400 | 273 | 0 |
+| 3.41 m along the path | 378 | 313 | 194 | 0 |
+
+The threshold is the maximum RGB-channel difference from baseline,
+with rows 125–249 counted in the lower half. The restored PNGs matched
+byte for byte. The stills show small clumps now occupying some
+previously bare ground along the verge, with gaps still visible.
+Redistribution changed more lower-half pixels than scaling at the
+starting pose (273 versus 92) and fewer after the walk (194 versus
+317). That distribution is different from an increase in plant
+size, and the pixel count alone does not rank their appearance.
+The same destination roots were used in both poses. Donor selection
+was camera-relative and the experiment does not qualify a placement
+policy for continuous navigation. The prototype gives no physical
+GPU cost or participant acceptance. It was not installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
