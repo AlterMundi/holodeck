@@ -283,6 +283,16 @@ which lighting or material input changed. It confirms that
 control recovery, confirmed arrival and visible scene recovery can
 all succeed while the appearance differs from the ordinary return.
 
+A repeat fixed the client solar clock at 16:00 UTC on 2026-12-05
+for both final captures. Avatar position, camera pose and viewport
+again matched exactly. The starboard wall measured 74.78 display
+luma without context loss and 16.28 after loss. The window rim
+crop measured 82.93 and 22.46, and the canopy measured 196.79 and
+145.03. The continuing loss of brightness under the same clock
+rules out advancing solar time as an explanation for the measured
+difference. The fixture still does not isolate the affected
+rendering resource.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
