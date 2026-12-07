@@ -1247,6 +1247,10 @@ The [delayed-model traversal](environment-art-revamp.md#walking-the-approach-whi
 on `977b0be4ce3a` retained walking in Normal while one of three
 models loaded late and a separate Livianos fixture observed the same walk
 without requesting Sand3D. The [matched protected browser captures](environment-art-revamp.md#trail-readability-in-the-protected-browser) show that near tread remains visible after dark while the distant bend loses contrast in both profiles. The [night walk on the same browser](environment-art-revamp.md#night-approach-while-walking-out-and-back) confirms route continuity and weak distant contrast in motion.
+The [exterior art-brief comparison](environment-art-revamp.md#exterior-composition-against-the-written-art-brief)
+covers three matched positions in both profiles by day, dusk and night.
+The reverse trail has the clearest layered silhouettes by day. Night
+continuity and direct comparison with the selected plates remain open.
 The [night coverage diagnostic](environment-art-revamp.md#night-trail-coverage-at-the-reverse-pose)
 found no local trail finish or reflected-light coverage in the far
 Livianos samples. They lie before the authored approach bounds in the

@@ -2225,6 +2225,31 @@ throttling, so these frames supply visual and draw-count evidence only.
 This is a matched stationary fixture rather than a walking or participant
 test. No art asset or release changed.
 
+### Exterior composition against the written art brief
+
+The exact installed package `46931632b8af` was captured in a Pi 5 V3D
+fixture with Normal and Livianos. The 18 images match position,
+orientation, FOV, aspect and the 374 × 250 drawing buffer across the
+profiles. Each profile covers meadow, reverse trail and rocky bend at
+13:00, 19:42 and 23:10 Argentina. This comparison uses the retained
+brief's path and landscape criteria. The original Gemini plates were
+unavailable for direct comparison.
+
+| Brief criterion | What the in-game views show |
+| --- | --- |
+| A warm readable path | Day and dusk keep the approach and reverse route distinguishable from the banks. At night the near tread remains visible in both profiles, while its continuation and the bend lose definition. |
+| Layered meadow and distinctive silhouettes | The reverse view separates foreground grass, tree line and far ridge best in daylight. Normal adds denser vegetation and some visible light accents. The rocky pinnacles mark the bend in both profiles, although the low ridge and middle-distance foliage merge into the ground at night. |
+| An open sky that gives color and scale | The dusk disc and warmer horizon separate the sky from the land in the reverse view. The other two dusk views have less color separation. At night the stars are visible, while the terrain silhouettes give fewer depth cues. |
+
+These stationary third-person shots do not cover the house facade,
+astral passage, moving transitions or material closeups. The matching
+poses support a composition comparison in the sampled views. They leave
+direct visual acceptance against the selected plates and participant
+acceptance open in [world art #3](https://github.com/AlterMundi/holodeck/issues/3)
+and [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+The Normal run started with live thermal limiting. No render timing
+conclusion was taken from this check.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
