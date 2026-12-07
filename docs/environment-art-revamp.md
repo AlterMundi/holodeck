@@ -2290,9 +2290,20 @@ four meters off the main tread, where the sampled trail mask was 1.
 From this aligned view, the foreground strip remained visible at night,
 while its contrast weakened toward the trees. The local and physical
 runs used different renderers and camera poses. Local Normal also used
-a larger drawing buffer for the initial daylight sample. The revised
-walk and its arrival lighting still need a physical repeat. The runs
-provide no frame-rate comparison.
+a larger drawing buffer for the initial daylight sample.
+
+The revised walk then ran on Pi 5 V3D with the same verified package.
+All four day/night spur samples reached the authored tread in Normal
+and Livianos. The sampled lateral offsets from the main path were
+5.33–5.84 m, with trail mask 1 and a 374 × 250 drawing buffer in every
+capture. Day and night camera separation within each profile was less
+than half a meter at both the junction and the spur. In both profiles,
+the right turn separates less clearly from the main path at night than
+by day. Once facing along the spur at night, the nearby tread and
+banks read more clearly than at the junction, while contrast drops
+toward the conifers.
+These are paired stills after keyboard travel at nearby poses. They
+leave sustained timing and independent visitor judgment open.
 
 ### Night contrast along the reverse view
 
