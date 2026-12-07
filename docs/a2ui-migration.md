@@ -411,6 +411,20 @@ Radiance differed from the ordinary return and image parity remains open. The ma
 exit, with one confirmed passage for the fixture identity. The
 substitution was applied only in the isolated browser probe.
 
+A further Pi 5 Livianos fixture kept that getter substitution active and
+updated the existing cube render target twice in the same document
+after returning to the Bridge. With the procedural sky hidden, the
+first sampled Moia Surface texel read zero in all four channels and
+none of the seven sampled texels matched the ordinary return. The next
+cube camera update ran with the sky visible and matched all seven
+half-float texels from the ordinary return at the same solar time.
+The paired test used hidden then visible order. A separate recovery run
+with only a visible update also matched the seven texels. The probe
+restored the sky's prior visibility after each update. The fixture kept
+the map's marked exit and focus and made one confirmed return passage.
+Camera positions differed across runs. Visual frame parity and
+production qualification remain open.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
