@@ -931,6 +931,17 @@ pixel ratio to 0.55 but left shadows enabled in the replacement
 map. Livianos → Normal set the ratio to 1 but left shadows disabled.
 In each case the previous object received the intended shadow state.
 
+A follow-up on the same bundle used an in-browser diagnostic to
+forward writes to the retired object's shadow-enable flag to the
+current object. On Pi 5 V3D and SwiftShader, the Livianos → Normal →
+Livianos sequence normally left the active flag off → off → off
+after context loss. With the diagnostic it followed off → on → off,
+matching the sequence before loss. Each run recorded four forwarded
+writes and zero browser page errors. The fixture capped device
+density at 0.55, so this checked shadow settings at a fixed buffer
+size. It reads the flag immediately after each selection. Rendered
+shadow qualification and the production code change remain open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
