@@ -2548,6 +2548,30 @@ pose differs between policy runs. The images leave the perceptibility
 of the density transition and behavior at other frame rates open.
 Neither run measured hardware frame cost.
 
+### Daylight view of the density crossing
+
+The same Normal SwiftShader package and keyboard walk on the main
+trail were repeated with the scene clock fixed to 13:00 Argentina time. The probe recorded each
+eligible tile's origin in projected camera coordinates as well as its
+draw count. A 234-instance jump matched the night trace's largest
+change. Its tile origin was outside the left edge in both frames.
+The tile reached the renderer, so an off-screen origin does not rule
+out some of its blades appearing in the image. This is why the largest
+draw-count change alone is insufficient for choosing a visual sample.
+
+A repeat selected the strongest crossing whose tile origin projected
+inside the image before and after. At matching walker positions, about
+0.50 m apart, the cutoff changed 99 to 331 submissions for the selected
+tile, while easing changed 283 to 296. The retained frame pairs are
+374 × 250 and locate the tile origin on the right meadow, above the
+near verge. At this resolution neither the whole views nor the
+enlarged meadow crop clearly isolate a discrete change in that tile
+between the two sampled frames. The same-position images also do not
+clearly distinguish the two policies near the marked origin. The tile
+origin marks a point, not a screen-space mask, so the images cannot
+establish whether the tile contributes visible pixels. Perceptibility
+during a live walk and performance on physical hardware remain open.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view

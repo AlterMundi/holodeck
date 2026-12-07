@@ -1822,8 +1822,12 @@ kept the foreground fuller by preserving near coverage, at a similar
 submission count to uniform thinning. The [keyboard-walk trace](environment-art-revamp.md#grass-density-while-crossing-the-tile-boundary)
 compared cutoff and eased counts on the same draws. Easing reduced
 the largest change at the 16 m boundary from 234 to six instances
-on the same pair and gave a higher median computed share. Physical night timing, timing by mesh family
-along the route and appearance in sustained movement remain open. The
+on the same pair and gave a higher median computed share. The
+[daylight replay](environment-art-revamp.md#daylight-view-of-the-density-crossing)
+selected a crossing whose tile origin projected inside the image.
+The paired stills did not clearly isolate a discrete density change.
+Physical night timing, timing by mesh family along the route and
+appearance in sustained movement remain open. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched
