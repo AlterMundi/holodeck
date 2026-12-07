@@ -771,8 +771,27 @@ tree then reported that name for the same backend DOM node, still with
 role Canvas and `tabIndex=-1`. At that stage the delivered bundle did not set the label. The
 [receiving release](STATUS.md#world-keyboard-focus-name--2026-12-07)
 now sets it at canvas initialization. Both candidate profiles reported
-the label after closing Conversation, and W moved the Explorer. An
-actual screen reader and independently signed-in visit remain open.
+the label after closing Conversation, and W moved the Explorer. The Linux reader check follows below. An independently signed-in
+visit remains open.
+
+#### Linux accessibility readback after closing Conversation
+
+A local X11 fixture used the exact deployed archive `0158910c1659`,
+Chromium 156 with SwiftShader in Livianos, and Orca 48.1 on an isolated
+D-Bus session. A synthetic actor used the existing `Minimizar
+conversación` button with native Enter. The panel closed, the world
+canvas focused, and the automated W input moved the Explorer 1.58 m
+before release in the exterior.
+
+Linux AT-SPI reported the focused `canvas` named `Mundo de Holodeck`.
+Orca generated `Mundo de Holodeck canvas.` and logged the call to its
+Speech Dispatcher backend. Speech Dispatcher was configured with an
+ALSA null device. This checks announcement text without listening to
+synthesized audio.
+The first two-Tab attempt reached the context control on the
+second Tab, with the panel still open. The successful check
+exercises the explicit minimize button. Independent user input and
+other screen-reader/browser combinations remain open.
 
 ## Matter worktable during renderer recovery
 

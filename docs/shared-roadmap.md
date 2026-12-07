@@ -75,8 +75,9 @@ The [Conversation keyboard follow-up](a2ui-migration.md#world-keyboard-input-aft
 showed that W moved the Explorer after closing the panel in Normal and
 Livianos, both rendered by SwiftShader. The
 [receiving release](STATUS.md#world-keyboard-focus-name--2026-12-07)
-adds the accessible name to the canvas. Track screen-reader and
-participant checks in
+adds the accessible name to the canvas. The [Orca trace](a2ui-migration.md#linux-accessibility-readback-after-closing-conversation)
+generated the canvas name after native Enter on the minimize button.
+Track independent participant and other screen-reader checks in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
