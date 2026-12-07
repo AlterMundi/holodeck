@@ -753,6 +753,24 @@ overlap and the frame intervals differ. The runs confirm continued
 remote interpolation under both preferences. They do not establish
 a preference-dependent rate or a like-for-like timing difference.
 
+### Ordinary jump base animation weights
+
+A fixture on installed package `46931632b8af` repeated three standing
+Explorer jumps. The pilot ran Chromium SwiftShader in Livianos and
+the Pi 5 V3D observer ran Normal. The first sampled descent in each
+jump reported idle in the pilot's network state while its model
+still reported the air clip. In all three jumps, a subsequent
+unsupported descending sample gave the running idle action at least
+90% effective weight at 52–71 cm of controller-reported height.
+
+On the observer, the first sample after the air state with the idle
+clip and its running action at 90% or higher showed the received position
+73–82 cm above its first resting sample in world Y. The rendered mesh root was still
+22–36 cm above its first resting sample in world Y. The pilot and peer used
+independent fixture identities in the same exterior space, with 65 and
+233 samples respectively. These observations cover the base mixer.
+Exact switch times, signed-in acceptance and a product repair remain open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
