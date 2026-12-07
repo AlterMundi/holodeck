@@ -707,6 +707,31 @@ Chromium logged texture upload errors during the run. The evidence
 covers editor continuity. World rendering and a native phone keyboard
 remain separate receiving checks.
 
+#### Texture upload trace in the restored world
+
+On archived client `3bb32179245d` a SwiftShader repeat armed the
+upload trace before the first context restored. For each instrumented call it read
+the currently bound texture, the last allocation observed for that
+object, and the WebGL error immediately before and after the call.
+The trace consumed the error flags. It is a local diagnostic.
+
+The bounded trace recorded forty `texSubImage2D` calls with a nonzero
+error code immediately after upload. For thirty-nine calls, the last
+observed allocation of the bound texture was 1 × 1 RGBA unsigned-byte.
+The other attempted a 64 × 64 upload against a texture whose last
+observed allocation was 12 × 12. The rejected data
+were all RGBA float arrays. The exact bundle's call sites trace 13
+12 × 12 uploads through the skeleton's `boneTexture` uniform. The
+other 27 came through the general material-uniform uploader, with sizes
+of 64 × 64 and 632 × 632. Their individual uniforms remain unresolved.
+
+The same run recorded nine rejected `texStorage3D` calls with identical
+parameters to an earlier successful allocation of the bound object.
+Those calls were on the morph-target texture path. The trace records two error patterns at
+different call sites. A shared cause remains possible. The same
+Conversation iframe remained editable. A repair for the production renderer and
+visual verification after restoration remain open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package

@@ -145,6 +145,9 @@ fixture acknowledgement. Actual phone-keyboard acceptance remains open.
 The [focused draft during context loss](a2ui-migration.md#draft-editing-through-dual-webgl-context-loss)
 remained editable through dual WebGL loss and restoration. Browser
 texture errors leave world rendering recovery open.
+The [restored world upload trace](a2ui-migration.md#texture-upload-trace-in-the-restored-world)
+recorded uploads mismatched to the observed bound texture allocation
+and duplicate morph-target allocations on archive `3bb32179245d`.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
