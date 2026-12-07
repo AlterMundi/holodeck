@@ -1754,6 +1754,24 @@ transform reduced the maximum root-position difference to
 3.7 micrometres. This checks the live scene's active instance
 attributes independently of animated shading and framebuffer output.
 
+### Cold sky atlas on the current browser
+
+The existing [#106 bitmap-loading patch](https://github.com/AlterMundi/holodeck/pull/106)
+was transferred onto the source of published browser `6781f90ed96d`
+and tested in a disposable package differing only in the compressed
+browser client. Two fresh Normal sessions on Pi 5 V3D each fetched
+one 2,005,802-byte atlas. With the published client, the request
+started at 17.73 s, the response ended at 19.51 s and the first
+frame callback after texture submission was at 20.27 s. With the
+candidate those points were 3.67 s, 14.55 s and 24.70 s.
+The WebGL call itself fell from 365 to 59 ms. The candidate
+still reached the post-submission frame later in this cold pair.
+
+This is a sequential loopback pair on physical hardware, without
+a matched thermal or network repeat. The result identifies where to
+trace the remaining time between body arrival and texture submission.
+It does not qualify the draft for release.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
