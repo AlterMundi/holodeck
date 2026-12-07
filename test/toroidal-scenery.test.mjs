@@ -435,3 +435,35 @@ test('grass settles before either field axis recycles tiles at a torus seam',()=
     }
   }finally{cover.dispose();}
 });
+
+test('field refills replace pending uploads with the visible prefix of each active buffer',()=>{
+  const cover=new ToroidalScenery(new Scene());
+  const place=(u,lightweight)=>cover.update(new Vector3().fromArray(terrainPosition(u,.285,43)),lightweight);
+  const verify=mesh=>{
+    assert.ok(mesh.count>0);
+    const attributes=[mesh.instanceMatrix,mesh.instanceColor,mesh.geometry.getAttribute('meadowRootUV')];
+    for(const attribute of attributes){
+      assert.deepEqual(attribute.updateRanges,[{start:0,count:mesh.count*attribute.itemSize}]);
+    }
+  };
+  try{
+    place(.0118,false);
+    verify(cover.field);
+    verify(cover.fieldFar);
+    const nearVersion=cover.field.instanceMatrix.version;
+    const normalUV=cover.fieldFar.geometry.getAttribute('meadowRootUV');
+    place(.0126,true);
+    assert.equal(cover.field.visible,false);
+    assert.equal(cover.field.instanceMatrix.version,nearVersion);
+    assert.notEqual(cover.fieldFar.geometry.getAttribute('meadowRootUV'),normalUV);
+    verify(cover.fieldFar);
+    // Return to the previously used geometry before any upload consumes
+    // its pending range. Only the new prefix may remain queued.
+    place(.0134,false);
+    assert.equal(cover.fieldFar.geometry.getAttribute('meadowRootUV'),normalUV);
+    verify(cover.field);
+    verify(cover.fieldFar);
+  }finally{
+    cover.dispose();
+  }
+});
