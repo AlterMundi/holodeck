@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Protected browser continuity · 2026-12-07
+
+The receiver selects package `6666aca875fd`, browser `6c1797563b72`,
+with rollback package `977b0be4ce3a` installed. Comparing all 105 files
+in both installed trees found one changed payload, `src/server.mjs`.
+The only manifest entry that changed records that payload's digest.
+The served decompressed browser matched the tested SHA-256
+`b48970a107fea481fd7e4c1eeb37162fb7c99d524f3584ae0c644b3347a4661a`.
+
+The active world run and edition matched the readback retained before
+the HUD rollout. The receiving configuration hash differs from that
+readback. The ordinary entry and Moia Trek HTTPS link both still
+redirect to shared sign-in from an unauthenticated client. This verifies
+the public entry response and browser bytes. Independent signed-in
+access and the active server's gameplay behavior require separate
+evidence. The visual fixtures use the matching browser with the
+`977b0be4ce3a` server. No rollback or deployment was performed.
+
 ## Immediate HUD viewport reflow · 2026-12-07
 
 Protected release `977b0be4ce3a` serves
