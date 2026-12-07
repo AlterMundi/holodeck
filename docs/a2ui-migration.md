@@ -651,9 +651,29 @@ old document marker confirmed a new document before the held response
 was released. The fixture observed one POST to the space travel routes
 per run, and a fresh server read confirmed the exterior in both. This
 qualifies the browser button in a portrait viewport with fixture
-authorization. Spatial Retry by touch, a physical touchscreen,
-assistive technology and independent production sign-ins still need
-checks in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+authorization. The spatial HUD hit-tests its rendered button and then
+invokes the ordinary Retry action.
+
+### Spatial retry with touch emulation
+
+The runner verified the 104 payload files listed in the installed
+`46931632b8af` manifest and checked the decoded client (`6df387f37785`).
+In Chromium 154 on a physical Pi 5 with V3D, both Normal and Livianos
+showed Retry in the 3D surface at 860 × 520 CSS pixels. Each screenshot
+placed the button center at approximately (787, 539) image pixels.
+The probe issued an emulated tap at (629.6, 431.2) CSS pixels, using
+the 1.25 device pixel ratio.
+
+A document capture listener observed the emulated touch pointer-down
+and pointer-up while the spatial surface was active. It then recorded
+the HUD's programmatic click on the ordinary Retry button. During the
+measured exit, the only POST to `/api/space` or `/api/space/jump` was the
+Matter-to-exterior passage triggered by E. The server returned 200 and
+the fixture held its response. A main-frame navigation and loss of the
+old document marker preceded release of that response. A fresh server
+read confirmed the exterior in each run. Physical touchscreen,
+assistive technology and independent production sign-ins still need checks in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
 ## Matter worktable during renderer recovery
 

@@ -233,9 +233,10 @@ after an injected HUD loss in Livianos. The
 [compact landscape](a2ui-migration.md#compact-landscape-touch-retry) and
 [portrait touch repeats](a2ui-migration.md#portrait-touch-retry) verified
 the browser target's 44 CSS pixel minimum dimension and recovery with
-touch emulation in both profiles. Native spatial touch, physical
-touchscreen, assistive technology and independent production sign-ins
-remain open.
+touch emulation in both profiles. The [spatial touch check](a2ui-migration.md#spatial-retry-with-touch-emulation)
+also recovered the committed destination by emulated touch on the
+rendered 3D button in both profiles. Physical touchscreen, assistive
+technology and independent production sign-ins remain open.
 
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
