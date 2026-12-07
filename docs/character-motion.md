@@ -832,6 +832,42 @@ captures. A direct visual landing check should track the boots. The
 vertex sample does not establish contact across the whole sole or
 identify the exact plant frame.
 
+### Interleaved moving-jump comparison
+
+The exact deployed archive `0158910c1659` with decoded client
+`87acc6efb655` was run in loopback with two distinct synthetic actors
+on Chromium SwiftShader. The pilot
+used Livianos throughout. Two sequences interleaved the current
+selector and the diagnostic hold-air selector, using a Normal
+observer in one sequence and Livianos in the other. Each sequence
+contained three jumps per selector with W held into first support.
+The only diagnostic intervention was keeping air after the selector
+had already entered air and tried to return walking while unsupported
+at or after the apex. The probe only wrapped the animation selector.
+The two conditions used separately executed jumps.
+
+With the current selector, all six jumps sampled a running walking
+action at 90% weight or higher during unsupported descent. The
+controller's reported height at the first such sample was 42–62 cm.
+The hold-air trials sampled no such frame across 20 unsupported
+descending samples. The pilot's first supported sample still had W
+held and reported walking in all twelve jumps.
+
+| Selector | First sampled observer ground state after air | Received radial position above terrain | Observer boot samples above terrain |
+| --- | ---: | ---: | ---: |
+| Current | 6 of 6 trials | 67–75 cm | 62–87 cm |
+| Hold air diagnostic | 5 of 6 trials | 0 cm reported | 19–47 cm |
+
+The Normal observer recorded no ground state in its remaining
+hold-air trial. The Normal observer windows had 4–8 samples and the
+Livianos windows 16–20. In the observed hold-air transitions the received
+position reached terrain at the first sampled ground state. The boot column measures one skinned vertex per boot at the first
+sampled ground state. It does not identify the exact contact frame.
+The sampled clearance shows that the selector change alone did not
+ensure the displayed boots were near terrain at those samples. The diagnostic
+did not change or qualify the product, and this repeat did not use
+physical graphics or independently signed-in participants.
+
 ### Ground steering across the yaw boundary
 
 The isolated fixture used all 104 verified server payloads from

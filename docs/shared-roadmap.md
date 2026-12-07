@@ -33,7 +33,10 @@ confirmed the early idle blend in the pilot and a separate Pi 5 observer.
 With W held through takeoff and descent, the moving-jump fixture also
 showed the walking blend while the pilot reported no support. The
 observer's rendered root was 53–58 cm above the analytic terrain at
-the sampled walking weights.
+the sampled walking weights. The [interleaved comparison](character-motion.md#interleaved-moving-jump-comparison)
+found that keeping the air clip in a diagnostic suppressed the
+early walking blend, while the measured observer boots were still
+above terrain at the first sampled ground state.
 The [sampled yaw boundary check](character-motion.md#ground-steering-across-the-yaw-boundary)
 exercised two 60° heading-target changes on the ground with W held.
 The sampled mesh orientations showed no wrap-sized step in either
