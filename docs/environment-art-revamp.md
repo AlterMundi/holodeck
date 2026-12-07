@@ -1698,6 +1698,17 @@ capture, with identical camera, draw counts and triangles.
 This test rules out that haze term alone as the cause of the
 near-invisible silhouette in the sampled view.
 
+Hiding the toroidal terrain for one fixture capture removed the
+distant silhouette and exposed the sky behind it. Keeping the
+camera fixed, doubling the atmospheric hemisphere fill changed
+the signed silhouette contrast from −0.55 to +0.14 L*.
+Quadrupling it raised the contrast to +1.57 L* but brightened the
+near grass by 3.22 L*. The sky sample and restored baseline
+matched. This identifies the silhouette as world terrain and
+shows that global fill is weak at separating it from the sky
+while also changing the foreground. The test adjusted only the
+disposable renderer and used the published Livianos client on Pi 5.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
