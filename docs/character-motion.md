@@ -796,3 +796,28 @@ data do not isolate what causes the shin solve to move that quickly.
 The first Normal attempt was excluded because it collected too few
 rest samples from the pilot. Neither successful run selected new
 runtime code or established participant acceptance.
+
+### Shin direction in the bent swing
+
+With the same published browser revision `6c1797563b72`, a Livianos
+observer on Pi 5 V3D recorded the hip, requested ankle, calculated knee
+and shin aim in the contact solve. The fixture used the `977b0be4ce3a`
+server composition. The receiver had subsequently selected
+`6666aca875fd`, changing the server bundle while retaining identical
+decoded browser bytes.
+
+Seven of 1,007 observer sample pairs at intervals of at most 50 ms had
+at least 40° of left shin rotation. In the largest, the foot stayed in
+swing, and the shin rotated 73.2° over 23.9 ms. The incoming mixed
+shin pose changed by 6.0°, and the target direction from knee to ankle
+changed by 70.6°. The solve's bend direction changed 61.0°. The
+hip-to-requested-ankle distances in those samples were 21.5% and
+18.0% of combined leg length. Neither used a reach clamp.
+
+For this sample the large rotation is already present in the geometry
+the joint is asked to reach. It is not predominantly axial twist from
+aligning the shin to an otherwise stable axis. The two requested
+ankle positions differed by 17.8 cm and the hip positions differed
+by 12.6 cm. The test does not establish why the ankle target and
+hip moved relative to one another or how often this happens across
+terrain. No motion behavior was deployed.
