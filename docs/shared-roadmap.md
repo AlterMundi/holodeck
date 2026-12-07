@@ -152,6 +152,9 @@ The [property-getter control](a2ui-migration.md#the-restored-renderer-property-g
 recorded duplicate morph allocations in the control run and none in
 the run that retained the restored getter. General material upload
 errors occurred in both traces.
+The [payload-identity trace](a2ui-migration.md#identifying-the-remaining-instanced-texture-uploads)
+matched the remaining failed material uploads to instanced matrix and
+bone textures. The binding repair remains open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

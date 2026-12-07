@@ -758,6 +758,30 @@ data targeting textures of other recorded sizes. The browser-only
 substitution is diagnostic. World rendering, a production repair and
 participant acceptance remain open.
 
+#### Identifying the remaining instanced texture uploads
+
+A further SwiftShader run on `3bb32179245d` retained the fresh
+renderer getter using the same browser diagnostic. It identified
+failed upload payloads by exact typed-array identity against the
+image data in five scene texture fields: `matricesTexture`,
+`boneTexture`, `colorsTexture`, `materialColorsTexture` and
+`uniformsTexture`. Each of the 29 rejected general material calls
+matched one `InstancedMesh2` texture.
+
+| Source matched by payload identity | Rejected uploads | Last recorded allocation of the bound texture |
+| --- | ---: | --- |
+| `matricesTexture`, 64 × 64 | 15 | `texStorage2D` RGBA32F at 12 × 12 |
+| `boneTexture`, 632 × 632 | 14 | `texImage2D` RGBA16F at 1536 × 2048 |
+
+The installed `@mml-io/3d-web-threejs` 0.28.0 assigns both as shader
+uniforms. The recorded stacks for both payloads reached the bundle's
+general material-uniform uploader. The earlier direct skeleton upload
+had a different stack.
+The probe substituted the fresh getter on 160 attempts to reassign
+the exact old getter. This locates the remaining failed uploads even
+when the restored getter is kept. The reason for the mismatched
+bindings and the production repair remain open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
