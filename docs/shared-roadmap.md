@@ -86,7 +86,7 @@ The [room-map recovery release](STATUS.md#room-map-recovery-during-webgl-loss--2
 first served in `82ff4e4dbd19` with `a07f694cdaf4` for rollback. It
 preserves the destination and existing focus owner when both WebGL
 contexts fail. On package `95ec7abfa3e3`, cabin map focus, marking and the
-confirmed return still work after recovery. The cabin image remains blank
+confirmed return still work after recovery. [The active-package repeat](a2ui-migration.md#topic-cabin-map-after-both-contexts-restore) confirmed the same map behavior with HUD context loss first on Pi 5. The cabin image remains blank
 after both contexts restore, including after closing the map. Restoring
 only the world context also degrades the cabin materials in Livianos on
 Pi 5 V3D and in SwiftShader. A HUD-only loss preserved the cabin in the

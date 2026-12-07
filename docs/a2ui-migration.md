@@ -218,6 +218,23 @@ the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-
 has the fix. Participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+### Topic cabin map after both contexts restore
+
+On an isolated copy of the active package `6666aca875fd`, the
+physical Pi 5 V3D fixture in Livianos lost the HUD graphics context
+first, then the world graphics context. The marked exit stayed
+selected. After the second loss, focus moved to the corresponding
+browser map control. Restoring the world and HUD contexts returned
+focus to the same control in the spatial map. Recovery initiated
+no passage. Pressing Enter on the return control sent one successful
+passage request and reached the exterior.
+
+The restoration screenshot still shows the cabin background
+without its rendered interior behind the recovered HUD. The map and
+return remain usable while the cabin rendering defect stays open.
+The fixture used an admitted test identity and intentional WebGL
+context loss. It did not test a production Home sign-in.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
