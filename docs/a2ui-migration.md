@@ -497,6 +497,21 @@ the run and 85.1 °C after it, and the throttle flags changed from
 `0xe0000` to `0xe0006`. The result describes one ordered run. A
 controlled benchmark, game input and the product repair remain open.
 
+A Pi 5 Livianos fixture exercised the ordinary keyboard walk after
+the visible-sky update. The probe removed its fixed camera override
+before sending W key-down and key-up through Chromium DevTools. The
+game moved the avatar 3.96 m on the horizontal plane and the camera
+moved 3.95 m. The fixture stayed in the same document, with no
+observed navigation or passage POST during the walk. The Bridge is a
+walk-in inside the logical exterior space, which remained selected.
+The renderer's WebGL context reported no loss at the final check.
+In the first Moia Surface sample after the walk, seven environment
+texels matched the post-update values from before the walk. The
+post-walk capture shows the avatar inside the furnished Bridge.
+This run used a fixture identity, with the getter and sky diagnostics
+applied only in its browser. Physical keyboard and signed-in
+participant acceptance remain open.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
