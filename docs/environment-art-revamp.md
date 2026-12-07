@@ -1831,6 +1831,26 @@ This checks presence and independent movement with the packed
 candidate. The visitors used fixture authentication, so independent
 production sign-in and sustained rendering cadence remain open.
 
+### Retained meadow orientations on the current client
+
+The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)
+applied unchanged to main `651443c`, above the deployed #125 buffer
+update. The packed fixture compared decoded client `87acc6efb655`
+with candidate `082982725ab9` in Normal. Six fixed world poses covered
+the route start, two refills, both sides of the torus seam and return.
+Chromium SwiftShader matched 14,762 paired active plants in count,
+visibility, orientation, color, root UV and world position. The
+Livianos comparison matched the active attributes of 5,964 paired
+plants with at most 3.4 micrometres of world-root difference. The
+candidate browser build passed, with 747 tests passed and 11 skipped.
+The pose check measures scene attributes. It does not measure walking
+cadence, animated framebuffer parity or resource cost.
+
+The retained rotation uses the absolute root, yaw and frozen torus
+edition. `placeField` is the sole writer of these samples and replaces
+its tile map with the current window on each refill. Instancing copies
+the stored rotation before composing against the moving anchor.
+
 ### Normal walking cadence with active meadow ranges
 
 On physical Pi 5 V3D, the published browser and the packaged #125

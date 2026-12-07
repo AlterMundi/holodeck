@@ -557,6 +557,8 @@ visitor kept its own dock and map state.
 
 The [meadow orientation draft #123](https://github.com/AlterMundi/holodeck/pull/123)
 reduced CPU update time in an [isolated scene with identical output](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443536139).
+The [current-client recheck](environment-art-revamp.md#retained-meadow-orientations-on-the-current-client)
+compares its active plant attributes with the installed buffer-range change.
 Measurement of both exact packages on Pi 5 found no sustained cadence
 improvement over a 36-metre walk and low flight in each graphics profile.
 The candidate remains a draft. Continue the [biome work #25](https://github.com/AlterMundi/holodeck/issues/25#issuecomment-7443718741)
