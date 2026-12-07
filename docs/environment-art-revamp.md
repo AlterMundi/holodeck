@@ -1835,6 +1835,13 @@ isolates linking the programs alone. It excludes rendering
 and the other GPU work from the original startup, and cannot
 predict the cold-world improvement.
 
+Matching the captured GLSL to the renderer identifies the 7.49 s
+wait as the radial water material in `src/toroidal-terrain-renderer.mjs`
+and the 2.65 s wait as the bloom prefilter in `src/cinematic-grade.mjs`.
+The atlas response callback was delayed by those first draws. This
+identifies the render passes to isolate during a startup trial and
+leaves the cause of the driver wait open.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
