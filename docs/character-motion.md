@@ -660,6 +660,17 @@ character height in these landings. The fixture used one landing
 per profile, and the Pi reported live thermal limiting, so the
 different starting gaps do not measure a quality-tier difference.
 
+A third fixture landing on Livianos recorded the pose broadcast and
+the base animation state in the same observing browser. The base state
+changed from air to idle while the received position was still 1.51 m
+above its resting altitude. The Holodeck `ground` pose arrived on the
+separate broadcast 1.78 s before the first sampled resting position.
+The base state stayed idle through that contact. The rendered boots
+were still 35.6 cm up when the received position reached the floor.
+In this route both existing pose signals precede physical contact.
+The relative timings describe one fixture landing and are not
+measurements of internet latency.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

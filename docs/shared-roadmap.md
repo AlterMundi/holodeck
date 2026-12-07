@@ -24,8 +24,10 @@ cross-device pass. Record trial access, human approval and device
 qualification separately.
 
 The [Explorer boot sole comparison](character-motion.md#explorer-boot-sole-contact)
-tracks dry touchdown, the handoff to ground gait and the physical device
-and participant checks in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
+tracks dry touchdown and the handoff to ground gait. The physical
+receiver separates visible contact, interpolated position and pose
+signals. Follow independently signed-in acceptance and the remaining
+remote landing work in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
