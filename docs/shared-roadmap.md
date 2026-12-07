@@ -166,7 +166,11 @@ retained small differences in the grass and path crops after rebuilding
 the cube. In Normal mode at a matched low-resolution tier with shadows
 disabled, the same combined repair brought the mean difference below
 0.002 levels in both sampled terrain crops on Pi 5 and SwiftShader.
-Higher tiers with shadows enabled and production recovery remain open.
+A controlled repeat at the same resolution forced the shadow flag on
+and confirmed a directional shadow map was allocated. The terrain
+color samples met the same bound. Natural higher-resolution tiers,
+terrain shadow sampling, cast-shadow shapes and production recovery
+remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

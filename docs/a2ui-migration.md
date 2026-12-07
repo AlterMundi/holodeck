@@ -856,8 +856,21 @@ of 31,200 grass RGB channels and 9 of 21,600 path channels differed
 on Pi 5, each by one level. SwiftShader had 43 and 4 such differences.
 The sky crop had a mean residual of 0.009 on Pi 5 and 0.005 on
 SwiftShader after the rebuild. The Normal-mode comparison covers the sampled
-adaptive tier with shadows off. Higher tiers with shadows enabled
-and production recovery remain open.
+adaptive tier with shadows off.
+
+A second controlled Normal-mode comparison forced the shadow pass
+on at the same 374 × 250 drawing buffer (test device scale 0.55).
+At this tier, the ordinary setting was off on both renderers. All
+three capture records from Pi 5 V3D and SwiftShader included an
+allocated 1,024 × 1,024 directional shadow map. Camera pose, player
+position and the pinned browser clock matched. With the material cache reset already applied, rebuilding
+the sky cube brought the mean differences in grass and path below
+0.002 RGB levels on both renderers. Every residual channel difference
+in those crops was at most one level. The fixtures recorded zero browser page
+errors. This comparison checks terrain color recovery with the shadow
+flag forced and a shadow map allocated. It does not establish shadow
+sampling in those crops or recovery of cast-shadow shapes. Natural
+higher-resolution tiers and production recovery remain open.
 
 ## Passage artwork during fallback and retry
 
