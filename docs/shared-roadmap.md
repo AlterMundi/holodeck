@@ -93,9 +93,10 @@ cabin image pixel-for-pixel. The same diagnostic in the installed client
 left the cabin degraded and the cube texture handle invalid. In the desktop
 fixture, replacing that cube and forcing affected materials to select valid
 programs brought back the arches and hatch. Re-uploading the cabin's four
-texture atlases restored more surface detail. The shared PBR lookup texture
-and avatar resources still produce invalid GPU calls. Visible scene
-recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+texture atlases restored more surface detail. Providing a fresh PBR lookup
+texture brought 94.7% of the sampled cabin pixels within two channel levels
+of the pre-loss image. Some draws and avatar resources still use invalid
+handles. Visible scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
