@@ -2072,6 +2072,31 @@ The test covers model selection and drawing with a local material
 change. Visual continuity while moving and real signed-in visitor
 acceptance still need a revised owner edition.
 
+### Exported Casa Linterna court palette candidate
+
+A rebuild from Annie and Oliva's exporter `a2f245e` used the
+[court palette change `038ccfc`](https://github.com/AlterMundi/holodeck/commit/038ccfc)
+to apply the measured near stone tint to the three distant court colors. Candidate
+manifest `59d5a3f0c81d` keeps the near and collision GLBs byte for byte.
+The distant GLB `899ea50afe75` is 509,128 bytes, an increase of eight.
+Its binary chunk is identical. The only changes to the parsed glTF JSON
+are three base-color factors. Both distant files contain zero textures.
+
+With those exact candidate bytes in an isolated fixture, Chromium
+SwiftShader Normal crossed both thresholds using the same packed client
+`3bb32179245d`. Each crossing had one sampled visibility switch and
+both models drew. All three adjusted materials drew on both crossings.
+An uninvited fixture identity received no exterior descriptor and three
+asset 404s.
+
+On a physical Pi 5 V3D Livianos night fixture at nominally 85 m,
+the same sampled player and camera pose gave near and distant crop
+medians of [59, 64, 60] and [65, 63, 60]. This reproduced the local
+palette preview's medians on the same profile with the color baked
+into the distant GLB. The existing published edition remains the
+production reference. This candidate still needs the owning
+publication and an independent signed-in visit.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)

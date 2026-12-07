@@ -101,6 +101,10 @@ The [adjusted-palette walking check](environment-art-revamp.md#walking-with-the-
 recorded one sampled switch per crossing with the browser-only color
 change. Draw records included the three adjusted materials in both
 profiles. Visual continuity on a revised owner edition remains open.
+The [exported court palette candidate](environment-art-revamp.md#exported-casa-linterna-court-palette-candidate)
+retains the near and collision artwork exactly and changes three
+distant material colors. Owner selection and signed-in acceptance are
+still open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
