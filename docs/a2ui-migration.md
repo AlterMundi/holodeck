@@ -590,6 +590,14 @@ editor, after which the same key inserted one character. The avatar
 stayed in place. Both repeats mounted once and recorded zero original,
 attachment, or context requests.
 
+The same functional check ran on the physical Pi 5 with Broadcom V3D
+and touch emulation. Normal with the same-origin frame resumed typing
+immediately. Livianos with the separate-origin frame required the tap.
+Both kept one frame and the draft, with no scene movement, browser
+errors, or sends. The separate-origin Normal trial stopped at the
+82 °C test cap before typing. These runs establish input behavior in
+the completed cases, with no comparative frame-time measurement.
+
 The host can directly focus the same-origin editor after validating the
 frame. For a separate origin it can focus the iframe element, while
 only the canonical child can focus its editor. Track that handoff with
