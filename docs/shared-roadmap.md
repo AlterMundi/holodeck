@@ -121,8 +121,13 @@ verifies the approach stays walkable with all three Sand3D models unavailable.
 The [fixed-pose draw comparison](environment-art-revamp.md#fixed-pose-sand3d-draw-cost-on-the-installed-build)
 confirms three extra calls and 12,916 triangles in Normal. Every
 timing arm overlapped thermal limiting even though the board began
-unthrottled. Track sustained cost and the remaining landscape review
-in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+unthrottled. The [current-client comparison](environment-art-revamp.md#current-package-colour-and-thermal-checks)
+measured the day and night verge contribution and recorded the
+physical thermal cutoff before a paired Normal timing sample.
+The exact client entered the route in Livianos with zero Sand3D
+requests and no planting batches.
+Track sustained cost and the remaining landscape review in
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
 The [Conversation keyboard follow-up](a2ui-migration.md#world-keyboard-input-after-closing-conversation)
 showed that W moved the Explorer after closing the panel in Normal and

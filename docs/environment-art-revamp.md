@@ -1677,6 +1677,33 @@ draw delta at one viewpoint in Normal. Sustained walking cost,
 Livianos timing, wider placement and signed-in acceptance remain in
 [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
+### Current-package colour and thermal checks
+
+A software Chromium fixture on the exact selected client
+`3bb32179245d` compared the three Sand3D batches visible and masked
+from one fixed approach camera with a 374 × 250 drawing buffer.
+Day and night used pinned 13:00 and 00:00 Argentine local clocks
+respectively. The fourteen plants used three successful Brotli model
+responses. The right verge changed by a mean of 1.53 RGB channel
+levels by day and 0.51 at night. The sampled path changed by less
+than 0.01 and the sky matched. This pose shows a localized daytime
+silhouette contribution and a weaker one at night.
+
+A separate moving comparison on Pi 5 V3D used Normal and a short
+one-way route, with a pause between conditions. The first masked leg
+completed its 11.27 m Z-axis trace at 80.4 °C without a current limiting
+flag. The guard sampled 81.5 °C and a current limiter flag during the
+next attempt and stopped the browser before recording the visible
+leg. This run supplies no incremental timing estimate.
+
+Two separate Livianos trials also hit the thermal guard. The shorter
+retry recorded zero Sand3D requests and no planting batches after
+entry. Its separate movement trace covered 6.94 m along world Z and
+reported limiting at 80.95 °C at the end. The guard closed the browser
+before it could recheck the model requests. These checks establish
+zero-download entry and a short walk. The end-of-walk request count
+and a timed profile comparison remain open.
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
