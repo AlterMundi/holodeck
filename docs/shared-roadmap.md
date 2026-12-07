@@ -1548,8 +1548,10 @@ local inspection, publishing and recovery. A physical Pi 5 follow-up in
 Normal and Livianos confirmed the horizontal dolly direction toward
 off-center cursor coordinates and preserved a sampled CAD surface point
 at its original screen position in both profiles under manual framing.
-Keep physical eye placement, assisted and sectioned surface anchoring,
-the exit transition and participant acceptance in
+The [first-wheel assisted check](playtest-iteration.md#first-wheel-with-assisted-framing)
+reproduced a 477 CSS pixel drift after the projection changed in both
+profiles. Keep the assisted-to-manual handoff, physical eye placement,
+sectioned surface anchoring, exit transition and participant acceptance in
 [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects

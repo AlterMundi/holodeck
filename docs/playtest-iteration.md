@@ -2365,10 +2365,32 @@ of −75 passed to the automation generated a browser event with
 `deltaY` −50 in pixel mode in the recorded run for each profile. The
 comparison uses the captured browser value. The test used steady
 manual framing, a single synthetic CAD triangle and separate fixture
-runs, with no physical mouse or touch input. First-wheel behavior
-under assisted framing, sectioned surfaces, and intermediate frames
-remain outside this check.
+runs, with no physical mouse or touch input. Sectioned surfaces and
+intermediate frames remain outside this check.
 
+
+### First wheel with assisted framing
+
+The same exact package on Pi 5 in Normal and Livianos reproduced the
+anchor loss at the first wheel input with the assisted projection
+active. Both 1200 × 800 CSS pixel desktop fixtures used the same CAD
+triangle and default motion preference. Chromium reported one trusted
+wheel event over the world canvas at (417, 429). The fixture dispatched
+it through browser automation.
+
+At the post-wheel sample the view offset was disabled and the same
+surface point projected to (618.6, 861.3), a 477 CSS pixel displacement
+that put it below the canvas. Camera orientation, aspect, zoom and FOV
+stayed the same. Forward travel was 5.31 cm, matching the surface-depth
+rule. Computing the neutral projection of the point with the original
+camera pose reproduced the final screen position within one CSS pixel
+in both profiles. This isolates the screen-space discrepancy to the
+change of projection at the sampled endpoints.
+
+This fixture sampled the endpoints. It has no no-wheel control and does
+not distinguish an animated slide from an immediate shift. It used no
+production participant. The assisted-to-manual handoff remains open
+in [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ## Miniature flight controls
 
