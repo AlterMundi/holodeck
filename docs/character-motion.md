@@ -158,7 +158,8 @@ Open before acceptance:
   on stairs and house floors, and a frame cost on a physical GPU.
 - The human gait on slopes keeps the stock feet. Foot sliding of the stock clips
   under the host's own playback rate was not measured.
-- The robot remains viewer-local. Peers do not see each other's companion.
+- The companion was viewer-local in this initial study. [Remote companion
+  heading](#how-companions-follow-remote-players-on-the-torus) covers the later shared exterior path.
 - Mouths follow a signal level. No phoneme shapes exist on either rig.
 - Nicolás's judgement of the motion.
 
@@ -725,3 +726,27 @@ The local companion's matched Livianos side offset stayed near 0.97 m.
 The fixture used real browsers and the packaged presence server. Its actors
 used fixture identities. Independent signed-in visits remain under
 [#22](https://github.com/AlterMundi/holodeck/issues/22).
+
+## Navegante stopping and reversing on the exterior path
+
+Two fixture visitors ran the exact browser from protected package
+`977b0be4ce3a` (`6c1797563b72`). The pilot used Chromium
+SwiftShader in Livianos and the observer used Pi 5 V3D in Normal.
+The pilot walked from the approach to the end of the tested section,
+waited and walked back. The remote companion retained its scale and
+visibility in every captured step. Its root settled to the same
+position in the last 700 ms of each stop in both recordings.
+
+The first recording caught a 126.8° change in the left ankle's
+parent-local rotation between observer samples 33.4 ms apart on
+the return. The companion root turned 1.3° in that interval.
+A second recording sampled the boot and shin in world coordinates.
+In that run the largest left boot turn in an interval of at most
+50 ms on the return was 42.8° over 33.1 ms, with only 0.6° of root
+turn and about 12.5 cm of boot travel. A separate outward step
+changed the local ankle rotation by 60.7° while the boot's world
+rotation changed 7.2° and the shin turned 67.1°. The local ankle
+angle alone therefore overstates the visible boot turn. The
+remaining fast shin and boot movements need perceptual verification
+and attribution to the solver or clip. Both runs used live fixture
+presence and do not establish participant acceptance.
