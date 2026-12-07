@@ -1948,6 +1948,35 @@ The contribution of shadows with those maps enabled remains unmeasured.
 This comparison covers one crop under one daylight setup. The signed
 edition remains served as authored.
 
+### Casa Linterna at night across detail levels
+
+A fixed-position Chromium SwiftShader Normal replay on the same packed
+client and exterior edition set the browser clock near
+`2026-12-07T04:00:00Z` (01:00 in Córdoba). The 620 × 468 captures showed
+the night sky and an illuminated porch. At nominally 85 m, the same
+daylight comparison crop had median RGB [50, 54, 57] with the authored
+near model, [62, 72, 88] with the maps disabled on all five mapped
+near materials, [50, 54, 57] after restoration, and [62, 70, 81] with
+the distant model.
+The near and distant samples matched in player and camera pose. Camera
+position stayed fixed through the near perturbation. The renderer
+reported shadow maps disabled.
+
+In this crop, the farther facade remained brighter with the authored
+materials at night. Without the near maps, the red median matched the
+distant one, and green and blue were 2 and 7 levels higher. This measures
+one facade patch and one night condition on the existing edition.
+
+The physical Pi 5 V3D Livianos replay matched poses within the run
+and recorded a 198 × 145 drawing buffer in a 360 × 264 screenshot.
+A 12 × 7 facade crop at (157, 122) had medians of [59, 64, 60] near,
+[72, 84, 91] with the maps disabled, [59, 64, 60] restored, and
+[68, 64, 72] distant. The distant crop was brighter in red and blue,
+with the same green median. The near color-map effect was reversible in
+both profiles. The screenshot sizes and modes differ, so compare the
+perturbations within each profile. This is preliminary evidence while
+the independent review remains open.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)

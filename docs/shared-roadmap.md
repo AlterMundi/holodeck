@@ -84,6 +84,9 @@ sampled frames in controlled software Normal and Pi 5 Livianos fixtures.
 The [base-color comparison](environment-art-revamp.md#casa-linterna-base-color-comparison)
 isolated a source of the daytime brightness step in one SwiftShader
 facade crop. A matched owner-authored detail pair remains open.
+The [fixed night comparison](environment-art-revamp.md#casa-linterna-at-night-across-detail-levels)
+reproduced the step in a facade crop in software Normal and on
+physical Pi 5 Livianos.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
