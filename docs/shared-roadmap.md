@@ -168,9 +168,15 @@ disabled, the same combined repair brought the mean difference below
 0.002 levels in both sampled terrain crops on Pi 5 and SwiftShader.
 A controlled repeat at the same resolution forced the shadow flag on
 and confirmed a directional shadow map was allocated. The terrain
-color samples met the same bound. Natural higher-resolution tiers,
-terrain shadow sampling, cast-shadow shapes and production recovery
-remain open.
+color samples met the same bound. The larger controlled 561 × 376
+fixture reached a mean difference below 0.001 in both terrain crops
+on both renderers. Natural higher tiers, terrain shadow sampling,
+cast-shadow shapes and production recovery remain open.
+
+A receiving readback on 2026-12-07 matched the served client to the
+fixture bundle. The fixture and installed manifests agreed, and all
+104 payload digests matched on both. The installed rollback passed
+file digest readback.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

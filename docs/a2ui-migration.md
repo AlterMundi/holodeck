@@ -812,7 +812,16 @@ repair and rendered-scene verification remain open.
 
 Local tests of archived bundle `3bb32179245d` captured the arrival trail
 at the same camera and player poses and fixed world time before and after
-restoring WebGL. In Light mode, the drawing buffer stayed at 374 × 250
+restoring WebGL.
+
+A receiving readback on 2026-12-07 confirmed that
+the protected service was still serving this bundle in package
+`f5d253f42e94` (browser revision `6d88ff4b89d2`). The fixture and
+installed manifests agreed, and all 104 payload digests matched on both. All
+104 payloads of the installed rollback `840222fc38cb` passed digest
+verification. The browser tests described here use the local fixture.
+
+In Light mode, the drawing buffer stayed at 374 × 250
 on SwiftShader and 250 × 181 on Pi 5 V3D. The Normal-mode SwiftShader pair
 was excluded from the pixel comparison because adaptive resolution
 changed the drawing buffer from 578 × 387 to 475 × 319.
@@ -869,8 +878,19 @@ the sky cube brought the mean differences in grass and path below
 in those crops was at most one level. The fixtures recorded zero browser page
 errors. This comparison checks terrain color recovery with the shadow
 flag forced and a shadow map allocated. It does not establish shadow
-sampling in those crops or recovery of cast-shadow shapes. Natural
-higher-resolution tiers and production recovery remain open.
+sampling in those crops or recovery of cast-shadow shapes.
+
+The same forced-shadow fixture used a larger viewport to hold a
+561 × 376 buffer on both renderers, 2.26 times the previous
+374 × 250 forced-shadow Normal-mode comparison.
+On Pi 5 V3D, the post-restore differences in grass and path averaged
+25.43 and 28.59 RGB channel levels before the cube rebuild. The rebuilt
+grass crop had zero changed channels of 70,200. The path had six
+one-level changes of 48,600 channels. SwiftShader recovered both
+terrain crops to under 0.001 mean levels. The camera, player position,
+pinned clock and buffer matched within each run. This is a
+higher-resolution fixture with forced shadows. Production recovery
+and natural higher-tier behavior remain open.
 
 ## Passage artwork during fallback and retry
 
