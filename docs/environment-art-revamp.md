@@ -1846,6 +1846,13 @@ candidate browser build passed, with 747 tests passed and 11 skipped.
 The pose check measures scene attributes. It does not measure walking
 cadence, animated framebuffer parity or resource cost.
 
+On a physical Pi 5, a Normal comparison at the same 365 × 263 drawing
+buffer reproduced the match for all 14,762 paired plants with zero
+world-root displacement. The higher-resolution candidate visit stopped
+at the 82 °C guard. The reduced viewport let both arms finish. The
+candidate reached 81.8 °C, so these visits supply attribute evidence
+without comparative performance timings.
+
 The retained rotation uses the absolute root, yaw and frozen torus
 edition. `placeField` is the sole writer of these samples and replaces
 its tile map with the current window on each refill. Instancing copies
