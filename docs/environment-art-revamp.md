@@ -1745,6 +1745,15 @@ passed on the current tree (11 local skips). Different starting
 thermal states and a single arm per version leave cadence unresolved.
 The required Opus 5.5 High review and release remain open.
 
+A separate Normal V3D comparison pinned six avatar positions across
+the route, both sides of the torus seam and a return to the route
+start. Across 14,762 paired active plants, counts, visibility,
+world orientations, colors and root UVs matched. Some local mesh
+anchors differed by up to 3.7 cm. Applying each mesh's world
+transform reduced the maximum root-position difference to
+3.7 micrometres. This checks the live scene's active instance
+attributes independently of animated shading and framebuffer output.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
