@@ -2293,6 +2293,37 @@ panels. Their portraits, character levels, quest markers, chat text,
 skill bars and combat orders are illustrative. The quality target
 concerns visual hierarchy and material depth around real controls.
 
+### Distance haze at the reverse trail
+
+A browser-only probe on the exact installed client `87acc6efb655`
+(package `0158910c1659`) kept one reverse-trail camera and compared
+the original coefficients (factor 1), factor 1.6 in the terrain
+haze exponent, factor 1.6 in the terrain and skyline-material haze
+exponents, and a return to factor 1. All frames used the instrumented
+shader programs. The haze ceilings and layout stayed fixed. Chromium
+SwiftShader ran at Normal with a 680 × 456 viewport. The first two
+daylight passes were discarded as resolution or scene batches were
+still settling. The final daylight and dusk frames held the same
+374 × 250 buffer, 173 draw calls and 522,851 submitted triangles.
+The fixed scene times were 13:00 and 19:42 ART.
+
+The terrain probe lightened the ridge in both series. Mean absolute
+RGB-channel changes on the 0–255 scale were 4.75 by day and 10.94 at
+dusk in the ridge crop, and 0.48 and 0.56 in the foreground crop.
+The crops use inclusive coordinates in the upscaled screenshot:
+x 278–384 and y 118–129 for the ridge, x 473–594 and y 295–310 for
+the foreground. Each mean returned to 0.00 at two decimals after
+restoring the original coefficients. A direct comparison with the
+terrain-only arm found no detectable additional skyline-material
+effect in those crops at the same precision. Animated vegetation
+continues between screenshots, so this comparison cannot assign
+changes in the rest of the image to the skyline material.
+
+The scene retained its sparse foreground and woodland. The selected concepts'
+dense verge, dark conifer band and successive ridges remain open.
+The probe ran in an isolated fixture. It gives no physical GPU
+cost or independent visitor result.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
