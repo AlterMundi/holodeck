@@ -1686,6 +1686,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     let maskedExterior,plantCover=exteriorPlantCover(),sceneryAfter=null,releaseTableFlight=null,releaseSearchKeys=null;
     const worldCanvas=worldPicker.canvas;
     worldCanvas.classList.add('world-interaction-canvas');
+    worldCanvas.setAttribute('aria-label','Mundo de Holodeck');
     const worldFocus=new AbortController();
     document.addEventListener('visibilitychange',()=>frameDiagnostics.resetWindow(),{signal:worldFocus.signal});
     worldCanvas.addEventListener('pointerdown',event=>{
