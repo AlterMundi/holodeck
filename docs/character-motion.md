@@ -683,6 +683,18 @@ even when the controller still reports unsupported. The Holodeck
 toroidal bridge passes that animation state through the movement
 stream, so ordinary jumps also have an early idle transition.
 
+With reduced motion enabled in both browser contexts, the same
+published client still interpolated the remote descent. The physical
+Pi 5 observer in Livianos measured a median constant-target decay of
+7.984 s⁻¹ across ten frame intervals. Both visible boots were 10.9 cm
+above the terrain at the first exact floor coordinate received, and
+settled within 1.2 cm. The upper-arm rotations after the received
+near-ground sample differed from their settled poses by at most
+1.21°, versus 2.71° in one earlier default-motion run. These are
+separate single landings with different incoming trajectories. The
+interpolation coefficient is comparable; elapsed times to plant
+the feet and maximum joint movement are fixture observations.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
