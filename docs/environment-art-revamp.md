@@ -2511,6 +2511,43 @@ tile-origin split is a probe cutoff. Before adopting a density change,
 check the boundary in motion, the look at daylight, and the cost on
 physical Normal and Livianos profiles.
 
+### Grass density while crossing the tile boundary
+
+The manifest-verified package `46931632b8af`, client SHA-256
+`6df387f37785…`, was exercised in a Normal SwiftShader fixture fixed
+at 23:10 Argentina time. The scripted W input walked about 14 m on
+the main trail, stopped for a camera re-aim and then walked about
+4 m into the spur. The route ran once with the 16 m cutoff and once
+with an eased 14–22 m drop to the same far share of 30%. Both runs
+ended in the exterior.
+
+For each composer call the diagnostic computed both policies from the
+same player position and original tile submission. It compared
+consecutive calls within each leg where a tile origin crossed 16 m,
+the tile was submitted once in each call, and its unmodified count
+matched. Each run had ten qualifying pairs, seven on the main trail
+and three on the spur. Both runs crossed the same tiles, with identical
+main-trail pairs. The largest cutoff jump changed 234 of 334 instances
+in one tile. The eased calculation changed six on that pair and at
+most 15 on any pair crossing 16 m. Applying the same count and
+submission criteria to all 425 sampled pairs that touched the
+14–22 m ramp gave a maximum eased change of 19 instances.
+
+On the first main leg the computed median shares were 48.2% with
+easing and 45.0% with the cutoff. The active policy submitted its
+count and the other was computed from the same draw. Culled tiles do
+not reach the probe, and the shader can hide submitted instances.
+These figures show how the submission transition changes at the
+sampled stride and frame rate.
+
+A separate image run captured the largest cutoff pair at matching
+walker positions across both policies, about 0.52 m apart within each
+pair. The 374 × 250 night frames do not clearly distinguish that tile's
+change in density. The camera moves between positions and the companion's
+pose differs between policy runs. The images leave the perceptibility
+of the density transition and behavior at other frame rates open.
+Neither run measured hardware frame cost.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
