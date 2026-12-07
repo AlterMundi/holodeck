@@ -320,6 +320,19 @@ invalid cached references from the live draw's bindings. WebGL
 handle validity does not establish that the bound textures
 contain the intended lighting data.
 
+GPU readback then sampled the active environment texture in the
+same isolated Pi 5 Livianos fixture with the same solar time.
+The ordinary return bound a half-float RGBA texture. Its first
+texel read approximately (1.103, 1.433, 1.602, 1.000). After
+dual context restoration, the same sampler bound an unsigned-byte
+RGBA texture whose first texel read (0, 0, 0, 0). The other six
+probed coordinates also read zero, although the test did not
+establish the restored texture dimensions. The scene could
+therefore draw with a valid handle while sampling a different
+lighting resource. The two runs had different camera positions.
+This is a resource readback, not a new frame-parity comparison
+or a complete inventory of the restored BRDF lookup.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
