@@ -1870,6 +1870,30 @@ with the board at 71.9–78.5 °C at launch. Entry is a harness
 observation and not a direct measurement of a visually complete
 frame. No code or renderer setting was deployed.
 
+### Cold startup in Livianos
+
+Two additional cold Pi 5 V3D visits used identical diagnostic client
+bytes in Livianos at 374 × 250. The profile naturally omitted bloom.
+In the control, the first water program readback took 7.71 s after
+the coarse terrain draw. Deferring water moved a 7.52 s wait onto
+the next standard material, whose compiled source lengths matched
+the following program in the control. No water draw appeared before
+entry in the deferred arm. Its first water query took 0.91 s after
+restoration. The longest frame gaps were 9.37 s in the control and
+8.45 s with water deferred.
+
+| Water timing | Callback after atlas upload | Entry observed |
+| --- | ---: | ---: |
+| Existing order | 28.63 s | 35.15 s |
+| Deferred until entry | 25.08 s | 41.39 s |
+
+The profile and deferred draw kept the first multi-second wait.
+The location of the wait changed, while the earlier atlas callback
+did not translate into earlier entry. This was one run per arm,
+at 73.6 °C and 76.8 °C when Chromium started. The result supports
+investigating the earlier terrain draw and GPU queue rather than
+shipping a draw-order change from these samples.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
