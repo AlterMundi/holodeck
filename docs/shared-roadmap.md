@@ -1843,8 +1843,10 @@ reproduced the starting-view result in both graphics profiles.
 The physical walking probe lost fixed donors at the third pose.
 The [paired Pi 5 GPU samples](environment-art-revamp.md#physical-gpu-timings-for-the-short-and-long-verge-bands)
 found overlapping times and thermal limits in stationary runs.
-The general placement policy and sustained walking cost remain
-unqualified.
+The [physical short-walk sample](environment-art-revamp.md#physical-moving-scene-sample-at-the-lower-approach)
+retained all 52 donors in recorded calls but did not resolve
+incremental GPU cost. General placement and sustained cost
+remain unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the

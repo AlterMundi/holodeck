@@ -2685,6 +2685,58 @@ from a stationary view. The measurements do not establish a causal
 GPU cost difference, sustained walking performance, or participant
 acceptance. No variant was installed.
 
+#### Physical moving-scene sample at the lower approach
+
+The exact `87acc6efb655` client ran three separate W walks per
+profile on the Pi 5 V3D fixture. Each reset to the same lower-approach
+spawn, with the original layout, long band, and original layout
+again. The probe updated transferred matrices and UVs after the
+game replaced a meadow list. It did not time the first composer call
+using a rebuilt list. It also excluded calls missing any of the 52
+donor identities. The timer collected eligible full composer GPU
+draws and associated them with world Z. The table restricts samples
+in each leg to the common interval from start through less than
+6 m of Z advance.
+
+| Normal leg | Queries in first 6 m | GPU median (ms) | Sample range (ms) |
+| --- | ---: | ---: | ---: |
+| Baseline first | 4 | 43.837 | 41.718–45.438 |
+| Long band | 5 | 38.894 | 36.985–46.976 |
+| Baseline last | 5 | 36.910 | 35.629–43.831 |
+
+All 146 observed Normal composer calls had all 52 donor identities;
+87 had an unchanged list since the preceding call and were eligible
+for query selection. The drawing buffer was 374 × 250 throughout.
+The completed legs each advanced about 8 m or more before the
+keyboard stop took effect. The whole recorded legs yielded 6, 7 and
+6 GPU queries. Fourteen periodic temperature checks ranged from
+71.9 °C to 82.3 °C with no active flags in those samples. The ending
+check read 82.3 °C with the soft-temperature flag active.
+
+| Livianos leg | Queries in first 6 m | GPU median (ms) | Sample range (ms) |
+| --- | ---: | ---: | ---: |
+| Baseline first | 12 | 17.782 | 17.092–31.974 |
+| Long band | 11 | 17.853 | 16.099–30.002 |
+| Baseline last | 10 | 17.787 | 15.614–33.595 |
+
+All 286 observed Livianos calls had all 52 donor identities and
+the same 374 × 250 buffer. After list rebuilds and donor checks,
+194 calls were eligible for query selection. The whole recorded
+legs yielded 17, 15 and 13 GPU queries. Fourteen periodic
+temperature checks ranged from 76.3 °C to 84.5 °C, with three
+active limit observations. The ending check read 84.0 °C with
+the soft-temperature flag active.
+
+The repeated Normal baselines moved more than the separation
+between the candidate and either baseline. Livianos ranges overlap
+and the candidate median stays within 0.08 ms of both baselines.
+These are sparse moving-view GPU samples from one short route.
+They neither establish an incremental cost nor include the
+query-excluded cost of applying a rebuilt list. The observed
+short route retained the chosen donors. It does not replace
+the longer-route donor loss or establish participant acceptance.
+No variant was installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
