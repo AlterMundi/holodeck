@@ -81,6 +81,9 @@ either side of the distance band.
 The [moving detail check](environment-art-revamp.md#walking-across-casa-linternas-detail-thresholds)
 found a single switch per crossing and one visible house model in all
 sampled frames in controlled software Normal and Pi 5 Livianos fixtures.
+The [base-color comparison](environment-art-revamp.md#casa-linterna-base-color-comparison)
+isolated a source of the daytime brightness step in one SwiftShader
+facade crop. A matched owner-authored detail pair remains open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

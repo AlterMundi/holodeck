@@ -1930,6 +1930,24 @@ lists three textures and the distant GLB lists none. The capture
 establishes a local appearance difference. Its separate material and
 shadow contributions remain open.
 
+### Casa Linterna base-color comparison
+
+In a separate SwiftShader Normal run on the same packed client and
+exterior edition, the renderer reported shadow maps disabled. At 85 m,
+a browser-only perturbation removed three base-color textures shared by
+all five mapped near materials, then restored them on the same model.
+The same 22 × 12 crop at (269, 216) in the 620 × 468 frames had median RGB [198, 203, 200] before, [213, 216, 218] with the maps
+removed, and [198, 203, 200] after restoration. The normal distant model
+measured [210, 212, 214]. The recorded camera position stayed fixed
+through the near perturbation, and the sampled near and distant camera
+poses matched.
+
+Removing the maps made that crop 3–4 levels brighter per channel than
+the distant model. The brightness step occurred with shadow maps disabled.
+The contribution of shadows with those maps enabled remains unmeasured.
+This comparison covers one crop under one daylight setup. The signed
+edition remains served as authored.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)
