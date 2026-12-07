@@ -2598,6 +2598,43 @@ and midpoint. This establishes a geometric reach constraint and a trade in the
 distribution of image changes, without ranking the art quality or
 measuring physical GPU cost. The prototype was not installed.
 
+#### Physical Normal and Livianos at the lower-approach start
+
+A Pi 5 Broadcom V3D browser used the same lower-approach setup
+in separate Normal and Livianos fixtures. The source checked the
+served client against hash `87acc6efb655` before capturing. The
+pose setup requested the same spawn and orbit in both profiles.
+Each profile drew its baseline, short band, long band, and
+restored state synchronously to a 374 × 250 target with its
+shadow-map updates disabled. The same 52 destinations per band
+were used in both modes. Livianos used 52 donors from its lower
+seed budget, so plant identity and geometry need not match Normal.
+
+| Profile | Short band pixels ≥12 | Long band pixels ≥12 | Restored pixels ≥12 | Restored pixels with any RGB difference |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 407 | 225 | 0 | 682 |
+| Livianos | 364 | 241 | 0 | 718 |
+
+Pixel counts are relative to each profile's own baseline, using the
+maximum absolute RGB difference per pixel on the 0–255 scale. Exact
+restore assertions failed in both runs after saving the PNGs and
+before writing the structured route result. An independent decode of all
+saved PNGs found no alpha changes and no restored pixel reached the
+diagnostic threshold of 12. The close-to-start data reproduce the
+larger local pixel change for the short band at that threshold. They
+do not establish a complete profile-to-profile equivalence.
+
+An earlier Normal walking attempt saved the start and middle pairs.
+It stopped at the third pose because the selected donor roster was
+incomplete. This is a physical-route limit of the diagnostic roster,
+which was selected on the software route. Entry and exit temperatures
+were 69.7–75.7 °C in the fixed Normal run and 73.0–76.3 °C in Livianos.
+All four checks returned `0xe0000`, with historical bits set and
+current flags clear. The endpoint reads do not exclude a transient
+limit. These are two static profile comparisons plus an incomplete walk,
+with no sustained
+GPU timing or visitor result. No variant was installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of

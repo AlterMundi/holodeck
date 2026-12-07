@@ -1838,6 +1838,9 @@ Its [matched scene pairs](environment-art-revamp.md#matched-views-of-the-fixed-o
 changed the first two views and had no visible effect in the third.
 A [longer band for the same 52 instances](environment-art-revamp.md#reach-of-the-fixed-budget-verge-band)
 reached the third view with smaller image changes near the start.
+The [Pi 5 comparison](environment-art-revamp.md#physical-normal-and-livianos-at-the-lower-approach-start)
+reproduced the starting-view result in both graphics profiles.
+The physical walking probe lost fixed donors at the third pose.
 The general placement policy and physical cost remain unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
