@@ -1950,17 +1950,17 @@ edition remains served as authored.
 
 ### Casa Linterna at night across detail levels
 
-A fixed-position Chromium SwiftShader Normal replay on the same packed
-client and exterior edition set the browser clock near
-`2026-12-07T04:00:00Z` (01:00 in Córdoba). The 620 × 468 captures showed
-the night sky and an illuminated porch. At nominally 85 m, the same
-daylight comparison crop had median RGB [50, 54, 57] with the authored
-near model, [62, 72, 88] with the maps disabled on all five mapped
-near materials, [50, 54, 57] after restoration, and [62, 70, 81] with
-the distant model.
+Both fixed-position replays used the same packed client and exterior
+edition with the browser clock set near `2026-12-07T04:00:00Z`
+(01:00 in Córdoba). Each renderer reported shadow maps disabled.
+Chromium SwiftShader Normal showed the night sky and illuminated porch
+in its 620 × 468 screenshots. At nominally 85 m, the crop used in the
+daylight comparison had median RGB [50, 54, 57] with the authored near
+model, [62, 72, 88] with the five near materials’ base-color maps
+removed, [50, 54, 57] after restoration, and [62, 70, 81] with the
+distant model.
 The near and distant samples matched in player and camera pose. Camera
-position stayed fixed through the near perturbation. The renderer
-reported shadow maps disabled.
+position stayed fixed through the near perturbation.
 
 In this crop, the farther facade remained brighter with the authored
 materials at night. Without the near maps, the red median matched the
@@ -1972,10 +1972,27 @@ and recorded a 198 × 145 drawing buffer in a 360 × 264 screenshot.
 A 12 × 7 facade crop at (157, 122) had medians of [59, 64, 60] near,
 [72, 84, 91] with the maps disabled, [59, 64, 60] restored, and
 [68, 64, 72] distant. The distant crop was brighter in red and blue,
-with the same green median. The near color-map effect was reversible in
-both profiles. The screenshot sizes and modes differ, so compare the
-perturbations within each profile. This is preliminary evidence while
-the independent review remains open.
+with the same green median. With the near maps removed, all three
+medians exceeded the distant crop. Restoring the maps reversed the
+change in both profiles. The screenshot sizes and modes differ, so
+compare the perturbations within each profile.
+
+### Reproducing the selected Casa Linterna exterior
+
+The [author's exterior exporter](https://github.com/AlterMundi/holodeck/blob/a2f245e/art/linterna/precinct/estate-exterior/export.mjs)
+from Annie and Oliva's commit `a2f245e` reproduced selected edition
+`2e67ade32f80` byte for byte. An isolated Chromium run used the declared
+Three.js 0.182.0 and esbuild 0.24.2. The manifest and all three GLBs
+matched the selected bytes. The generated geometry report matched the
+digest in the manifest. The near and distant meshes contain 36,142 and
+11,398 triangles, respectively. The exporter checked the parcel bounds,
+the closed doorway, and clearance on 1,053 path samples.
+
+The exterior's court materials use the stone texture in the near
+model and flat colors in the distant model. The main limestone
+material follows the same split. These source differences are consistent
+with the base-color contribution measured in Holodeck. The source
+reproduction used the existing signed edition as its reference.
 
 ### Retained meadow orientations on the current client
 

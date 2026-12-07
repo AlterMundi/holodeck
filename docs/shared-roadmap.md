@@ -87,6 +87,8 @@ facade crop. A matched owner-authored detail pair remains open.
 The [fixed night comparison](environment-art-revamp.md#casa-linterna-at-night-across-detail-levels)
 reproduced the step in a facade crop in software Normal and on
 physical Pi 5 Livianos.
+The [author export reproduction](environment-art-revamp.md#reproducing-the-selected-casa-linterna-exterior)
+identified the source that reconstructs the selected exterior pair.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
