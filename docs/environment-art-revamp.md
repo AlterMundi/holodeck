@@ -2513,6 +2513,34 @@ the near layer. This does not establish that borrowing outer
 instances preserves appearance or the cost of the near mesh.
 The installed generator and rendering were not modified.
 
+#### A fixed outer-layer donor roster during a rendered walk
+
+The exact `87acc6efb655` client ran a second Normal SwiftShader
+walk with a fixed roster of 52 outer-meadow roots from the previous
+checkpoint intersection. The roster was keyed by toroidal UV and
+mapped one-to-one to the same 52 verge destinations used in the
+earlier stills. Before each normal composer call, the browser probe
+moved the matched entries to those destinations. Immediately after
+the call it restored the original matrices and UVs. The donor geometry
+and colors remained those of the outer mesh.
+
+All 52 donor entries were present on all 70 measured calls, including
+28 on the outward leg and 28 on the return. The walk advanced 12.97 m
+in world Z and ended 0.31 m in the ground plane from its start. The
+CPU-side outer instance count ranged from 1,611 to 1,796 across the
+route. The probe recorded that it matched before and after each call. The maximum CPU readback error in
+any planted world position was below 0.000001 m.
+
+The ordinary browser rendered all three screenshots while the probe
+was enabled, at start, turn and return. They sample different camera poses
+without baseline pairs, so they do not isolate a visual improvement.
+The count and coordinate checks establish continuity of the chosen
+placements over this specific route in the fixture. Matching each
+destination from a previous route's intersection and uploading
+attributes around each draw are diagnostic methods. They give no
+physical performance measurement, mode parity, or participant result.
+No runtime variant was installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of
