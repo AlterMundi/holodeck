@@ -1772,6 +1772,17 @@ a matched thermal or network repeat. The result identifies where to
 trace the remaining time between body arrival and texture submission.
 It does not qualify the draft for release.
 
+A reverse-order cold pair traced the candidate's response through
+`Response.blob`, `createImageBitmap` and WebGL. The atlas response
+ended at 7.59 s. The browser began reading the body at 16.51 s,
+became ready to decode it at 18.25 s and received the bitmap at
+19.54 s. Upload began 26 ms later. Reported main-thread long
+tasks overlapped 11.43 of the 11.98 seconds from network response
+to WebGL submission. Most of the gap preceded bitmap decoding.
+That submission itself took 3.66 s in this run, versus 59 ms
+in the first pair. The second pair used different world drawing
+buffer sizes and does not rank cold-start performance.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
