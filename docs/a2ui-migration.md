@@ -333,6 +333,17 @@ lighting resource. The two runs had different camera positions.
 This is a resource readback, not a new frame-parity comparison
 or a complete inventory of the restored BRDF lookup.
 
+A final identity check after a recovered return captured the
+environment texture already bound for `Moia Surface`. The
+probe briefly asked Three.js to bind its empty 2D texture
+on the same unit and compared the WebGL object identities.
+They matched. The probe restored the previous binding before
+drawing continued. The bundled Three.js creates this fallback
+as one RGBA unsigned-byte texel containing zeros. This identifies
+the observed zero texture as the renderer's placeholder. It does
+not determine where the intended environment stopped reaching
+the sampler or qualify a scene recovery change.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
