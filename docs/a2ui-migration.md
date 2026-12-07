@@ -293,6 +293,20 @@ rules out advancing solar time as an explanation for the measured
 difference. The fixture still does not isolate the affected
 rendering resource.
 
+A read-only follow-up inspected renderer resources in the same
+active package, with the solar clock held fixed. In the ordinary
+return, WebGL accepted both the scene environment and sky cube
+texture handles, and the three named Bridge materials had cached
+programs and texture handles. After dual context restoration,
+both environment handles were still present but failed
+`gl.isTexture`. The cached programs for Moia Surface, the amber
+ribs, and the cyan inlay failed the program validity check, and
+their base colour, normal, metalness and roughness maps had no
+cached handles in the inspected renderer properties. The sampled
+camera shifted by 18 cm between runs, so this check makes no new
+pixel comparison. The probe inspects cached renderer ownership
+and does not identify every texture bound by the individual draws.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
