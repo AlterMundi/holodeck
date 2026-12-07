@@ -1794,6 +1794,16 @@ the path around the wait; it does not separate individual native
 WebGL calls. This points at first-draw program work overlapping
 loading, rather than an atlas decoder consuming that interval.
 
+Native call timing on the same candidate and Pi 5 identified the
+synchronization point. Of the 2.50 s from atlas response to body
+read, a single `getProgramInfoLog` call overlapped 2.36 s.
+The complete call lasted 2.66 s. Other first-use
+`getProgramInfoLog` calls in the same visit took 7.49 and 3.81 s
+outside that interval. These wall-clock waits may include
+previously queued shader linking or other driver work. They
+locate the stall at shader-program status readback and do not
+measure the cost of formatting or retrieving the log alone.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
