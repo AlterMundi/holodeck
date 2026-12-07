@@ -1544,8 +1544,10 @@ measures wheel camera travel and restored movement on physical Pi 5
 Normal hardware. In the repeat the rendered camera returned to its
 prior orbit after an exit sweep. The earlier displaced-camera baseline
 covered both graphics profiles. The separate two-visitor check covers
-local inspection, publishing and recovery. Keep physical eye placement,
-cursor-targeted dolly, the exit transition and participant acceptance in
+local inspection, publishing and recovery. A physical Pi 5 follow-up in
+Normal and Livianos confirmed the horizontal dolly direction toward
+off-center cursor coordinates. Keep physical eye placement, the exact
+CAD surface anchor, the exit transition and participant acceptance in
 [#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ### Water-flight controls and effects
