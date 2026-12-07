@@ -821,3 +821,29 @@ ankle positions differed by 17.8 cm and the hip positions differed
 by 12.6 cm. The test does not establish why the ankle target and
 hip moved relative to one another or how often this happens across
 terrain. No motion behavior was deployed.
+
+### Reconstructing the swing in the companion's frame
+
+An offline replay of 1,007 same-phase sample pairs reproduced the
+recorded shin target directions within 0.001°. It used the recorded
+hip, requested ankle, forward direction and segment lengths, and
+the production knee geometry. To isolate the leg from common body
+movement, it also expressed both endpoint positions in the companion
+root's frame before holding one endpoint fixed.
+
+| Sample | Observed shin target change | Ankle moved alone | Hip moved alone |
+| --- | ---: | ---: | ---: |
+| Return, 23.9 ms | 70.6° | 36.9° | 22.2° |
+| Return, 16.7 ms | 64.0° | 50.6° | 2.9° |
+| Walk, 41.4 ms | 60.2° | 59.6° | 6.2° |
+
+The relative ankle change moved the target direction more than the
+relative hip change in the six largest sampled swings, although both
+moved and their angle effects are nonlinear. For the largest, the
+ankle moved 5.6 cm and the hip 3.4 cm relative to the body. Linear
+interpolation between the captured endpoints implies a minimum
+hip-to-ankle distance of 16.6% of the combined leg length in that
+interval. This replay identifies which input the close-range solution
+is sensitive to. It does not establish whether the ankle trajectory
+comes from ordinary swing progress, moving the intended landing point,
+or grounding against the terrain.
