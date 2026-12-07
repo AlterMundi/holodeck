@@ -444,6 +444,20 @@ in the captures. The comparison covers selected surfaces in a fixed view.
 In-motion parity and production qualification remain open. The recovery fixture
 kept the map's focus and marked exit and confirmed one return passage.
 
+The isolated Pi 5 Livianos browser repeated that comparison over a
+scripted camera sweep from −0.30 to +0.30 radians relative to the
+center view. Screenshots were taken once the camera reached each of
+three matching angles, with position, projection, viewport and solar
+time verified equal at the capture poses.
+Whole-frame mean absolute RGB-channel errors against the ordinary
+return were 45.879, 45.465 and 45.204 before the visible-sky update and
+5.177, 5.974 and 5.636 after it, in sweep order. All 40 sampled material
+draws on either side of the update reported the restored getter. The
+map showed the same mark and focus before loss and after restoration.
+The fixture confirmed one return passage. The comparison covers three
+poses on the scripted sweep. Frame cadence, player-controlled motion,
+the Normal profile and signed-in acceptance remain open for this run.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),

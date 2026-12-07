@@ -132,7 +132,10 @@ the seven ordinary-return texels. The following same-document update with
 the sky visible matched all seven samples. With camera pose, projection and
 clock held fixed on Pi 5 Livianos, whole-frame mean absolute RGB-channel error
 against ordinary return fell from 44.88 to 3.85 after the visible-sky update.
-Character appearance differed across screenshots. In-motion parity remains open. Independently authenticated participants and
+Character appearance differed across screenshots. Three matched poses
+from a scripted yaw sweep on that Pi showed lower error after the
+visible-sky update. Frame cadence, player-controlled motion, the Normal
+profile and signed-in acceptance remain open for this comparison. Independently authenticated participants and
 production scene recovery stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
