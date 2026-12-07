@@ -893,3 +893,32 @@ narrows the diagnosis to the interaction between swing advancement
 and the bent-leg solve. It does not show that simply slowing the swing
 will reduce all peaks. The instrumented recordings were fixture-only
 and did not change the running client.
+
+### Swing phase and sensitivity at short reach
+
+All six strongest changes across the two recordings occurred with the
+later sample at 43–59% of the swing timer. The last quarter contained
+four of the 23 pairs with a direction change of at least 30°. A fix
+confined to touchdown timing would leave the six strongest sampled
+changes to explain.
+
+To quantify sensitivity separately from the actual ankle velocity,
+the replay also displaced the later frame's requested ankle by 1 cm
+in each positive and negative world-axis direction while holding the
+hip, forward vector, and segment lengths fixed. For each frame it
+kept the largest of the six computed shin-direction changes:
+
+| Later-frame hip-to-ankle distance as fraction of combined leg length | Frames | Median maximum change |
+| --- | ---: | ---: |
+| Below 25% | 8 | 9.33° |
+| 25–50% | 78 | 4.65° |
+| 50–75% | 139 | 3.23° |
+| 75–95% | 272 | 3.38° |
+| At least 95% | 245 | 1.83° |
+
+The short-reach sample is small and contains frames from the same
+swings. It demonstrates measured amplification in those poses.
+Other configurations also produced abrupt motion, including a
+38.45° change in a pair whose hip-to-ankle distance stayed above
+79% in both samples. These finite perturbations are diagnostic and
+do not establish a safe reach threshold or a gait change.
