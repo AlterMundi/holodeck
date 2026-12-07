@@ -307,6 +307,19 @@ camera shifted by 18 cm between runs, so this check makes no new
 pixel comparison. The probe inspects cached renderer ownership
 and does not identify every texture bound by the individual draws.
 
+A follow-up sampled the main WebGL renderer after draws using the
+three named materials. All 40 observed draws after an ordinary
+return had a valid current program matching the cached program.
+After dual context restoration, all 40 observed draws also had
+a valid current program, but it was different from the invalid
+cached program. The active albedo, environment and BRDF lookup
+samplers all referenced valid 2D texture handles in the observed
+draws. The scene environment and sky cube handles queried
+separately still failed the validity check. This distinguishes
+invalid cached references from the live draw's bindings. WebGL
+handle validity does not establish that the bound textures
+contain the intended lighting data.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
