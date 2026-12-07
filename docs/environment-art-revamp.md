@@ -1667,6 +1667,17 @@ night. These are local screen patches at fixed camera poses.
 The loss of middle-distance definition and horizon separation
 keeps the reference-art match open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 
+Normal reproduced the same horizon loss in a separate physical run.
+All nine camera positions matched exactly and the world buffers
+were the same size. Normal's far land versus sky contrast fell
+from 12.8 to 0.8 L* on the approach and from 12.3 to 0.3 L* on
+the meadow shoulder. The near approach still separated road
+and grass by 7.2 L* at night. On the outer shoulder, that local
+road crop was 0.7 L* darker than the neighboring grass in
+Normal and 2.7 L* brighter in Livianos. The contrast issue
+affects both profiles in the distance. The nearer path detail
+depends on the profile and the viewpoint.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
