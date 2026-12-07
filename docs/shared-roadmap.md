@@ -45,7 +45,8 @@ observer. The test used a scripted step change in the camera target.
 The [boosted flight extension](character-motion.md#boosted-flight-steering-across-the-yaw-boundary)
 also checked the observer's flight-to-boost-to-flight sequence and
 straight-line displacement between the pilot's start, pre-release
-and final browser samples. A separate follow-up recorded the game
+and final browser samples. The companion range check verified the retained remote object
+becoming visible when the Pi 5 visitor returned inside 30 m. A separate follow-up recorded the game
 position in the DevTools-dispatched W key-up listener and measured
 1.265 m of straight-line displacement to the last sample in both trials.
 In an isolated pilot selector diagnostic, all ten sampled unsupported

@@ -910,6 +910,22 @@ The earlier 5.4–7.1 m estimate came from separate trials and started
 at a sample collected before key-up. Exact stopping time, physical
 input latency and participant acceptance remain open.
 
+### Remote companion visibility on return into range
+
+The installed client (package `46931632b8af`, decoded bundle
+SHA-256 prefix `6df387f37785`) applies a 30 m distance gate between
+avatar positions for remote companions in the ordinary exterior
+path with no table active. In the isolated two-visitor fixture, the
+Pi 5 V3D Normal observer recorded the remote companion's `visible`
+flag as false at 41.84 m after the SwiftShader Livianos pilot's boost
+run. The avatar mesh was still loaded. DevTools-dispatched W events
+and a scripted heading moved the observer toward the pilot. The first
+recorded sample with `visible: true` was at 29.88 m. The companion had
+the same Three.js object UUID and root scale [1, 1, 1] in both samples.
+Both browsers stayed in the exterior scope. The visibility flag was
+verified at one re-entry, with its appearance in motion, physical
+input and independent sign-in still open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
