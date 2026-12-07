@@ -105,8 +105,11 @@ repeat-loss fixture preserved the semantic map during dual loss and
 subsequently confirmed one authorized return to the exterior. The same
 diagnostic brought back the exterior on Pi 5 Livianos and allowed a
 5.89 m walk in the same document without a passage request. The recovered
-exterior retained a lighting difference and a WebGL error. Production scene
-recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+exterior retained a lighting difference and a WebGL error. A desktop control
+restored the reference lighting by showing MML's hidden sky only during the
+environment cube update. The Pi trace separately identified duplicate
+morph-texture allocations in the restored context. Production scene recovery
+stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
