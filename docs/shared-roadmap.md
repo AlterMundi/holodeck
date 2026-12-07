@@ -95,8 +95,10 @@ fixture, replacing that cube and forcing affected materials to select valid
 programs brought back the arches and hatch. Re-uploading the cabin's four
 texture atlases restored more surface detail. Providing a fresh PBR lookup
 texture brought 94.7% of the sampled cabin pixels within two channel levels
-of the pre-loss image. Some draws and avatar resources still use invalid
-handles. Visible scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+of the pre-loss image. A follow-up traced the stale properties getter to
+the avatar instancing layer. Restoring Three.js's new getter, clearing the
+instancing caches, and rebuilding the instance buffer and sky cube reached
+97.2% in the desktop fixture. Visible scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
