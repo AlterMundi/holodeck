@@ -102,8 +102,11 @@ instancing caches, and rebuilding the instance buffer and sky cube reached
 Livianos. The final traced intervals on the Pi showed valid program, texture
 and buffer bindings, with the map still marked and focused. A desktop
 repeat-loss fixture preserved the semantic map during dual loss and
-subsequently confirmed one authorized return to the exterior. Production
-scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+subsequently confirmed one authorized return to the exterior. The same
+diagnostic brought back the exterior on Pi 5 Livianos and allowed a
+5.89 m walk in the same document without a passage request. The recovered
+exterior retained a lighting difference and a WebGL error. Production scene
+recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
