@@ -65,6 +65,14 @@ serves that package. Its server and HTML match the predecessor. The broader
 recovery and independent participant checks remain in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+On the published package `95ec7abfa3e3` (browser `6781f90ed96d`),
+a physical Pi 5 V3D fixture opened Appearance from the short
+landscape toolbelt via More. Changing the accessible Theme control
+to Light updated the world HUD. A complete reload restored Light
+in both the control and the HUD, with the same exterior position.
+The check used touch emulation for the dock and the semantic
+settings control for the theme.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
