@@ -2568,6 +2568,36 @@ other rendering causes for the zero difference. The first two
 pairs show a local change to verge clumps. It remains a software
 candidate with no physical GPU or visitor result and no installation.
 
+#### Reach of the fixed-budget verge band
+
+The same Normal SwiftShader client `87acc6efb655` directly drew two
+fixed layouts using the same 52 outer-meadow donors, dimensions
+and count. Both bands started at 17.75 m in the approach chart. The
+short band extended to 33.44 m and the longer band to 45.44 m. Both
+used the same lateral pattern and passed the existing prototype's
+tread, residence clearance and Linterna grass-cover checks. At
+each pose, baseline, short, long and restored draws shared one camera
+and one 374 × 250 target with shadow-map updates disabled.
+
+| World Z advance | Roots in camera clip volume, short / long | Padded boxes not trivially outside, short / long | Changed pixels ≥12, short / long |
+| --- | ---: | ---: | ---: |
+| 0 m | 41 / 43 | 42 / 45 | 401 / 227 |
+| 6.64 m | 17 / 33 | 20 / 34 | 165 / 144 |
+| 12.58 m | 0 / 22 | 1 / 22 | 1 / 121 |
+
+The box test rejects a plant if every corner of its object-space
+geometry box, padded by 0.25 units per axis and transformed by the
+instance and camera, falls beyond the same clip plane. It does
+not test terrain or vegetation occlusion. The pixel test counts pixels whose maximum absolute
+RGB-channel difference from baseline is at least 12 of 255.
+A byte comparison of each baseline and restored PNG matched. At
+the last pose the short band has no roots in view and only one
+padded box survives the clip test. The longer layout produces a
+small image change there, while changing fewer pixels at the start
+and midpoint. This establishes a geometric reach constraint and a trade in the
+distribution of image changes, without ranking the art quality or
+measuring physical GPU cost. The prototype was not installed.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of

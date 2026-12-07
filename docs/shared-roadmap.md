@@ -1836,6 +1836,8 @@ the start. The [fixed outer roster](environment-art-revamp.md#a-fixed-outer-laye
 kept all 52 destination roots fixed on one rendered out-and-back.
 Its [matched scene pairs](environment-art-revamp.md#matched-views-of-the-fixed-outer-roster-variant)
 changed the first two views and had no visible effect in the third.
+A [longer band for the same 52 instances](environment-art-revamp.md#reach-of-the-fixed-budget-verge-band)
+reached the third view with smaller image changes near the start.
 The general placement policy and physical cost remain unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
