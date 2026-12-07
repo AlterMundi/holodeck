@@ -671,6 +671,18 @@ In this route both existing pose signals precede physical contact.
 The relative timings describe one fixture landing and are not
 measurements of internet latency.
 
+Three ordinary jumps served as a control on the same Pi 5 and
+published browser. They peaked at 82–83 cm. The observer received
+only air and idle from the base movement stream, with no pose
+broadcast during the jumps. Idle resumed at 79–83 cm, approximately
+1.11–1.17 s before the first sample within 8 cm of resting altitude.
+In that first near-ground sample the rendered character remained
+13–16 cm above rest. The bundled MML selector uses a 20 cm threshold
+while ascending and 180 cm otherwise for the air animation,
+even when the controller still reports unsupported. The Holodeck
+toroidal bridge passes that animation state through the movement
+stream, so ordinary jumps also have an early idle transition.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
