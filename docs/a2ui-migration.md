@@ -827,11 +827,20 @@ Pi 5 the cache-reset arm recorded 22.66 and 24.29 in its own grass and
 path crops. The sampled sky pixels matched before and after in every
 Light-mode arm.
 
-In a separate SwiftShader run with the cache reset applied, regenerating
-the sky environment cube brought all three sampled crops back to zero
-difference. The result covers those
-crops in the local Light-mode fixture. The cube rebuild still needs
-validation on physical hardware, and production recovery remains open.
+With the cache reset applied, regenerating the sky environment cube
+brought all three sampled crops back to zero difference on both
+SwiftShader and Pi 5 V3D. This repeat on Pi 5 held a 374 × 250 drawing
+buffer and used the same crop coordinates as SwiftShader. The grass
+and path initially differed by 22.62 and 23.92 per channel respectively.
+The sky was hidden before and after the cube rebuild.
+
+A separate SwiftShader run rebuilt the cube while leaving the
+instanced-material cache intact. It still substituted the restored
+renderer getter on 60 old-getter assignments. The grass and path
+differences went from 22.74 and 24.05 to 0.61 and 0.57. The two new
+runs recorded zero browser page errors. These comparisons cover selected
+crops in the local Light-mode fixture. Production recovery and a
+matched Normal-mode comparison remain open.
 
 ## Passage artwork during fallback and retry
 

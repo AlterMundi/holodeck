@@ -160,8 +160,11 @@ in the control and none in the local cache-reset arm. Bone uploads in
 the control added no fresh error codes. The [matched exterior captures](a2ui-migration.md#exterior-lighting-after-a-matched-webgl-restore)
 showed that exterior colors still changed after a cache reset in Light
 mode on SwiftShader and Pi 5. With the cache reset applied, a sky
-environment cube rebuild recovered the sampled colors on SwiftShader.
-Hardware verification of the rebuild and the production repair remain open.
+environment cube rebuild recovered the sampled colors on SwiftShader
+and Pi 5. The SwiftShader run that kept the material cache intact
+retained small differences in the grass and path crops after rebuilding
+the cube. Production recovery and matched Normal-mode visual verification
+remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.
