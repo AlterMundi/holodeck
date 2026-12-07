@@ -1382,9 +1382,10 @@ WebView still need direct acceptance. The [short portrait draft check](a2ui-migr
 preserved the canonical draft through the map but found a zero-height
 iframe at 390 × 408. The [protected correction](STATUS.md#conversation-in-short-touch-portrait--2026-12-07)
 restored usable height by capping dock reservation on narrow touch
-portraits. Actual phone keyboard behavior and reopened editor focus
-remain open. Continue the environment and room art alongside the pending mobile
-Conversation work.
+portraits. The [origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
+found that only the same-origin route returned focus to the editor.
+Cross-origin composer focus and the native phone keyboard remain open
+in [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
 
 | Mobile state | Presentation and input |
 | --- | --- |

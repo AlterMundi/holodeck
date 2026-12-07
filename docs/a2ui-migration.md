@@ -566,6 +566,30 @@ returned to within 1 mm of its prior position. This checks
 browser-local preference isolation with emulated touch.
 Independent Home sign-ins and native phone input remain open.
 
+### Composer focus after the compact map
+
+Chromium ran two 390 × 844 touch-emulated visits with the same input on
+the exact Holodeck client `87acc6efb655` and the canonical Conversation
+surface `55b3af270e69`. One visit served both pages under the same HTTPS
+origin. The other used a loopback HTTP world and a separate HTTPS
+Conversation origin.
+In both, opening the circular map hid the active conversation. Closing
+the map revealed that same frame with its draft and backward selection
+at offsets 4–12. The frame loaded once in each visit. No message,
+attachment, or context preparation was sent.
+
+| Conversation route | Focus while using the map | Focus after closing the map |
+| --- | --- | --- |
+| Same origin | Map control | Conversation editor |
+| Separate origin | Map control | Conversation iframe |
+
+The host can directly focus the same-origin editor after validating the
+frame. For a separate origin it can focus the iframe element, while
+only the canonical child can focus its editor. Track that handoff with
+[Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
+These tests used synthetic loopback actors and did not exercise a
+physical keyboard, phone keyboard, or independent signed-in visitors.
+
 ### Canonical draft through compact map and viewport changes
 
 A Chromium touch fixture on exact Holodeck client `87acc6efb655`

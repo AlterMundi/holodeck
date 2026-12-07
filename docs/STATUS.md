@@ -20,8 +20,11 @@ released bundle and a retained canonical composer. The inner frame
 kept 216 px at 390 × 408 and at 360 × 460. Resizing from 500 to
 501 px high retained the same frame height. A browser-injected
 keyboard state kept its separate bottom constraint. The same frame,
-draft and selection survived the map round trip. Reopened editor
-focus and a native phone keyboard remain open in
+draft and selection survived the map round trip. The follow-up
+[origin comparison](a2ui-migration.md#composer-focus-after-the-compact-map)
+confirmed editor focus on the same-origin route. A separate origin
+returned focus to the frame without focusing the editor. That route
+and a native phone keyboard remain open in
 [Conversation #18](https://github.com/AlterMundi/holodeck/issues/18).
 
 ## World keyboard focus name · 2026-12-07
