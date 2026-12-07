@@ -1853,6 +1853,16 @@ at the 82 °C guard. The reduced viewport let both arms finish. The
 candidate reached 81.8 °C, so these visits supply attribute evidence
 without comparative performance timings.
 
+Separately instrumented clients timed `placeField` from refill entry
+through replacement of the active tile cache in the packed Chromium
+SwiftShader world.
+The control, candidate, candidate, control order produced 14 measured
+refills per client and profile. Each refill reused 110 of 121 tiles.
+Median elapsed work fell from 8.7 to 5.7 ms in Normal and from 4.5 to
+3.2 ms in Livianos. First-fill timings varied. In Livianos the two
+candidate runs took 21.4 and 26.8 ms against 14.6 and 20.2 ms for the
+controls. This diagnostic excludes GPU submission and frame pacing.
+
 The retained rotation uses the absolute root, yaw and frozen torus
 edition. `placeField` is the sole writer of these samples and replaces
 its tile map with the current window on each refill. Instancing copies
