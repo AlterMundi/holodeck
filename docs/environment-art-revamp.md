@@ -1891,8 +1891,8 @@ files loaded, nominal offsets of 70, 85, 104, 85 and 70 m selected near,
 near, distant, distant and near. Within the 75–95 m band the previous
 model stayed visible. The collider deregistered at 104 m and returned at 85 m even
 while the distant model remained visible. All five samples used the
-same exterior root. These fixed-position probes cover the change by
-distance. Animation cadence and visible pop while walking remain open.
+same exterior root. These fixed-position probes establish the distance
+thresholds. The comparison below samples model selection during walking.
 
 The physical Pi 5 V3D Livianos fixture used the same decoded bundle and
 recorded the same model and collider sequence. The second identity
@@ -1907,6 +1907,28 @@ horizontal plane. A separate Pi 5 V3D Livianos visit repeated the entry
 and return and landed within 1.2 cm. The room's return anchor matched
 the exterior entrance descriptor. Real signed-in visitor acceptance
 remains open.
+
+### Walking across Casa Linterna's detail thresholds
+
+Two controlled keyboard fixtures kept the house in view on decoded
+client `3bb32179245d` and exterior edition `2e67ade32f80`. The outward
+walk crossed 95 m with S, and the inward walk crossed 75 m with W.
+Chromium SwiftShader Normal sampled 17 and 15 animation frames, respectively. Pi 5 V3D Livianos sampled 121
+and 149. In each trial, exactly one detail model was visible in each
+sample and the visible selection changed once. The captured draw callbacks
+included both models on either side of the switch. The Pi used a 198 × 145
+buffer. The sampled switch brackets were 94.84–95.34 m outward and
+74.56–75.06 m inward in Chromium Normal, and 94.89–95.06 m outward and
+74.95–75.06 m inward on the Pi. Frame pacing and visitor perception
+remain open, as does coverage of every WebGL pass.
+
+At a nominal 85 m, two additional SwiftShader day captures retained
+opposite detail models at an identical sampled player and camera pose.
+The same 22 × 12 pixel facade crop had median RGB [201, 203, 202] with
+the near model and [210, 212, 214] with the distant model. The near GLB
+lists three textures and the distant GLB lists none. The capture
+establishes a local appearance difference. Its separate material and
+shadow contributions remain open.
 
 ### Retained meadow orientations on the current client
 

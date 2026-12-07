@@ -78,6 +78,9 @@ The [return and distance-band check](environment-art-revamp.md#casa-linterna-det
 verified the E return to the authored exterior landing in software
 Normal and Pi 5 Livianos. Both selected the expected detail models on
 either side of the distance band.
+The [moving detail check](environment-art-revamp.md#walking-across-casa-linternas-detail-thresholds)
+found a single switch per crossing and one visible house model in all
+sampled frames in controlled software Normal and Pi 5 Livianos fixtures.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.
