@@ -1601,6 +1601,17 @@ establishes route continuity under asset failure. A matched hardware
 frame-time comparison in motion remains open in
 [#25](https://github.com/AlterMundi/holodeck/issues/25).
 
+### Thermal limit on a shorter hardware comparison
+
+A follow-up used the same published browser on Pi 5 V3D in Normal at
+384 × 252. A single outbound pass covered 10 m. The visible warmup
+reached 85.35 °C. After the frozen-tab cooling interval, the first
+timed arm still began at 85.9 °C with a live thermal flag. The trial
+ended without a valid pair. After closing the disposable browser,
+three readings over 24 seconds were 81.2, 81.2 and 79.6 °C, each with
+no live limiting. The shorter route and smaller viewport still need
+sustained cooling or another physical device for a timing comparison.
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
