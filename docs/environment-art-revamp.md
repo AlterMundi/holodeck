@@ -2296,6 +2296,36 @@ reflected-light test, this constrains which existing lighting terms
 can explain the loss. The experiment does not measure every night
 pose or change the live material.
 
+### Night trail coverage at the reverse pose
+
+The exact browser from installed package `46931632b8af` ran on a
+physical Pi 5 V3D at the same reverse trail pose in Normal and Livianos,
+with the same 374 × 250 drawing buffer. A fixture-only shader probe
+displayed the local trail finish mask and the reflected-light mask as
+color channels. Another mode encoded positive world Z and the surface
+normal's alignment to radial up. The browser restored its usual
+shading after the captures.
+
+In Livianos, every terrain pixel in the existing near and middle
+tread sample rectangles read full mask and fill at the captured
+8-bit precision. The middle bank retained fill while its local trail
+finish mask read zero. In both far sample rectangles all 240 terrain
+pixels per rectangle read zero for both channels. Their positive-Z
+channel was also zero. That channel clamps negative values, so it
+does not recover signed coordinates. It places these samples below
+the authored local approach's world-Z start at 6 m. The local shader
+block uses world Z directly as its second approach coordinate.
+Other terrain color contributions can remain visible there.
+
+Normal shows the same sharp reduction in apparent coverage, but its
+cinematic output pass remaps the probe colors, so it supplies a visual
+comparison only. The Livianos baseline and restored crops matched
+exactly. In Normal, scene-wide draw counts varied across the captures
+despite the fixed camera. This is a coverage diagnostic at one pose,
+with no terrain lighting change or timing conclusion. Trail continuity
+outside the local approach and participant verification remain open
+in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ### Sky exposure and night trail contrast
 
 On physical Pi 5 V3D, an isolated fixture loaded the exact browser from
