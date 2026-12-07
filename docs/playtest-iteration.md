@@ -2369,6 +2369,27 @@ runs, with no physical mouse or touch input. Sectioned surfaces and
 intermediate frames remain outside this check.
 
 
+### Wheel anchor on a CAD section
+
+A follow-up with exact installed package `46931632b8af` on Pi 5
+Normal and Livianos used a closed synthetic cube with its horizontal
+section set to 35%. The probe read a triangle from the application's
+generated cap mesh and independently intersected it with the cursor
+ray. The measured point was inside the triangle. By geometry, the
+uncut front face would have been hit first at 1.514 m, above the
+1.382 m cut plane.
+
+With assisted framing already disabled, the point reprojected within
+one CSS pixel of its original position after a wheel input. The camera
+movement had a 6.12 cm forward component in both profiles, matching
+the forward travel calculated from the measured cap depth and the
+browser wheel delta. Using the generic orbit distance in that
+calculation gives 6.81 cm. Sampled camera orientation, aspect, FOV and
+zoom stayed fixed. These were fixture endpoints with an automated
+desktop wheel event and one closed model at one cut height. Physical
+wheel and touch input and other section geometries remain open in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
+
 ### First wheel with assisted framing
 
 The same exact package on Pi 5 in Normal and Livianos reproduced the
