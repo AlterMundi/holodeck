@@ -876,6 +876,26 @@ observer windows 40 each. The camera target changed in one step.
 Settling time, latency, physical camera input, high-speed flight and
 participant acceptance remain open.
 
+### Boosted-flight steering across the yaw boundary
+
+Two fixture identities on package `46931632b8af` repeated the
+heading changes with W and Shift held until the observer sampled
+the peer's `fly-fast` pose near the scripted target heading. The
+SwiftShader Livianos pilot
+started above 5 m of analytic terrain clearance. The Pi 5 V3D
+Normal observer sampled `fly → fly-fast → fly` for both changes.
+The last projected mesh headings were within 0.6° of their targets
+on both clients.
+
+Straight-line pilot displacement was 11.0–11.5 m between the start
+and pre-release samples and 5.4–7.1 m between the pre-release and
+last samples, an interval of 1.3–1.47 s. Release latency, peak speed
+and braking distance were outside this measurement. The observed
+visitor distance was 40.5 m at the final check. Avatar and companion
+scales both matched their starting values. The avatar remained
+loaded and the companion reported `visible: false`. Physical camera
+input and independent sign-in remain open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
