@@ -253,6 +253,15 @@ slow-state warning. The warning had disappeared before the
 planned Retry check, so that control was not used. The frame was
 not compared to a matched pre-loss Bridge image.
 
+A third run exercised Retry while the slow-state warning was
+still visible. In the active package the passage Retry action
+reloads the document. The fixture observed one new navigation
+after the click, no repeat passage POST, and the same confirmed
+exterior scope. The Bridge, avatar and toolbelt drew again with
+the passage prompt closed. This tests the offered recovery
+action with an admitted fixture identity. It leaves the
+same-document cabin rendering defect open.
+
 The fixture used an admitted test identity and intentional WebGL
 context loss. It did not test a production Home sign-in.
 
