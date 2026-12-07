@@ -2485,6 +2485,34 @@ was camera-relative and the experiment does not qualify a placement
 policy for continuous navigation. The prototype gives no physical
 GPU cost or participant acceptance. It was not installed.
 
+#### Root availability across the outward and return walk
+
+The exact `87acc6efb655` client advanced 12.52 m in world Z along
+the approach and returned to within 3.1 cm in the ground plane
+of the starting position. The Normal SwiftShader fixture recorded 22 checkpoints at
+stage boundaries and changes in the near or outer meadow instance
+lists. It keyed each root by its original toroidal UV pair. The
+fixture observed six distinct near lists containing 378–435 roots.
+At the return the ordered near and outer lists matched the start.
+
+| Root selection | Present at every checkpoint |
+| --- | ---: |
+| Near layer | 187 |
+| Either layer | 1,539 |
+| Near layer in the fixed strip behind the start | 0 |
+| Outer layer in the same strip | 263 |
+| Either layer in the same strip | 401 |
+
+The fixed strip is all submitted roots with an unwrapped torus
+longitude of less than 14 m along the major ring. Its boundary is
+about 4 m behind the starting point. Of the 401 persistent roots
+in this strip, 138 switched between near and outer. This measures
+draw-list membership rather than per-pixel visibility. The strip
+has no stable supply for an offscreen-donor policy restricted to
+the near layer. This does not establish that borrowing outer
+instances preserves appearance or the cost of the near mesh.
+The installed generator and rendering were not modified.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of

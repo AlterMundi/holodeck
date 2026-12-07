@@ -1830,7 +1830,10 @@ along the approach](environment-art-revamp.md#near-meadow-in-the-scene-along-the
 showed a local effect with the terrain in view. The [redistribution
 probe](environment-art-revamp.md#redistributing-existing-meadow-tufts-along-the-verge)
 placed additional clumps near the path at the same instance count.
-Continuous placement and physical cost remain unqualified.
+The [out-and-back root check](environment-art-revamp.md#root-availability-across-the-outward-and-return-walk)
+found no persistent near-layer roots in the fixed strip behind
+the start. A continuous placement policy and physical cost remain
+unqualified.
 Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the
