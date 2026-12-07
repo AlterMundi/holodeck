@@ -896,6 +896,20 @@ scales both matched their starting values. The avatar remained
 loaded and the companion reported `visible: false`. Physical camera
 input and independent sign-in remain open.
 
+A repeat on the same installed package read the pilot's game
+position in a page listener when the Chromium DevTools W key-up
+arrived. The straight-line displacement from that position to the
+last sample rounded to 1.265 m in each trial. The pilot remained
+in flight. The first position samples after which all later samples
+stayed within 10 cm of the final position were recorded 130.3 and
+202.9 ms after the listener timestamp. The observation windows
+extended 2.06 and 2.11 s after the event, with 32 and 34 post-release
+samples. The observer again sampled `fly → fly-fast → fly` in both trials.
+
+The earlier 5.4–7.1 m estimate came from separate trials and started
+at a sample collected before key-up. Exact stopping time, physical
+input latency and participant acceptance remain open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
