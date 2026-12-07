@@ -153,8 +153,12 @@ recorded duplicate morph allocations in the control run and none in
 the run that retained the restored getter. General material upload
 errors occurred in both traces.
 The [payload-identity trace](a2ui-migration.md#identifying-the-remaining-instanced-texture-uploads)
-matched the remaining failed material uploads to instanced matrix and
-bone textures. The binding repair remains open.
+matched the material-upload after-call errors to instanced matrix and
+bone textures. The [warm-cache comparison](a2ui-migration.md#resetting-the-instanced-material-cache-after-restoration)
+drained queued errors before uploads. It recorded fresh matrix errors
+in the control and none in the local cache-reset arm. Bone uploads in
+the control added no fresh error codes. Production
+repair and visual verification remain open.
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

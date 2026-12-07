@@ -765,10 +765,11 @@ renderer getter using the same browser diagnostic. It identified
 failed upload payloads by exact typed-array identity against the
 image data in five scene texture fields: `matricesTexture`,
 `boneTexture`, `colorsTexture`, `materialColorsTexture` and
-`uniformsTexture`. Each of the 29 rejected general material calls
-matched one `InstancedMesh2` texture.
+`uniformsTexture`. All 29 general-material calls with a nonzero after-call error code
+matched one `InstancedMesh2` texture. This trace read one error flag
+before each upload, so the after-call codes can include queued errors.
 
-| Source matched by payload identity | Rejected uploads | Last recorded allocation of the bound texture |
+| Source matched by payload identity | Nonzero after-call codes | Last recorded allocation of the bound texture |
 | --- | ---: | --- |
 | `matricesTexture`, 64 × 64 | 15 | `texStorage2D` RGBA32F at 12 × 12 |
 | `boneTexture`, 632 × 632 | 14 | `texImage2D` RGBA16F at 1536 × 2048 |
@@ -778,9 +779,34 @@ uniforms. The recorded stacks for both payloads reached the bundle's
 general material-uniform uploader. The earlier direct skeleton upload
 had a different stack.
 The probe substituted the fresh getter on 160 attempts to reassign
-the exact old getter. This locates the remaining failed uploads even
-when the restored getter is kept. The reason for the mismatched
+the exact old getter. This identifies the uploads with nonzero after-call codes while the
+restored getter is kept. The reason for the mismatched
 bindings and the production repair remain open.
+
+#### Resetting the instanced material cache after restoration
+
+Two local SwiftShader runs on `3bb32179245d` first confirmed a warm
+cache on the `InstancedMesh2` object with 64 × 64 matrices and 632 × 632
+bone data. Both kept the new renderer getter after restoration. The
+second also cleared the object's material property maps and cached
+base getter on the world-context restore event. Neither changed the
+instance buffer or texture data.
+
+The trace drained queued WebGL errors before each instrumented call
+and read the next error immediately afterwards. In the warm control,
+13 matrix uploads returned `INVALID_VALUE` after the call, with a bound
+texture last recorded at 12 × 12. After resetting the cache, all
+14 recorded matrix calls that had queued errors were bound to a texture
+last recorded at 64 × 64, and none added a fresh error code. The control
+still attempted to reassign the exact old getter 140 times. The cache
+reset recorded no such assignments. In the control, 24 bone uploads
+had a queued error before the call and produced no fresh code.
+
+The per-call drain separates the fresh matrix upload errors in the
+control from codes already pending in the renderer. Both runs kept
+one Conversation iframe. The fixture inserted text during loss and
+after restoration in both runs. A production
+repair and rendered-scene verification remain open.
 
 ## Passage artwork during fallback and retry
 
