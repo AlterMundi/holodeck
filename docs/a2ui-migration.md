@@ -373,7 +373,7 @@ isolated Pi 5 Livianos candidate, the circular map survived a
 complete reload with the same exterior scope and less than 1 mm
 of position drift. The client build and 751 local tests passed
 with seven skipped. Opus 5.5 High reviewed the source diff.
-The protected release has not been changed.
+The [protected release](STATUS.md#minimap-format-persistence--2026-12-07) now serves that exact browser.
 
 ## Matter worktable during renderer recovery
 

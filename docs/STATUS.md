@@ -1,5 +1,22 @@
 # Current MVP work
 
+## Minimap format persistence · 2026-12-07
+
+Protected package `46931632b8af` selects browser `7d340a97edd2`
+from [PR #276](https://github.com/AlterMundi/holodeck/pull/276),
+merge `178f6e2`. The installed rollback is `6666aca875fd`.
+The package changes only the browser payload and its manifest
+digest. Readback matched all 104 payloads and the served decoded
+browser. The receiver removed the manifest's trailing newline.
+The world run, edition and receiving configuration were unchanged,
+and HTTPS still redirects to shared Home sign-in.
+
+Pi 5 Livianos preserved the circular exterior map through a
+full reload in the exact browser candidate. Opus 5.5 High reviewed
+the source, local tests passed (751 passed, seven skipped), and
+GitHub CI passed at the pull request head. Signed-in participant
+and native handset acceptance remain open.
+
 ## Protected browser continuity · 2026-12-07
 
 The receiver selects package `6666aca875fd`, browser `6c1797563b72`,
