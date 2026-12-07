@@ -1736,10 +1736,14 @@ bytes passed to WebGL `ARRAY_BUFFER bufferSubData` fell from
 bytes rather than hardware bus traffic. The geometry counters
 were not identical across the separately sampled frames.
 
-The 21 focused tests and browser build passed. Different starting
+In V3D Livianos the candidate ran first. Six refills matched the
+far plant counts and positions within 0.17 m. Both clients drew
+zero near plants, but only the candidate left the unused near
+buffer version untouched. The medians fell from 507,528 to 91,686
+submitted bytes. The browser build, 743 local tests and PR CI
+passed on the current tree (11 local skips). Different starting
 thermal states and a single arm per version leave cadence unresolved.
-Livianos on physical hardware and the actual Opus 5.5 High review
-remain open. Production is unchanged.
+The required Opus 5.5 High review and release remain open.
 
 ## Cave spur junction at walking height
 
