@@ -26,9 +26,10 @@ function silhouette(name,draw){
 
 export function companionLoadingMesh(mosaic){
   const ceramic=mosaic?0xd9cfc1:0xe9e5dd,brass=0xa57543,dark=0x252a30,teal=0x1e646b,cyan=0x91e4eb;
+  const helmet=mosaic?0x65513a:ceramic;
   return silhouette('Navegante loading silhouette',add=>{
     const box=(w,h,d,color,x,y,z)=>add(new BoxGeometry(w,h,d),color,x,y,z);
-    add(new IcosahedronGeometry(.235,1),ceramic,0,1.04,0);
+    add(new IcosahedronGeometry(.235,1),helmet,0,1.04,0);
     box(.29,.09,.073,dark,0,1.06,.197);
     for(const side of [-1,1]){
       const x=side*.115;
