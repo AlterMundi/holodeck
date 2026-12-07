@@ -92,6 +92,15 @@ and 26 px vertically. This exercises a CSS safe-area change without
 a viewport resize. It does not measure native mobile browser behavior
 or overall frame time.
 
+The existing #126 patch also passed that fixture when carried onto
+the current client source in [candidate b42bffa](https://github.com/AlterMundi/holodeck/commit/b42bffa).
+The unmodified source rebuilt byte-identically to the published client.
+The isolated fixture replaced only the Brotli client. Its dock moved
+58 px right and 26 px up at 667 × 375 after one inset read, before
+any viewport resize. The read count then remained stable. The client
+build and 12 focused tests passed. This is a candidate validation on
+Pi 5 with touch emulation. Opus 5.5 High review and release remain open.
+
 ## Room map during renderer recovery
 
 The spatial toolbelt offers Topics during ordinary navigation and at the
