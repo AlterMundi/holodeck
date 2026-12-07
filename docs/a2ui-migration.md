@@ -892,6 +892,33 @@ pinned clock and buffer matched within each run. This is a
 higher-resolution fixture with forced shadows. Production recovery
 and natural higher-tier behavior remain open.
 
+#### Shadow controls and the restored renderer
+
+The SwiftShader probe observed Three replace its shadow-map object
+during WebGL restoration. The probe forced shadows on at a 374 × 250
+buffer, then switched the current object off for a second capture,
+before loss and after the combined cache reset and cube rebuild.
+The usual grass and path crops had zero pixels that darkened by at
+least 15 summed RGB levels with shadows on. Broader regions responded,
+but only 10–12% of the union of detected darkened pixels overlapped
+before and after recovery in the three sampled regions. The result
+does not establish recovery of an individual cast-shadow shape.
+
+A separate SwiftShader run exercised the existing graphics-setting
+change handler on the exact selected bundle. Before loss, the
+Livianos → Normal → Livianos sequence changed the active renderer's
+shadow flag off → on → off. The probe returned to Normal immediately
+before loss and recorded shadows enabled. It recorded shadows
+disabled after the first restored frames and before the second
+selection sequence. During the second sequence, the URL entered and
+left Livianos as expected and the original shadow object still
+followed off → on → off. The current renderer's shadow flag stayed
+off throughout. Camera, player position, pinned clock and the
+374 × 250 buffer matched at the pre-loss and post-restore samples.
+The fixture recorded zero page errors. The pixel-budget closure
+writes the shadow object it captured at installation. Rebinding the
+policy and checking the settings on a physical device remain open.
+
 ## Passage artwork during fallback and retry
 
 Pi 5 V3D Chromium fixtures ran the exact installed package
