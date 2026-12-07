@@ -926,6 +926,22 @@ Both browsers stayed in the exterior scope. The visibility flag was
 verified at one re-entry, with its appearance in motion, physical
 input and independent sign-in still open.
 
+A second Pi 5 Normal fixture run captured the observer's scene on both
+sides of the threshold in a dark exterior. The last hidden
+sample was at 30.08 m and the first with `visible: true` was at
+29.92 m. The companion logged no main scene mesh draws during the
+sampled hidden interval. After the crossing it drew with the active world camera.
+Both screenshots show the Explorer. The second shows the companion
+beside it, with the same companion root UUID and scale recorded
+across the crossing.
+
+The root jumped 29.39 m between the last hidden and first visible
+samples. Over the 74 visible samples that followed, including the
+first, the probe recorded a constant world root position. This
+describes one reappearance next to the Explorer with the tracking
+camera. Re-entry across wider motion conditions and independent
+sign-in remain open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
