@@ -2361,6 +2361,32 @@ The test kept the same draw submissions because it changed vertex
 positions within existing instances. It provides no GPU timings or
 participant evidence. The isolated shader was never installed.
 
+#### Isolated silhouette at the lower approach
+
+The same exact software-rendered client drew the 36 existing tufts
+by themselves into a 374 × 250 binary mask, using the lower-approach
+camera and the mesh's world and instance transforms. The offscreen
+pass used a white shader output on a cleared RGBA target, marking
+a pixel when its red channel exceeded 127. The rest of the scene
+was absent. The four masks were rendered synchronously from one
+camera state.
+
+| Variant | Pixels covered | Added vs. baseline | Removed vs. baseline |
+| --- | ---: | ---: | ---: |
+| Baseline | 111 | 0 | 0 |
+| Height ×1.45 | 164 | 91 | 38 |
+| Height ×1.45 and spread ×1.28 | 191 | 96 | 16 |
+| Baseline repeated | 111 | 0 | 0 |
+
+The repeated baseline mask matched byte for byte. The combined scale
+raised the silhouette coverage by 80 pixels, from about 0.12% to
+0.20% of the offscreen frame. This establishes that the scale changed
+the projected geometry, while putting the small potential coverage in
+context. The mask omits occlusion by the rest of the world, shading,
+and motion. It provides no physical performance or visibility result
+for the composite scene. The isolated pass made no change to the
+installed build.
+
 ### Later night-terrain concept against the exterior captures
 
 The November 26 Holodeck conversation included a night terrain view of

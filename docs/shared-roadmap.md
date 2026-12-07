@@ -1822,8 +1822,9 @@ circular map treatments. The [fixed-pose terrain haze comparison](environment-ar
 lightened the distant ridge with little change to the sampled
 foreground. The [trail tuft silhouette comparison](environment-art-revamp.md#silhouette-of-the-existing-trail-side-tufts)
 kept the same draw submissions, while motion between the unchanged
-frames obscured the scale adjustment. Near vegetation and woodland layering
-remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
+frames obscured the scale adjustment. The [isolated mask](environment-art-revamp.md#isolated-silhouette-at-the-lower-approach)
+confirmed small absolute coverage at one lower-approach pose.
+Near vegetation and woodland layering remain open in [#25](https://github.com/AlterMundi/holodeck/issues/25).
 The [walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
 found a faint main tread in the physical Livianos night frame beyond the
 turn. The corrected Pi 5 walk reached the spur in both profiles. The
