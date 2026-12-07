@@ -2387,10 +2387,20 @@ camera pose reproduced the final screen position within one CSS pixel
 in both profiles. This isolates the screen-space discrepancy to the
 change of projection at the sampled endpoints.
 
-This fixture sampled the endpoints. It has no no-wheel control and does
-not distinguish an animated slide from an immediate shift. It used no
-production participant. The assisted-to-manual handoff remains open
-in [#17](https://github.com/AlterMundi/holodeck/issues/17).
+A follow-up on Pi 5 Normal sampled the main-world camera projection
+after draw submission. One run per motion preference used matching
+initial camera, viewport, CAD point and delivered wheel event. The
+projected point stayed under the cursor through roughly 0.9 s of
+pre-wheel observations in each run. With
+default motion, the first post-event draw still projected the anchor
+to its original pixel. Three subsequent draws had intermediate
+positions before the point reached its final position 477 CSS px
+away. With the browser reduced-motion preference emulated, the first
+post-event draw already projected the point 477 CSS px away and no
+intermediate positions were sampled. These are renderer observations,
+without measuring presentation, input latency or real participants.
+The assisted-to-manual handoff remains open in
+[#17](https://github.com/AlterMundi/holodeck/issues/17).
 
 ## Miniature flight controls
 
