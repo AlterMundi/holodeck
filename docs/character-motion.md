@@ -716,6 +716,26 @@ Normal and narrows the discrepancy to the base movement state and
 the rendered remote transform. It is fixture evidence and does not
 measure latency over the production transport.
 
+### Where the ordinary jump changes to idle
+
+A read-only probe on the pilot in the active-package fixture sampled
+the movement state prepared for transmission. In all three jumps it
+changed from air to idle while the pilot still reported unsupported
+and descending, 81.6–82.5 cm above the ground. The separate Pi 5
+Normal observer switched to idle at 81–82 cm above rest. The switch
+therefore occurs before transmission. The observer does not originate
+that choice.
+
+The toroidal controller records support, height and vertical
+velocity before assigning the result of the MML animation selector to
+its network state. The selector allows an unsupported air pose above
+20 cm on ascent, but requires 180 cm on descent. These jumps remain
+below the descending threshold. The selector also supplies the local
+animation mixer. The pilot sampled transitions coarsely, with
+283–533 ms between the adjacent air and idle frames. Those intervals
+do not measure exact transition timing or network latency. No
+animation code was changed.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
