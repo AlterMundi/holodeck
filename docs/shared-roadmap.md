@@ -462,7 +462,8 @@ temperature before increasing vegetation density or changing the selected packag
 The [packed meadow upload candidate #125](environment-art-revamp.md#active-meadow-upload-ranges-on-the-current-client)
 preserved two fixture visitors' shared outdoor run and independent movement.
 The receiver with V3D ran Normal and the separate Chromium software
-renderer ran Livianos. The candidate remains outside the release.
+renderer ran Livianos. The [repeated Pi 5 walks in Normal](environment-art-revamp.md#normal-walking-cadence-with-active-meadow-ranges)
+leave any user-visible cadence gain unverified. The candidate remains outside the release.
 
 Paired-house return and reopening the saved exterior camera are deployed
 and qualified on Chromium and Raspberry Pi 5 with synthetic actors.

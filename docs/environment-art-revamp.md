@@ -1766,6 +1766,38 @@ This checks presence and independent movement with the packed
 candidate. The visitors used fixture authentication, so independent
 production sign-in and sustained rendering cadence remain open.
 
+### Normal walking cadence with active meadow ranges
+
+On physical Pi 5 V3D, the published browser and the packaged #125
+candidate were compared in both orders. A later candidate visit
+started at 82.9 °C. The first attempt at its reverse control started
+with the board's thermal limit active and its result was discarded.
+An unintended software rerun of that control was excluded. The cooler
+candidate–published repeat started each visit below 77 °C and ended
+with the thermal limit active at 85.1 °C and 84.5 °C, respectively.
+Each accepted visit started in a fresh Chromium profile and walked
+the route twice with Normal terrain and the same 517 × 346 drawing
+buffer. Frame callback intervals were measured between the 4 m and
+26 m marks. Each walk covered at least 38 m and seven field refills.
+
+| Visit | Browser | Start temperature | Median intervals by walk (ms) | p95 intervals by walk (ms) |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Published | 74.7 °C | 50.0 / 49.8 | 90.3 / 116.7 |
+| 2 | Candidate | 75.7 °C | 50.0 / 55.2 | 89.2 / 101.8 |
+| 3 | Candidate | 82.9 °C | 50.0 / 61.3 | 106.2 / 151.6 |
+| 5 | Candidate | 76.8 °C | 50.0 / 60.6 | 101.7 / 102.9 |
+| 6 | Published | 76.3 °C | 57.8 / 62.1 | 106.5 / 148.6 |
+
+Across the four cooler visits, the median of the four walk
+medians per browser was 53.9 ms for published
+and 52.6 ms for the candidate. The medians of the walk
+p95s were 111.6 and 101.8 ms. These are browser
+animation callback intervals. The sample has too few visits to
+characterize display presentation or a sustained user-visible
+cadence gain. Thermal limits during the walks were not continuously
+sampled. The lower submitted buffer bytes remain a separate
+measured result.
+
 ### Cold sky atlas on the current browser
 
 The existing [#106 bitmap-loading patch](https://github.com/AlterMundi/holodeck/pull/106)
