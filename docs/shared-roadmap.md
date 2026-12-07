@@ -1797,8 +1797,11 @@ the night contrast work to the outer routes after matched longer
 movement and independent visitor checks. The [later night terrain comparison](environment-art-revamp.md#later-night-terrain-concept-against-the-exterior-captures)
 shows the November 26 concept's lamp-lit path to the house and the
 separation between foreground vegetation, conifers and the far ridge.
-The first three selected
-Gemini frames are still unlocated. The
+The first three selected Gemini frames are still unlocated. The
+[walking-height check](environment-art-revamp.md#reading-the-spur-at-walking-height)
+found a faint main tread in the physical Livianos night frame beyond the
+turn. The aligned spur retained a readable foreground strip in the
+separate software-rendered run. The
 [dry coastal spur trial](environment-art-revamp.md#dry-coastal-spur-and-inner-lookout-trial)
 improves night separation at the opposite bank and inner lookout on Pi 5.
 The optimized trial preserves the visible mask and passed a matched

@@ -2272,6 +2272,28 @@ fixture have different scenes and cameras. The fixture views leave the
 facade, lighting continuity to a destination and participant acceptance
 open.
 
+### Reading the spur at walking height
+
+An isolated Pi 5 V3D fixture verified the installed `46931632b8af`
+manifest and decoded client in both graphics profiles. Keyboard travel
+from ring coordinate 65 reached 82.1–83.1 along the main tread for the
+day and night samples, past the spur entrance. Grass edges define the
+main tread in the Normal night frame. The main tread is faint in the
+Livianos night frame. The probe held W during its screenshots and the
+later shots landed outside the trail mask. These physical runs do not
+show the turn onto the spur.
+
+A Chromium/SwiftShader repeat used the same package, released W before
+each capture, and moved the junction threshold from 78.6 to 78.1.
+In Normal and Livianos, both day and night samples reached the spur about
+four meters off the main tread, where the sampled trail mask was 1.
+From this aligned view, the foreground strip remained visible at night,
+while its contrast weakened toward the trees. The local and physical
+runs used different renderers and camera poses. Local Normal also used
+a larger drawing buffer for the initial daylight sample. The revised
+walk and its arrival lighting still need a physical repeat. The runs
+provide no frame-rate comparison.
+
 ### Night contrast along the reverse view
 
 Rectangles sampled at the same pixel coordinates in the reverse view
