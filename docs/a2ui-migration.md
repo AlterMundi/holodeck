@@ -265,6 +265,24 @@ same-document cabin rendering defect open.
 The fixture used an admitted test identity and intentional WebGL
 context loss. It did not test a production Home sign-in.
 
+#### Bridge appearance after a confirmed return
+
+Two Pi 5 Livianos runs on active package `6666aca875fd` returned
+from the same topic cabin to the Bridge. The first returned without
+losing either context. The second lost both, restored them, then
+used the same exit. Both completed one passage. After the passage
+HUD closed, the two captures matched avatar position, camera
+position and rotation, and viewport dimensions exactly. The world
+clock was not frozen between runs.
+
+The restored scene drew the furniture, canopy and avatar, but
+materials were visibly darker. Mean display luma on a starboard
+wall crop fell from 27.89 to 8.45 on a 0–255 scale, and a canopy
+crop fell from 138.86 to 110.29. The screenshot does not identify
+which lighting or material input changed. It confirms that
+control recovery, confirmed arrival and visible scene recovery can
+all succeed while the appearance differs from the ordinary return.
+
 ### Outdoor minimap and touch locomotion
 
 On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
