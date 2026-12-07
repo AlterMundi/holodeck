@@ -90,8 +90,10 @@ desktop control. The physical Livianos approach shows the same blank
 world after restoration in both the installed package and the GPU
 terrain candidate. Rebuilding the environment cube recovered the isolated
 cabin image pixel-for-pixel. The same diagnostic in the installed client
-left the cabin degraded and the cube texture handle invalid. Visible
-scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
+left the cabin degraded and the cube texture handle invalid. In the desktop
+fixture, replacing that cube and forcing affected materials to select valid
+programs brought back the arches and hatch. Shading still differed and the
+draw trace still showed invalid texture bindings. Visible scene recovery stays open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16#issuecomment-7467212405).
 
 The [Settings recovery release](STATUS.md#settings-recovery-during-webgl-loss--2026-12-06)
 first served in `a07f694cdaf4` with `3f5f95541f42` for rollback. The
