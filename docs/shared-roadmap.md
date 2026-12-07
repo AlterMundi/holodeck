@@ -29,8 +29,10 @@ and participant checks in [motion #21](https://github.com/AlterMundi/holodeck/is
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
-route on the current package. Track the thermally limited Normal cost and
-the remaining landscape review in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+route. The [Pi 5 missing-model check](environment-art-revamp.md#walking-the-approach-when-the-planting-fails-to-load)
+verifies the approach stays walkable with all three Sand3D models unavailable.
+Track the thermally limited Normal cost and the remaining landscape review
+in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)
 covers project, piece, cut and input handoff across both renderers.

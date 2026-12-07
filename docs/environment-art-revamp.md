@@ -1583,6 +1583,24 @@ independent test identity. A visit by an independently signed-in
 participant and a wider landscape review remain open in
 [#25](https://github.com/AlterMundi/holodeck/issues/25).
 
+### Walking the approach when the planting fails to load
+
+The package served at the receiver was `95ec7abfa3e3` with browser
+`6781f90ed96d`. A Pi 5 fixture used that exact browser in Normal on
+Broadcom V3D at 860 × 520. The fixture returned HTTP 404 for all three
+Sand3D models. It rendered the regular terrain and meadow with zero
+Sand3D batches. The avatar walked from 9.50 m to 32.65 m along the
+approach axis and returned to 8.00 m. It stayed in the exterior and
+the same document throughout. Height at the three recorded endpoints
+matched to within 0.001 m. The test used a fixture identity and
+checked locomotion through the missing-model case.
+
+A software-rendered Normal control received input but reached only
+22.25 m within the 36-second outbound window. The physical pass
+establishes route continuity under asset failure. A matched hardware
+frame-time comparison in motion remains open in
+[#25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
