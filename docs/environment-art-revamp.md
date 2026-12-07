@@ -2224,3 +2224,27 @@ fill intensity would therefore have no measured effect there. This
 ablation isolates the current fill term at one viewpoint in Livianos.
 It does not isolate what produces the remaining far contrast or qualify
 a change to the coverage mask.
+
+### Aerial perspective and grazing-angle attenuation
+
+At the same reverse night pose, a second Livianos Pi 5 V3D fixture
+independently masked the terrain's aerial-perspective blend and its
+view-angle darkening. It used the exact protected browser bytes and
+applied two probe uniforms in memory. Camera coordinates, drawing
+buffer, draw calls and triangle counts matched across four frames.
+Restoring both terms reproduced every measured crop value.
+
+| Terrain lighting | Near contrast | Middle contrast | Far contrast |
+| --- | ---: | ---: | ---: |
+| Unchanged | 37.30 | 15.27 | 3.91 |
+| Aerial-perspective blend masked | 37.37 | 15.41 | 4.64 |
+| Grazing-angle darkening masked | 37.97 | 15.29 | 3.58 |
+
+With grazing-angle darkening disabled, the far tread brightened from
+17.38 to 21.49 display luma levels and the bank brightened from
+13.47 to 17.91. Contrast fell slightly. Masking aerial perspective
+increased far contrast by 0.73 levels. Neither comparison restored
+the near-to-far loss observed from this position. Together with the
+reflected-light test, this constrains which existing lighting terms
+can explain the loss. The experiment does not measure every night
+pose or change the live material.
