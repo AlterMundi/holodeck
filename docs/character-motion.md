@@ -771,6 +771,26 @@ independent fixture identities in the same exterior space, with 65 and
 233 samples respectively. These observations cover the base mixer.
 Exact switch times, signed-in acceptance and a product repair remain open.
 
+The same installed package also exercised three ordinary moving
+jumps. The pilot held W, waited for the network walking state, then
+pressed Space and kept W held until the controller reported support again. In each trial a sampled
+unsupported descent showed walking in the pilot's network state and
+at least 90% effective weight on the running walking action. The first
+such sampled action weights were at 38–62 cm of controller-reported height.
+
+On the Pi 5 Normal observer, the first sample after a received air
+state with a received walking state, a walking clip and at least 90%
+effective weight on the running walking action showed 74–76 cm of
+received radial height above the analytic torus terrain. Its rendered
+mesh root was 53–58 cm above that terrain at the sampled positions.
+These are root heights relative to the terrain function, with the
+separate pilot support flag measured only in the pilot. The comparison
+does not mark the exact contact frame or infer transport timing.
+The two distinct fixture identities shared the exterior and kept their
+avatar and companion scales. In standing and moving jumps alike,
+the pilot's base mixer played a ground action at high weight while
+the controller still reported no support.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's

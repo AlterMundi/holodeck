@@ -30,6 +30,10 @@ signals. Follow independently signed-in acceptance and the remaining
 remote landing work in [motion #21](https://github.com/AlterMundi/holodeck/issues/21).
 The [jump mixer check](character-motion.md#ordinary-jump-base-animation-weights)
 confirmed the early idle blend in the pilot and a separate Pi 5 observer.
+With W held through takeoff and descent, the moving-jump fixture also
+showed the walking blend while the pilot reported no support. The
+observer's rendered root was 53–58 cm above the analytic terrain at
+the sampled walking weights.
 
 The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after-the-explorer-landing-update)
 confirms the existing approach planting and the zero-download Livianos
