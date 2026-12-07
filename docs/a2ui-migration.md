@@ -566,6 +566,33 @@ returned to within 1 mm of its prior position. This checks
 browser-local preference isolation with emulated touch.
 Independent Home sign-ins and native phone input remain open.
 
+## Passage artwork during fallback and retry
+
+Pi 5 V3D Chromium fixtures ran the exact installed package
+`46931632b8af` in Normal and Livianos. Each used the ordinary exit
+from the isolated, archived Matter chamber. The fixture let the server
+commit the exterior arrival, then held back its response. The cyan
+and brass portal stayed visible under the waiting and retry states.
+The first Normal screenshot shows the smaller, left-aligned spatial
+status. A later screenshot shows the larger, centered browser
+status. The screenshot and DOM observations were sequential and
+could straddle the handoff.
+
+Emulating reduced motion during the held passage changed the three
+sampled CSS animation names to `none` in both profiles. The browser
+presented a single live status element with the waiting or slow-load
+message. The slow message and keyboard retry appeared in the browser
+lane in both runs, with reduced motion active. The probe explicitly
+focused that button. Enter reloaded to the committed exterior with
+one passage POST in each run.
+
+This follow-up exercised the fallback retry, without forcing context
+loss after it appeared. Native retry and automatic focus transfer
+remain outside these runs. The smaller spatial status and the change
+in alignment on fallback are still visible in the image comparison.
+Participant acceptance with signed-in accounts stays open in
+[HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics

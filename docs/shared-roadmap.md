@@ -223,6 +223,12 @@ original astral art and the mounted chat readable alongside a slow
 passage. Native and browser recovery use the original committed move.
 The wider visual route and participant acceptance stay open in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+The [installed fallback retry repeat](a2ui-migration.md#passage-artwork-during-fallback-and-retry)
+keeps the portal artwork and retrieves the committed destination after
+one passage POST in each physical graphics profile. The desktop
+fixture observed the layout shift from the spatial status to the
+browser status. Native retry and real participant checks remain open.
+
 The [stable cinematic shading release](https://github.com/AlterMundi/holodeck/pull/151)
 first served in `5dfc343f3eaf` with `07f180be988e` retained for rollback. The matched
 physical Matter study isolated moving ambient-occlusion samples in Normal
