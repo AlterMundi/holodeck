@@ -34,6 +34,10 @@ With W held through takeoff and descent, the moving-jump fixture also
 showed the walking blend while the pilot reported no support. The
 observer's rendered root was 53–58 cm above the analytic terrain at
 the sampled walking weights.
+The [sampled yaw boundary check](character-motion.md#ground-steering-across-the-yaw-boundary)
+exercised two 60° heading-target changes on the ground with W held.
+The sampled mesh orientations showed no wrap-sized step in either
+fixture view. Direction between samples and visual settling remain open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

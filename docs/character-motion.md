@@ -832,6 +832,30 @@ captures. A direct visual landing check should track the boots. The
 vertex sample does not establish contact across the whole sole or
 identify the exact plant frame.
 
+### Ground steering across the yaw boundary
+
+The isolated fixture used all 104 verified server payloads from
+installed package `46931632b8af`. Both browsers also verified the
+decoded client bundle (SHA-256 prefix `6df387f37785`). Chromium W
+key events moved the SwiftShader Livianos pilot while the probe set
+camera-heading targets from 150° to 210° and back, one trial each
+way. A Pi 5 V3D Normal observer used a separate fixture identity in
+the same exterior.
+
+For each browser the analysis window starts at the last sampled
+network heading within 0.5° of the starting target before wrapping
+and ends at the first such sample of the destination after wrapping.
+The raw heading samples jump about 303° on the pilot and 310° on
+the observer at the representation boundary. Using the shortest
+signed difference, the sampled network steps sum to +60° and
+−60°, consistent with the selected endpoints. Over three to six
+samples per window the largest unsigned orientation difference
+between adjacent sampled mesh quaternions was 19.0° on the pilot
+and 5.3° on the observer. The snapshots do not establish the
+direction taken between frames or the final settled orientation.
+Physical camera input, flight turns and signed-in acceptance remain
+open.
+
 ## How companions follow remote players on the torus
 
 The receiver computes the peer companion's heading from the observed player's
