@@ -1688,6 +1688,16 @@ reproduced the original sample values. The existing control changes
 celestial brightness in this view and leaves the low horizon
 contrast unresolved.
 
+A reversible shader probe in the published Livianos client
+isolated the terrain material's own distance haze. It multiplied
+only that term by 1, 0, and 1 in the same Pi 5 V3D scene. The
+meadow horizon contrast rose from 0.55 to 0.85 L* when the term
+was disabled, still close to the sky. The path contrast changed
+from 6.88 to 6.91 L*. The restored values matched the first
+capture, with identical camera, draw counts and triangles.
+This test rules out that haze term alone as the cause of the
+near-invisible silhouette in the sampled view.
+
 ## Cave spur junction at walking height
 
 The current terrain already reserves the turn from the main path toward
