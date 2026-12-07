@@ -103,8 +103,10 @@ change. Draw records included the three adjusted materials in both
 profiles. Visual continuity on a revised owner edition remains open.
 The [exported court palette candidate](environment-art-revamp.md#exported-casa-linterna-court-palette-candidate)
 retains the near and collision artwork exactly and changes three
-distant material colors. Owner selection and signed-in acceptance are
-still open.
+distant material colors. [Draft #280](https://github.com/AlterMundi/holodeck/pull/280)
+targets the author branch. The fixture rehearsal selected the candidate
+and restored the previous exterior, covering the asset digests and
+denial to an uninvited fixture identity. Owner publication and signed-in acceptance remain open.
 In an isolated pilot selector diagnostic, all ten sampled unsupported
 descent frames retained air. The observer's first sampled non-air state
 was near the analytic floor, with a remaining mismatch in the rendered root.

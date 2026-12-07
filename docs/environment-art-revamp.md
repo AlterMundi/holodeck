@@ -2097,6 +2097,23 @@ into the distant GLB. The existing published edition remains the
 production reference. This candidate still needs the owning
 publication and an independent signed-in visit.
 
+The [draft source change #280](https://github.com/AlterMundi/holodeck/pull/280)
+targets the Casa Linterna author branch. A local receiving rehearsal
+staged both manifests and all four distinct GLBs by digest, then
+started the same packed server `ade92ce6d607` three times with one
+fixture state directory. It selected `2e67ade32f80`, then `59d5a3f0c81d`, and
+restored `2e67ade32f80`.
+
+An admitted fixture identity read all three current assets and their
+exact digests matched in each start. Requests for the other edition's
+distant digest returned 404, and an uninvited fixture identity
+received no descriptor and three asset 404s. The exterior destination,
+placement and distance thresholds matched on all three starts. The
+house checkpoint matched byte for byte before and after, and the last
+HTTP readback reproduced the first.
+This exercises selection and rollback in a fixture with staged bytes.
+Production publication and actual visitor acceptance remain open.
+
 ### Retained meadow orientations on the current client
 
 The runtime change from [draft #123](https://github.com/AlterMundi/holodeck/pull/123)
