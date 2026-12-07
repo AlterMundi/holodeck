@@ -65,7 +65,10 @@ The [Sand3D receiving recheck](environment-art-revamp.md#receiving-recheck-after
 confirms the existing approach planting and the zero-download Livianos
 route. The [Pi 5 missing-model check](environment-art-revamp.md#walking-the-approach-when-the-planting-fails-to-load)
 verifies the approach stays walkable with all three Sand3D models unavailable.
-Track the thermally limited Normal cost and the remaining landscape review
+The [fixed-pose draw comparison](environment-art-revamp.md#fixed-pose-sand3d-draw-cost-on-the-installed-build)
+confirms three extra calls and 12,916 triangles in Normal. Every
+timing arm overlapped thermal limiting even though the board began
+unthrottled. Track sustained cost and the remaining landscape review
 in [biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
 
 The [Matter renderer recovery check](a2ui-migration.md#matter-worktable-during-renderer-recovery)

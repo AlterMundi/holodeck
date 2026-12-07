@@ -1651,6 +1651,32 @@ three readings over 24 seconds were 81.2, 81.2 and 79.6 °C, each with
 no live limiting. The shorter route and smaller viewport still need
 sustained cooling or another physical device for a timing comparison.
 
+### Fixed-pose Sand3D draw cost on the installed build
+
+A Pi 5 V3D Normal fixture used all 104 verified payloads from installed
+package `46931632b8af` (browser `7d340a97edd2`). One session held the
+approach camera and toggled only the layer masks of the existing three
+plant batches. The four arms were masked, visible, visible, masked. All
+arms recorded a 211 × 138 drawing buffer, identical camera endpoints
+and a stationary avatar. Both conditions kept the plant models loaded.
+
+The renderer counters read after `composer.render` reported 251 draw
+calls and 869,762 triangles with the batches masked, and 254 calls
+and 882,678 triangles with them visible. The counts held across every
+sampled render in the four arms. The difference at this pose was
+three draw calls and 12,916 triangles.
+
+The board was at 74.1 °C with no live flags before the browser started.
+The first arm began at 81.5 °C with no live flags, then finished with
+the soft temperature limit flag active. The remaining three arms
+started and ended with that flag active. Samples reached 85.35 °C,
+and V3D samples ranged from approximately 500 to 960 MHz. The frame
+intervals and the 3–4 GPU timer results per arm are excluded from the
+comparison. There is no eligible stationary timing pair. This run qualifies the
+draw delta at one viewpoint in Normal. Sustained walking cost,
+Livianos timing, wider placement and signed-in acceptance remain in
+[biomes #25](https://github.com/AlterMundi/holodeck/issues/25).
+
 ## Woodland readability at night
 
 The selected exterior fixture used the exact package `4b3b3d979999` on
