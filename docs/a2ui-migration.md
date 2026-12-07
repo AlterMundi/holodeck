@@ -94,6 +94,23 @@ the same room. The [protected release](STATUS.md#room-map-recovery-during-webgl-
 has the fix. Participant acceptance remains in
 [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
 
+### Outdoor minimap and touch locomotion
+
+On the current package `95ec7abfa3e3` (browser `6781f90ed96d`),
+Chromium used physical Pi 5 V3D and a compact touch-emulated viewport.
+A touch drag on the movement control moved the avatar before the
+exterior minimap opened. The same gesture moved it zero metres
+while the map held focus, and a fresh drag moved it again after
+closing via the map's spatial control. This passed in Normal and
+Livianos. Both runs kept the exterior scope and same browser
+document.
+
+The Normal run also rotated the open map from 667 × 375 to 375 × 667
+and back. The map stayed open and the portrait close control
+remained within the viewport. These fixture checks use emulated
+touch and viewport rotation. Physical phone input remains open
+in [HUD #16](https://github.com/AlterMundi/holodeck/issues/16).
+
 ## Matter worktable during renderer recovery
 
 The active Matter worktable keeps its project, part and cut while graphics
