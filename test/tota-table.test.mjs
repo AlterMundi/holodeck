@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import express from 'express';
+import {selectTotaTable,totaTableHandler,totaActorRef} from '../src/tota-table.mjs';
+
+test('Tota table forwards the visitor identity and confirmed typed actions', async () => {
+  const seen=[];
+  const app=http.createServer((req,res)=>{
+    let body='';req.on('data',c=>body+=c);req.on('end',()=>{
+      seen.push({url:req.url,auth:req.headers.authorization,actor:req.headers['x-daimon-actor'],body:body&&JSON.parse(body)});
+      res.setHeader('Content-Type','application/json');
+      if(req.url.startsWith('/actions/'))return res.end(JSON.stringify({ok:true,revision:'m.2',result:{t:2}}));
+      res.end(JSON.stringify({ref:'match:main',type:'tota.match',revision:'m.1',data:{}}));
+    });
+  });
+  await new Promise(r=>app.listen(0,'127.0.0.1',r));
+  const dir=mkdtempSync(join(tmpdir(),'tota-'));writeFileSync(join(dir,'token'),'t'.repeat(40));
+  const installation=selectTotaTable({base:'http://127.0.0.1:'+app.address().port+'/',tokenFile:join(dir,'token')});
+  const host=express();host.use(express.json());
+  host.use((req,_res,next)=>{req.actor={id:'human:telegram:7',ref:'human:telegram:7',rights:req.headers['x-rights'].split(',')};next();});
+  const handler=totaTableHandler({installation});
+  host.get('/api/space/tota/:operation',handler);host.post('/api/space/tota/:operation',handler);
+  const server=host.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+  const base='http://127.0.0.1:'+server.address().port+'/api/space/tota/';
+  try{
+    const read=await fetch(base+'resource',{headers:{'x-rights':'observe'}});
+    assert.equal((await read.json()).revision,'m.1');
+    const action={name:'tota.turn',expectedRevision:'m.1',idempotencyKey:'k',args:{action:'wait'}};
+    const denied=await fetch(base+'action',{method:'POST',headers:{'x-rights':'observe','Content-Type':'application/json'},body:JSON.stringify(action)});
+    assert.equal(denied.status,403);
+    const bad=await fetch(base+'action',{method:'POST',headers:{'x-rights':'observe,edit','Content-Type':'application/json'},body:JSON.stringify({...action,name:'tota.cheat'})});
+    assert.equal(bad.status,400);
+    const ok=await fetch(base+'action',{method:'POST',headers:{'x-rights':'observe,edit','Content-Type':'application/json'},body:JSON.stringify(action)});
+    assert.deepEqual(await ok.json(),{ok:true,revision:'m.2',result:{t:2}});
+    const posted=seen.find(s=>s.url==='/actions/tota.turn');
+    assert.equal(posted.actor,'human:telegram:7');
+    assert.equal(posted.auth,'Bearer '+'t'.repeat(40));
+    assert.deepEqual(posted.body,{target:'match:main',expectedRevision:'m.1',idempotencyKey:'k',args:{action:'wait'}});
+    assert.equal(seen.filter(s=>s.url.startsWith('/actions/')).length,1,'denied and invalid actions never reach Tota');
+  }finally{server.close();app.close();}
+  assert.equal(totaActorRef({id:'local-1-2'}),'local:local-1-2');
+  assert.throws(()=>selectTotaTable({base:'http://example.com/',tokenFile:'/x'}));
+});

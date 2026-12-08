@@ -8,6 +8,7 @@ import {PerillasStation} from './perillas-station.mjs';
 import {OrchestrationBridge} from './orchestration-bridge.mjs';
 import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
 import {HouseDacPanel} from './house-dac-client.mjs';
+import {TotaTable} from './tota-table-client.mjs';
 import {WorkspacePanels} from './workspace-panels.mjs';
 import {FrameDiagnostics} from './frame-diagnostics.mjs';
 import {WorldContextRecovery} from './world-context-recovery.mjs';
@@ -173,7 +174,7 @@ document.querySelector('#appearance-form').onsubmit=event=>{
 };
 window.addEventListener('keydown',event=>{
   if(houseEditorOwns(event))return;
-  if(document.querySelector('#questbook-dialog[open],#house-home-dialog[open],#topic-explorer[open]')||appearanceDialog.open&&!appearanceDialog.hasAttribute('data-native-settings'))event.stopImmediatePropagation();
+  if(document.querySelector('#questbook-dialog[open],#house-home-dialog[open],#tota-dialog[open],#topic-explorer[open]')||appearanceDialog.open&&!appearanceDialog.hasAttribute('data-native-settings'))event.stopImmediatePropagation();
 },true);
 const physicalMoves=new Map([['KeyW','w'],['KeyA','a'],['KeyS','s'],['KeyD','d']]);
 const physicalControls=new Map([['AltLeft','alt'],['AltRight','alt'],['ShiftLeft','shift'],['ShiftRight','shift'],['Space',' ']]);
@@ -829,7 +830,7 @@ function warmTeleport(delay=1500){
 function applySpace(next,anchor){
   if(next.actorRef!==activeSpace.actorRef){sceneCache.clear();location.reload();return;}
   const changed=next.id!==activeSpace.id;
-  if(changed){houseHome.close();topicExplorer?.close(false);voiceKey.cancel();}
+  if(changed){houseHome.close();totaTable.close();topicExplorer?.close(false);voiceKey.cancel();}
   const leavingTopic=!!activeSpace.topic&&changed;
   const leavingOutside=activeSpace.id==='outside'&&next.id!=='outside';
   activeSpace=next;inside=next.id!=='outside';arrival=anchor;selectSpaceTerrain(next);
@@ -2309,6 +2310,8 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
   }
 });
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
+const totaTable=new TotaTable(document,api,url('api/space/tota/events'));
+$('#tota-open').onclick=()=>{if(activeSpace?.totaTable&&!moving&&!entering)totaTable.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
   const response=await fetch(url(`api/${path}`),{method:body===undefined?'GET':'POST',credentials:'same-origin',
@@ -2483,6 +2486,7 @@ function projectVoiceControls({recording=false,speaking=false,speakerReady=false
 }
 function updateNativeAvailability(){
   $('#house-home-open').hidden=!activeSpace?.homeSurface||Boolean(activeSpace.residenceHome);
+  $('#tota-open').hidden=!activeSpace?.totaTable;
   if(activeSpace?.pairedHall){
     $('#house-home-open').textContent='Mi casa';
     $('#house-home-title').textContent='Mi casa';

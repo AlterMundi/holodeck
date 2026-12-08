@@ -467,7 +467,7 @@ body:has(#conversation-panel:not([hidden])) #room-passage[data-native-passage] .
 .inside-house #creator,.inside-house #pointing,.inside-house #play-near,.inside-house #recovery-panel{display:none!important}
 .inside-house #world-tools,.inside-house #dock,.inside-house #companion-status{display:none}
 body.inside-house #dock{display:flex;left:50%;right:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
-.inside-house #dock button:not(#dock-toggle):not(#talk):not(#map-tool):not(#tool-mic):not(#tool-speaker):not(#topic-projects-open):not(#house-home-open),.inside-house:not(.has-situated-conversation) #talk{display:none}
+.inside-house #dock button:not(#dock-toggle):not(#talk):not(#map-tool):not(#tool-mic):not(#tool-speaker):not(#topic-projects-open):not(#house-home-open):not(#tota-open),.inside-house:not(.has-situated-conversation) #talk{display:none}
 #world-minimap{display:block;width:min(224px,65vw);height:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:8px}
 #space-travel:not([open]){display:none}
 body.is-operating-matter #dock{visibility:visible;pointer-events:auto}
@@ -621,6 +621,15 @@ body[data-teleport-workspace] #help{display:none}
 
 :is(#questbook-dialog,#house-home-dialog){width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:18px;background:#173339;color:var(--ink);overflow:auto}
 :is(#questbook-dialog,#house-home-dialog)::backdrop{background:#081b24b8}
+#tota-dialog{width:min(1180px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:14px;border:1px solid var(--line);border-radius:18px;background:#173339;color:var(--ink);overflow:auto}
+#tota-dialog::backdrop{background:#081b24b8}
+#tota-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tota-dialog h2{margin:0;font:clamp(22px,5vw,30px) Georgia,serif}
+#tota-dialog [role=status]{min-height:1.2em;margin:4px 0}
+.tota-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:12px;align-items:start}
+.tota-board canvas{display:block;width:100%;height:min(560px,64dvh);border-radius:12px;touch-action:none;cursor:grab}
+#tota-dialog .spatial-panel canvas{height:min(560px,64dvh)}
+@media (max-width:760px){.tota-layout{grid-template-columns:1fr}.tota-board canvas,#tota-dialog .spatial-panel canvas{height:42dvh}}
 :is(#questbook-dialog,#house-home-dialog) header,#questbook-dialog nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 :is(#questbook-dialog,#house-home-dialog) h2{margin:0;font:clamp(22px,5vw,30px) Georgia,serif}
 #questbook-status:empty{display:none}
@@ -706,7 +715,7 @@ body[data-teleport-workspace] #help{display:none}
   <div id="release-update" role="status" hidden></div>
 </div>
 <div id="room-passage" tabindex="-1"><span class="passage-energy" aria-hidden="true"></span><div class="passage-copy"><p id="room-passage-message" role="status"></p><span class="passage-orbit" aria-hidden="true"></span><button id="room-passage-retry" type="button" hidden>Reintentar</button></div></div>
-<nav id="dock" class="glass" aria-label="Acciones del taller"><button id="dock-toggle" type="button" aria-expanded="false" aria-label="Mostrar herramientas">Herramientas</button><button id="bridge" class="primary" hidden>Conectar islas</button><button id="plant" hidden>Crear luz</button><button id="map-tool" type="button" aria-expanded="false" aria-controls="space-travel" disabled>Minimapa</button><button id="talk" aria-expanded="false" aria-controls="conversation-panel">Conversar</button><button id="house-home-open" type="button" aria-haspopup="dialog" hidden>Publicaciones</button><button id="tool-mic" aria-keyshortcuts="C" title="Micrófono · C" type="button" aria-pressed="false" hidden>Mic</button><button id="tool-speaker" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" hidden disabled>🔇 Audio</button><button id="topic-projects-open" type="button" aria-haspopup="dialog" hidden>Mesa de proyectos</button><button id="undo" hidden class="icon" title="Deshacer mi último cambio" aria-label="Deshacer mi último cambio" disabled>↶</button></nav>
+<nav id="dock" class="glass" aria-label="Acciones del taller"><button id="dock-toggle" type="button" aria-expanded="false" aria-label="Mostrar herramientas">Herramientas</button><button id="bridge" class="primary" hidden>Conectar islas</button><button id="plant" hidden>Crear luz</button><button id="map-tool" type="button" aria-expanded="false" aria-controls="space-travel" disabled>Minimapa</button><button id="talk" aria-expanded="false" aria-controls="conversation-panel">Conversar</button><button id="house-home-open" type="button" aria-haspopup="dialog" hidden>Publicaciones</button><button id="tota-open" type="button" aria-haspopup="dialog" hidden>Tota</button><button id="tool-mic" aria-keyshortcuts="C" title="Micrófono · C" type="button" aria-pressed="false" hidden>Mic</button><button id="tool-speaker" type="button" aria-label="Activar respuestas habladas" aria-pressed="false" hidden disabled>🔇 Audio</button><button id="topic-projects-open" type="button" aria-haspopup="dialog" hidden>Mesa de proyectos</button><button id="undo" hidden class="icon" title="Deshacer mi último cambio" aria-label="Deshacer mi último cambio" disabled>↶</button></nav>
 <section id="pointing" class="glass" aria-label="Indicar un objeto" hidden><p id="point-label"></p><div class="row"><button id="point-visit" class="primary" type="button" hidden>Visitar contenido</button><button id="point-send" class="primary" type="button">Señalar</button><button id="point-edit" type="button" hidden>Editar luz</button><button id="point-clear" type="button">Cancelar</button></div></section>
 <details id="play-near" class="glass" hidden><summary><strong id="play-title"></strong> · Cómo jugar<span id="play-progress" role="status"></span></summary><p id="play-instruction"></p><button id="play-edit" type="button" hidden>Editar jardín</button></details>
 <div id="indoor-design-tools" hidden><button id="indoor-design" type="button">Diseñar jardín</button><button id="indoor-design-forget" type="button" hidden>Cerrar seguimiento</button></div>
@@ -776,6 +785,11 @@ body[data-teleport-workspace] #help{display:none}
   <p role="status"></p>
   <div class="house-home-viewport" hidden></div>
   <div class="spatial-panel"><canvas aria-hidden="true" hidden></canvas></div>
+</dialog>
+<dialog id="tota-dialog" aria-labelledby="tota-title">
+  <header><h2 id="tota-title">Tota</h2><form method="dialog"><button type="submit">Volver al mundo</button></form></header>
+  <p role="status" aria-live="polite"></p>
+  <div class="tota-layout"><div class="tota-board"><canvas aria-label="Tablero confirmado de la partida de Tota. Arrastrá para mover la vista, rueda para acercar, doble clic para centrar en tu héroe."></canvas></div><div class="spatial-panel"><canvas aria-hidden="true" hidden></canvas></div></div>
 </dialog>
 <dialog id="questbook-dialog" aria-labelledby="questbook-title">
   <header><h2 id="questbook-title">Diario de misiones</h2><form method="dialog"><button type="submit" autofocus>Volver al mundo</button></form></header>
