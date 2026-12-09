@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import {buildMotionStudyRevision,characterPoseCatalog} from './character-pose-catalog.mjs';
+import {instancerPropertyReplacements} from './mml-instancer-properties.mjs';
 import { createHash } from 'node:crypto';
 import { readFile,writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -63,6 +64,7 @@ const avatarRendering={
         throw Error('Requalify the MML avatar rendering adaptation for these dependency bytes');
       let source=bytes.toString('utf8');
       const replacements=[
+        ...instancerPropertyReplacements,
         // Keep solid skins in the depth pass. The world renderer handles
         // close local avatar visibility once for the complete model.
         [`    this.transparent = true;

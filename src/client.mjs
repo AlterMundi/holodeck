@@ -10,6 +10,7 @@ import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
 import {HouseDacPanel} from './house-dac-client.mjs';
 import {WorkspacePanels} from './workspace-panels.mjs';
 import {FrameDiagnostics} from './frame-diagnostics.mjs';
+import {WorldContextRecovery} from './world-context-recovery.mjs';
 import {WorldViewCapture} from './world-view-capture.mjs';
 import {AvatarPosePresence,signAvatarPresence} from './avatar-pose-presence.mjs';
 import {WorktableLaser} from './worktable-laser.mjs';
@@ -442,6 +443,7 @@ function startInterior(space){
       // current PCF enum for comparison sampling and per-light shadow radii.
       renderer.composer.renderer.shadowMap.type=PCFShadowMap;
       const frameBudget=createFrameBudget(renderer);
+      const contextRecovery=new WorldContextRecovery({renderer,canReload:()=>!unsavedWorldWork()});
       beaconControls.setWorld({scene:renderer.mmlCompositionScene.group,
         camera:renderer.threeJSCameraManager.mainCamera,canvas:renderer.composer.renderer.domElement,
         renderer:renderer.composer.renderer});
@@ -479,7 +481,7 @@ function startInterior(space){
         crouch:client.getCharacterManager().localController?.characterOnGround&&client.keyInputManager?.isKeyPressed('alt'),
       }));
       const releaseCloseAvatar=bindCloseAvatar(renderer.characterManager,options.coreCameraManager);
-      renderer.dispose=()=>{releaseFraming();releaseCloseAvatar();poses.dispose();releaseRun?.();releaseHeadroom?.();releaseAnimation();frameBudget.dispose();picker.dispose();actionLabel.dispose();galleryModels.clear();dispose();};
+      renderer.dispose=()=>{contextRecovery.dispose();releaseFraming();releaseCloseAvatar();poses.dispose();releaseRun?.();releaseHeadroom?.();releaseAnimation();frameBudget.dispose();picker.dispose();actionLabel.dispose();galleryModels.clear();dispose();};
       queueMicrotask(()=>{
         releaseRun=bindWorldKeyShortcuts(client.keyInputManager);
         releaseHeadroom=bindInteriorHeadroom(client.getCharacterManager(),()=>true);
@@ -1139,6 +1141,9 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     renderer.composer.renderer.shadowMap.type=PCFShadowMap;
     const worldInteractionCanvas=renderer.composer.renderer.domElement;
     const frameDiagnostics=new FrameDiagnostics(renderer.composer.renderer,base);
+    const contextRecovery=new WorldContextRecovery({renderer,onLost:()=>frameDiagnostics.forgetContext(),
+      canReload:()=>!unsavedWorldWork()});
+    frameDiagnostics.health=()=>contextRecovery.summary;
     const releaseOrbit=bindWorldOrbitInput(options.coreCameraManager,worldInteractionCanvas,()=>mouseSensitivity,()=>Boolean(matterHud?.teleport.group),{
       overControl:event=>matterHud?.overControl(event),
       tableOrbit:()=>tableFlight.active&&tableInputAllowed()&&!needsSync,
@@ -2158,7 +2163,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       }
       frameDiagnostics.end();
     };
-    renderer.dispose=()=>{weatherRequest?.abort();renderedShelves.clear();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();ship.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{contextRecovery.dispose();weatherRequest?.abort();renderedShelves.clear();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();ship.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;
@@ -3391,6 +3396,12 @@ for(const type of ['keydown','keyup','pointerdown','pointerup','wheel']){
   window.addEventListener(type,event=>{
     if(event.isTrusted)lastReleaseInput=performance.now();
   },{capture:true,passive:true});
+}
+// A broken restored world may reload once, but never over unsent work.
+function unsavedWorldWork(){
+  return Boolean(sharedConversation?.frame||preparingConversation||nativeTurn||pending||preview||
+    signalEditor?.active||contentVisitor?.frame||matterHud?.active||document.querySelector('#message')?.value||
+    document.querySelector('dialog[open]'));
 }
 window.addEventListener('holodeck:apply-release',event=>{
   // An iframe can retain microphone and draft state even when the panel is closed.

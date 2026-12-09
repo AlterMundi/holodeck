@@ -7,11 +7,11 @@ const text=(id,label,fields={})=>({id,component:'HudText',label,...fields});
 const detail=['phases','overhead','graphics','scene','package','legend'];
 const components=[
   {id:'root',component:'HudPanel',label:'Rendimiento',width:diagnosticsWidth,gap:.014,
-    children:['heading','speed','memory',...detail]},
+    children:['heading','speed','health','memory',...detail]},
   {id:'heading',component:'HudRow',children:['title','detail','close']},
   text('title','Rendimiento',{style:'title',weight:2}),
   button('detail',path('detailLabel')),button('close','Cerrar'),
-  text('speed',path('speed'),{style:'status'}),text('memory',path('memory')),
+  text('speed',path('speed'),{style:'status'}),text('health',path('health')),text('memory',path('memory')),
   ...detail.slice(0,-1).map(id=>text(id,path(id),{visible:path('expanded')})),
   text('legend','Fases en CPU · GPU sólo del mundo',{visible:path('expanded'),style:'status'}),
 ];

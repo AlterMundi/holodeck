@@ -1,5 +1,50 @@
 # Current MVP work
 
+## World rendering after WebGL context restore · 2026-12-09
+
+Nicolás reported a white world in Livianos on a ThinkPad with Intel HD 4000
+(Mesa crocus, Chrome 156, ANGLE over GLES 3.0). Only unlit HUD surfaces drew.
+Its `chrome://gpu` log showed `glTexStorage2D: Texture is immutable` on each
+of three loads, then floods of `Mismatch between texture format and sampler
+type`.
+
+The same white world reproduces locally when the world renderer's WebGL context
+is lost and restored. The fixture used the toroidal ring, the Matter room and
+the installed Moia Trek v10 kit, in Chromium 156 with SwiftShader and with ANGLE
+over Mesa llvmpipe. Without a context loss, a sampler validator over every draw
+found no mismatch, including a JavaScript emulation of the HD 4000 limits.
+
+After a restore, the pinned MML avatar instancer wrote the pre-loss
+`renderer.properties.get` onto the property store that Three creates for the
+restored context. The renderer then bound dead programs, textures and buffers.
+Livianos turned pale, Normal turned dark, and Normal also logged `Texture is
+immutable`. The instancer's raw index buffer, the pixel budget's captured
+shadow-map object and the environment cube drawn once from MML's hidden sky
+were also lost.
+
+[`tools/mml-instancer-properties.mjs`](../tools/mml-instancer-properties.mjs)
+adds a pinned adaptation to the existing avatar build step. It keeps one getter
+and material cache per property store, and the restore handler replaces the
+index buffer before the next frame.
+[`src/world-context-recovery.mjs`](../src/world-context-recovery.mjs) redraws
+the environment cube from the source sky. It then checks for persistent GL
+errors over three rendered polls. At most one reload per session follows, never
+with a draft, recording or open workspace. The A2UI Rendimiento panel shows
+the context state. The pixel budget now writes the renderer's current shadow
+map.
+
+After two losses, the candidate matched its pre-loss captures in all six
+views: ring, Moia Trek and Matter room, in Livianos and Normal. The mean
+absolute RGB difference was 0.7–2.5 per channel, against 11–172 on main
+`e44b2bc`. No GL errors followed a restore, against 257–514 on main.
+`npm test` passed 757 of 768 tests, with 11 optional skips.
+
+Whether the ThinkPad loses its world context is unconfirmed. The Rendimiento
+panel line can show it on the device. The `Mismatch` flood itself was not
+reproduced. Livianos tuning for this class of GPU waits for Nicolás's visual
+feedback on the device. A brief `Vertex shader input type` warning while
+instanced avatars first load in Normal on SwiftShader predates this change.
+
 ## Live reduced motion in Teleport · 2026-12-06
 
 Protected release `95ec7abfa3e3` serves
