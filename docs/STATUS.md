@@ -2,6 +2,15 @@
 
 ## World rendering after WebGL context restore · 2026-12-09
 
+Protected release `3fcc99f3abfe` serves
+[#281](https://github.com/AlterMundi/holodeck/pull/281) from main `548e914`.
+Browser revision is `0ba6ce7c3cce` and the installed rollback is `f5d253f42e94`.
+All 104 installed files and the served client matched, locally and over HTTPS
+with a signed-in reader session. The receiving configuration, world run and
+edition were unchanged, and the anonymous entrance still redirected to sign-in.
+The packaged motion-study catalog now matches the revision its client uses;
+the predecessor's catalog had been built from a different sampler revision.
+
 Nicolás reported a white world in Livianos on a ThinkPad with Intel HD 4000
 (Mesa crocus, Chrome 156, ANGLE over GLES 3.0). Only unlit HUD surfaces drew.
 Its `chrome://gpu` log showed `glTexStorage2D: Texture is immutable` on each
