@@ -169,3 +169,19 @@ test('world framebuffer limits dense and oversized views and respects lower nati
   renderer.fitContainer();
   assert.equal(ratio,1);
 });
+
+test('graphics changes reach the shadow map that a restored context installs',()=>{
+  const view=display({dpr:1});
+  const retired=view.webgl.shadowMap;
+  // Three replaces its shadow-map object on context restore, carrying the flag.
+  view.webgl.shadowMap={enabled:retired.enabled};
+  view.setLightweight(true);
+  assert.equal(view.webgl.shadowMap.enabled,false);
+  view.setLightweight(false);
+  assert.equal(view.webgl.shadowMap.enabled,true);
+  view.frames(100,40);
+  assert.equal(view.webgl.shadowMap.enabled,false);
+  assert.equal(retired.enabled,true,'the retired object is left alone');
+  view.dispose();
+  assert.equal(view.webgl.shadowMap.enabled,true);
+});

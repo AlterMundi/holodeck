@@ -17,8 +17,10 @@ export function capWorldPixelRatio(renderer,{adaptive=false,startAtNative=false,
   const webgl=renderer.composer?.renderer;
   if(!webgl)return {sample(){},setLightweight(){},setPixelLimit(){},dispose(){}};
   const setPixelRatio=webgl.setPixelRatio.bind(webgl);
-  const shadowMap=webgl.shadowMap;
-  const shadowsEnabled=shadowMap?.enabled===true;
+  // Three replaces its shadow-map object when a lost context is restored, so
+  // always write the renderer's current one.
+  const shadowsEnabled=webgl.shadowMap?.enabled===true;
+  const setShadows=enabled=>{if(shadowsEnabled&&webgl.shadowMap)webgl.shadowMap.enabled=enabled;};
   const lowest=TIERS.length-1;
   let adjust=adaptive&&!lightweight;
   const initialTier=()=>lightweight?lowest:adjust&&startAtNative?TIERS.indexOf(1):0;
@@ -42,7 +44,7 @@ export function capWorldPixelRatio(renderer,{adaptive=false,startAtNative=false,
     if(ratio!==webgl.getPixelRatio())setPixelRatio(ratio);
     // The lowest tier also saves the scene's extra shadow pass. Keep all
     // materials, lights, navigation and HUD at their ordinary settings.
-    if(shadowsEnabled)shadowMap.enabled=tier<lowest;
+    setShadows(tier<lowest);
   };
   webgl.setPixelRatio=value=>{
     const parent=webgl.domElement.parentElement;
@@ -91,6 +93,6 @@ export function capWorldPixelRatio(renderer,{adaptive=false,startAtNative=false,
     applyRatio();
   },dispose(){
     if(adaptive)visibility?.removeEventListener('visibilitychange',resetSamples);
-    if(shadowsEnabled)shadowMap.enabled=true;
+    setShadows(true);
   }};
 }

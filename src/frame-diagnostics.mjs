@@ -23,6 +23,16 @@ export class FrameDiagnostics {
     if(mode!=='detail')this.releaseGpu();
   }
 
+  // A lost context invalidates its query; the restored context starts clean.
+  forgetContext(){
+    this.query=null;
+    this.gl=null;
+    this.gpu=undefined;
+    this.timingGpu=false;
+    this.gpuMs=null;
+    this.refreshAt=0;
+  }
+
   releaseGpu(){
     if(this.query)this.gl.deleteQuery(this.query);
     this.query=null;
@@ -106,6 +116,7 @@ export class FrameDiagnostics {
     const p95=sorted[Math.ceil(sorted.length*.95)-1];
     return this.data={
       speed:divisor?`${Math.round(1000/divisor)} FPS · p95 ${p95.toFixed(0)} ms`:'Midiendo…',
+      health:this.health?.()??'Contexto WebGL sin pérdidas desde la carga',
       memory:Number.isFinite(heap)?`Memoria JS ${mb(heap)} · pico ${mb(this.peak)}`:'Memoria JS no disponible',
       phases:`Actualización ${totals[0]}% · Render ${totals[1]}% · Efectos ${totals[2]}%`,
       overhead:`HUD ${totals[3]}% · Tiempo sin atribuir ${Math.max(0,100-totals.reduce((a,b)=>a+b,0))}%`,
