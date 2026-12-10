@@ -1,5 +1,26 @@
 # Current MVP work
 
+## Moia Bridge reads and station states · 2026-12-10
+
+Protected release `5deadeb37617` serves
+[#283](https://github.com/AlterMundi/holodeck/pull/283) from main `1219b87`.
+Browser revision is `b24fe89ce826` and the installed rollback is `3fcc99f3abfe`.
+Only the browser bundle and server bundle changed; the other 102 archive members,
+including the Moia kit, match the predecessor. All 104 installed files and the
+served client matched, locally and over HTTPS with a signed-in reader session.
+The receiving configuration, world run and native bridge were unchanged, and the
+anonymous entrance still redirected to sign-in.
+
+Nicolás reported that the small Bridge screens stayed on loading text. A loopback
+fixture with the packaged Moia kit and the installed Conversation web release
+reproduced it: a project read that never settled kept "Cargando proyectos…" on
+the Command surface indefinitely, and no station appeared until every read on the
+page had finished. A native lane stalling for 45 s kept that text for about 100 s,
+followed by a failure with no stations and no retry. The release bounds every
+Bridge read, fills stations as reads answer, and states failures in Spanish with
+automatic retry. The guest still sees the hull and hall only. Acceptance in
+Nicolás's own session remains open.
+
 ## World rendering after WebGL context restore · 2026-12-09
 
 Protected release `3fcc99f3abfe` serves
