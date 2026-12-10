@@ -80,7 +80,7 @@ import {HumanAvatarProfiles,humanWardrobeAssets,personalAvatarFile,personalAvata
 
 const cookieToken=req=>req.headers.cookie?.match(/(?:^|; )holodeck_session=([a-f0-9]{40})(?:;|$)/)?.[1];
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null,moiaShipParcel=null,lotTitles=null}={}){
+export async function createHolodeck({basePath='/',production=false,identityResolver=null,publicOrigin=null,stateDir=null,releaseControllerRef=null,privatePersonalAvatar=null,assignedHumanAvatar=null,ekoStudioSha256=null,activateAssignedAvatar=false,mosaicCompanion=false,nativeFactory=null,worldSocket=null,worldSocketBeingRef=null,worldPorts=[],contentVisits=[],contentNodes,nativeRoomAuthority=null,conversationOrigins=[],ownNative=false,interiorSpaces=[],interiorGuestAccess,interiorArtwork=interiorArt,houseVisual,gardenVisual,gallerySelection,galleryAuthorization,matterCollection,collectionSourceRequest,nativeReviewAuthority=null,artProfile,worldTerrain,retireResidence=production&&publicOrigin==='https://compaii.dmn.homes',atelierLayoutWrites=ATELIER_EXPANSION_WRITES,lightExercise=false,questbook=null,ownerRoomArt=[],ownerRoomTours=[],ownerExteriors=[],parcelGrants=production?[]:null,ownerArtRequest,atelierWorkshop=null,atelierCamera=null,resolveHouseHome=null,perillasArtifact,topicHome=null,moiaShip=null,moiaShipParcel=null,lotTitles=null,bridgeReadBound=10000}={}){
   if(!/^\/(?:[a-z0-9-]+\/)*$/.test(basePath))throw Error('Select a bounded absolute base path');
   lightExercise=lightExercise===true;
   if(production&&(!identityResolver||!publicOrigin||!stateDir))throw Error('Shared identity, audience and state are required in production');
@@ -1933,13 +1933,49 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       res.status(error.status).json({code:error.code,message:error.message,...(error.code==='stale-run'?{run:room.run}:{})});}
   });
   app.get(route('api/content-visits'),(req,res)=>res.json(hideWorkshop?{nodes:[],visits:[]}:{nodes:selectedContentNodes,visits:[...visitsForActor(selectedContentVisits,req.actor),...nodeVisits(room.nodes,req.actor)]}));
-  async function topicSelection(req,res,topic,from,includeProjects=false,cursor,project){
+  // Bridge stations read one topic each. The native lane serves a few requests
+  // at a time and drops the rest, so these reads queue here and answer within
+  // a bound. An abandoned native read keeps its place until it settles.
+  const bridgeReads={active:0,waiting:[],limit:2,queue:12,bound:bridgeReadBound};
+  function bridgeRead(read,res){
+    const deadline=Date.now()+bridgeReads.bound;
+    const timeout=()=>Object.assign(Error('Bridge read unconfirmed'),{code:'bridge-timeout'});
+    return new Promise((resolve,reject)=>{
+      const run=()=>{
+        bridgeReads.active++;
+        const native=Promise.resolve().then(read);
+        native.catch(()=>{}).finally(()=>{bridgeReads.active--;bridgeReads.waiting.shift()?.();});
+        const timer=setTimeout(()=>reject(timeout()),Math.max(0,deadline-Date.now()));
+        timer.unref?.();
+        native.then(resolve,reject).finally(()=>clearTimeout(timer));
+      };
+      if(bridgeReads.active<bridgeReads.limit)return run();
+      if(bridgeReads.waiting.length>=bridgeReads.queue)return reject(timeout());
+      const leave=()=>{clearTimeout(expired);bridgeReads.waiting=bridgeReads.waiting.filter(entry=>entry!==start);};
+      // A request that left, or has too little time for a native answer, never starts one.
+      const start=()=>{
+        leave();res.off('close',gone);
+        if(deadline-Date.now()<Math.min(1000,bridgeReads.bound/4)||res.destroyed){reject(timeout());bridgeReads.waiting.shift()?.();return;}
+        run();
+      };
+      const gone=()=>{leave();reject(timeout());};
+      const expired=setTimeout(()=>{leave();res.off('close',gone);reject(timeout());},bridgeReads.bound);
+      expired.unref?.();
+      res.once('close',gone);
+      bridgeReads.waiting.push(start);
+    });
+  }
+
+  async function topicSelection(req,res,topic,from,includeProjects=false,cursor,project,bounded=false){
     if(!native?.topicRoom||typeof topic!=='string'||!/^[a-f0-9]{64}$/.test(topic)){
       res.sendStatus(404);return null;
     }
     if(room.commitUncertain||spaces.fenced){res.sendStatus(503);return null;}
     let selection;
-    try{selection=await native.topicRoom(req.actor,topic,includeProjects,cursor,project);}
+    try{
+      const read=()=>native.topicRoom(req.actor,topic,includeProjects,cursor,project);
+      selection=await (bounded?bridgeRead(read,res):read());
+    }
     catch(error){res.sendStatus(error?.code==='topic-room-unavailable'||error?.code==='identity'?404:503);return null;}
     const actor=await currentActor(req,req.holodeckSession);
     if(!actor||!inScope(actor,from)){res.sendStatus(404);return null;}
@@ -1964,7 +2000,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
   app.get(route('api/bridge-project'),asyncRoute(async(req,res)=>{
     res.set('Cache-Control','private, no-store');
     if(!bridgeReader(req.actor))return res.sendStatus(404);
-    const selected=await topicSelection(req,res,req.query.room,bridgeScope,true);
+    const selected=await topicSelection(req,res,req.query.room,bridgeScope,true,undefined,undefined,true);
     if(!selected)return;
     if(!bridgeReader(selected.actor))return res.sendStatus(404);
     const {projects,work}=selected;

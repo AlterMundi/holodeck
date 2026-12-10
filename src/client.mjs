@@ -1596,7 +1596,12 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
     flyCamera.updateProjectionMatrix();
     const bridge=new OrchestrationBridge({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,readRooms:query=>ensureSharedConversation().readTopicRooms(query),
-      readProject:(room,signal)=>api('bridge-project?'+new URLSearchParams({room}),undefined,{signal}),
+      // The Bridge classifies the HTTP status: 404 and 401/403 do not heal on retry.
+      readProject:async(room,signal)=>{
+        const response=await fetch(url('api/bridge-project?'+new URLSearchParams({room})),{credentials:'same-origin',signal});
+        if(!response.ok)throw Object.assign(Error('No pude consultar el proyecto.'),{httpStatus:response.status});
+        return response.json();
+      },
       enter:(topic,slot,door)=>enterTopicRoom(topic,activeSpace.id==='outside'&&door===undefined,false,slot,door),conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});

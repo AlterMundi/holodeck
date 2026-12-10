@@ -4,6 +4,7 @@ import {residencePlacement} from './toroidal-residence.mjs';
 import {residenceBridgeDistance,RESIDENCE_BRIDGE} from './residence-portals.mjs';
 import {TOROIDAL_RESIDENCE} from './toroidal-terrain.mjs';
 import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
+import {BRIDGE_TIMING,BridgeProjects} from './orchestration-bridge-reads.mjs';
 
 const surface='orchestration-bridge';
 const UP=new Vector3(0,1,0);
@@ -15,7 +16,6 @@ function insideHall({origin,bounds},position){
   return x>hall.min[0]-.3&&x<hall.max[0]+.3&&z>hall.min[2]-.3&&z<hall.max[2]+.3&&y>hall.min[1]-.6&&y<hall.max[1];
 }
 const pageSize=6;
-const workLabels={idle:'Sin actividad',queued:'En cola',working:'En curso',unknown:'Estado sin confirmar'};
 
 function station(document,x,y,z,width){
   const object=new Group(),canvas=document.createElement('canvas');
@@ -103,10 +103,11 @@ export class OrchestrationBridge{
     }});
     this.hud.receive({version:'1.0',createSurface:{surfaceId:surface,catalogId:spatialHudCatalog.id}});
     this.pages=[undefined];
-    this.retried=false;
     this.cards=[];
     this.offset=0;
-    void this.load();
+    this.view=null;
+    this.painted=null;
+    this.load();
   }
 
   model(id){
@@ -176,74 +177,44 @@ export class OrchestrationBridge{
     return station(this.document,...place);
   }
 
-  async load(){
-    const {signal}=this.life;
-    this.pending=true;
-    this.cards=[];
-    this.next=null;
+  load(){
+    const key=this.key,after=this.pages.at(-1),retained=this.retained;
+    // A remount within the same visit (a brief resync, a step outside reach)
+    // keeps the answers already confirmed on this page while they refresh.
+    const seed=retained?.key===key&&retained.after===after&&this.now()-retained.at<BRIDGE_TIMING.retainFor?retained.snapshot:null;
+    this.reads?.stop();
+    this.reads=new BridgeProjects({readRooms:this.readRooms,readProject:this.readProject,lobby:this.lobby,
+      placeholders:Boolean(this.shipStations),hidden:()=>this.document.hidden===true,
+      onChange:view=>{
+        this.view=view;
+        if(!view.roomsPending)this.retained={key,after,snapshot:this.reads.snapshot(),at:this.now()};
+        this.paint();
+      }});
     this.offset=0;
-    this.paint('Cargando proyectos…');
-    try{
-      const {rooms,next}=await this.readRooms({after:this.pages.at(-1)});
-      if(signal.aborted)return;
-      const topics=rooms.filter(room=>!room.general);
-      if(this.lobby){
-        this.cards=topics.map(({room,title})=>({room,title,summary:[]}));
-        this.next=next;
-        this.paint(this.cards.length?'Elegí una puerta':'Sin topics en esta página');
-        return;
-      }
-      const cards=[];
-      for(let i=0;i<topics.length;i+=4){
-        const items=await Promise.all(topics.slice(i,i+4).map(async topic=>{
-          try{
-            const {repositories,work}=await this.readProject(topic.room,signal);
-            if(!repositories.length)return this.shipStations?
-              [{room:topic.room,title:topic.title,summary:[workLabels[work?.execution]??workLabels.unknown]}]:null;
-            const projects=new Map();
-            for(const {project,label} of repositories){
-              const group=projects.get(project);
-              if(group)group.count++;
-              else projects.set(project,{project,label,count:1});
-            }
-            return [...projects.values()].map(({project,label,count})=>({
-              room:topic.room,project,title:projects.size===1?topic.title:label,
-              summary:[projects.size===1?(workLabels[work?.execution]??workLabels.unknown):'Sala: '+(workLabels[work?.execution]??workLabels.unknown).toLowerCase(),
-                work?.question?'Pregunta pendiente':work?.result?'Resultado disponible':
-                  count===1?'1 repositorio vinculado':count+' repositorios vinculados'],
-            }));
-          }catch{return undefined;}
-        }));
-        if(signal.aborted)return;
-        cards.push(...items);
-      }
-      this.cards=cards.flatMap(item=>item??[]);
-      this.next=next;
-      this.paint(this.cards.length?'Seleccioná un proyecto':
-        cards.includes(undefined)?'Hay proyectos que no pude consultar':'Sin proyectos vinculados en esta página');
-    }catch{
-      if(signal.aborted)return;
-      this.paint('No pude consultar los proyectos');
-      // A topic directory that was still connecting gets one more read.
-      if(!this.retried){
-        this.retried=true;
-        setTimeout(()=>{if(!signal.aborted)void this.load();},4000);
-      }
-    }finally{if(!signal.aborted)this.pending=false;}
+    this.reads.start(after,seed);
   }
 
-  paint(status='Seleccioná un proyecto'){
+  now(){return this.document.defaultView?.performance?.now?.()??Date.now();}
+
+  paint(){
+    const view=this.view??{cards:[],status:['Cargando tus topics…'],next:null};
+    this.cards=view.cards;this.next=view.next;this.pending=view.roomsPending;
+    if(this.offset>=this.cards.length)this.offset=Math.max(0,Math.floor((this.cards.length-1)/pageSize)*pageSize);
     const visible=this.cards.slice(this.offset,this.offset+pageSize);
-    this.visible=visible;
     const actions=[
-      {id:'general',label:'Conversación general\n'+status},
+      {id:'general',label:['Conversación general',...view.status].join('\n')},
       ...(this.offset||this.pages.length>1?[{id:'back',label:'Anterior'}]:[]),
       ...(this.offset+pageSize<this.cards.length||this.next?[{id:'next',label:'Siguiente'}]:[]),
-      ...visible.map((card,index)=>({id:'project'+index,label:[card.title,...card.summary].join('\n')})),
+      ...visible.map((card,index)=>({id:'project'+index,label:[card.title,...card.summary].join('\n'),room:card.room,project:card.project})),
       // Each cabin door opens the project last chosen at a station.
       ...(this.ship?[0,1].map(door=>({id:'door'+door,label:this.doorChoice?
         'Cabina · entrar\n'+this.doorChoice.title:'Cabina\nElegí un proyecto en una estación'})):[]),
     ];
+    // An unchanged surface keeps its revision, so a choice in flight still lands.
+    const signature=JSON.stringify(actions);
+    if(signature===this.painted)return;
+    this.painted=signature;
+    this.visible=visible;
     const revision=this.revision=(this.revision??0)+1;
     this.hud.receive({version:'1.0',updateComponents:{surfaceId:surface,
       components:[{id:'root',component:'HudPanel',label:this.lobby?'Puertas a tus topics':'Bridge de orquestación',children:actions.map(a=>a.id)},
@@ -255,11 +226,11 @@ export class OrchestrationBridge{
   async activate({name,context,surfaceId}){
     if(!this.interactive||surfaceId!==surface||context?.revision!==this.revision)return;
     if(name==='general'){this.conversation();return;}
-    if(this.pending)return;
+    if(this.pending||this.entering)return;
     if(name==='next'&&this.offset+pageSize<this.cards.length){this.offset+=pageSize;this.paint();return;}
     if(name==='back'&&this.offset){this.offset-=pageSize;this.paint();return;}
-    if(name==='next'&&this.next){this.pages.push(this.next);await this.load();return;}
-    if(name==='back'&&this.pages.length>1){this.pages.pop();await this.load();return;}
+    if(name==='next'&&this.next){this.pages.push(this.next);this.load();return;}
+    if(name==='back'&&this.pages.length>1){this.pages.pop();this.load();return;}
     const door=/^door(\d)$/.exec(name)?.[1];
     if(door!==undefined){
       if(!this.doorChoice){this.report('Elegí primero un proyecto en una de las estaciones.');return;}
@@ -269,7 +240,8 @@ export class OrchestrationBridge{
     const selected=this.visible[index];
     if(!selected)return;
     if(this.ship){
-      // A station chooses the project; a cabin door leads into it.
+      // A station chooses the project; a cabin door leads into it. The topic
+      // comes from the visitor's catalogue; entering is authorized again.
       this.doorChoice={room:selected.room,title:selected.title};
       this.paint();
       return;
@@ -278,15 +250,17 @@ export class OrchestrationBridge{
   }
 
   async open(selected,slot,door){
-    this.pending=true;
+    this.entering=true;
     const life=this.life;
     try{await this.enter(selected.room,slot,door);}
     catch(error){if(!life.signal.aborted)this.report(error.message);}
-    finally{if(!life.signal.aborted)this.pending=false;}
+    finally{if(!life.signal.aborted)this.entering=false;}
   }
 
   clear(){
     if(!this.life)return;
+    this.reads?.stop();
+    this.reads=null;
     this.life.abort();
     this.release();
     this.hud.dispose();
@@ -298,6 +272,7 @@ export class OrchestrationBridge{
     this.ship=null;
     this.doorChoice=null;
     this.pending=false;
+    this.entering=false;
     this.interactive=false;
     this.key=null;
   }
