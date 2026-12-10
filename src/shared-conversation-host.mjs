@@ -26,9 +26,9 @@ export class SharedConversationHost{
       if(error.name==='TimeoutError')throw Error('La conversación tardó en abrir. Probá de nuevo.');
       throw error;
     });
-    if(this.closed)throw Error('La conversación se cerró.');
+    if(this.closed)throw Object.assign(Error('La conversación se cerró.'),{code:'closed'});
     if(selected.schema!=='holodeck.conversation-surface/v1'||selected.actorRef!==this.currentActor()
-      ||!/^[a-f0-9]{64}$/.test(selected.binding||''))throw Error('Tu acceso cambió. Volvé a entrar al mundo.');
+      ||!/^[a-f0-9]{64}$/.test(selected.binding||''))throw Object.assign(Error('Tu acceso cambió. Volvé a entrar al mundo.'),{code:'access'});
     const target=new URL(selected.url);
     if(target.protocol!=='https:'||target.username||target.password||target.hash||target.search)throw Error('No pude abrir tu conversación.');
     this.selected=selected;this.origin=target.origin;
@@ -339,8 +339,9 @@ export class SharedConversationHost{
       room!==undefined&&after!==undefined)throw Error('Seleccioná un topic válido.');
     await this.waitForTopicChannel();
     if(this.closed||!this.supportsTopics||this.currentActor()!==this.selected.actorRef)
-      throw Error('Tus topics todavía no están disponibles acá.');
-    if(this.topicRead)throw Error('La lectura anterior sigue pendiente.');
+      throw Object.assign(Error('Tus topics todavía no están disponibles acá.'),
+        {code:this.closed?'closed':this.currentActor()!==this.selected.actorRef?'access':'unsupported'});
+    if(this.topicRead)throw Object.assign(Error('La lectura anterior sigue pendiente.'),{code:'busy'});
     const request=this.window.crypto.randomUUID();
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>this.finishTopicRead(Error('No pude confirmar tus topics.')),8000);

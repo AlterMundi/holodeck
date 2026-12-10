@@ -321,6 +321,16 @@ reached as separate cabins through doors on the bridge. The bridge has the
 world-scale footprint; cabin dimensions and placement are independent of the
 exterior. Flight controls belong in the cockpit.
 
+Every Bridge read is bounded. The visitor's topic catalogue page and each
+project projection answer within fixed limits. The server queues project
+reads two at a time ahead of the native lane, counts an abandoned read until
+the lane settles it, and answers 503 after 10 s. Stations fill in catalogue
+order as their reads finish. In the ship, a station whose state is not
+confirmed shows only its catalogue title and an explicit unconfirmed label.
+The Command surface states failures in Spanish. Transient failures retry
+with backoff while the page is visible; lost access, an unavailable topic
+and a Conversation without the topic channel do not.
+
 Holodeck's bridge only presents views of the authorized Gateway data. When
 the project or Conversation interfaces change, adapt the catalog, summary
 and navigation reads at this boundary. The station layout and cabin geometry
