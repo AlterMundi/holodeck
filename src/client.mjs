@@ -2313,7 +2313,8 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
 const totaTable=new TotaTable(document,api,url('api/space/tota/events'),{lightweight:()=>rendererBudget.lightweight,audio:()=>worldAudio.bus(),volume:()=>totaVolume,
   // The animated hero is used once it is served; until then the board keeps its primitive pieces.
-  heroUrl:url('art/hero/tota-hero-anim.glb'),clipsUrl:url('art/hero/clips.json')});
+  heroUrl:url('assets/tota/hero.glb'),clipsUrl:url('assets/tota/hero-clips.json'),
+  pieceUrls:{tower:url('assets/tota/tower.glb'),ancient:url('assets/tota/ancient.glb'),creep:url('assets/tota/creep.glb')},tickSeconds:.8});
 $('#tota-open').onclick=()=>{if(activeSpace?.totaTable&&!moving&&!entering)totaTable.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){

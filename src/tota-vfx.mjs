@@ -1,7 +1,7 @@
 import {
-  AdditiveBlending,BufferAttribute,BufferGeometry,CanvasTexture,Color,CylinderGeometry,DoubleSide,DynamicDrawUsage,Group,Line,
-  LineBasicMaterial,Mesh,MeshBasicMaterial,MeshStandardMaterial,NormalBlending,OctahedronGeometry,PointLight,Points,ShaderMaterial,
-  SphereGeometry,Sprite,SpriteMaterial,Vector3,
+  AdditiveBlending,BufferAttribute,BufferGeometry,CanvasTexture,Color,CylinderGeometry,DoubleSide,DynamicDrawUsage,Group,
+  Mesh,MeshBasicMaterial,MeshStandardMaterial,NormalBlending,OctahedronGeometry,PointLight,Points,ShaderMaterial,
+  Sprite,SpriteMaterial,Vector3,
 } from 'three';
 
 // Tota fight effects. Tota owns the match; the board only animates what a
@@ -142,6 +142,19 @@ export function totaCues(prev,next,{timings=PIECE_TIMING,animated=false}={}){
   return cues;
 }
 
+// Several ticks confirmed at once (advance N, a bot match read between
+// revisions) become one presentation step per tick, each a view built from
+// the confirmed frames Tota keeps, ending with the confirmed view itself.
+// Too far behind: skip to the latest. Presentation only; nothing here is
+// sent back or changes what the match is.
+export function tickQueue(shownT,view,{maxBehind=15}={}){
+  if(!view?.matchId||!(view.t>shownT))return [];
+  const frames=(view.frames??[]).filter(f=>f.t>shownT&&f.t<view.t).sort((a,b)=>a.t-b.t);
+  if(frames.length+1>maxBehind)return [view];
+  return [...frames.map(f=>({...view,t:f.t,units:f.units,heroes:f.heroes??view.heroes,actions:f.actions??[],deaths:f.deaths??[],
+    spawns:f.spawns??[],effects:f.effects??[],scores:f.scores??view.scores,result:f.result??null})),view];
+}
+
 // When each unit's life bar should change and when a dead piece leaves.
 export function cueSchedule(cues){
   const life=new Map(),gone=new Map();
@@ -220,34 +233,42 @@ class GroundQuads{
 
 // Sword arcs: a crescent swept in the shader across a quad in front of the
 // attacker, oriented toward the target.
-class SlashArcs{
+// Sword slashes: a thick ribbon swept along an arc in front of the attacker,
+// toward the target, tilted to face the board camera. Additive glow with a
+// white core at the head and a fading tail.
+const SLASH_SEGMENTS=20;
+class SlashRibbons{
   constructor(scene,{count=10}={}){
     this.count=count;this.cursor=0;
-    const g=new BufferGeometry(),vertices=count*4;
+    const per=(SLASH_SEGMENTS+1)*2,g=new BufferGeometry(),vertices=count*per;
+    this.per=per;
     this.center=attribute(g,'position',vertices,3);
     this.axisU=attribute(g,'axisU',vertices,3);
     this.axisV=attribute(g,'axisV',vertices,3);
-    this.data=attribute(g,'data',vertices,4);   // corner x, corner y, born, size
+    this.data=attribute(g,'data',vertices,4);   // along, side, born, size
     this.tint=attribute(g,'tint',vertices,3);
-    g.setIndex(quadIndex(count));
-    for(let q=0;q<count;q++)for(let c=0;c<4;c++)this.data.setXYZW(q*4+c,CORNERS[c][0],CORNERS[c][1],-1e4,1);
+    const index=[];
+    for(let q=0;q<count;q++)for(let i=0;i<SLASH_SEGMENTS;i++){const a=q*per+i*2;index.push(a,a+1,a+2,a+1,a+3,a+2);}
+    g.setIndex(index);
+    for(let q=0;q<count;q++)for(let i=0;i<=SLASH_SEGMENTS;i++)for(let s=0;s<2;s++)this.data.setXYZW(q*per+i*2+s,i/SLASH_SEGMENTS,s?1:-1,-1e4,1);
     this.material=new ShaderMaterial({transparent:true,depthWrite:false,side:DoubleSide,blending:AdditiveBlending,
       uniforms:{clock:{value:0},still:{value:0}},
       vertexShader:[
-        'attribute vec3 axisU;attribute vec3 axisV;attribute vec4 data;attribute vec3 tint;uniform float clock;',
-        'varying vec2 plane;varying float age;varying vec3 colour;',
-        'void main(){age=(clock-data.z)/.36;plane=data.xy;colour=tint;',
+        'attribute vec3 axisU;attribute vec3 axisV;attribute vec4 data;attribute vec3 tint;uniform float clock;uniform float still;',
+        'varying float across;varying float glow;varying float fade;varying vec3 colour;',
+        'void main(){float age=(clock-data.z)/.34;colour=tint;across=data.y;',
         hidden,
-        '  gl_Position=projectionMatrix*modelViewMatrix*vec4(position+(axisU*data.x+axisV*data.y)*data.w,1.0);}'].join('\n'),
+        '  float a=mix(-1.7,1.7,data.x);',
+        '  float head=mix(mix(-1.7,2.1,clamp(age*3.2,0.0,1.0)),2.1,still);',
+        '  float behind=head-a;float vis=step(0.0,behind)*(1.0-smoothstep(1.5,2.4,behind));',
+        '  glow=vis*(1.0-clamp(behind/2.4,0.0,1.0));fade=1.0-smoothstep(.5,1.0,age);',
+        '  float width=data.w*.5*(.3+.7*glow);float r=data.w*.8;',
+        '  vec3 p=position+(axisU*cos(a)+axisV*sin(a))*(r+data.y*width*.5);',
+        '  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}'].join('\n'),
       fragmentShader:[
-        'varying vec2 plane;varying float age;varying vec3 colour;uniform float still;',
-        'void main(){float r=length(plane);float a=atan(plane.y,plane.x);',
-        '  float head=mix(mix(-1.5,1.5,clamp(age*2.6,0.0,1.0)),1.5,still);',
-        '  float behind=head-a;if(behind<0.0||behind>1.9||a<-1.5)discard;',
-        '  float width=mix(.24,.04,behind/1.9);float edge=1.0-smoothstep(0.0,width,abs(r-.78));',
-        '  float glow=(1.0-behind/1.9);float fade=1.0-smoothstep(.45,1.0,age);',
-        '  vec3 c=mix(colour,vec3(1.0),glow*edge*.8);',
-        '  gl_FragColor=vec4(c*edge*1.8,edge*glow*fade);',
+        'varying float across;varying float glow;varying float fade;varying vec3 colour;',
+        'void main(){float x=abs(across);float core=exp(-x*x*9.0);float halo=exp(-x*x*2.0)*.55;',
+        '  gl_FragColor=vec4((colour*halo+vec3(1.0)*core*.9)*1.6,(core+halo)*glow*fade);',
         '  #include <colorspace_fragment>',
         '}'].join('\n')});
     this.mesh=new Mesh(g,this.material);this.mesh.frustumCulled=false;this.mesh.renderOrder=4;this.mesh.raycast=()=>{};
@@ -258,15 +279,93 @@ class SlashArcs{
     const q=this.cursor++%this.count;
     const dx=to[0]-from[0],dz=to[1]-from[1],len=Math.hypot(dx,dz)||1;
     this.u.set(dx/len,0,dz/len);
-    // Tilted so the swing reads from the board camera above.
-    this.v.set(-dz/len*.8,.6,dx/len*.8);
-    const cx=from[0]+dx/len*.18,cz=from[1]+dz/len*.18;
-    for(let c=0;c<4;c++){const i=q*4+c;
-      this.center.setXYZ(i,cx,y,cz);this.axisU.setXYZ(i,this.u.x,this.u.y,this.u.z);this.axisV.setXYZ(i,this.v.x,this.v.y,this.v.z);
-      this.data.setXYZW(i,CORNERS[c][0],CORNERS[c][1],now,size);this.tint.setXYZ(i,color.r,color.g,color.b);}
+    // Tilted toward the camera above so the swing reads from board distance.
+    this.v.set(-dz/len*.75,.66,dx/len*.75);
+    const cx=from[0]+dx/len*.15,cz=from[1]+dz/len*.15;
+    for(let i=0;i<this.per;i++){const k=q*this.per+i;
+      this.center.setXYZ(k,cx,y,cz);this.axisU.setXYZ(k,this.u.x,this.u.y,this.u.z);this.axisV.setXYZ(k,this.v.x,this.v.y,this.v.z);
+      this.data.setZ(k,now);this.data.setW(k,size);this.tint.setXYZ(k,color.r,color.g,color.b);}
     for(const a of [this.center,this.axisU,this.axisV,this.data,this.tint])a.needsUpdate=true;
   }
-  clear(){for(let i=0;i<this.count*4;i++)this.data.setZ(i,-1e4);this.data.needsUpdate=true;}
+  clear(){for(let i=0;i<this.count*this.per;i++)this.data.setZ(i,-1e4);this.data.needsUpdate=true;}
+}
+
+// Lightning: a jagged main channel and two forks, each segment a
+// camera-facing quad of real width (not a 1 px line), re-crackled ~30 Hz.
+const BOLT_MAIN=14,BOLT_FORKS=[[4,6],[8,5]],BOLT_SEGMENTS=BOLT_MAIN+6+5;
+class Lightning{
+  constructor(scene,{count=6}={}){
+    this.count=count;
+    const quads=count*BOLT_SEGMENTS,g=new BufferGeometry(),vertices=quads*4;
+    this.a=attribute(g,'position',vertices,3);
+    this.b=attribute(g,'other',vertices,3);
+    this.data=attribute(g,'data',vertices,4);   // side, end, width, born
+    this.tint=attribute(g,'tint',vertices,4);   // rgb, life
+    g.setIndex(quadIndex(quads));
+    for(let q=0;q<quads;q++)for(let c=0;c<4;c++)this.data.setXYZW(q*4+c,CORNERS[c][1],(CORNERS[c][0]+1)/2,0,-1e4);
+    this.material=new ShaderMaterial({transparent:true,depthWrite:false,side:DoubleSide,blending:AdditiveBlending,
+      uniforms:{clock:{value:0}},
+      vertexShader:[
+        'attribute vec3 other;attribute vec4 data;attribute vec4 tint;uniform float clock;',
+        'varying float across;varying float fade;varying vec3 colour;',
+        'void main(){float age=(clock-data.w)/tint.w;across=data.x;colour=tint.rgb;',
+        hidden,
+        '  vec4 a=modelViewMatrix*vec4(position,1.0);vec4 b=modelViewMatrix*vec4(other,1.0);',
+        '  vec2 d=b.xy-a.xy;d=length(d)>1e-5?normalize(d):vec2(1.0,0.0);vec2 n=vec2(-d.y,d.x);',
+        '  vec4 e=mix(a,b,data.y);e.xy+=n*data.x*data.z*(.7+.6*(1.0-age));fade=1.0-age*age;',
+        '  gl_Position=projectionMatrix*e;}'].join('\n'),
+      fragmentShader:[
+        'varying float across;varying float fade;varying vec3 colour;',
+        'void main(){float x=abs(across);float core=exp(-x*x*14.0);float halo=exp(-x*x*2.5)*.6;',
+        '  gl_FragColor=vec4((colour*halo*1.6+vec3(1.0)*core)*1.4,(core+halo)*fade);',
+        '  #include <colorspace_fragment>',
+        '}'].join('\n')});
+    this.mesh=new Mesh(g,this.material);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.raycast=()=>{};
+    this.slots=Array.from({length:count},()=>({end:0,born:0,from:[0,0,0],to:[0,0,0],width:.1,forks:true,seed:-1}));
+    this.points=new Float32Array((BOLT_MAIN+1)*3);
+    scene.add(this.mesh);
+  }
+  spawn(now,from,to,{life,width,color,forks=true}){
+    let q=0;for(let i=1;i<this.count;i++)if(this.slots[i].end<this.slots[q].end)q=i;
+    const s=this.slots[q];
+    s.born=now;s.end=now+life;s.width=width;s.forks=forks;s.seed=-1;
+    for(let i=0;i<3;i++){s.from[i]=from[i];s.to[i]=to[i];}
+    for(let k=0;k<BOLT_SEGMENTS*4;k++){const v=q*BOLT_SEGMENTS*4+k;
+      this.data.setW(v,now);this.data.setZ(v,0);this.tint.setXYZW(v,color.r,color.g,color.b,life);}
+    this.data.needsUpdate=this.tint.needsUpdate=true;
+    return q;
+  }
+  segment(q,index,ax,ay,az,bx,by,bz,width){
+    for(let c=0;c<4;c++){const v=(q*BOLT_SEGMENTS+index)*4+c;this.a.setXYZ(v,ax,ay,az);this.b.setXYZ(v,bx,by,bz);this.data.setZ(v,width);}
+  }
+  update(now,still){
+    let dirty=false;
+    for(let q=0;q<this.count;q++){
+      const s=this.slots[q];if(now>=s.end)continue;
+      const seed=still?0:Math.floor(now*30);if(seed===s.seed)continue;
+      s.seed=seed;dirty=true;
+      const f=s.from,e=s.to,p=this.points,dx=e[0]-f[0],dz=e[2]-f[2],len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+      const jitter=(i,amp)=>still?amp*.4*Math.sin(i*2.3+q):amp*(Math.random()-.5);
+      for(let i=0;i<=BOLT_MAIN;i++){
+        const k=i/BOLT_MAIN,j=i===0||i===BOLT_MAIN?0:jitter(i,.55);
+        p[i*3]=f[0]+dx*k+nx*j;p[i*3+1]=f[1]+(e[1]-f[1])*k+Math.sin(Math.PI*k)*.5+(i&&i<BOLT_MAIN?jitter(i+7,.3):0);p[i*3+2]=f[2]+dz*k+nz*j;
+      }
+      for(let i=0;i<BOLT_MAIN;i++)this.segment(q,i,p[i*3],p[i*3+1],p[i*3+2],p[i*3+3],p[i*3+4],p[i*3+5],s.width*(1-.35*i/BOLT_MAIN));
+      let index=BOLT_MAIN;
+      for(const [start,count] of BOLT_FORKS){
+        let x=p[start*3],y=p[start*3+1],z=p[start*3+2];
+        const side=(start===4?1:-1)*(still?1:.6+Math.random()*.8);
+        for(let i=0;i<count;i++){
+          const k=(i+1)/count;
+          const tx=x+dx/len*.32+nx*side*.28+jitter(i+11,.25),ty=y-.12+jitter(i+3,.15),tz=z+dz/len*.32+nz*side*.28+jitter(i+5,.25);
+          this.segment(q,index++,x,y,z,tx,ty,tz,s.forks?s.width*.55*(1-k*.6):0);
+          x=tx;y=ty;z=tz;
+        }
+      }
+    }
+    if(dirty)this.a.needsUpdate=this.b.needsUpdate=this.data.needsUpdate=true;
+  }
+  clear(){for(const s of this.slots)s.end=0;for(let i=0;i<this.count*BOLT_SEGMENTS*4;i++)this.data.setW(i,-1e4);this.data.needsUpdate=true;}
 }
 
 // Sparks, embers, motes, dust and debris: one point cloud, ballistic with
@@ -366,19 +465,16 @@ export class TotaVfx{
     this.pending=[];this.poses=new Map();this.stuns=[];this.now=0;
     this.rings=new GroundQuads(this.group,{count:28});
     this.scorch=new GroundQuads(this.group,{count:10,scorch:true});
-    this.slashes=new SlashArcs(this.group,{count:12});
+    this.slashes=new SlashRibbons(this.group,{count:12});
+    this.lightning=new Lightning(this.group,{count:6});
     this.sparks=new Sparks(this.group,{capacity:900});
-    this.glows=new Glows(this.group,{count:16});
+    this.glows=new Glows(this.group,{count:40});
     this.flights=Array.from({length:4},()=>({end:0,born:0,life:1,from:[0,0,0],to:[0,0,0],arc:0}));
     const beam=new CylinderGeometry(1,1,1,20,1,true);beam.translate(0,.5,0);
     this.shared=[beam];
     this.beams=Array.from({length:3},()=>{const m=new Mesh(beam,additive('#ffffff'));m.visible=false;m.renderOrder=6;this.group.add(m);return {mesh:m,end:0};});
-    this.bolts=Array.from({length:6},()=>{
-      const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(16*3),3).setUsage(DynamicDrawUsage));
-      const line=new Line(g,new LineBasicMaterial({color:'#ffffff',transparent:true,opacity:0,blending:AdditiveBlending,depthWrite:false}));
-      line.visible=false;line.frustumCulled=false;line.renderOrder=6;this.group.add(line);return {line,end:0,from:[0,0,0],to:[0,0,0]};});
     this.lights=Array.from({length:2},()=>{const l=new PointLight('#ffffff',0,9,2);this.group.add(l);return {light:l,end:0,peak:0,life:1};});
-    const starGeometry=new OctahedronGeometry(.11);this.shared.push(starGeometry);
+    const starGeometry=new OctahedronGeometry(.16);this.shared.push(starGeometry);
     this.starMaterial=new MeshBasicMaterial({color:'#fff07a'});
     this.stars=Array.from({length:12},()=>{const m=new Mesh(starGeometry,this.starMaterial);m.visible=false;this.group.add(m);return m;});
     this.ghosts=Array.from({length:8},()=>{
@@ -439,12 +535,9 @@ export class TotaVfx{
     slot.mesh.material.color.copy(color);slot.mesh.position.set(x,0,z);slot.mesh.visible=true;
     this.hold(slot.end);
   }
-  bolt(now,from,to,color,life){
-    const slot=this.bolts.reduce((a,b)=>a.end<b.end?a:b);
-    slot.born=now;slot.end=now+life;slot.from[0]=from[0];slot.from[1]=from[1];slot.from[2]=from[2];slot.to[0]=to[0];slot.to[1]=to[1];slot.to[2]=to[2];
-    slot.line.material.color.copy(color);slot.line.visible=true;slot.seed=-1;
-    this.hold(slot.end);
-  }
+  bolt(now,from,to,color,life,width=.1,forks=true){this.lightning.spawn(now,from,to,{life,width,color,forks});this.hold(now+life);}
+  // A short smear behind a sword tip (the animated hero's hand), a few frames long.
+  smear(now,x,y,z,color){this.glows.spawn(now,{x,y,z,life:.13,s0:.3,s1:.16,color});this.hold(now+.13);}
   label(now,x,y,z,text,color,big){
     const slot=this.labels.length&&this.labels.reduce((a,b)=>a.end<b.end?a:b);
     if(!slot)return;
@@ -483,6 +576,7 @@ export class TotaVfx{
       const t=(now-p.cast.born)/(p.cast.end-p.cast.born);
       out.y+=Math.sin(Math.PI*t)*.16;out.s*=1+.08*Math.sin(Math.PI*t);
     }
+    if(p.flash&&now<p.flash.end)out.s*=1+.12*(1-(now-p.flash.born)/(p.flash.end-p.flash.born));
     if(p.hit&&now<p.hit.end){
       // Knockback and a decaying wobble: the board's camera stays still.
       const t=now-p.hit.born,decay=Math.exp(-t*7),w=Math.sin(t*38)*decay*p.hit.amp;
@@ -513,10 +607,15 @@ export class TotaVfx{
       case 'slash':{
         const hero=c.variant==='hero';
         this.color.copy(tint).lerp(C.white,.35);
-        this.slashes.spawn(now,c.from,c.to,{size:hero?1.4:.65,color:this.color,y:hero?.8:.32});
-        if(hero)this.glow(now,{x:c.to[0],y:.8,z:c.to[1],life:.22,s0:.3,s1:.9,color:C.spark});
+        this.slashes.spawn(now,c.from,c.to,{size:hero?1.45:.7,color:this.color,y:hero?.8:.32});
         const x=c.to[0],z=c.to[1];
-        this.burst(now,x,hero?.7:.3,z,hero?16:5,{speed:hero?3.2:1.8,up:hero?2.2:1.2,life:.45,size:hero?.11:.08,gravity:9,color:C.spark});
+        if(hero){
+          // A brief white flash on the target sells the impact.
+          this.glow(now,{x,y:.75,z,life:.16,s0:.6,s1:1.5,color:C.white});
+          this.glow(now,{x,y:.8,z,life:.3,s0:.3,s1:1,color:C.spark});
+          const p=this.posed(c.unit);p.flash={born:now,end:now+.18};
+        }
+        this.burst(now,x,hero?.7:.3,z,hero?30:6,{speed:hero?4.4:1.8,up:hero?2.6:1.2,life:.5,size:hero?.17:.09,gravity:9,color:C.spark,jitter:.3});
         if(hero)this.flash(now,x,1.2,z,C.spark,6,.25);
         this.hold(now+.4);break;
       }
@@ -554,13 +653,15 @@ export class TotaVfx{
       case 'bolt':{
         const stun=c.variant==='stun';
         const color=stun?C.stun:C.tower,h=stun?1.1:HEIGHT.tower+.1;
-        this.bolt(now,[c.from[0],h,c.from[1]],[c.to[0],.75,c.to[1]],stun?C.stunCore:C.tower,stun?.38:.24);
+        const from=[c.from[0],h,c.from[1]],to=[c.to[0],.75,c.to[1]];
         if(stun){
-          this.bolt(now,[c.from[0],h,c.from[1]],[c.to[0],.75,c.to[1]],C.stun,.42);
-          this.bolt(now,[c.from[0],h,c.from[1]],[c.to[0],.75,c.to[1]],C.stunCore,.3);
-          this.glow(now,{x:c.to[0],y:.9,z:c.to[1],life:.5,s0:.4,s1:1.5,color:C.stun});
-        }
-        this.burst(now,c.to[0],.75,c.to[1],stun?18:8,{speed:stun?2.6:1.8,up:1.6,life:.45,size:.1,gravity:4,color});
+          this.bolt(now,from,to,C.stun,.5,.26,true);
+          this.bolt(now+.06,from,to,C.stunCore,.3,.1,true);
+          this.glow(now,{x:c.from[0],y:h,z:c.from[1],life:.25,s0:.3,s1:.9,color:C.stun});
+          this.glow(now,{x:c.to[0],y:.9,z:c.to[1],life:.55,s0:.5,s1:1.8,color:C.stun});
+          this.rings.spawn(now,c.to[0],.05,c.to[1],{life:.7,r0:.25,r1:1.5,color:C.stunCore,strength:1.6});
+        }else this.bolt(now,from,to,C.tower,.24,.06,false);
+        this.burst(now,c.to[0],.75,c.to[1],stun?26:8,{speed:stun?3:1.8,up:1.8,life:.5,size:stun?.13:.1,gravity:4,color});
         this.rings.spawn(now,c.to[0],.05,c.to[1],{life:.5,r0:.2,r1:stun?1.1:.7,color,strength:stun?1:.7});
         this.flash(now,c.to[0],1.3,c.to[1],color,stun?14:5,.3);break;
       }
@@ -589,11 +690,12 @@ export class TotaVfx{
         this.rings.spawn(now,x,.06,z,{life:fall?1.2:.9,r0:.5,r1:fall?7:4.5,color:fall?C.gold:C.spark,strength:1});
         if(fall){
           this.rings.spawn(now+.25,x,.07,z,{life:1.5,r0:.5,r1:10,color:TEAM_TINT[c.team]??C.gold,strength:.8});
-          this.glow(now,{x,y:1,z,life:.9,s0:1,s1:6.5,color:C.gold});
+          // Dramatic but not blinding: a warm bloom that stays below the frame.
+          this.glow(now,{x,y:.9,z,life:.7,s0:.8,s1:4,color:C.ember});
           this.beam(now,x,z,C.gold,2.2,.9,14);
         }
         this.scorch.spawn(now,x,.016,z,{life:12,r0:fall?3.2:2.4,r1:fall?3.2:2.4,color:this.color.setRGB(Math.random(),0,0),strength:1});
-        this.flash(now,x,2.2,z,C.gold,fall?120:60,fall?1.4:.9);
+        this.flash(now,x,2.2,z,C.gold,fall?45:35,fall?1.2:.9);
         break;
       }
       case 'respawn':{
@@ -657,23 +759,7 @@ export class TotaVfx{
       b.mesh.scale.set(r,b.height*(still?1:ease(Math.min(1,t*4))),r);
       b.mesh.material.opacity=.42*Math.sin(Math.PI*Math.min(1,t*1.2+.1));
     }
-    for(const b of this.bolts){
-      if(!b.line.visible)continue;
-      if(now>=b.end){b.line.visible=false;continue;}
-      const t=clamp01((now-b.born)/(b.end-b.born));
-      const attr=b.line.geometry.attributes.position,f=b.from,e=b.to;
-      // Re-crackle at about 30 Hz; reduced motion keeps one still path.
-      const seed=still?0:Math.floor(now*30);
-      if(seed!==b.seed){
-        b.seed=seed;
-        for(let i=0;i<16;i++){
-          const k=i/15,j=i===0||i===15?0:(still?.12*Math.sin(i*2.1):.34*(Math.random()-.5));
-          attr.setXYZ(i,f[0]+(e[0]-f[0])*k+j,f[1]+(e[1]-f[1])*k+Math.sin(Math.PI*k)*.6+(still?0:(Math.random()-.5)*.25),f[2]+(e[2]-f[2])*k-j);
-        }
-        attr.needsUpdate=true;
-      }
-      b.line.material.opacity=1-t*t;
-    }
+    this.lightning.material.uniforms.clock.value=now;this.lightning.update(now,Boolean(still));
     for(const l of this.lights){
       const t=(now-l.born)/l.life;
       l.light.intensity=t>=0&&t<1&&!this.still&&!this.lightweight()?l.peak*(1-t)*(1-t):0;
@@ -710,7 +796,7 @@ export class TotaVfx{
       const s=this.stars[i],unit=this.stuns[Math.floor(i/3)];
       if(!unit||!this.anchor(unit,this.w)){s.visible=false;continue;}
       const a=(still?0:now*4.2)+(i%3)*Math.PI*2/3;
-      s.visible=true;s.position.set(this.w.x+Math.cos(a)*.38,this.w.y+.25+(still?0:Math.sin(now*6+i)*.05),this.w.z+Math.sin(a)*.38);
+      s.visible=true;s.position.set(this.w.x+Math.cos(a)*.48,this.w.y+.25+(still?0:Math.sin(now*6+i)*.05),this.w.z+Math.sin(a)*.48);
       s.rotation.y=still?0:now*5;
     }
     if(this.banner?.shown){
@@ -719,27 +805,25 @@ export class TotaVfx{
       const s=still?1:Math.min(1,ease(Math.min(1,t*2.5))*1.05);
       b.sprite.scale.set(7*s,1.75*s,1);
     }
-    for(const [id,p] of this.poses)if(!(p.lunge?.end>now||p.cast?.end>now||p.hit?.end>now))this.poses.delete(id);
+    for(const [id,p] of this.poses)if(!(p.lunge?.end>now||p.cast?.end>now||p.hit?.end>now||p.flash?.end>now))this.poses.delete(id);
     this.sparks.flush();
     return this.active(now);
   }
   clear(){
     this.pending.length=0;this.poses.clear();this.stuns=[];this.busyUntil=0;
-    this.rings.clear();this.scorch.clear();this.slashes.clear();this.sparks.clear();this.glows.clear();
+    this.rings.clear();this.scorch.clear();this.slashes.clear();this.sparks.clear();this.glows.clear();this.lightning.clear();
     for(const f of this.flights)f.end=0;
     for(const o of [...this.beams,...this.ghosts])o.mesh.visible=false;
-    for(const b of this.bolts)b.line.visible=false;
     for(const l of this.labels)l.sprite.visible=false;
     for(const l of this.lights){l.light.intensity=0;l.end=0;l.life=1;l.born=-1e4;}
     this.victory(null);
   }
   dispose(){
     this.group.removeFromParent();
-    for(const q of [this.rings,this.scorch,this.slashes,this.sparks,this.glows]){q.mesh.geometry.dispose();q.material.dispose();}
+    for(const q of [this.rings,this.scorch,this.slashes,this.sparks,this.glows,this.lightning]){q.mesh.geometry.dispose();q.material.dispose();}
     for(const g of this.shared)g.dispose();
     this.starMaterial.dispose();
     for(const o of this.beams)o.mesh.material.dispose();
-    for(const b of this.bolts){b.line.geometry.dispose();b.line.material.dispose();}
     for(const g of this.ghosts)g.mesh.material.dispose();
     for(const l of this.labels){l.texture.dispose();l.sprite.material.dispose();}
     if(this.banner){this.banner.texture.dispose();this.banner.sprite.material.dispose();}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene} from 'three';
-import {CLIP_CONTRACT,PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,totaCues} from '../src/tota-vfx.mjs';
+import {CLIP_CONTRACT,PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues} from '../src/tota-vfx.mjs';
 
 const unit=(id,kind,team,x,y,life=100,max=100)=>({id,kind,team,x,y,life,max});
 const base=(t,units,extra={})=>({matchId:'m1',t,units,heroes:[],actions:[],deaths:[],spawns:[],result:null,...extra});
@@ -154,4 +154,21 @@ test('effects run headless with bounded pools, and settle back to idle', () => {
   assert.equal(vfx.update(600),false,'idle once everything has played');
   vfx.dispose();
   assert.equal(scene.children.length,0);
+});
+
+test('ticks confirmed together play one by one, ending on the confirmed view', () => {
+  const frame=t=>({t,units:[unit('h1','hero','radiant',10+t,10)],heroes:[{id:'h1',team:'radiant',position:[10+t,10]}],
+    actions:[act('h1','hero','radiant','move',[9+t,10],[10+t,10])],deaths:[],spawns:[],effects:[],scores:{radiant:0,dire:0},result:null});
+  const view=base(10,[unit('h1','hero','radiant',20,10)],{frames:[5,6,7,8,9,10].map(frame),trees:['..']});
+  const steps=tickQueue(6,view);
+  assert.deepEqual(steps.map(s=>s.t),[7,8,9,10]);
+  assert.equal(steps.at(-1),view,'the last step is the confirmed view itself');
+  assert.deepEqual(steps[0].units,frame(7).units);
+  assert.deepEqual(steps[0].trees,['..'],'board layout comes from the confirmed view');
+  // Each step diffs against the one before it, so every fight is seen.
+  assert.equal(totaCues(steps[0],steps[1]).length,1);
+  assert.deepEqual(tickQueue(10,view),[],'nothing new');
+  assert.deepEqual(tickQueue(0,view,{maxBehind:3}),[view],'too far behind: skip to the latest');
+  const bare={...view,frames:undefined};
+  assert.deepEqual(tickQueue(9,bare),[bare],'without frames the confirmed view still plays');
 });

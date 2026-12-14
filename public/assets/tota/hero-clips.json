@@ -1,0 +1,220 @@
+{
+ "glb": "tota-hero-anim.glb",
+ "fps": 30,
+ "frameBase": 0,
+ "note": "Frames are 0-based at 30 fps; eventTime = eventFrame / 30 s from clip start. Loops repeat frame 0 at the last frame (seamless). All clips are in place: root never moves; the board moves the piece.",
+ "clips": [
+  {
+   "name": "idle",
+   "frames": 73,
+   "fps": 30,
+   "duration": 2.4,
+   "loop": true,
+   "eventFrame": null,
+   "eventTime": null,
+   "eventKind": null,
+   "keyPoses": {
+    "neutral": 0,
+    "weight_left": 18,
+    "neutral_b": 36,
+    "weight_right": 54
+   }
+  },
+  {
+   "name": "move",
+   "frames": 23,
+   "fps": 30,
+   "duration": 0.7333,
+   "loop": true,
+   "eventFrame": null,
+   "eventTime": null,
+   "eventKind": null,
+   "keyPoses": {
+    "contact_L": 0,
+    "down_L": 2,
+    "passing_L": 5,
+    "up_L": 8,
+    "contact_R": 11,
+    "passing_R": 16
+   }
+  },
+  {
+   "name": "attack",
+   "frames": 24,
+   "fps": 30,
+   "duration": 0.7667,
+   "loop": false,
+   "eventFrame": 11,
+   "eventTime": 0.3667,
+   "eventKind": "impact",
+   "keyPoses": {
+    "anticipation": 3,
+    "windup": 7,
+    "overhead": 9,
+    "impact": 11,
+    "follow_through": 13,
+    "recover": 20
+   }
+  },
+  {
+   "name": "cast_fireball",
+   "frames": 30,
+   "fps": 30,
+   "duration": 0.9667,
+   "loop": false,
+   "eventFrame": 15,
+   "eventTime": 0.5,
+   "eventKind": "release",
+   "keyPoses": {
+    "gather": 5,
+    "coil": 10,
+    "step": 13,
+    "release": 15,
+    "recoil": 18,
+    "settle": 22
+   }
+  },
+  {
+   "name": "cast_stun",
+   "frames": 27,
+   "fps": 30,
+   "duration": 0.8667,
+   "loop": false,
+   "eventFrame": 13,
+   "eventTime": 0.4333,
+   "eventKind": "release",
+   "keyPoses": {
+    "rise": 5,
+    "apex": 9,
+    "stomp_release": 13,
+    "compress": 15,
+    "recover": 19
+   }
+  },
+  {
+   "name": "heal",
+   "frames": 36,
+   "fps": 30,
+   "duration": 1.1667,
+   "loop": false,
+   "eventFrame": 18,
+   "eventTime": 0.6,
+   "eventKind": "release",
+   "keyPoses": {
+    "bow": 6,
+    "gather": 11,
+    "release": 18,
+    "hold": 24,
+    "settle": 29
+   }
+  },
+  {
+   "name": "hit",
+   "frames": 12,
+   "fps": 30,
+   "duration": 0.3667,
+   "loop": false,
+   "eventFrame": 2,
+   "eventTime": 0.0667,
+   "eventKind": "hit_peak",
+   "keyPoses": {
+    "contact": 1,
+    "flinch": 2,
+    "recoil": 5,
+    "recover": 8
+   }
+  },
+  {
+   "name": "death",
+   "frames": 48,
+   "fps": 30,
+   "duration": 1.5667,
+   "loop": false,
+   "eventFrame": 36,
+   "eventTime": 1.2,
+   "eventKind": "body_hits_ground",
+   "events": [
+    {
+     "frame": 3,
+     "kind": "recoil",
+     "time": 0.1
+    },
+    {
+     "frame": 18,
+     "kind": "knees_hit_ground",
+     "time": 0.6
+    },
+    {
+     "frame": 36,
+     "kind": "body_hits_ground",
+     "time": 1.2
+    }
+   ],
+   "keyPoses": {
+    "recoil": 3,
+    "stagger": 9,
+    "knees": 18,
+    "topple": 30,
+    "ground": 36,
+    "rest": 47
+   }
+  },
+  {
+   "name": "respawn",
+   "frames": 31,
+   "fps": 30,
+   "duration": 1.0,
+   "loop": false,
+   "eventFrame": 21,
+   "eventTime": 0.7,
+   "eventKind": "risen",
+   "events": [
+    {
+     "frame": 0,
+     "kind": "start_from_death_pose",
+     "time": 0.0
+    },
+    {
+     "frame": 5,
+     "kind": "push_up",
+     "time": 0.1667
+    },
+    {
+     "frame": 13,
+     "kind": "kneel",
+     "time": 0.4333
+    },
+    {
+     "frame": 21,
+     "kind": "risen",
+     "time": 0.7
+    }
+   ],
+   "keyPoses": {
+    "death_pose": 0,
+    "push_up": 5,
+    "knees": 9,
+    "kneel": 13,
+    "push": 17,
+    "risen": 21,
+    "settle": 26
+   }
+  },
+  {
+   "name": "victory",
+   "frames": 61,
+   "fps": 30,
+   "duration": 2.0,
+   "loop": true,
+   "eventFrame": null,
+   "eventTime": null,
+   "eventKind": null,
+   "keyPoses": {
+    "low": 0,
+    "pump_1": 15,
+    "low_b": 30,
+    "pump_2": 45
+   }
+  }
+ ]
+}
