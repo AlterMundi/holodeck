@@ -337,7 +337,8 @@ let videoFrameBudget,mouseSensitivity=1,skyExposure=1.5,updateRoomGlazing=()=>{}
 function createFrameBudget(renderer){
   return videoFrameBudget=capWorldPixelRatio(renderer,rendererBudget);
 }
-bindVideoSettings({document,window,lightweight:rendererBudget.lightweight,onFullscreenError:message=>notifyFullscreenError?.(message),onSensitivity:value=>{mouseSensitivity=value;},onSkyExposure:value=>{skyExposure=value;},onGraphics:lightweight=>{
+let totaVolume=.35;
+bindVideoSettings({document,window,lightweight:rendererBudget.lightweight,onTotaVolume:value=>{totaVolume=value;},onFullscreenError:message=>notifyFullscreenError?.(message),onSensitivity:value=>{mouseSensitivity=value;},onSkyExposure:value=>{skyExposure=value;},onGraphics:lightweight=>{
   rendererBudget.lightweight=lightweight;
   videoFrameBudget?.setLightweight(lightweight);
   updateRoomGlazing();
@@ -2310,7 +2311,9 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
   }
 });
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
-const totaTable=new TotaTable(document,api,url('api/space/tota/events'));
+const totaTable=new TotaTable(document,api,url('api/space/tota/events'),{lightweight:()=>rendererBudget.lightweight,audio:()=>worldAudio.bus(),volume:()=>totaVolume,
+  // The animated hero is used once it is served; until then the board keeps its primitive pieces.
+  heroUrl:url('art/hero/tota-hero-anim.glb'),clipsUrl:url('art/hero/clips.json')});
 $('#tota-open').onclick=()=>{if(activeSpace?.totaTable&&!moving&&!entering)totaTable.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){

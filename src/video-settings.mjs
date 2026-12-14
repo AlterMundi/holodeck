@@ -1,6 +1,6 @@
 import {showSettingsDialog} from './settings-hud.mjs';
 
-export function bindVideoSettings({document,window,lightweight,onGraphics,onSensitivity,onSkyExposure,onFullscreenError}){
+export function bindVideoSettings({document,window,lightweight,onGraphics,onSensitivity,onSkyExposure,onTotaVolume,onFullscreenError}){
   const dialog=document.querySelector('#video-dialog');
   const open=document.querySelector('#video-open');
   const close=document.querySelector('#video-close');
@@ -85,6 +85,19 @@ export function bindVideoSettings({document,window,lightweight,onGraphics,onSens
       try{window.localStorage.setItem('holodeck.skyExposure',exposure.value);}catch{}
     };
     exposure.oninput();
+  }
+  // Tota fight sounds play inside the world's own sound choice; 0 mutes them.
+  const totaVolume=document.querySelector('#tota-volume');
+  if(totaVolume){
+    try{
+      const saved=window.localStorage.getItem('holodeck.totaVolume');
+      if(saved!==null)totaVolume.value=saved;
+    }catch{}
+    totaVolume.oninput=()=>{
+      onTotaVolume?.(totaVolume.valueAsNumber/100);
+      try{window.localStorage.setItem('holodeck.totaVolume',totaVolume.value);}catch{}
+    };
+    totaVolume.oninput();
   }
   quality.value=lightweight?'light':'auto';
   quality.onchange=()=>onGraphics(quality.value==='light');
