@@ -1337,6 +1337,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     return current?.id===req.actor.id&&Boolean(current.rights?.includes('edit'));
   }});
   app.get(route('api/space/tota/:operation'),asyncRoute(totaRoute));
+  app.get(route('api/space/tota/asset/:name'),asyncRoute(totaRoute));
   app.post(route('api/space/tota/:operation'),asyncRoute(totaRoute));
   app.get(route('api/quintana-weather'),asyncRoute(async(req,res)=>{
     if(!req.actor.rights?.includes('observe'))return res.sendStatus(403);

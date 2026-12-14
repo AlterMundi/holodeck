@@ -2313,8 +2313,9 @@ const houseHome=new HouseDacPanel(document,api,url('api/space/home/events'),asyn
 $('#house-home-open').onclick=()=>{if(activeSpace?.homeSurface&&!moving&&!entering)houseHome.open();};
 const totaTable=new TotaTable(document,api,url('api/space/tota/events'),{lightweight:()=>rendererBudget.lightweight,audio:()=>worldAudio.bus(),volume:()=>totaVolume,
   // The animated hero is used once it is served; until then the board keeps its primitive pieces.
-  heroUrl:url('assets/tota/hero.glb'),clipsUrl:url('assets/tota/hero-clips.json'),
-  pieceUrls:{tower:url('assets/tota/tower.glb'),ancient:url('assets/tota/ancient.glb'),creep:url('assets/tota/creep.glb')},tickSeconds:.8});
+  // Tota owns its board art; Holodeck proxies it, so the package carries none of it.
+  heroUrl:url('api/space/tota/asset/hero.glb'),clipsUrl:url('api/space/tota/asset/hero-clips.json'),
+  pieceUrls:{tower:url('api/space/tota/asset/tower.glb'),ancient:url('api/space/tota/asset/ancient.glb'),creep:url('api/space/tota/asset/creep.glb')},tickSeconds:.8});
 $('#tota-open').onclick=()=>{if(activeSpace?.totaTable&&!moving&&!entering)totaTable.open();};
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){

@@ -167,8 +167,8 @@ export function cueSchedule(cues){
 
 const HEIGHT={hero:1.3,creep:.54,tower:1.9,ancient:1.7};
 const TEAM_TINT={radiant:new Color('#7cc4ff'),dire:new Color('#ff8a6a'),neutral:new Color('#cfe8b0')};
-const C={spark:new Color('#fff1c2'),fire:new Color('#ff8a1e'),ember:new Color('#ff4d12'),gold:new Color('#ffd65a'),stun:new Color('#c88bff'),
-  stunCore:new Color('#f4e6ff'),heal:new Color('#7dffb0'),healCore:new Color('#e8fff0'),dust:new Color('#8a7a62'),stone:new Color('#a59a88'),
+const C={spark:new Color('#fff1c2'),fire:new Color('#ff8a1e'),ember:new Color('#ff4d12'),gold:new Color('#ffd65a'),stun:new Color('#a347ff'),
+  stunCore:new Color('#d7a8ff'),heal:new Color('#7dffb0'),healCore:new Color('#e8fff0'),dust:new Color('#8a7a62'),stone:new Color('#a59a88'),
   tower:new Color('#ffe27a'),white:new Color('#ffffff')};
 const attribute=(geometry,name,count,size)=>{
   const result=new BufferAttribute(new Float32Array(count*size),size).setUsage(DynamicDrawUsage);
@@ -317,7 +317,7 @@ class Lightning{
       fragmentShader:[
         'varying float across;varying float fade;varying vec3 colour;',
         'void main(){float x=abs(across);float core=exp(-x*x*14.0);float halo=exp(-x*x*2.5)*.6;',
-        '  gl_FragColor=vec4((colour*halo*1.6+vec3(1.0)*core)*1.4,(core+halo)*fade);',
+        '  gl_FragColor=vec4((colour*halo*1.6+mix(vec3(1.0),colour,.55)*core)*1.4,(core+halo)*fade);',
         '  #include <colorspace_fragment>',
         '}'].join('\n')});
     this.mesh=new Mesh(g,this.material);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.raycast=()=>{};

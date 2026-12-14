@@ -4,15 +4,6 @@ import {brotliDecompressSync} from 'node:zlib';
 import {AVATARS,NAVEGANTE_VARIANTS} from './avatar-registry.mjs';
 import {personalAvatarFile,personalAvatarSha256} from './human-avatars.mjs';
 
-// Tota table pieces (public/assets/tota/README.md): the animated hero and
-// the Muse board pieces, packed like the other animated characters.
-export const TOTA_ASSET_REVISIONS=Object.freeze({
-  "assets/tota/ancient.glb": "9e3872839b0c947d1777f89f61ee9735a05f9c2a1e461d67aead0d6a8fd56b44",
-  "assets/tota/creep.glb": "696bf5177322071f402aeb9034ef4ece7f65ab1d6fbaa6f2ea45315e3739a692",
-  "assets/tota/hero.glb": "0778dfcada8fb16b0002171540e3e5c6b73b1bbd6f2806f43a56d013976809b7",
-  "assets/tota/tower.glb": "48160d70415fcf4d12f307f056cc6b69575651a57e07b35e4b66174708bbbb2f"
-});
-
 // Keep the canonical bytes and URLs of bundled animated characters.
 const companion=AVATARS['compaii-navegante-white-v1'];
 export const ANIMATION_ASSET_REVISIONS=Object.freeze({
@@ -25,7 +16,6 @@ export const ANIMATION_ASSET_REVISIONS=Object.freeze({
   'assets/anim_idle.glb':'616abbfb6997bb1ebf149ce7fa272c740dbbabd75c53651214b0f52eb24e0841',
   'assets/anim_jog.glb':'553512641d0ffcbed244f1129d5bfa1c31d4c6e3ee2b154663cc14f9aea18cce',
   'assets/anim_run.glb':'9edf0340d0b17a4dbb84a33f773e076f60d136b6d99eb0094578408da3a332b3',
-  ...TOTA_ASSET_REVISIONS,
 });
 
 export const MAX_ART_BYTES=6*1024*1024;

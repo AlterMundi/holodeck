@@ -213,9 +213,10 @@ class TotaBoard {
     for(const p of this.pieces.values())if(p.body.userData.rig)p.victory=Boolean(view.result&&view.result.winner===p.team);
   }
   // Confirmed views queue up and play one tick at a time (presentation only).
-  update(view){
+  update(view,{immediate=false}={}){
     const prev=this.view;
-    if(!prev||prev.matchId!==view.matchId){this.queue=[];this.queuedT=view.t;this.apply(view);return;}
+    // A tick the local player just confirmed plays at once, ahead of any queue.
+    if(!prev||prev.matchId!==view.matchId||immediate&&view.t>prev.t){this.queue=[];this.queuedT=view.t;this.apply(view);this.kick();return;}
     const last=this.queue.at(-1)?.t??this.queuedT??prev.t;
     const steps=tickQueue(last,view,{maxBehind:this.maxBehind});
     if(!steps.length&&view.t===last&&this.queue.length)this.queue[this.queue.length-1]=view;
@@ -391,7 +392,7 @@ export class TotaTable {
     try{
       const [snapshot,resource]=await Promise.all([this.api('space/tota/surface',undefined,{signal}),this.api('space/tota/resource',undefined,{signal})]);
       if(signal.aborted)return;
-      this.resource=resource;this.board.update(resource.data);
+      this.resource=resource;this.board.update(resource.data,{immediate:resource.revision===this.ownRevision});
       this.dialog.dataset.revision=resource.revision;this.dialog.dataset.t=String(resource.data.t);
       if(this.snapshot?.revision!==snapshot.revision||JSON.stringify(this.snapshot.messages)!==JSON.stringify(snapshot.messages)){
         this.snapshot=undefined;this.spatial.unmount();
@@ -415,6 +416,7 @@ export class TotaTable {
     try{
       const receipt=await this.api('space/tota/action',intent,{signal:scope.signal});
       this.lastReceipt={...intent,receipt};this.dialog.dataset.lastAction=name;
+      if(name==='tota.turn')this.ownRevision=receipt.revision;
       this.status.textContent='';
       await this.read();
     }catch(error){

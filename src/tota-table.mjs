@@ -8,6 +8,9 @@ import {Readable} from 'node:stream';
 const SPATIAL='https://altermundi.github.io/proyeccion/catalogs/spatial-hud/1.0';
 const RESOURCE='match:main';
 const ACTIONS=new Set(['tota.new','tota.turn','tota.advance']);
+// Board art served by Tota itself (its assets/README.md); proxied by name.
+const ASSETS=new Map([['hero.glb','model/gltf-binary'],['hero-clips.json','application/json'],['tower.glb','model/gltf-binary'],
+  ['ancient.glb','model/gltf-binary'],['creep.glb','model/gltf-binary']]);
 const reference=value=>typeof value==='string'&&value.length>0&&value.length<=200&&!/[\u0000-\u001f\u007f]/.test(value);
 
 export function selectTotaTable(selection){
@@ -40,16 +43,34 @@ export function totaTableHandler({installation,stillHere=async()=>true}){
     res.set('Cache-Control','private, no-store');
     if(!installation)return fail(404,'invalid');
     if(!req.actor?.rights?.includes('observe'))return fail(403,'forbidden');
-    const {operation}=req.params, stream=operation==='events';
+    const {operation,name:asset}=req.params, stream=operation==='events'||asset!==undefined;
     const controller=new AbortController();
     const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(stream?120000:8000)]);
     const close=()=>controller.abort();
     res.once('close',close);
-    const request=(path,{method='GET',body}={})=>fetch(new URL(path,installation.base),{method,signal,redirect:'error',
-      headers:{Authorization:'Bearer '+installation.token,'X-Daimon-Actor':totaActorRef(req.actor),...(body?{'Content-Type':'application/json'}:{})},
+    const request=(path,{method='GET',body,headers={}}={})=>fetch(new URL(path,installation.base),{method,signal,redirect:'error',
+      headers:{Authorization:'Bearer '+installation.token,'X-Daimon-Actor':totaActorRef(req.actor),...(body?{'Content-Type':'application/json'}:{}),...headers},
       ...(body?{body:JSON.stringify(body)}:{})});
     try{
       let upstream;
+      if(asset!==undefined){
+        if(!['GET','HEAD'].includes(req.method)||!ASSETS.has(asset))return fail(404,'invalid');
+        const tag=req.headers['if-none-match'];
+        upstream=await request('assets/'+encodeURIComponent(asset),{headers:typeof tag==='string'&&tag.length<=80?{'If-None-Match':tag}:{}});
+        const etag=upstream.headers.get('etag');
+        if(![200,304].includes(upstream.status)||!/^"[a-f0-9]{64}"$/.test(etag??''))throw Error('Tota asset');
+        res.set({'Cache-Control':'private, max-age=31536000, immutable',ETag:etag});
+        if(upstream.status===304)return res.status(304).end();
+        if(upstream.headers.get('content-type')!==ASSETS.get(asset)||!upstream.body)throw Error('Tota asset');
+        const length=upstream.headers.get('content-length');
+        res.status(200).type(ASSETS.get(asset));
+        if(/^[0-9]{1,9}$/.test(length??''))res.set('Content-Length',length);
+        // A HEAD (the board's existence check) answers from the headers alone.
+        if(req.method==='HEAD')return res.end();
+        res.flushHeaders();
+        await pipeline(Readable.fromWeb(upstream.body),res,{signal});
+        return;
+      }
       if(req.method==='GET'&&operation==='surface')
         upstream=await request('surfaces/tota?'+new URLSearchParams({ref:RESOURCE,catalog:SPATIAL}));
       else if(req.method==='GET'&&operation==='resource')upstream=await request('resources/'+encodeURIComponent(RESOURCE));
