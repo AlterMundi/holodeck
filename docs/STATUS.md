@@ -1,5 +1,24 @@
 # Current MVP work
 
+## Tota table in the street · 2026-12-31
+
+Protected release `09bcfcd3dc56` serves
+[#287](https://github.com/AlterMundi/holodeck/pull/287), which contains #285,
+from main `fafbfd1`. Browser revision is `b7b1b851120c` and the installed
+rollback is `5deadeb37617`. All 104 installed files and the served client
+matched, locally and over HTTPS. The anonymous entrance still redirects to
+sign-in. The receiving configuration gained only
+[`totaTable`](deployment.md#tota-table); the predecessor ignores that field.
+
+The service user reaches the running Tota service with the configured bearer.
+Before release, two Chromium sessions with fixture identities followed one
+match against an isolated Tota: the player moved and the observer had every
+control off. Without `totaTable`, neither the table nor its entrances appeared.
+SabioFable ruled on direction and SabioAstra reviewed the code.
+
+Still open: a match by people signed in through Home, physical devices, and the
+[review follow-ups](https://github.com/AlterMundi/holodeck/issues/288).
+
 ## Moia Bridge reads and station states · 2026-12-10
 
 Protected release `5deadeb37617` serves
