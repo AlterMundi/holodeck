@@ -23,17 +23,34 @@ const MOVE_SECONDS=.38;
 const MODEL_HEIGHT={tower:2.3,ancient:2.1,creep:.62};
 const CREEP_CAPACITY=96;
 
-async function headOk(get,url,signal){
-  const head=await get(url,{method:'HEAD',signal}).catch(()=>null);
-  return Boolean(head?.ok&&!(head.headers?.get?.('content-type')??'').startsWith('text/html'));
+// Aborting stops the transfer; a model that finishes parsing afterwards is
+// released here, so no caller ever holds one from a closed table.
+async function loadGltf(url,{signal,get}){
+  const response=await get(url,{signal}).catch(()=>null);
+  if(!response?.ok||(response.headers?.get?.('content-type')??'').startsWith('text/html')){
+    void response?.body?.cancel?.().catch(()=>{});return null;
+  }
+  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await response.arrayBuffer(),'').catch(()=>null);
+  if(gltf&&signal?.aborted){releaseModel(gltf.scene);return null;}
+  return gltf;
+}
+
+function releaseMaterial(material){
+  for(const value of Object.values(material))if(value?.isTexture){value.dispose();value.source?.data?.close?.();}
+  material.dispose();
+}
+function releaseModel(root){
+  root?.traverse(o=>{
+    o.geometry?.dispose();o.skeleton?.dispose();
+    for(const m of [o.material].flat())if(m)releaseMaterial(m);
+  });
 }
 
 // Static pieces are optional too: each kind falls back to its primitive.
 export async function loadTotaPieces(urls={},{signal,fetch:get=globalThis.fetch}={}){
   const out={};
   await Promise.all(Object.entries(urls).filter(([kind,url])=>url&&MODEL_HEIGHT[kind]).map(async([kind,url])=>{
-    if(!await headOk(get,url,signal))return;
-    const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(String(url)).catch(()=>null);
+    const gltf=await loadGltf(url,{signal,get});
     let mesh=null;gltf?.scene.traverse(o=>{if(!mesh&&o.isMesh)mesh=o;});
     if(!mesh)return;
     mesh.updateWorldMatrix(true,false);
@@ -50,12 +67,13 @@ export async function loadTotaPieces(urls={},{signal,fetch:get=globalThis.fetch}
 // The animated hero is optional: loaded only when its URL answers. Event
 // times come from glTF animation extras and clips.json beside the GLB.
 export async function loadTotaHeroRig(url,{clipsUrl,signal,fetch:get=globalThis.fetch}={}){
-  if(!url||!await headOk(get,url,signal))return null;
-  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(String(url));
+  const gltf=url&&await loadGltf(url,{signal,get});
+  if(!gltf)return null;
   const fromGltf=(gltf.parser?.json?.animations??[]).map((a,i)=>({name:a.name,duration:gltf.animations[i]?.duration,...(a.extras??{})}));
   let timings=clipTimings({clips:fromGltf});
   const sidecar=clipsUrl??new URL('clips.json',new URL(String(url),globalThis.location?.href));
   const json=await get(sidecar,{signal}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(signal?.aborted){releaseModel(gltf.scene);return null;}
   if(json)timings=clipTimings(json,{base:timings});
   const box=new Box3().setFromObject(gltf.scene);
   return {scene:gltf.scene,animations:gltf.animations,timings,height:Math.max(.01,box.max.y-box.min.y)};
@@ -93,17 +111,20 @@ class TotaBoard {
     this.vfx.onGone=id=>this.gone(id);
     this.pose={x:0,y:0,z:0,rx:0,rz:0,s:1};
     this.observer=new ResizeObserver(()=>this.kick());this.observer.observe(canvas);
+    // One opening, one lifetime: input and loads end with the board.
+    this.life=new AbortController();const {signal}=this.life,during={signal};
     let drag=null;
-    canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
-    canvas.addEventListener('pointermove',e=>{if(!drag)return;const k=this.distance/400;this.pan.x-=(e.clientX-drag.x)*k;this.pan.z-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};this.kick();});
-    canvas.addEventListener('pointerup',()=>{drag=null;});
-    canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=Math.min(70,Math.max(6,this.distance*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false});
-    canvas.addEventListener('dblclick',()=>{this.pan.set(0,0,0);this.distance=12;this.kick();});
+    canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);},during);
+    canvas.addEventListener('pointermove',e=>{if(!drag)return;const k=this.distance/400;this.pan.x-=(e.clientX-drag.x)*k;this.pan.z-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};this.kick();},during);
+    canvas.addEventListener('pointerup',()=>{drag=null;},during);
+    canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=Math.min(70,Math.max(6,this.distance*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false,signal});
+    canvas.addEventListener('dblclick',()=>{this.pan.set(0,0,0);this.distance=12;this.kick();},during);
     this.pieceMaterials=new Map();this.models={};
     this.creeps=this.instanced(this.geometry.creep,new MeshStandardMaterial({color:'#ffffff',roughness:.7}));
     this.creepRings=this.instanced(this.geometry.ring,new MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.75,depthWrite:false}));
-    loadTotaPieces(pieceUrls).then(models=>{
-      if(this.disposed||!Object.keys(models).length)return;
+    loadTotaPieces(pieceUrls,{signal}).then(models=>{
+      if(this.disposed){for(const m of Object.values(models)){m.geometry.dispose();releaseMaterial(m.material);}return;}
+      if(!Object.keys(models).length)return;
       for(const [kind,model] of Object.entries(models)){this.geometry[kind].dispose();this.geometry[kind]=model.geometry;this.models[kind]=model;}
       if(models.creep){
         // The Muse creep is dark: lift it with its own texture so the team tint reads.
@@ -115,7 +136,9 @@ class TotaBoard {
       if(this.view)this.sync(this.view,new Map(),new Map());
       this.kick();
     }).catch(()=>{});
-    if(heroUrl)loadTotaHeroRig(heroUrl,{clipsUrl}).then(rig=>{if(rig&&!this.disposed){this.rig=rig;this.rebuildHeroes();}}).catch(()=>{});
+    if(heroUrl)loadTotaHeroRig(heroUrl,{clipsUrl,signal}).then(rig=>{
+      if(this.disposed)releaseModel(rig?.scene);else if(rig){this.rig=rig;this.rebuildHeroes();}
+    }).catch(()=>{});
   }
   material(color,options={}){
     const key=color+JSON.stringify(options);
@@ -167,7 +190,8 @@ class TotaBoard {
   }
   dropPiece(piece){
     piece.root.removeFromParent();
-    piece.root.traverse(o=>{if(o.isMesh&&(o.geometry===this.geometry.ring||o.userData.ownMaterial))o.material.dispose();});
+    piece.body.userData.rig?.mixer.stopAllAction();
+    piece.root.traverse(o=>{o.skeleton?.dispose();if(o.isMesh&&(o.geometry===this.geometry.ring||o.userData.ownMaterial))o.material.dispose();});
     this.pieces.delete(piece.id);
   }
   rebuildHeroes(){
@@ -349,7 +373,8 @@ class TotaBoard {
     if(busy)this.kick();
   };
   dispose(){
-    this.disposed=true;if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;
+    if(this.disposed)return;
+    this.disposed=true;this.life.abort();if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;
     this.observer.disconnect();
     for(const p of [...this.pieces.values()])this.dropPiece(p);
     this.vfx.dispose();this.sfx.dispose();
@@ -358,6 +383,8 @@ class TotaBoard {
     for(const g of Object.values(this.geometry))g.dispose();
     for(const m of [...this.materials.values(),...this.barMaterials,...Object.values(this.tileMaterials)])m.dispose();
     this.ground?.geometry.dispose();this.trees?.geometry.dispose();this.trees?.dispose();
+    for(const m of Object.values(this.models))releaseMaterial(m.material);
+    releaseModel(this.rig?.scene);
     this.renderer?.dispose();
   }
 }
@@ -374,25 +401,36 @@ export class TotaTable {
   get opened(){return this.dialog.open;}
   open(){
     if(this.dialog.open)return;
+    // The dialog's close event is queued: a quick reopen can arrive first.
+    this.release();
     this.dialog.showModal();
-    this.board??=new TotaBoard(this.boardCanvas,this.boardOptions);
+    this.board=new TotaBoard(this.boardCanvas,this.boardOptions);
     const signal=(this.scope=new AbortController()).signal;
     this.status.textContent='Cargando la mesa de Tota…';
     void this.read();
     const events=this.events=new EventSource(this.eventsUrl);
-    events.addEventListener('revision',()=>{if(!signal.aborted)void this.read();});
-    // The stream is renewed every couple of minutes; a revision confirmed
-    // while it reconnects would otherwise be missed, so read on every open.
-    events.addEventListener('open',()=>{if(!signal.aborted&&this.resource)void this.read();});
+    signal.addEventListener('abort',()=>events.close(),{once:true});
+    const refresh=()=>{if(!signal.aborted)void this.read();};
+    events.addEventListener('revision',refresh);
+    // Tota does not replay revisions, so read on every connection, also the
+    // first: a move confirmed before subscribing would otherwise be missed.
+    events.addEventListener('open',refresh);
   }
   async read(){
     const scope=this.scope;if(!scope||scope.signal.aborted)return;
     this.reading?.abort();
     const reading=this.reading=new AbortController(),signal=AbortSignal.any([scope.signal,reading.signal]);
+    const pair=()=>Promise.all([this.api('space/tota/surface',undefined,{signal}),this.api('space/tota/resource',undefined,{signal})]);
     try{
-      const [snapshot,resource]=await Promise.all([this.api('space/tota/surface',undefined,{signal}),this.api('space/tota/resource',undefined,{signal})]);
+      let [snapshot,resource]=await pair();
+      // The board and its controls must describe the same turn. A move between
+      // the two reads gets one more try; after that its revision event reads.
+      if(snapshot.revision!==resource.revision&&!signal.aborted)[snapshot,resource]=await pair();
       if(signal.aborted)return;
-      this.resource=resource;this.board.update(resource.data,{immediate:resource.revision===this.ownRevision});
+      if(snapshot.revision!==resource.revision){
+        this.current=false;this.status.textContent='La partida está cambiando…';return;
+      }
+      this.board.update(resource.data,{immediate:resource.revision===this.ownRevision});
       this.dialog.dataset.revision=resource.revision;this.dialog.dataset.t=String(resource.data.t);
       if(this.snapshot?.revision!==snapshot.revision||JSON.stringify(this.snapshot.messages)!==JSON.stringify(snapshot.messages)){
         this.snapshot=undefined;this.spatial.unmount();
@@ -400,15 +438,17 @@ export class TotaTable {
         if(signal.aborted)return;
         this.snapshot=snapshot;
       }
-      if(!this.sending)this.status.textContent='';
+      this.current=true;
+      if(!this.sending)this.status.textContent=snapshot.watching?'Estás mirando la partida.':'';
     }catch{
       if(signal.aborted)return;
+      this.current=false;
       this.status.textContent='La mesa de Tota no está disponible.';
     }
   }
   async act({surfaceId,name,context}){
     const selected=this.snapshot,scope=this.scope;
-    if(this.sending||!scope||!selected||surfaceId!=='tota')return;
+    if(this.sending||!this.current||!scope||!selected||surfaceId!=='tota')return;
     const args=context?.args;
     if(!args||typeof args!=='object'||Array.isArray(args))return;
     const intent={name,expectedRevision:selected.revision,idempotencyKey:crypto.randomUUID(),args};
@@ -427,8 +467,8 @@ export class TotaTable {
   }
   close(){this.release();if(this.dialog.open)this.dialog.close();}
   release(){
-    this.scope?.abort();this.events?.close();
-    this.scope=this.events=this.snapshot=undefined;this.sending=false;this.spatial.unmount();
+    this.scope?.abort();
+    this.scope=this.events=this.snapshot=undefined;this.sending=this.current=false;this.spatial.unmount();
     // Effects, pieces and the renderer are released with the dialog.
     this.board?.dispose();this.board=undefined;
   }

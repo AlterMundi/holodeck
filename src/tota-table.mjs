@@ -59,7 +59,7 @@ export function totaTableHandler({installation,stillHere=async()=>true}){
         upstream=await request('assets/'+encodeURIComponent(asset),{headers:typeof tag==='string'&&tag.length<=80?{'If-None-Match':tag}:{}});
         const etag=upstream.headers.get('etag');
         if(![200,304].includes(upstream.status)||!/^"[a-f0-9]{64}"$/.test(etag??''))throw Error('Tota asset');
-        res.set({'Cache-Control':'private, max-age=31536000, immutable',ETag:etag});
+        res.set({'Cache-Control':'private, no-cache',ETag:etag});
         if(upstream.status===304)return res.status(304).end();
         if(upstream.headers.get('content-type')!==ASSETS.get(asset)||!upstream.body)throw Error('Tota asset');
         const length=upstream.headers.get('content-length');
@@ -103,6 +103,7 @@ export function totaTableHandler({installation,stillHere=async()=>true}){
         // same surface with its controls off, as the action route enforces.
         if(!req.actor.rights.includes('edit'))for(const {createSurface,updateComponents} of payload.messages)
           for(const component of [...createSurface?.components??[],...updateComponents?.components??[]])if(component?.component==='HudButton')component.disabled=true;
+        payload.watching=!req.actor.rights.includes('edit');
       }
       if(operation==='resource'&&(payload.ref!==RESOURCE||payload.type!=='tota.match'||!reference(payload.revision)))throw Error('Tota resource');
       if(operation==='action'&&(payload.ok!==true||!reference(payload.revision)))throw Error('Tota receipt');

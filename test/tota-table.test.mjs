@@ -33,7 +33,9 @@ test('Tota table forwards the visitor identity and confirmed typed actions', asy
   try{
     const read=await fetch(base+'resource',{headers:{'x-rights':'observe'}});
     assert.equal((await read.json()).revision,'m.1');
-    const surface=async rights=>(await (await fetch(base+'surface',{headers:{'x-rights':rights}})).json()).messages[0].createSurface.components;
+    const payload=async rights=>(await fetch(base+'surface',{headers:{'x-rights':rights}})).json();
+    assert.equal((await payload('observe')).watching,true);assert.equal((await payload('observe,edit')).watching,false);
+    const surface=async rights=>(await payload(rights)).messages[0].createSurface.components;
     assert.deepEqual((await surface('observe')).map(c=>c.disabled),[true,undefined],'a watcher sees the controls off');
     assert.deepEqual((await surface('observe,edit')).map(c=>c.disabled),[false,undefined]);
     const action={name:'tota.turn',expectedRevision:'m.1',idempotencyKey:'k',args:{action:'wait'}};
@@ -80,7 +82,7 @@ test('Tota board art streams through the table by allow-listed name', async () =
     assert.equal(got.status,200);
     assert.equal(got.headers.get('content-type'),'model/gltf-binary');
     assert.equal(got.headers.get('etag'),etag);
-    assert.match(got.headers.get('cache-control'),/immutable/);
+    assert.match(got.headers.get('cache-control'),/no-cache/);
     assert.ok(Buffer.from(await got.arrayBuffer()).equals(bytes));
     assert.equal((await fetch(base+'tower.glb',{headers:{'x-rights':'observe','If-None-Match':etag}})).status,304);
     const head=await fetch(base+'tower.glb',{method:'HEAD',headers:{'x-rights':'observe'}});

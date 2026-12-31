@@ -47,8 +47,13 @@ test('without a running world sound, or at zero volume, nothing is made', () => 
   const cues=[{type:'explosion',at:0,to:[1,1]}];
   assert.equal(new TotaSfx().play(cues),0);
   let made=0;
-  const context={createGain(){made++;return {};}};
-  assert.equal(new TotaSfx({bus:()=>({context,destination:{}}),volume:()=>0}).graph?.call({bus:()=>null}),null);
+  const node=()=>({connect(){},disconnect(){},gain:{},threshold:{},knee:{},ratio:{},attack:{},release:{}});
+  const source=()=>{made++;return node();};
+  const context={sampleRate:10,currentTime:0,createGain:node,createDynamicsCompressor:node,createConvolver:node,
+    createBuffer:(_channels,length)=>({getChannelData:()=>new Float32Array(length)}),createOscillator:source,createBufferSource:source};
+  const muted=new TotaSfx({bus:()=>({context,destination:{}}),volume:()=>0});
+  assert.equal(muted.play(cues),0,'a running world sound at zero volume plays nothing');
+  muted.ambient(true);assert.equal(muted.bed,undefined);muted.dispose();
   const silent=new TotaSfx({bus:()=>null,volume:()=>1});
   silent.ambient(true);assert.equal(silent.bed,undefined);
   assert.equal(made,0);
