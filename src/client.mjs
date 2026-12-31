@@ -9,6 +9,8 @@ import {OrchestrationBridge} from './orchestration-bridge.mjs';
 import {createSelfAvatarFilter} from './self-avatar-filter.mjs';
 import {HouseDacPanel} from './house-dac-client.mjs';
 import {TotaTable} from './tota-table-client.mjs';
+import {TotaStation} from './tota-station.mjs';
+import {totaTableCover} from './tota-street.mjs';
 import {WorkspacePanels} from './workspace-panels.mjs';
 import {FrameDiagnostics} from './frame-diagnostics.mjs';
 import {WorldContextRecovery} from './world-context-recovery.mjs';
@@ -1064,6 +1066,7 @@ document.addEventListener('keydown',event=>{
   }
   if(matterHud?.key(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(updateDoor.key?.(event)){event.stopImmediatePropagation();return;}
+  if(totaStation?.useNearby(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(matterHud?.useNearbyTable(event)){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.code==='KeyE'&&beaconWorldAvailable()&&beaconControls.useNearby(event,activeSpace.objects,
       client.getLocalCharacterState()?.position,()=>matterHud.beacon.openNearby())){
@@ -1107,7 +1110,7 @@ document.addEventListener('keydown',event=>{
   }
 },true);
 const playableHUD=new PlayableHUD(document);
-let topicExplorer,geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
+let topicExplorer,totaStation=null,geometryProbe=null,companionAvatar=null,nativeAvatarLayer=null,contentVisitor=null,galleryModels=null,collectionShelves=null,matterHud=null,matterFlight=null,conversationDisplay=null,preparingConversation=false,worldPicker=null,worldIndication=null,state=null,sharedConversation=null,worldHistory=null;
 const poses=new AvatarPosePresence(base,window.SESSION_TOKEN);
 let pointView=null;
 const worldNotice=new WorldNotice(document.querySelector('#notice'));
@@ -1607,6 +1610,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       enter:(topic,slot,door)=>enterTopicRoom(topic,activeSpace.id==='outside'&&door===undefined,false,slot,door),conversation:()=>openConversation(true),report:say});
     const perillas=new PerillasStation({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,read:signal=>api('space/perillas',undefined,{signal})});
+    totaStation=new TotaStation({document,scene:renderer.mmlCompositionScene.group,
+      camera:mainCamera,canvas:worldPicker.canvas,open:openTota});
     const atelierSpatial=new AtelierSpatial({document,scene:renderer.mmlCompositionScene.group,
       camera:mainCamera,canvas:worldPicker.canvas,endpoint:url('api/space/atelier/'),report:say});
     beaconControls.setWorld({scene:renderer.mmlCompositionScene.group,camera:mainCamera,canvas:worldPicker.canvas,renderer:renderer.composer.renderer});
@@ -1836,6 +1841,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
               if(masks!==maskedExterior){
                 maskedExterior=masks;
                 plantCover=shipPlantCover(exteriorPlantCover(exterior),activeSpace.moiaShip);
+                if(activeSpace.totaStreet)plantCover=totaTableCover(plantCover);
                 ring.setWoodlandShade(null);
                 scenery?.dispose();
                 grass?.dispose();
@@ -2093,6 +2099,8 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
       perillas.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active,position);
+      totaStation.update(inside||moving||needsSync?null:activeSpace,
+        worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active&&!totaTable.opened,position);
       atelierSpatial.update(inside&&!moving&&!needsSync&&remoteScene?.isConnected?activeSpace:null,position,
         worldToolsVisible&&!settingsOpen&&conversation.hidden&&!mapPanel.open&&!matterHud.active&&!signalEditor.active);
       const terrainPosition=outsideRing()?position:null;
@@ -2166,11 +2174,11 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
         const pending='#workshop m-model[data-deferred-src]:not([src])';
         const model=document.querySelector(pending+'[id^="facade-"]')??document.querySelector(pending);
         const source=model?.getAttribute('data-deferred-src');
-        if(source?.startsWith(url('assets/').pathname))model.setAttribute('src',source);
+        if(['assets/','api/space/tota/asset/'].some(path=>source?.startsWith(url(path).pathname)))model.setAttribute('src',source);
       }
       frameDiagnostics.end();
     };
-    renderer.dispose=()=>{contextRecovery.dispose();weatherRequest?.abort();renderedShelves.clear();bridge.clear();perillas.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();ship.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
+    renderer.dispose=()=>{contextRecovery.dispose();weatherRequest?.abort();renderedShelves.clear();bridge.clear();perillas.clear();totaStation.clear();atelierSpatial.dispose();rain.dispose();avatarPracticals.dispose();backgroundFocus?.dispose();poses.dispose();releaseRadialMovement?.();releaseHeadroom?.();ring?.dispose();cave?.dispose();scenery?.dispose();grass?.dispose();cinematicGrade?.dispose();atmosphere?.dispose();frameBudget.dispose();releaseFraming();releaseOrbit();worldFocus.abort();tableAttention.dispose();pointRequest?.controller.abort();document.removeEventListener('visibilitychange',abortHiddenPoint);points.dispose();tableLaser.dispose();if(pointView===points)pointView=null;display.dispose();if(conversationDisplay===display)conversationDisplay=null;matterHud.dispose();releaseCloseAvatar();releaseHologram();releaseFlightAnimation();releaseTableFlight?.();releaseSearchKeys?.();if(matterFlight===tableFlight)matterFlight=null;removeScene();sceneCache?.clear();worldPicker.dispose();worldIndication.dispose();actionLabel.dispose();flightWake.dispose();waterSplash.dispose();waterWake.dispose();companion.dispose();if(companionAvatar===companion)companionAvatar=null;nativeAvatarLayer.dispose();geometryProbe.dispose();sky.dispose();ship.dispose();houseLight.dispose();houseExteriors.dispose();interiorKey.dispose();dispose();};
     queueMicrotask(()=>{
       if(client.keyInputManager){
         const keys=client.keyInputManager,shouldCapture=keys.shouldCaptureKeyPress;
@@ -2316,7 +2324,13 @@ const totaTable=new TotaTable(document,api,url('api/space/tota/events'),{lightwe
   // Tota owns its board art; Holodeck proxies it, so the package carries none of it.
   heroUrl:url('api/space/tota/asset/hero.glb'),clipsUrl:url('api/space/tota/asset/hero-clips.json'),
   pieceUrls:{tower:url('api/space/tota/asset/tower.glb'),ancient:url('api/space/tota/asset/ancient.glb'),creep:url('api/space/tota/asset/creep.glb')},tickSeconds:.8});
-$('#tota-open').onclick=()=>{if(activeSpace?.totaTable&&!moving&&!entering)totaTable.open();};
+function openTota(){
+  if(!activeSpace?.totaTable||moving||entering)return;
+  // A held movement key would keep walking behind the dialog.
+  if(client)releaseBeaconInput(client);
+  totaTable.open();
+}
+$('#tota-open').onclick=openTota;
 const questbook=new Questbook(document,api,`holodeck.questbook-creations:${base.pathname}`);
 async function api(path,body,{signal}={}){
   const response=await fetch(url(`api/${path}`),{method:body===undefined?'GET':'POST',credentials:'same-origin',

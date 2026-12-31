@@ -473,7 +473,7 @@ export async function createHolodeck({basePath='/',production=false,identityReso
       const art={basePath,houseVisual:atelier?.houseVisual??houseVisual,
         gardenVisual:atelier?.gardenVisual??gardenVisual,sceneryAsset:atelier?.sceneryAsset,sceneryRevision:atelier?.sceneryRevision,
         commonsVisual:atelier?.commonsVisual,coastalRidges:atelier?.coastalRidges,
-        valleyHouse:valley?COMPAII_HOUSE:undefined,toroidalHouse:toroidal?COMPAII_HOUSE:undefined,authoredExteriors,
+        valleyHouse:valley?COMPAII_HOUSE:undefined,toroidalHouse:toroidal?COMPAII_HOUSE:undefined,authoredExteriors,totaTable:Boolean(toroidal&&totaTable),
         streetLots:toroidal?streetLots(titledLots,parcel=>parcel===topicHome?.parcel||parcel===(moiaShipParcel??moiaShip?.parcel)||
           houses.directory().some(house=>house.parcel===parcel&&house.id!==retiredHouse)):undefined};
       const loads=[document.load(worldDocument(room,art))];
@@ -733,7 +733,10 @@ export async function createHolodeck({basePath='/',production=false,identityReso
     if((ship||!retiredHouse)&&view.id===bridgeScope&&native?.topicRoom&&bridgeReader(actor))space.orchestrationBridge=true;
     if(readPerillas&&view.id===PERILLAS_ROOM)space.perillasStation=true;
     if(view.pairedHall){space.title=homeTitle();if(houseAppearance?.allows(actor))space.homeSurface=true;}
-    if(totaTable&&actor.rights?.includes('observe'))space.totaTable=true;
+    if(totaTable&&actor.rights?.includes('observe')){
+      space.totaTable=true;
+      if(toroidal&&view.id===OUTSIDE)space.totaStreet=true;
+    }
     if(resolveHouseHome&&currentDacHouse(actor)){
       space.homeSurface=true;
       if(view.id===OUTSIDE)space.residenceHome=true;

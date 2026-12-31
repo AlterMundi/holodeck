@@ -160,6 +160,26 @@ the official viewer in a new tab so the room stays available. In-room content
 needs a Home-supported sandboxed artifact mount. Keep the existing viewer and
 artifact audience during that integration.
 
+### Tota table
+
+Tota's rules, saved games and clock live in the Tota service. Holodeck shows
+its table and relays the signed-in player's own moves. Set the private
+receiving `totaTable` object with exactly these two fields:
+
+```json
+{"totaTable": {"base": "http://127.0.0.1:PORT/", "tokenFile": "/absolute/private/file"}}
+```
+
+`base` is a loopback origin with its trailing slash. Point it at the service
+itself: a public Home entrance removes the headers that identify the player.
+`tokenFile` holds the service bearer, readable only by the Holodeck service.
+
+On the toroidal receiver this also puts the wooden table beside the trail,
+between West 1 and East 1. Within five metres,
+**Jugar a Tota** or **E** opens the table; **Mesa de Tota** in the dock opens
+the same one from anywhere. Observers can watch a game and cannot move.
+Omitting the field removes the street table and both entrances.
+
 ### Questbook pilot
 
 The optional `questbook` selection accepts one project object or a list of
