@@ -9,6 +9,7 @@ import {focusAnchor} from './focus.mjs';
 import {workshopColour} from './workshop.mjs';
 import {CONTENT_NODE} from './content-visits.mjs';
 import {nodeRepresentation} from './node-representations.mjs';
+import {totaTableMarkup} from './tota-street.mjs';
 import {avatarForActor} from './avatar-registry.mjs';
 import {workshopProjection,projectionNodeHTML,attribute} from './workshop-projection.mjs';
 const sphere=(x,y,z,r,color)=>`<m-sphere x="${x}" y="${y}" z="${z}" radius="${r}" color="${color}" collide="false"></m-sphere>`;
@@ -242,7 +243,7 @@ function streetLotMarkers(lots){
   return markup;
 }
 
-export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=true,houseVisual,gardenVisual,sceneryAsset='island-scenery.glb',sceneryRevision,commonsVisual,coastalRidges,deferDressing=false,valleyHouse,toroidalHouse,authoredExteriors,streetLots}={}){
+export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=true,houseVisual,gardenVisual,sceneryAsset='island-scenery.glb',sceneryRevision,commonsVisual,coastalRidges,deferDressing=false,valleyHouse,toroidalHouse,authoredExteriors,streetLots,totaTable=false}={}){
   if(!assetFile(sceneryAsset))throw Error('Select a packaged scenery asset');
   const prefix=basePath.endsWith('/')?basePath:basePath+'/';
   const sourceAttribute=deferDressing?'data-deferred-src':'src';
@@ -255,7 +256,8 @@ export function worldDocument(room,{basePath='/',includeVisits=true,includeCues=
     out+=`<m-group id="ring-house" x="${TOROIDAL_TERRAIN.majorRadius}" y="${TOROIDAL_PARCEL_Y}">`+
       // The torus is already paved at the group origin. The legacy .1 m
       // art offset is for the older physical ground cubes.
-      housingDocument(houses,prefix,houseVisual,null,sourceAttribute,undefined,0,true,TOROIDAL_HOUSE_PLOTS)+streetLotMarkers(streetLots)+'</m-group>';
+      housingDocument(houses,prefix,houseVisual,null,sourceAttribute,undefined,0,true,TOROIDAL_HOUSE_PLOTS)+streetLotMarkers(streetLots)+
+      (totaTable?totaTableMarkup(attribute(prefix),sourceAttribute):'')+'</m-group>';
   } else if(valleyHouse)out+=valleyMarkup(prefix,valleyHouse,houseVisual,sourceAttribute,
     room.houses?.directory()??[]);
   else out+=workshopExterior(room,{prefix,sourceAttribute,includeVisits,includeCues,

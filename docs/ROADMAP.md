@@ -35,6 +35,14 @@ is part of #16. Finish converting the Holodeck-owned interface and preserve
 the selected Holodeck look and image quality at each cutover. The registered
 projection can implement that look with its own materials and renderer.
 
+The [Tota table](deployment.md#tota-table) is the first game mounted from its
+own service, and it is optional. Tota owns its rules, saved games and clock;
+Holodeck owns the place, the visitor's identity and the authorized relay. The
+3D board view lives here for this first game only. When a second game arrives,
+each app supplies its own 3D view and Tota's moves out in that same change.
+Holodeck owns this item. Later: show the match on the street table itself and
+measure the second canvas on phones.
+
 | Outcome | Implemented and checked | Still required |
 | --- | --- | --- |
 | [Native situated participation #1](https://github.com/AlterMundi/holodeck/issues/1) | Exact original + immutable situation; the local paired route and seven remote paired routes with identity-pinned return ports; durable uncertain-intent recovery; actual own-native runtime creation. The working fixture turn followed two authorized passages to its captured room and applied the signal. Both simulated browsers saw completion. The installed Conversation client rendered the associated fixture final after a sibling final, and only the same original could recover its exact CLI receipt, including after completion and source release. A selected room fixture remains pinned to the prepared source while the player walks and chooses the next topic. An actual Codex model independently read the room, followed the permitted passages and chose the missing signal in the same fixture original. The client projected the model-authored answer via simulated canonical transport. The combined trial used the real isolated Telecodex writer and actual native packet attachment, a real Codex model, both Chromium participants and one owner-published final for that same original. It preserved the receipt after release and excluded another original. A separate selected-worker trial combined the real isolated routing owner, fresh routed proof, exact attachment, both browser views of the action and one covering worker reply. A second run independently used a real model to choose the passages and signal and author that reply. The served observer exposes typed actions and checks exact active routed execution at writes. The producer and bridge passed isolated tests. | Verify the production round trip and adoption of the new routed proof on the native owner and bridge. Real input uptake and a prior human-confirmed beacon/light edit are already recorded. |

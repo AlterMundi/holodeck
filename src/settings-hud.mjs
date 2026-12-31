@@ -18,12 +18,14 @@ const panel = (label, children) => [
   button('close', 'Cerrar'),
 ];
 const video = [
-  ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'toggles', 'shortcut', 'diagnostics', 'storage', 'storageStatus', 'status']),
+  ...panel('Ajustes', ['quality', 'exposure', 'sensitivity', 'totaVolume', 'toggles', 'shortcut', 'diagnostics', 'storage', 'storageStatus', 'status']),
   row('toggles', ['sound', 'fullscreen']),
   button('sound', 'Sonido', {disabled: path('soundDisabled'), pressed: path('soundActive')}),
   choice('quality', 'Gráficos'),
   {id: 'sensitivity', component: 'HudRange', label: 'Giro (%)', min: 30, max: 240, step: 5,
     value: path('sensitivity'), draft: path('sensitivityDraft'), action: action('sensitivity', {value: path('sensitivityDraft')})},
+  {id: 'totaVolume', component: 'HudRange', label: 'Tota (%)', min: 0, max: 100, step: 5,
+    value: path('totaVolume'), draft: path('totaVolumeDraft'), action: action('totaVolume', {value: path('totaVolumeDraft')})},
   {id: 'exposure', component: 'HudRange', label: 'Cielo (%)', min: 25, max: 400, step: 25,
     value: path('exposure'), draft: path('exposureDraft'), action: action('exposure', {value: path('exposureDraft')})},
   button('fullscreen', 'Pantalla completa', {disabled: path('fullscreenDisabled'), pressed: path('fullscreenActive'), weight: 1.65}),
@@ -76,6 +78,7 @@ export class SettingsHud {
     this.quality = find('video-quality');
     this.sensitivity = find('mouse-sensitivity');
     this.exposure = find('sky-exposure');
+    this.totaVolume = find('tota-volume');
     this.fullscreen = find('video-fullscreen');
     this.sound = find('sound');
     this.videoStatus = find('video-status');
@@ -120,6 +123,7 @@ export class SettingsHud {
       qualityDisabled: this.quality.disabled,
       sensitivity: this.sensitivity.valueAsNumber,
       exposure: this.exposure.valueAsNumber,
+      totaVolume: this.totaVolume?.valueAsNumber ?? 35,
       fullscreenActive: this.fullscreen.getAttribute('aria-pressed') === 'true',
       fullscreenDisabled: this.fullscreen.disabled,
       showShortcut: !this.fullscreen.disabled &&
@@ -160,6 +164,8 @@ export class SettingsHud {
         change(this.sensitivity, value, 'input');
       if (name === 'exposure' && Number.isFinite(value) && value >= 25 && value <= 400 && value % 25 === 0)
         change(this.exposure, value, 'input');
+      if (name === 'totaVolume' && this.totaVolume && Number.isFinite(value) && value >= 0 && value <= 100 && value % 5 === 0)
+        change(this.totaVolume, value, 'input');
       if (name === 'fullscreen') this.fullscreen.click();
       if (name === 'storage' && this.storage && !this.storage.disabled) this.storage.click();
     } else {
@@ -175,7 +181,7 @@ export class SettingsHud {
     const dialog = this.dialogs[this.current];
     if (!dialog?.open || !dialog.hasAttribute('data-native-settings')) return;
     const focused = {
-      quality: this.quality, sensitivity: this.sensitivity, exposure: this.exposure,
+      quality: this.quality, sensitivity: this.sensitivity, exposure: this.exposure, totaVolume: this.totaVolume,
       sound: this.sound, fullscreen: this.fullscreen, storage: this.storage,
       theme: this.theme, room: this.room, avatar: this.avatar, save: this.save,
     }[control];

@@ -1,7 +1,5 @@
-import {Raycaster,Vector2} from 'three';
-import {bindSpatialHudPointer,createSpatialHud,spatialHudCatalog} from 'proyeccion/spatial-hud';
+import {WorldButton} from './world-button.mjs';
 
-const surfaceId='perillas';
 const launchPath=/^\/view\/[a-f0-9]{32}\?display=work$/;
 
 export class PerillasStation{
@@ -20,36 +18,20 @@ export class PerillasStation{
       this.key=key;
       if(key)this.mount();
     }
-    if(this.anchor&&position){
+    if(this.button&&position){
       const side=position.z<0?-1:1;
-      this.anchor.position.z=side*.82;
-      this.anchor.rotation.y=side<0?Math.PI:0;
+      this.button.anchor.position.z=side*.82;
+      this.button.anchor.rotation.y=side<0?Math.PI:0;
     }
     this.interactive=Boolean(interactive&&position&&Math.hypot(position.x,position.z)<4.5&&!this.dialog.open);
-    if(this.access)this.access.inert=!this.interactive;
+    if(this.button)this.button.access.inert=!this.interactive;
   }
 
   mount(){
-    this.access=this.document.createElement('div');
-    this.document.body.append(this.access);
-    const pointer=new Vector2(),ray=new Raycaster();
-    this.hud=createSpatialHud({parent:this.scene,document:this.document,accessibilityRoot:this.access,
-      placeSurface:group=>{this.anchor=group;group.position.set(0,1.73,.82);},
-      send:({action})=>{if(action?.surfaceId===surfaceId&&action.name==='open')void this.open();}});
-    this.unbind=bindSpatialHudPointer({element:this.canvas,hud:this.hud,rayForPointer:event=>{
-      if(!this.interactive)return;
-      const rect=this.canvas.getBoundingClientRect();
-      if(!rect.width||!rect.height)return;
-      pointer.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
-      ray.setFromCamera(pointer,this.camera);
-      return {ray:ray.ray,maxDistance:6};
-    }});
-    this.hud.receive({version:'1.0',createSurface:{surfaceId,catalogId:spatialHudCatalog.id}});
-    this.hud.receive({version:'1.0',updateComponents:{surfaceId,components:[
-      {id:'root',component:'HudPanel',width:1.85,chrome:'none',children:['open']},
-      {id:'open',component:'HudButton',label:'Abrir Laboratorio Perillas',action:{event:{name:'open'}}},
-    ]}});
-    this.hud.update();
+    this.button=new WorldButton({document:this.document,scene:this.scene,camera:this.camera,canvas:this.canvas,
+      surfaceId:'perillas',label:'Abrir Laboratorio Perillas',width:1.85,
+      place:group=>group.position.set(0,1.73,.82),
+      interactive:()=>this.interactive,open:()=>void this.open()});
   }
 
   async open(){
@@ -81,10 +63,8 @@ export class PerillasStation{
   clear(){
     if(this.dialog.open)this.dialog.close();
     this.resetPanel();
-    this.unbind?.();
-    this.hud?.dispose();
-    this.access?.remove();
-    this.unbind=this.hud=this.access=this.anchor=null;
+    this.button?.dispose();
+    this.button=null;
     this.key=null;
   }
 }

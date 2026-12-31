@@ -36,6 +36,9 @@ export class WorldAudio{
     paused:this.selected&&this.paused,contextState:this.context?.state||this.lastContextState,
     ownedNodes:this.nodes.size,activeCueNodes:this.cues.size,cueCount:this.cueCount,disposed:this.disposed};}
   notify(){try{this.onChange(this.status());}catch{}}
+  // Other sound owners (the Tota table) play through this graph only while the
+  // world's sound is actually running, so off, hidden and muted stay silent.
+  bus(){return this.status().active&&this.master?{context:this.context,destination:this.master}:null;}
   breakContinuity(){this.baseline=null;this.lastObservation=-Infinity;this.continuityVersion++;}
   node(value){this.nodes.add(value);return value;}
   stopCues(){for(const cue of [...this.cues]){try{cue.osc.stop();}catch{}cue.osc.disconnect();cue.gain.disconnect();cue.panner?.disconnect();this.nodes.delete(cue.panner);this.nodes.delete(cue.osc);this.nodes.delete(cue.gain);this.cues.delete(cue);}}
