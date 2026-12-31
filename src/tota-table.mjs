@@ -99,6 +99,10 @@ export function totaTableHandler({installation,stillHere=async()=>true}){
         if(payload.ref!==RESOURCE||!reference(payload.revision)||!Array.isArray(payload.messages)||payload.messages.length>32||
            create?.catalogId!==SPATIAL||create.surfaceId!=='tota'||payload.messages.some(m=>m?.version!=='1.0'||Object.keys(m).length!==2))
           throw Error('Tota surface');
+        // Tota does not know Holodeck's rights: who may only watch sees the
+        // same surface with its controls off, as the action route enforces.
+        if(!req.actor.rights.includes('edit'))for(const {createSurface,updateComponents} of payload.messages)
+          for(const component of [...createSurface?.components??[],...updateComponents?.components??[]])if(component?.component==='HudButton')component.disabled=true;
       }
       if(operation==='resource'&&(payload.ref!==RESOURCE||payload.type!=='tota.match'||!reference(payload.revision)))throw Error('Tota resource');
       if(operation==='action'&&(payload.ok!==true||!reference(payload.revision)))throw Error('Tota receipt');

@@ -1243,7 +1243,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       mic:document.getElementById('tool-mic'),speaker:document.getElementById('tool-speaker'),
       appearance:document.getElementById('appearance-open'),video:document.getElementById('video-open'),
       bridge:document.getElementById('bridge'),plant:document.getElementById('plant'),undo:document.getElementById('undo'),
-      projects:document.getElementById('topic-projects-open'),home:document.getElementById('house-home-open'),
+      projects:document.getElementById('topic-projects-open'),home:document.getElementById('house-home-open'),tota:document.getElementById('tota-open'),
       activity:document.getElementById('activity-open'),visit:document.getElementById('visit-near'),
       endVisit:document.getElementById('visit-end-near'),fullscreen:document.getElementById('video-fullscreen')};
     const visitAllowed=()=>!moving&&!entering&&document.getElementById('conversation-panel').hidden&&
@@ -1257,7 +1257,7 @@ const client=new HolodeckExperienceClient(Networked3dWebExperienceClient.createF
       label:['toggle','mic','speaker'].includes(id)?element.textContent.trim():id==='undo'?'Deshacer':id==='visit'&&element.textContent.startsWith('Visitar ')?'Visitar':
         element.getAttribute('aria-label')??element.textContent.trim(),
       visible:(id==='activity'?activityAllowed():id==='fullscreen'?element.hasAttribute('data-fullscreen-available'):!element.hidden)&&
-        (['toggle','map','talk','mic','speaker','appearance','video','fullscreen','projects','home'].includes(id)||['visit','endVisit'].includes(id)&&visitAllowed()&&!operating||!inside&&!operating&&
+        (['toggle','map','talk','mic','speaker','appearance','video','fullscreen','projects','home','tota'].includes(id)||['visit','endVisit'].includes(id)&&visitAllowed()&&!operating||!inside&&!operating&&
           !['visit','endVisit'].includes(id)),
       pinned:Boolean(activeSpace?.topic)&&['talk','map','projects'].includes(id),
       disabled:element.disabled,

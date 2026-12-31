@@ -7,6 +7,8 @@ import {join} from 'node:path';
 import express from 'express';
 import {selectTotaTable,totaTableHandler,totaActorRef} from '../src/tota-table.mjs';
 
+const SPATIAL='https://altermundi.github.io/proyeccion/catalogs/spatial-hud/1.0';
+
 test('Tota table forwards the visitor identity and confirmed typed actions', async () => {
   const seen=[];
   const app=http.createServer((req,res)=>{
@@ -14,6 +16,8 @@ test('Tota table forwards the visitor identity and confirmed typed actions', asy
       seen.push({url:req.url,auth:req.headers.authorization,actor:req.headers['x-daimon-actor'],body:body&&JSON.parse(body)});
       res.setHeader('Content-Type','application/json');
       if(req.url.startsWith('/actions/'))return res.end(JSON.stringify({ok:true,revision:'m.2',result:{t:2}}));
+      if(req.url.includes('surface'))return res.end(JSON.stringify({ref:'match:main',revision:'m.1',messages:[
+        {version:'1.0',createSurface:{surfaceId:'tota',catalogId:SPATIAL,components:[{id:'new',component:'HudButton',label:'vs simple',disabled:false},{id:'t',component:'HudText',text:'Tota'}]}}]}));
       res.end(JSON.stringify({ref:'match:main',type:'tota.match',revision:'m.1',data:{}}));
     });
   });
@@ -29,6 +33,9 @@ test('Tota table forwards the visitor identity and confirmed typed actions', asy
   try{
     const read=await fetch(base+'resource',{headers:{'x-rights':'observe'}});
     assert.equal((await read.json()).revision,'m.1');
+    const surface=async rights=>(await (await fetch(base+'surface',{headers:{'x-rights':rights}})).json()).messages[0].createSurface.components;
+    assert.deepEqual((await surface('observe')).map(c=>c.disabled),[true,undefined],'a watcher sees the controls off');
+    assert.deepEqual((await surface('observe,edit')).map(c=>c.disabled),[false,undefined]);
     const action={name:'tota.turn',expectedRevision:'m.1',idempotencyKey:'k',args:{action:'wait'}};
     const denied=await fetch(base+'action',{method:'POST',headers:{'x-rights':'observe','Content-Type':'application/json'},body:JSON.stringify(action)});
     assert.equal(denied.status,403);
