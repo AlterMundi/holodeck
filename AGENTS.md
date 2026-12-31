@@ -1,5 +1,7 @@
 # Holodeck development
 
+Read [NORTE.md](NORTE.md), this project's map, before planning, reviewing or ruling on work here.
+
 Read README.md, docs/architecture.md and docs/STATUS.md before changing behavior.
 Reuse MML locomotion, collision and presence; do not add a second writable world.
 The room owns semantic activity; its MML document is a one-way projection.
