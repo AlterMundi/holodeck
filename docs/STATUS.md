@@ -1,5 +1,23 @@
 # Current MVP work
 
+## Tota matches that run by themselves · 2027-01-01
+
+Protected release `9030d85b2af1` serves
+[#292](https://github.com/AlterMundi/holodeck/pull/292), which contains #290,
+from main `2613427`. Browser revision is `4e9b1faed2cb` and the installed
+rollback is `09bcfcd3dc56`. The receiving configuration is unchanged.
+
+Holodeck is released before the Tota service that offers `tota.play`; until that
+service is installed, matches are advanced by hand. Chromium with software
+rendering and isolated services covered both service versions, slow reads, pause,
+resume and the speed cycle. SabioFable ruled on direction and on the control
+design; SabioAstra passed the code in the third reading.
+
+Deployed, not yet accepted: two people signed in through Home, one who runs,
+pauses and changes speed and one who can only watch. Physical devices are also
+open. The Proyección pin moves to its main branch in
+[#291](https://github.com/AlterMundi/holodeck/issues/291).
+
 ## Tota table in the street · 2026-12-31
 
 Protected release `09bcfcd3dc56` serves
