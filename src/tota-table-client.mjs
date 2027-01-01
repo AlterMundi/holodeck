@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {SpatialPanel} from './spatial-panel.mjs';
-import {PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues} from './tota-vfx.mjs';
+import {PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues,watchFrame} from './tota-vfx.mjs';
 import {TotaSfx} from './tota-sfx.mjs';
 
 // The Tota table: Tota owns the match; this view draws its confirmed board in
@@ -87,7 +87,7 @@ class TotaBoard {
     const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.reducedMotion=reducedMotion??(()=>Boolean(motion?.matches));
     this.scene=new Scene();this.scene.background=new Color('#10262b');
-    this.camera=new PerspectiveCamera(45,1,.1,400);this.distance=12;this.pan=new Vector3();
+    this.camera=new PerspectiveCamera(45,1,.1,400);this.distance=12;this.fit=0;this.zoom=12;this.pan=new Vector3();
     this.focusNow=null;this.focusGoal=new Vector3();this.target=new Vector3();
     this.scene.add(new AmbientLight('#ffffff',.75));
     const sun=new DirectionalLight('#fff4dc',1.6);sun.position.set(-20,40,25);this.scene.add(sun);
@@ -115,10 +115,10 @@ class TotaBoard {
     this.life=new AbortController();const {signal}=this.life,during={signal};
     let drag=null;
     canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);},during);
-    canvas.addEventListener('pointermove',e=>{if(!drag)return;const k=this.distance/400;this.pan.x-=(e.clientX-drag.x)*k;this.pan.z-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};this.kick();},during);
+    canvas.addEventListener('pointermove',e=>{if(!drag)return;const k=this.zoom/400;this.pan.x-=(e.clientX-drag.x)*k;this.pan.z-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};this.kick();},during);
     canvas.addEventListener('pointerup',()=>{drag=null;},during);
-    canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=Math.min(70,Math.max(6,this.distance*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false,signal});
-    canvas.addEventListener('dblclick',()=>{this.pan.set(0,0,0);this.distance=12;this.kick();},during);
+    canvas.addEventListener('wheel',e=>{e.preventDefault();this.zoomed=true;this.distance=Math.min(70,Math.max(6,this.zoom*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false,signal});
+    canvas.addEventListener('dblclick',()=>{this.pan.set(0,0,0);this.distance=12;this.zoomed=false;this.kick();},during);
     this.pieceMaterials=new Map();this.models={};
     this.creeps=this.instanced(this.geometry.creep,new MeshStandardMaterial({color:'#ffffff',roughness:.7}));
     this.creepRings=this.instanced(this.geometry.ring,new MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.75,depthWrite:false}));
@@ -293,22 +293,18 @@ class TotaBoard {
     const ancient=team=>v.units.find(u=>u.kind==='ancient'&&u.team===team);
     const onMap=v.heroes?.filter(h=>h.position)??[];
     const me=v.heroes?.find(h=>h.id===v.you);
-    let at;
+    let at;this.fit=0;
     if(v.result){const fallen=v.deaths?.find(d=>d.kind==='ancient');at=fallen?.position??(ancient(v.result.lost?.[0])&&[ancient(v.result.lost[0]).x,ancient(v.result.lost[0]).y]);}
     if(!at&&me?.position)at=me.position;
     if(!at&&!v.you&&onMap.length){
-      const [a,b]=onMap;
-      if(b&&Math.hypot(a.position[0]-b.position[0],a.position[1]-b.position[1])<13)at=[(a.position[0]+b.position[0])/2,(a.position[1]+b.position[1])/2];
-      else{
-        // Far apart: follow the hero who is fighting; otherwise hold the view.
-        const busy=cues.find(c=>c.kind==='hero'&&['attack','cast'].includes(c.type));
-        at=onMap.find(h=>h.id===busy?.unit)?.position??(this.focusNow?null:a.position);
-        if(!at){const held=onMap.reduce((best,h)=>{const d=Math.hypot(h.position[0]-this.focusGoal.x,h.position[1]-this.focusGoal.z);return d<best.d?{d,h}:best;},{d:Infinity,h:a}).h;at=held.position;}
-      }
+      const busy=new Set(cues.filter(c=>c.kind==='hero'&&['attack','cast'].includes(c.type)).map(c=>c.unit));
+      // Turns last about the same time at any speed.
+      ({at,fit:this.fit,held:this.held}=watchFrame({heroes:onMap,t:v.t,busy,held:this.held,hold:12*(v.clock?.speed??1),aspect:this.camera.aspect}));
     }
     if(!at){const r=ancient('radiant');at=r?[r.x,r.y]:[v.size[0]/2,v.size[1]/2];}
     this.focusGoal.set(at[0],0,at[1]);
-    if(!this.focusNow||this.reducedMotion())this.focusNow=this.focusGoal.clone();
+    // A long way off is a cut, not a flight over the forest.
+    if(!this.focusNow||this.reducedMotion()||this.focusNow.distanceTo(this.focusGoal)>18)this.focusNow=this.focusGoal.clone();
   }
   kick(){if(!this.raf&&!this.disposed)this.raf=requestAnimationFrame(this.frame);}
   frame=()=>{
@@ -318,7 +314,13 @@ class TotaBoard {
     let busy=false;
     if(this.queue.length){
       busy=true;
-      if(now>=this.nextTickAt){this.apply(this.queue.shift());this.nextTickAt=now+this.tickSeconds;}
+      if(now>=this.nextTickAt){
+        // A match that runs by itself sets its own pace. Keeping the beat, and
+        // going a little faster when ticks pile up, stays level with Tota.
+        const {playing,speed=1}=this.queue[0].clock??{},step=this.tickSeconds/(playing?speed:1)*(playing&&this.queue.length>3*speed?.8:1);
+        const late=now-this.nextTickAt;
+        this.apply(this.queue.shift());this.nextTickAt=now+step-(late<step?late:0);
+      }
     }
     let creeps=0;
     for(const p of [...this.pieces.values()]){
@@ -359,12 +361,14 @@ class TotaBoard {
       const k=1-Math.exp(-dt*3.5);
       if(this.focusNow.distanceToSquared(this.focusGoal)>1e-4){this.focusNow.lerp(this.focusGoal,k);busy=true;}
     }
+    const zoom=this.zoomed?this.distance:Math.max(this.distance,this.fit);
+    if(Math.abs(zoom-this.zoom)<.01||this.reducedMotion()||this.zoomed)this.zoom=zoom;else{this.zoom+=(zoom-this.zoom)*(1-Math.exp(-dt*2.5));busy=true;}
     const {width,height}=this.canvas.getBoundingClientRect();
     if(width&&height){
       this.renderer.setPixelRatio(Math.min(devicePixelRatio,this.lightweight()?1:2));this.renderer.setSize(width,height,false);
       this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
       this.target.copy(this.focusNow??this.focusGoal).add(this.pan);
-      this.camera.position.set(this.target.x,this.distance*.85,this.target.z+this.distance*.62);this.camera.lookAt(this.target);
+      this.camera.position.set(this.target.x,this.zoom*.85,this.target.z+this.zoom*.62);this.camera.lookAt(this.target);
       // Point sprites sized in world units, as a perspective projection does.
       const scale=height*this.renderer.getPixelRatio()/2/Math.tan(this.camera.fov*Math.PI/360);
       if(this.vfx.update(now,{scale,focus:this.target}))busy=true;
@@ -433,8 +437,12 @@ export class TotaTable {
       this.board.update(resource.data,{immediate:resource.revision===this.ownRevision});
       this.dialog.dataset.revision=resource.revision;this.dialog.dataset.t=String(resource.data.t);
       if(this.snapshot?.revision!==snapshot.revision||JSON.stringify(this.snapshot.messages)!==JSON.stringify(snapshot.messages)){
-        this.snapshot=undefined;this.spatial.unmount();
-        await this.spatial.present(snapshot.messages,{strictCatalog:true});
+        // A turn that changes only what the controls say keeps them in place, so a
+        // press survives a match that is running by itself.
+        const create=snapshot.messages[0]?.createSurface,shown=this.snapshot?.messages[0]?.createSurface;
+        const same=shown&&snapshot.messages.length===1&&JSON.stringify(shown.components)===JSON.stringify(create?.components);
+        if(!same){this.snapshot=undefined;this.spatial.unmount();}
+        await this.spatial.present(same?[snapshot.messages[0],{version:'1.0',updateDataModel:{surfaceId:create.surfaceId,value:create.dataModel}}]:snapshot.messages,{strictCatalog:true});
         if(signal.aborted)return;
         this.snapshot=snapshot;
       }

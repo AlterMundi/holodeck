@@ -23,7 +23,7 @@
     "express": "4.21.2",
     "express-ws": "5.0.2",
     "meshoptimizer": "0.18.1",
-    "proyeccion": "https://codeload.github.com/AlterMundi/proyeccion/tar.gz/17535669279aa946d4445d56c818d1b5a97205a7",
+    "proyeccion": "https://codeload.github.com/AlterMundi/proyeccion/tar.gz/f0f88efe9d9f6137ff26e3903dcc1284aa4ba194",
     "three": "0.182.0",
     "three-mesh-bvh": "0.9.0"
   },

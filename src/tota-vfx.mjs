@@ -155,6 +155,24 @@ export function tickQueue(shownT,view,{maxBehind=15}={}){
     spawns:f.spawns??[],effects:f.effects??[],scores:f.scores??view.scores,result:f.result??null})),view];
 }
 
+// Where the camera looks while two bots play, and from how far. Both heroes stay
+// in view as long as that shows them at a readable size. Farther apart, each is
+// held for `hold` ticks in turn; one who fights while the other walks stays on.
+const FIT_LIMIT=26;
+export function watchFrame({heroes=[],t=0,busy=new Set(),held=null,hold=12,aspect=1}){
+  const on=heroes.filter(h=>h.position),[a,b]=on;
+  if(!a)return null;
+  if(!b)return {at:a.position,fit:0,held:{id:a.id,since:t}};
+  const dx=Math.abs(a.position[0]-b.position[0]),dz=Math.abs(a.position[1]-b.position[1]);
+  // Ground seen per unit of camera distance, for the board's 45 degree lens.
+  const fit=Math.max((dx+4)/(.87*aspect),(dz*.81+5)/.87);
+  if(fit<=FIT_LIMIT)return {at:[(a.position[0]+b.position[0])/2,(a.position[1]+b.position[1])/2],fit,held};
+  const now=on.find(h=>h.id===held?.id);
+  if(now&&t>=held.since&&t-held.since<hold)return {at:now.position,fit:0,held};
+  const other=now===a?b:a,next=now&&busy.has(now.id)&&!busy.has(other.id)?now:other;
+  return {at:next.position,fit:0,held:{id:next.id,since:t}};
+}
+
 // When each unit's life bar should change and when a dead piece leaves.
 export function cueSchedule(cues){
   const life=new Map(),gone=new Map();

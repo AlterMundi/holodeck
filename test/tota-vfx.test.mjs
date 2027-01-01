@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene} from 'three';
-import {CLIP_CONTRACT,PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues} from '../src/tota-vfx.mjs';
+import {CLIP_CONTRACT,PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues,watchFrame} from '../src/tota-vfx.mjs';
 
 const unit=(id,kind,team,x,y,life=100,max=100)=>({id,kind,team,x,y,life,max});
 const base=(t,units,extra={})=>({matchId:'m1',t,units,heroes:[],actions:[],deaths:[],spawns:[],result:null,...extra});
@@ -171,4 +171,20 @@ test('ticks confirmed together play one by one, ending on the confirmed view', (
   assert.deepEqual(tickQueue(0,view,{maxBehind:3}),[view],'too far behind: skip to the latest');
   const bare={...view,frames:undefined};
   assert.deepEqual(tickQueue(9,bare),[bare],'without frames the confirmed view still plays');
+});
+
+test('watching two bots, the camera shows both or gives each a turn', () => {
+  const hero=(id,x,y)=>({id,position:x===null?null:[x,y]});
+  const near=watchFrame({heroes:[hero('a',10,10),hero('b',16,12)],t:0,aspect:1.3});
+  assert.deepEqual(near.at,[13,11]);
+  assert.ok(near.fit*.87*1.3>=6&&near.fit*.87>=2*.81,'both heroes fit the view');
+  const heroes=[hero('a',2,30),hero('b',80,3)];
+  const far=(t,held,busy)=>watchFrame({heroes,t,held,busy:new Set(busy),aspect:1.3});
+  const first=far(0,null);assert.deepEqual(first.at,[2,30]);
+  assert.deepEqual(far(11,first.held,['b']).at,[2,30],'a turn is not cut short');
+  const second=far(12,first.held);assert.deepEqual(second.at,[80,3]);assert.deepEqual(far(24,second.held).at,[2,30]);
+  assert.deepEqual(far(24,second.held,['b']).at,[80,3],'a fight keeps the view');
+  assert.deepEqual(far(1,second.held).at,[2,30],'a new match starts its own turns');
+  assert.deepEqual(watchFrame({heroes:[hero('a',null),hero('b',80,3)],t:0}).at,[80,3]);
+  assert.equal(watchFrame({heroes:[hero('a',null),hero('b',null)]}),null);
 });

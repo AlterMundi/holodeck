@@ -7,7 +7,7 @@ import {Readable} from 'node:stream';
 // the authenticated visitor as the acting identity and projects the result.
 const SPATIAL='https://altermundi.github.io/proyeccion/catalogs/spatial-hud/1.0';
 const RESOURCE='match:main';
-const ACTIONS=new Set(['tota.new','tota.turn','tota.advance']);
+const ACTIONS=new Set(['tota.new','tota.turn','tota.advance','tota.play']);
 // Board art served by Tota itself (its assets/README.md); proxied by name.
 const ASSETS=new Map([['hero.glb','model/gltf-binary'],['hero-clips.json','application/json'],['tower.glb','model/gltf-binary'],
   ['ancient.glb','model/gltf-binary'],['creep.glb','model/gltf-binary']]);

@@ -82,3 +82,16 @@ test('a move confirmed before the subscription is read when it connects',async t
   assert.equal(f.dialog.dataset.revision,'m.2');
   f.table.close();
 });
+
+test('a running match renews what the controls say without replacing them',async t=>{
+  let n=1,label='Pausar';const calls=[];
+  const f=fixture(t,operation=>operation==='surface'?{revision:'m.'+n,messages:[{version:'1.0',createSurface:{surfaceId:'tota',
+    components:[{id:'play',component:'HudButton',label}],dataModel:{summary:'t='+n}}}]}:{revision:'m.'+n,data:board(n)});
+  f.table.spatial={present:async messages=>{calls.push(messages.map(m=>Object.keys(m)[1]).join('+'));},unmount(){calls.push('unmount');}};
+  f.table.open();await settle();
+  calls.length=0;n=2;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  assert.deepEqual(calls,['createSurface+updateDataModel']);assert.equal(f.dialog.dataset.revision,'m.2');
+  calls.length=0;n=3;label='Seguir';f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  assert.deepEqual(calls,['unmount','createSurface']);
+  f.table.close();
+});

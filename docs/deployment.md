@@ -180,6 +180,11 @@ between West 1 and East 1. Within five metres,
 the same one from anywhere. Observers can watch a game and cannot move.
 Omitting the field removes the street table and both entrances.
 
+A match between bots runs by itself on Tota's clock, with pause and speed for
+whoever may play. The camera frames both heroes, or gives each a turn when they
+are far apart. This needs a Tota service that offers `tota.play`; an earlier one
+keeps working and is advanced by hand.
+
 ### Questbook pilot
 
 The optional `questbook` selection accepts one project object or a list of
