@@ -117,7 +117,7 @@ class TotaBoard {
     canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);},during);
     canvas.addEventListener('pointermove',e=>{if(!drag)return;const k=this.zoom/400;this.pan.x-=(e.clientX-drag.x)*k;this.pan.z-=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};this.kick();},during);
     canvas.addEventListener('pointerup',()=>{drag=null;},during);
-    canvas.addEventListener('wheel',e=>{e.preventDefault();this.zoomed=true;this.distance=Math.min(70,Math.max(6,this.zoom*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false,signal});
+    canvas.addEventListener('wheel',e=>{e.preventDefault();const from=this.zoomed?this.distance:this.zoom;this.zoomed=true;this.distance=Math.min(70,Math.max(6,from*(e.deltaY>0?1.12:.89)));this.kick();},{passive:false,signal});
     canvas.addEventListener('dblclick',()=>{this.pan.set(0,0,0);this.distance=12;this.zoomed=false;this.kick();},during);
     this.pieceMaterials=new Map();this.models={};
     this.creeps=this.instanced(this.geometry.creep,new MeshStandardMaterial({color:'#ffffff',roughness:.7}));
@@ -254,7 +254,7 @@ class TotaBoard {
   apply(view){
     const prev=this.view;
     this.canvas.dataset.shownT=String(view.t);
-    if(prev?.matchId!==view.matchId){for(const p of [...this.pieces.values()])this.dropPiece(p);this.vfx.clear();}
+    if(prev?.matchId!==view.matchId){for(const p of [...this.pieces.values()])this.dropPiece(p);this.vfx.clear();this.held=null;}
     this.view=view;
     const [w,h]=view.size;
     if(!this.ground||this.size!==w+'x'+h){
@@ -366,7 +366,11 @@ class TotaBoard {
     const {width,height}=this.canvas.getBoundingClientRect();
     if(width&&height){
       this.renderer.setPixelRatio(Math.min(devicePixelRatio,this.lightweight()?1:2));this.renderer.setSize(width,height,false);
-      this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
+      if(this.camera.aspect!==width/height){
+        this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
+        // What fits depends on the shape of the view, also while paused.
+        if(this.view){this.aim(this.view,[]);busy=true;}
+      }
       this.target.copy(this.focusNow??this.focusGoal).add(this.pan);
       this.camera.position.set(this.target.x,this.zoom*.85,this.target.z+this.zoom*.62);this.camera.lookAt(this.target);
       // Point sprites sized in world units, as a perspective projection does.
@@ -392,6 +396,10 @@ class TotaBoard {
     this.renderer?.dispose();
   }
 }
+
+// Actions on one exact turn: they need the turn that is on screen.
+const TURNS=new Set(['tota.turn','tota.advance']);
+const offersTurn=components=>Boolean(components?.some(c=>!c.disabled&&TURNS.has(c.action?.event?.name)));
 
 export class TotaTable {
   constructor(document,api,eventsUrl,board={}){
@@ -420,10 +428,20 @@ export class TotaTable {
     // first: a move confirmed before subscribing would otherwise be missed.
     events.addEventListener('open',refresh);
   }
+  // One read at a time. Revisions that arrive meanwhile ask for a single
+  // catch-up, so a slow read still finishes while the match runs by itself.
   async read(){
     const scope=this.scope;if(!scope||scope.signal.aborted)return;
-    this.reading?.abort();
-    const reading=this.reading=new AbortController(),signal=AbortSignal.any([scope.signal,reading.signal]);
+    this.wanted=true;
+    return this.reading??=this.catchUp(scope);
+  }
+  async catchUp(scope){
+    while(this.scope===scope&&this.wanted){this.wanted=false;await this.show(scope.signal);}
+    if(this.scope===scope)this.reading=undefined;
+  }
+  async show(signal){
+    // Turns need a view read after the last action was answered.
+    const acted=this.acted,settled=!this.sending;
     const pair=()=>Promise.all([this.api('space/tota/surface',undefined,{signal}),this.api('space/tota/resource',undefined,{signal})]);
     try{
       let [snapshot,resource]=await pair();
@@ -434,49 +452,64 @@ export class TotaTable {
       if(snapshot.revision!==resource.revision){
         this.current=false;this.status.textContent='La partida está cambiando…';return;
       }
+      await this.present(snapshot,resource.data.matchId,signal);
+      if(signal.aborted)return;
       this.board.update(resource.data,{immediate:resource.revision===this.ownRevision});
       this.dialog.dataset.revision=resource.revision;this.dialog.dataset.t=String(resource.data.t);
-      if(this.snapshot?.revision!==snapshot.revision||JSON.stringify(this.snapshot.messages)!==JSON.stringify(snapshot.messages)){
-        // A turn that changes only what the controls say keeps them in place, so a
-        // press survives a match that is running by itself.
-        const create=snapshot.messages[0]?.createSurface,shown=this.snapshot?.messages[0]?.createSurface;
-        const same=shown&&snapshot.messages.length===1&&JSON.stringify(shown.components)===JSON.stringify(create?.components);
-        if(!same){this.snapshot=undefined;this.spatial.unmount();}
-        await this.spatial.present(same?[snapshot.messages[0],{version:'1.0',updateDataModel:{surfaceId:create.surfaceId,value:create.dataModel}}]:snapshot.messages,{strictCatalog:true});
-        if(signal.aborted)return;
-        this.snapshot=snapshot;
-      }
-      this.current=true;
-      if(!this.sending)this.status.textContent=snapshot.watching?'Estás mirando la partida.':'';
+      this.current=settled&&!this.sending&&acted===this.acted;
+      if(!this.current)return;
+      this.status.textContent=this.notice||(snapshot.watching?'Estás mirando la partida.':'');
+      this.notice='';
     }catch{
       if(signal.aborted)return;
       this.current=false;
       this.status.textContent='La mesa de Tota no está disponible.';
     }
   }
+  async present(snapshot,match,signal){
+    const shown=this.snapshot,messages=snapshot.messages;
+    if(shown?.revision===snapshot.revision&&JSON.stringify(shown.messages)===JSON.stringify(messages))return;
+    // While a match runs by itself its controls stay in place, so a press
+    // survives a beat. Anything else replaces them, which cancels a held press:
+    // it must never land on another match, or on a turn that was not on screen.
+    const create=messages[0]?.createSurface,before=shown?.messages[0]?.createSurface;
+    const same=before&&shown.match===match&&messages.length===1&&!offersTurn(create?.components)&&
+      JSON.stringify(before.components)===JSON.stringify(create?.components);
+    if(!same){this.snapshot=undefined;this.spatial.unmount();}
+    try{
+      await this.spatial.present(same?[messages[0],{version:'1.0',updateDataModel:{surfaceId:create.surfaceId,value:create.dataModel}}]:messages,{strictCatalog:true});
+    }catch(error){
+      if(!signal.aborted){this.snapshot=undefined;this.spatial.unmount();}
+      throw error;
+    }
+    if(!signal.aborted)this.snapshot={...snapshot,match};
+  }
   async act({surfaceId,name,context}){
-    const selected=this.snapshot,scope=this.scope;
-    if(this.sending||!this.current||!scope||!selected||surfaceId!=='tota')return;
-    const args=context?.args;
-    if(!args||typeof args!=='object'||Array.isArray(args))return;
+    const selected=this.snapshot,scope=this.scope,args=context?.args;
+    if(!scope||!selected||surfaceId!=='tota'||!args||typeof args!=='object'||Array.isArray(args))return;
+    // The clock takes absolute values for the match on screen, so Pausar goes
+    // out at any time, once, without waiting for another answer or read.
+    const clock=name==='tota.play',key=clock&&JSON.stringify([selected.match,args]);
+    if(clock?this.clocking.has(key):this.sending||TURNS.has(name)&&!this.current)return;
     const intent={name,expectedRevision:selected.revision,idempotencyKey:crypto.randomUUID(),args};
-    this.sending=true;this.status.textContent='…';
+    if(clock)this.clocking.add(key);else{this.sending=true;this.status.textContent='…';}
     try{
       const receipt=await this.api('space/tota/action',intent,{signal:scope.signal});
+      if(this.scope!==scope)return;
       this.lastReceipt={...intent,receipt};this.dialog.dataset.lastAction=name;
       if(name==='tota.turn')this.ownRevision=receipt.revision;
-      this.status.textContent='';
-      await this.read();
     }catch(error){
-      if(scope.signal.aborted)return;
-      this.status.textContent=error.httpStatus===409?'La partida cambió; actualizo la mesa.':error.message&&error.message!=='La acción no se pudo completar.'?error.message:'No pude confirmar la acción.';
-      await this.read();
-    }finally{if(this.scope===scope)this.sending=false;}
+      if(this.scope!==scope)return;
+      this.status.textContent=this.notice=error.httpStatus===409?'La partida cambió; actualizo la mesa.':error.message&&error.message!=='La acción no se pudo completar.'?error.message:'No pude confirmar la acción.';
+    }
+    if(clock)this.clocking.delete(key);else{this.sending=this.current=false;this.acted++;}
+    await this.read();
   }
   close(){this.release();if(this.dialog.open)this.dialog.close();}
   release(){
     this.scope?.abort();
-    this.scope=this.events=this.snapshot=undefined;this.sending=this.current=false;this.spatial.unmount();
+    this.scope=this.events=this.snapshot=this.reading=undefined;this.sending=this.current=this.wanted=false;
+    this.acted=0;this.notice='';this.clocking=new Set();this.spatial.unmount();
     // Effects, pieces and the renderer are released with the dialog.
     this.board?.dispose();this.board=undefined;
   }

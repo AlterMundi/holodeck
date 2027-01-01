@@ -164,8 +164,10 @@ export function watchFrame({heroes=[],t=0,busy=new Set(),held=null,hold=12,aspec
   if(!a)return null;
   if(!b)return {at:a.position,fit:0,held:{id:a.id,since:t}};
   const dx=Math.abs(a.position[0]-b.position[0]),dz=Math.abs(a.position[1]-b.position[1]);
-  // Ground seen per unit of camera distance, for the board's 45 degree lens.
-  const fit=Math.max((dx+4)/(.87*aspect),(dz*.81+5)/.87);
+  // Camera distance that keeps both, with two cells around, inside the board's
+  // 45 degree lens. The nearer one sets it: it is closer than the centre.
+  const across=dx/2+2,deep=dz/2+2,lens=Math.tan(Math.PI/8),[up,back]=[.85/Math.hypot(.85,.62),.62/Math.hypot(.85,.62)];
+  const fit=Math.max(across/(lens*aspect),deep*up/lens)/Math.hypot(.85,.62)+deep*back/Math.hypot(.85,.62);
   if(fit<=FIT_LIMIT)return {at:[(a.position[0]+b.position[0])/2,(a.position[1]+b.position[1])/2],fit,held};
   const now=on.find(h=>h.id===held?.id);
   if(now&&t>=held.since&&t-held.since<hold)return {at:now.position,fit:0,held};

@@ -95,3 +95,84 @@ test('a running match renews what the controls say without replacing them',async
   assert.deepEqual(calls,['unmount','createSurface']);
   f.table.close();
 });
+
+// The surface of a bot match: clock buttons, and a turn button offered only in pause.
+const botSurface=(revision,{playing=true,speed=1}={})=>{
+  const button=(id,label,name,args,disabled=false)=>({id,component:'HudButton',label,disabled,action:{event:{name,context:{args}}}});
+  return {revision,messages:[{version:'1.0',createSurface:{surfaceId:'tota',dataModel:{revision},components:[
+    button('play',playing?'Pausar':'Seguir','tota.play',{playing:!playing}),button('speed','Velocidad ×'+speed,'tota.play',{speed:speed*2}),
+    button('advance','Avanzar 10','tota.advance',{ticks:10},playing),button('newSimple','vs simple','tota.new',{opponent:'simple'})]}}]};
+};
+const press=(name,args)=>({surfaceId:'tota',name,context:{args}});
+const gate=()=>{let open;const wait=new Promise(r=>{open=r;});return {wait,open};};
+
+test('a held press never lands on another match or on another exact turn',async t=>{
+  let now={revision:'a.1',match:'a',playing:true};const calls=[];
+  const f=fixture(t,op=>op==='surface'?botSurface(now.revision,now):{revision:now.revision,data:{...board(1),matchId:now.match}});
+  f.table.spatial={present:async()=>{calls.push('present');},unmount(){calls.push('unmount');}};
+  const beat=async next=>{now={...now,...next};calls.length=0;f.streams[0].dispatchEvent(new Event('revision'));await settle();return calls.join();};
+  f.table.open();await settle();
+  assert.equal(await beat({revision:'a.2'}),'present','a beat of a running match keeps the controls');
+  assert.equal(await beat({revision:'b.1',match:'b'}),'unmount,present','another match replaces them, though they look the same');
+  assert.equal(await beat({revision:'b.2',playing:false}),'unmount,present');
+  assert.equal(await beat({revision:'b.3'}),'unmount,present','a paused match offers an exact turn');
+  f.table.close();
+});
+
+test('Pausar goes out once while another answer or a matching read is pending',async t=>{
+  let split=false;const answer=gate(),sent=[];
+  const f=fixture(t,op=>op==='surface'?botSurface(split?'m.3':'m.2'):{revision:'m.2',data:board(1)});
+  const read=f.table.api;
+  f.table.api=async(path,body)=>{if(!body)return read(path);sent.push(body);if(body.args.speed)await answer.wait;return {ok:true,revision:'m.9'};};
+  f.table.open();await settle();
+  void f.table.act(press('tota.play',{speed:2}));void f.table.act(press('tota.play',{speed:2}));
+  void f.table.act(press('tota.play',{playing:false}));
+  assert.deepEqual(sent.map(x=>x.args),[{speed:2},{playing:false}]);
+  assert.ok(sent.every(x=>x.expectedRevision==='m.2'));
+  answer.open();await settle();
+  split=true;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  assert.equal(f.status.textContent,'La partida está cambiando…');
+  await f.table.act(press('tota.advance',{ticks:10}));assert.equal(sent.length,2,'an exact turn waits for a matching view');
+  await f.table.act(press('tota.play',{playing:false}));assert.equal(sent.length,3);
+  f.table.close();
+});
+
+test('a turn waits for a view read after the previous answer',async t=>{
+  let revision='m.1';const answer=gate(),slow=gate();let hold=false;
+  const f=fixture(t,async op=>{const at=revision;if(hold)await slow.wait;return op==='surface'?{revision:at,messages:[]}:{revision:at,data:board(1)};});
+  const read=f.table.api,sent=[];
+  f.table.api=async(path,body)=>{if(!body)return read(path);sent.push(body);await answer.wait;return {ok:true,revision:'m.2'};};
+  f.table.open();await settle();
+  void f.table.act(press('tota.turn',{action:'wait'}));
+  hold=true;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  answer.open();revision='m.2';await settle();
+  await f.table.act(press('tota.turn',{action:'wait'}));assert.equal(sent.length,1,'the old turn is still on screen');
+  slow.open();await settle();
+  void f.table.act(press('tota.turn',{action:'wait'}));assert.equal(sent[1].expectedRevision,'m.2');
+  f.table.close();
+});
+
+test('reads slower than the match still show it, one at a time, and stop on close',async t=>{
+  let n=1,active=0,most=0,reads=0;
+  const f=fixture(t,async op=>{reads++;active++;most=Math.max(most,active);const at=n;await new Promise(r=>setTimeout(r,30));active--;
+    return op==='surface'?botSurface('m.'+at):{revision:'m.'+at,data:board(at)};});
+  f.table.open();
+  const beats=setInterval(()=>{n++;f.streams[0].dispatchEvent(new Event('revision'));},8);
+  await new Promise(r=>setTimeout(r,200));
+  assert.ok(f.table.snapshot&&Number(f.dialog.dataset.t)>1,'controls and board arrived under constant revisions');
+  assert.equal(most,2,'one pair at a time');
+  clearInterval(beats);await new Promise(r=>setTimeout(r,100));
+  assert.equal(f.dialog.dataset.revision,'m.'+n,'it ends on the last revision');
+  f.table.close();const after=reads;await settle();assert.equal(reads,after);assert.equal(f.table.snapshot,undefined);
+});
+
+test('controls that cannot be shown leave neither a new board nor old controls',async t=>{
+  let n=1,fail=false;
+  const f=fixture(t,op=>op==='surface'?botSurface('m.'+n):{revision:'m.'+n,data:board(n)});
+  f.table.spatial={present:async()=>{if(fail)throw Error('catalog');},unmount(){}};
+  f.table.open();await settle();n=2;fail=true;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  assert.equal(f.dialog.dataset.t,'1');assert.equal(f.table.snapshot,undefined);assert.equal(f.status.textContent,'La mesa de Tota no está disponible.');
+  n=3;fail=false;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  assert.equal(f.dialog.dataset.t,'3');assert.equal(f.status.textContent,'');
+  f.table.close();
+});

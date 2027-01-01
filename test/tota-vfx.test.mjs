@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene} from 'three';
+import {PerspectiveCamera,Scene,Vector3} from 'three';
 import {CLIP_CONTRACT,PIECE_TIMING,TotaVfx,clipTimings,cueSchedule,tickQueue,totaCues,watchFrame} from '../src/tota-vfx.mjs';
 
 const unit=(id,kind,team,x,y,life=100,max=100)=>({id,kind,team,x,y,life,max});
@@ -178,6 +178,13 @@ test('watching two bots, the camera shows both or gives each a turn', () => {
   const near=watchFrame({heroes:[hero('a',10,10),hero('b',16,12)],t:0,aspect:1.3});
   assert.deepEqual(near.at,[13,11]);
   assert.ok(near.fit*.87*1.3>=6&&near.fit*.87>=2*.81,'both heroes fit the view');
+  // The lens itself, for both heroes: a pair 18 by 20 apart once left the frame.
+  for(const aspect of [.6,1,1.6])for(const [x,y] of [[6,2],[3,14],[18,20],[12,-9]]){
+    const {at,fit}=watchFrame({heroes:[hero('a',30,30),hero('b',30+x,30+y)],t:0,aspect});
+    if(!fit)continue;
+    const camera=new PerspectiveCamera(45,aspect,.1,400);camera.position.set(at[0],fit*.85,at[1]+fit*.62);camera.lookAt(at[0],0,at[1]);camera.updateMatrixWorld();
+    for(const [hx,hy] of [[30,30],[30+x,30+y]]){const p=new Vector3(hx,0,hy).project(camera);assert.ok(Math.abs(p.x)<1&&Math.abs(p.y)<1,`${aspect} ${x},${y}`);}
+  }
   const heroes=[hero('a',2,30),hero('b',80,3)];
   const far=(t,held,busy)=>watchFrame({heroes,t,held,busy:new Set(busy),aspect:1.3});
   const first=far(0,null);assert.deepEqual(first.at,[2,30]);
