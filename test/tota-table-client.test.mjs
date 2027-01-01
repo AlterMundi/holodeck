@@ -119,21 +119,48 @@ test('a held press never lands on another match or on another exact turn',async 
   f.table.close();
 });
 
-test('Pausar goes out once while another answer or a matching read is pending',async t=>{
-  let split=false;const answer=gate(),sent=[];
-  const f=fixture(t,op=>op==='surface'?botSurface(split?'m.3':'m.2'):{revision:'m.2',data:board(1)});
-  const read=f.table.api;
-  f.table.api=async(path,body)=>{if(!body)return read(path);sent.push(body);if(body.args.speed)await answer.wait;return {ok:true,revision:'m.9'};};
+test('every Pausar goes out, whatever answer or read is pending',async t=>{
+  let now={revision:'m.2',playing:true},split=false;const answers=[],sent=[];
+  const f=fixture(t,op=>op==='surface'?botSurface(split?'m.99':now.revision,now):{revision:now.revision,data:board(1)});
+  const read=f.table.api,event=async next=>{now={...now,...next};f.streams[0].dispatchEvent(new Event('revision'));await settle();};
+  f.table.api=async(path,body)=>{if(!body)return read(path);sent.push(body);const g=gate();answers.push(g);await g.wait;return {ok:true,revision:'m.9'};};
   f.table.open();await settle();
-  void f.table.act(press('tota.play',{speed:2}));void f.table.act(press('tota.play',{speed:2}));
-  void f.table.act(press('tota.play',{playing:false}));
+  void f.table.act(press('tota.play',{speed:2}));void f.table.act(press('tota.play',{playing:false}));
   assert.deepEqual(sent.map(x=>x.args),[{speed:2},{playing:false}]);
-  assert.ok(sent.every(x=>x.expectedRevision==='m.2'));
-  answer.open();await settle();
-  split=true;f.streams[0].dispatchEvent(new Event('revision'));await settle();
+  // Paused and resumed by somebody else before the first answer arrives.
+  await event({revision:'m.3',playing:false});await event({revision:'m.5',playing:true});
+  void f.table.act(press('tota.play',{playing:false}));
+  assert.deepEqual(sent.map(x=>x.expectedRevision),['m.2','m.2','m.5']);
+  for(const g of answers)g.open();await settle();
+  assert.equal(sent.length,3,'answers send nothing again');
+  split=true;await event({});
   assert.equal(f.status.textContent,'La partida está cambiando…');
-  await f.table.act(press('tota.advance',{ticks:10}));assert.equal(sent.length,2,'an exact turn waits for a matching view');
-  await f.table.act(press('tota.play',{playing:false}));assert.equal(sent.length,3);
+  void f.table.act(press('tota.advance',{ticks:10}));assert.equal(sent.length,3,'an exact turn waits for a matching view');
+  void f.table.act(press('tota.play',{playing:false}));assert.equal(sent.length,4);
+  f.table.close();
+});
+
+test('after a clock answer an exact turn waits for the new revision',async t=>{
+  let revision='m.6',hold=null;const sent=[];
+  const f=fixture(t,async op=>{const at=revision;await hold?.wait;return op==='surface'?botSurface(at,{playing:false}):{revision:at,data:board(1)};});
+  const read=f.table.api;
+  f.table.api=async(path,body)=>{if(!body)return read(path);sent.push(body);return {ok:true,revision:'m.7'};};
+  f.table.open();await settle();
+  hold=gate();f.streams[0].dispatchEvent(new Event('revision'));await settle(); // a read of .6 is already underway
+  revision='m.7';void f.table.act(press('tota.play',{speed:2}));await settle();
+  assert.equal(f.status.textContent,'Actualizando la mesa…');
+  void f.table.act(press('tota.advance',{ticks:10}));assert.equal(sent.length,1,'the turn on screen is the old one');
+  hold.open();await settle();assert.equal(f.status.textContent,'');
+  void f.table.act(press('tota.advance',{ticks:10}));assert.equal(sent[1].expectedRevision,'m.7');
+  f.table.close();
+});
+
+test('when half a read fails the other half stops',async t=>{
+  let live=0;const f=fixture(t,()=>{});
+  f.table.api=(path,body,{signal})=>path.endsWith('surface')?Promise.reject(Error('503')):new Promise((_,no)=>{live++;signal.addEventListener('abort',()=>{live--;no(signal.reason);});});
+  f.table.open();await settle();
+  for(let i=0;i<5;i++){f.streams[0].dispatchEvent(new Event('revision'));await settle();}
+  assert.equal(live,0);assert.equal(f.status.textContent,'La mesa de Tota no está disponible.');
   f.table.close();
 });
 

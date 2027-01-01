@@ -442,7 +442,12 @@ export class TotaTable {
   async show(signal){
     // Turns need a view read after the last action was answered.
     const acted=this.acted,settled=!this.sending;
-    const pair=()=>Promise.all([this.api('space/tota/surface',undefined,{signal}),this.api('space/tota/resource',undefined,{signal})]);
+    const pair=async()=>{
+      // If one half fails, the other is not left running behind the next read.
+      const half=new AbortController(),both={signal:AbortSignal.any([signal,half.signal])};
+      try{return await Promise.all([this.api('space/tota/surface',undefined,both),this.api('space/tota/resource',undefined,both)]);}
+      finally{half.abort();}
+    };
     try{
       let [snapshot,resource]=await pair();
       // The board and its controls must describe the same turn. A move between
@@ -487,12 +492,13 @@ export class TotaTable {
   async act({surfaceId,name,context}){
     const selected=this.snapshot,scope=this.scope,args=context?.args;
     if(!scope||!selected||surfaceId!=='tota'||!args||typeof args!=='object'||Array.isArray(args))return;
-    // The clock takes absolute values for the match on screen, so Pausar goes
-    // out at any time, once, without waiting for another answer or read.
-    const clock=name==='tota.play',key=clock&&JSON.stringify([selected.match,args]);
-    if(clock?this.clocking.has(key):this.sending||TURNS.has(name)&&!this.current)return;
+    // The clock takes final values (paused, speed 2) for the match on screen, so
+    // every press goes out at once: repeating one changes nothing, and a second
+    // Pausar may answer somebody who resumed. Other actions go one at a time.
+    const clock=name==='tota.play';
+    if(!clock&&(this.sending||TURNS.has(name)&&!this.current))return;
     const intent={name,expectedRevision:selected.revision,idempotencyKey:crypto.randomUUID(),args};
-    if(clock)this.clocking.add(key);else{this.sending=true;this.status.textContent='…';}
+    if(!clock){this.sending=true;this.status.textContent='…';}
     try{
       const receipt=await this.api('space/tota/action',intent,{signal:scope.signal});
       if(this.scope!==scope)return;
@@ -502,14 +508,17 @@ export class TotaTable {
       if(this.scope!==scope)return;
       this.status.textContent=this.notice=error.httpStatus===409?'La partida cambió; actualizo la mesa.':error.message&&error.message!=='La acción no se pudo completar.'?error.message:'No pude confirmar la acción.';
     }
-    if(clock)this.clocking.delete(key);else{this.sending=this.current=false;this.acted++;}
+    // Any answer may have moved the revision: an exact turn waits for a new view.
+    if(!clock)this.sending=false;
+    this.current=false;this.acted++;
+    if(!this.notice)this.status.textContent='Actualizando la mesa…';
     await this.read();
   }
   close(){this.release();if(this.dialog.open)this.dialog.close();}
   release(){
     this.scope?.abort();
     this.scope=this.events=this.snapshot=this.reading=undefined;this.sending=this.current=this.wanted=false;
-    this.acted=0;this.notice='';this.clocking=new Set();this.spatial.unmount();
+    this.acted=0;this.notice='';this.spatial.unmount();
     // Effects, pieces and the renderer are released with the dialog.
     this.board?.dispose();this.board=undefined;
   }
