@@ -7,8 +7,10 @@ Protected release `9030d85b2af1` serves
 from main `2613427`. Browser revision is `4e9b1faed2cb` and the installed
 rollback is `09bcfcd3dc56`. The receiving configuration is unchanged.
 
-Holodeck is released before the Tota service that offers `tota.play`; until that
-service is installed, matches are advanced by hand. Chromium with software
+The Tota service that offers `tota.play` (`80b61d6`) was installed after this
+release, at 05:23 UTC. Read with the Holodeck service user, its descriptor lists
+that action and its surface offers **Mirar**. No match was running, so the clock
+buttons have not yet been seen on the live table. Chromium with software
 rendering and isolated services covered both service versions, slow reads, pause,
 resume and the speed cycle. SabioFable ruled on direction and on the control
 design; SabioAstra passed the code in the third reading.
